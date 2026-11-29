@@ -103,6 +103,7 @@ export function checkCard(card: CheckableCard, seen?: Set<string>): CardProblem[
 
     const parts = Object.entries(card.surgeryModule ?? {}).filter(([, p]) => p);
     if (parts.length === 0) bad('surgery', 'no word parts');
+    else if (!card.surgeryModule?.root) bad('surgery_root', 'no root part (the app requires one)');
     for (const [k, p] of parts) {
         if (!p!.text || !p!.meaning) bad('surgery_part', k);
         const rel = p!.relatedWords ?? [];

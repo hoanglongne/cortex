@@ -20,7 +20,10 @@ const good: CheckableCard = {
             { text: 'practicable', nuance: 'c', formalityScore: 7 },
         ],
     },
-    surgeryModule: { suffix: { text: '-ible', meaning: 'có thể', relatedWords: [{ word: 'visible', meaning: 'có thể thấy' }] } },
+    surgeryModule: {
+        root: { text: 'feas-', meaning: 'làm', relatedWords: [{ word: 'feat', meaning: 'kỳ công' }] },
+        suffix: { text: '-ible', meaning: 'có thể', relatedWords: [{ word: 'visible', meaning: 'có thể thấy' }] },
+    },
 };
 const rules = (c: CheckableCard) => checkCard(c).map((p) => p.rule);
 
@@ -41,7 +44,8 @@ describe('core deck quality (docs/LEXICA_DECK_AND_TIERS_PLAN.md A1)', () => {
         expect(rules({ ...good, collocations: ['good plan', 'feasible plan'] })).toContain('collocation_word');
         expect(rules({ ...good, elo: 1400 })).toContain('elo');
         expect(rules({ ...good, upgradeModule: { ...good.upgradeModule!, targetSlot: 'not there' } })).toContain('upgrade_slot');
-        expect(rules({ ...good, surgeryModule: { suffix: { text: '-ible', meaning: 'x', relatedWords: [{ word: 'feasible', meaning: 'x' }] } } })).toContain('surgery_related_word');
+        expect(rules({ ...good, surgeryModule: { ...good.surgeryModule, suffix: { text: '-ible', meaning: 'x', relatedWords: [{ word: 'feasible', meaning: 'x' }] } } })).toContain('surgery_related_word');
+        expect(rules({ ...good, surgeryModule: { suffix: good.surgeryModule!.suffix } })).toContain('surgery_root');
     });
 
     it('lets an acronym stand beside the word, and knows word forms', () => {
