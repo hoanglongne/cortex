@@ -6,19 +6,30 @@ import { execFileSync } from 'node:child_process';
 const words = process.argv.slice(2);
 const out = {};
 /** Wiktionary's symbols to the deck's (Oxford-like): ɹ → r, ɛ → e, ɛə → eə, tie bars and syllable dots off. */
-const deckStyle = (ipa) => ipa.replace(/\./g, '').replace(/\u0361/g, '').replace(/\(ɹ\)/g, '(r)').replace(/ɹ/g, 'r').replace(/ɛə/g, 'eə').replace(/ɛ/g, 'e').replace(/ɝ/g, 'ɜː');
+const deckStyle = (ipa) => {
+    const s = ipa.replace(/\./g, '').replace(/[\u0361\u0329\u032F]/g, '').replace(/\(ɹ\)/g, '(r)').replace(/ɹ/g, 'r').replace(/ɛə/g, 'eə').replace(/ɛ/g, 'e').replace(/ɝ/g, 'ɜː')
+        // optional sounds are written out, as the deck does: (ə)n → ən, (t)ʃ → tʃ
+        .replace(/\(([əɪtpkd])\)/g, '$1');
+    // one syllable takes no stress mark (gain, not ˈgain)
+    const vowels = s.match(/[aeiouæɑɒɔəɜɪʊʌ]+/g) ?? [];
+    return vowels.length <= 1 ? s.replace(/^ˈ/, '') : s;
+};
 const pick = (raw) => {
     const lines = [...raw.matchAll(/\{\{IPA\|en\|([^}]*)\}\}/g)].map((m) => m[1]);
-    const rp = lines.find((l) => /a=[^|]*\b(RP|UK)\b/.test(l)) ?? lines.find((l) => !/a=/.test(l)) ?? null;
-    if (!rp) return null;
-    const first = rp.split('|').find((p) => p.startsWith('/'));
-    return first ? deckStyle(first.replace(/^\/|\/$/g, '')) : null;
+    const slash = (l) => l.split('|').find((p) => p.startsWith('/'));
+    // British first, then a line with no accent label, then any line with a phonemic form
+    const line = lines.find((l) => /a=[^|]*\b(RP|UK)\b/.test(l) && slash(l)) ?? lines.find((l) => !/a=/.test(l) && slash(l)) ?? lines.find(slash);
+    return line ? deckStyle(slash(line).replace(/^\/|\/$/g, '')) : null;
 };
 for (const w of words) {
     try {
         // curl, not fetch: Node's fetch ignores the environment's HTTPS proxy
-        const raw = execFileSync('curl', ['-s', '--max-time', '20', '-A', 'LexicaDeckBuilder/1.0 (educational vocabulary app)', `https://en.wiktionary.org/w/index.php?title=${encodeURIComponent(w)}&action=raw`], { encoding: 'utf8' });
-        out[w] = pick(raw);
+        // Wiktionary sometimes answers empty under load: try again, slower
+        for (let attempt = 0; attempt < 4 && !out[w]; attempt++) {
+            if (attempt) await new Promise((res) => setTimeout(res, 3000 * attempt));
+            const raw = execFileSync('curl', ['-s', '--max-time', '20', '-A', 'LexicaDeckBuilder/1.0 (educational vocabulary app)', `https://en.wiktionary.org/w/index.php?title=${encodeURIComponent(w)}&action=raw`], { encoding: 'utf8' });
+            out[w] = pick(raw);
+        }
     } catch {
         out[w] = null;
     }
