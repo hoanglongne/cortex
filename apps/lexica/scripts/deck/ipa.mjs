@@ -9,14 +9,15 @@ const out = {};
 const deckStyle = (ipa) => {
     const s = ipa.replace(/\./g, '').replace(/[\u0361\u0329\u032F]/g, '').replace(/\(ɹ\)/g, '(r)').replace(/ɹ/g, 'r').replace(/ɛə/g, 'eə').replace(/ɛ/g, 'e').replace(/ɝ/g, 'ɜː')
         // optional sounds are written out, as the deck does: (ə)n → ən, (t)ʃ → tʃ
-        .replace(/\(([əɪtpkd])\)/g, '$1');
+        .replace(/\(([əɪtpkdb])\)/g, '$1');
     // one syllable takes no stress mark (gain, not ˈgain)
-    const vowels = s.match(/[aeiouæɑɒɔəɜɪʊʌ]+/g) ?? [];
-    return vowels.length <= 1 ? s.replace(/^ˈ/, '') : s;
+    // a final l, n or m after a consonant is a syllable of its own: total ˈtəʊtl
+    const syllables = (s.match(/[aeiouæɑɒɔəɜɪʊʌ]+/g) ?? []).length + (/[^aeiouæɑɒɔəɜɪʊʌːˈˌ][lnm]$/.test(s) ? 1 : 0);
+    return syllables <= 1 ? s.replace(/^ˈ/, '') : s;
 };
 const pick = (raw) => {
     const lines = [...raw.matchAll(/\{\{IPA\|en\|([^}]*)\}\}/g)].map((m) => m[1]);
-    const slash = (l) => l.split('|').find((p) => p.startsWith('/'));
+    const slash = (l) => l.split('|').map((p) => p.match(/^\/[^/]+\//)?.[0]).find(Boolean);
     // British first, then a line with no accent label, then any line with a phonemic form
     const line = lines.find((l) => /a=[^|]*\b(RP|UK)\b/.test(l) && slash(l)) ?? lines.find((l) => !/a=/.test(l) && slash(l)) ?? lines.find(slash);
     return line ? deckStyle(slash(line).replace(/^\/|\/$/g, '')) : null;
