@@ -1,0 +1,3264 @@
+[
+  {
+    "id": "v761",
+    "word": "USEFUL",
+    "ipa": "ˈjuːsfl",
+    "elo": 830,
+    "level": "beginner",
+    "scenario": "Ứng dụng bản đồ offline cực kỳ USEFUL khi Minh đi phượt vùng núi không có sóng điện thoại.",
+    "translationHint": "Hữu ích",
+    "collocations": [
+      "useful information",
+      "extremely useful"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Learning to cook is a very good skill for students.",
+      "targetSlot": "a very good skill",
+      "academicOptions": [
+        {
+          "text": "a useful skill",
+          "nuance": "Một kỹ năng hữu ích.",
+          "formalityScore": 7
+        },
+        {
+          "text": "an invaluable skill",
+          "nuance": "Một kỹ năng vô giá.",
+          "formalityScore": 9
+        },
+        {
+          "text": "a highly practical skill",
+          "nuance": "Một kỹ năng rất thực tế.",
+          "formalityScore": 8
+        }
+      ]
+    },
+    "surgeryModule": {
+      "root": {
+        "text": "us-",
+        "meaning": "dùng (to use)",
+        "relatedWords": [
+          {
+            "word": "usage",
+            "meaning": "cách dùng"
+          },
+          {
+            "word": "abuse",
+            "meaning": "lạm dụng"
+          }
+        ]
+      },
+      "suffix": {
+        "text": "-ful",
+        "meaning": "đầy, có nhiều (tính từ)",
+        "relatedWords": [
+          {
+            "word": "helpful",
+            "meaning": "hay giúp đỡ"
+          },
+          {
+            "word": "careful",
+            "meaning": "cẩn thận"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v762",
+    "word": "PERFORM",
+    "ipa": "pəˈfɔːm",
+    "elo": 850,
+    "level": "beginner",
+    "scenario": "Ban nhạc của trường sẽ PERFORM ba bài trong đêm văn nghệ cuối năm, ai cũng tập đến khuya.",
+    "translationHint": "Biểu diễn; thực hiện; làm (tốt/kém)",
+    "collocations": [
+      "perform well",
+      "perform a task"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Students who sleep enough do better in exams.",
+      "targetSlot": "do better",
+      "academicOptions": [
+        {
+          "text": "perform better",
+          "nuance": "Làm bài tốt hơn.",
+          "formalityScore": 8
+        },
+        {
+          "text": "achieve higher scores",
+          "nuance": "Đạt điểm cao hơn.",
+          "formalityScore": 8
+        },
+        {
+          "text": "outperform their peers",
+          "nuance": "Vượt trội bạn bè.",
+          "formalityScore": 9
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "per-",
+        "meaning": "hoàn toàn, xuyên suốt",
+        "relatedWords": [
+          {
+            "word": "perfect",
+            "meaning": "hoàn hảo"
+          },
+          {
+            "word": "persist",
+            "meaning": "kiên trì"
+          }
+        ]
+      },
+      "root": {
+        "text": "form",
+        "meaning": "hình dạng, làm thành",
+        "relatedWords": [
+          {
+            "word": "reform",
+            "meaning": "cải cách"
+          },
+          {
+            "word": "transform",
+            "meaning": "biến đổi"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v763",
+    "word": "CREDIT",
+    "ipa": "ˈkredɪt",
+    "elo": 870,
+    "level": "beginner",
+    "scenario": "Bài thuyết trình hay là nhờ Tùng, nên cả nhóm muốn cô giáo dành CREDIT cho bạn ấy.",
+    "translationHint": "Công nhận, công lao; tín dụng; tín chỉ",
+    "collocations": [
+      "give credit",
+      "credit card"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "The success was mainly because of the coach.",
+      "targetSlot": "was mainly because of",
+      "academicOptions": [
+        {
+          "text": "was largely credited to",
+          "nuance": "Phần lớn được ghi công cho.",
+          "formalityScore": 9
+        },
+        {
+          "text": "was largely due to",
+          "nuance": "Chủ yếu là nhờ.",
+          "formalityScore": 8
+        },
+        {
+          "text": "owed much to",
+          "nuance": "Phần lớn nhờ vào.",
+          "formalityScore": 9
+        }
+      ]
+    },
+    "surgeryModule": {
+      "root": {
+        "text": "cred-",
+        "meaning": "tin (to believe)",
+        "relatedWords": [
+          {
+            "word": "credible",
+            "meaning": "đáng tin"
+          },
+          {
+            "word": "incredible",
+            "meaning": "khó tin"
+          },
+          {
+            "word": "creed",
+            "meaning": "tín ngưỡng"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v764",
+    "word": "DISCOVER",
+    "ipa": "dɪˈskʌvə",
+    "elo": 840,
+    "level": "beginner",
+    "scenario": "Dọn nhà cuối năm, Hạnh DISCOVER một xấp thư cũ của bố mẹ hồi còn yêu nhau.",
+    "translationHint": "Khám phá, phát hiện ra",
+    "collocations": [
+      "discover that",
+      "newly discovered"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Scientists found a new kind of frog in the forest.",
+      "targetSlot": "found",
+      "academicOptions": [
+        {
+          "text": "discovered",
+          "nuance": "Phát hiện ra.",
+          "formalityScore": 7
+        },
+        {
+          "text": "identified",
+          "nuance": "Xác định được.",
+          "formalityScore": 8
+        },
+        {
+          "text": "unearthed",
+          "nuance": "Đào ra, tìm thấy (ẩn dụ).",
+          "formalityScore": 9
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "dis-",
+        "meaning": "bỏ đi, ngược lại",
+        "relatedWords": [
+          {
+            "word": "disappear",
+            "meaning": "biến mất"
+          },
+          {
+            "word": "disconnect",
+            "meaning": "ngắt kết nối"
+          }
+        ]
+      },
+      "root": {
+        "text": "cover",
+        "meaning": "che phủ",
+        "relatedWords": [
+          {
+            "word": "recover",
+            "meaning": "hồi phục"
+          },
+          {
+            "word": "uncover",
+            "meaning": "mở ra"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v765",
+    "word": "DIRECTION",
+    "ipa": "dəˈrekʃn",
+    "elo": 840,
+    "level": "beginner",
+    "scenario": "Ra khỏi ga, Ngân đi nhầm DIRECTION và lạc gần nửa tiếng trong khu chợ.",
+    "translationHint": "Phương hướng; sự chỉ đạo",
+    "collocations": [
+      "in the right direction",
+      "change direction"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "The new policy is a good first step.",
+      "targetSlot": "a good first step",
+      "academicOptions": [
+        {
+          "text": "a step in the right direction",
+          "nuance": "Một bước đi đúng hướng.",
+          "formalityScore": 8
+        },
+        {
+          "text": "a promising start",
+          "nuance": "Một khởi đầu đầy hứa hẹn.",
+          "formalityScore": 8
+        },
+        {
+          "text": "a positive development",
+          "nuance": "Một diễn biến tích cực.",
+          "formalityScore": 9
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "di-/dis-",
+        "meaning": "tách ra, khắp phía",
+        "relatedWords": [
+          {
+            "word": "divide",
+            "meaning": "chia"
+          },
+          {
+            "word": "distribute",
+            "meaning": "phân phát"
+          }
+        ]
+      },
+      "root": {
+        "text": "rect-",
+        "meaning": "thẳng, dẫn (straight, to guide)",
+        "relatedWords": [
+          {
+            "word": "correct",
+            "meaning": "đúng"
+          },
+          {
+            "word": "direct",
+            "meaning": "trực tiếp"
+          }
+        ]
+      },
+      "suffix": {
+        "text": "-ion",
+        "meaning": "hành động, kết quả (danh từ)",
+        "relatedWords": [
+          {
+            "word": "action",
+            "meaning": "hành động"
+          },
+          {
+            "word": "decision",
+            "meaning": "quyết định"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v766",
+    "word": "AGENCY",
+    "ipa": "ˈeɪdʒənsi",
+    "elo": 880,
+    "level": "beginner",
+    "scenario": "Chị Phương đặt tour qua một AGENCY du lịch, giá rẻ hơn tự đi mà còn có người dẫn đường.",
+    "translationHint": "Cơ quan; đại lý",
+    "collocations": [
+      "travel agency",
+      "government agency"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "A group that helps refugees is working in the area.",
+      "targetSlot": "A group that helps refugees",
+      "academicOptions": [
+        {
+          "text": "A refugee agency",
+          "nuance": "Một cơ quan hỗ trợ người tị nạn.",
+          "formalityScore": 8
+        },
+        {
+          "text": "A humanitarian organisation",
+          "nuance": "Một tổ chức nhân đạo.",
+          "formalityScore": 9
+        },
+        {
+          "text": "An aid agency",
+          "nuance": "Một cơ quan cứu trợ.",
+          "formalityScore": 8
+        }
+      ]
+    },
+    "surgeryModule": {
+      "root": {
+        "text": "ag-",
+        "meaning": "làm, hành động (to do)",
+        "relatedWords": [
+          {
+            "word": "agent",
+            "meaning": "đại lý, đặc vụ"
+          },
+          {
+            "word": "agenda",
+            "meaning": "chương trình nghị sự"
+          },
+          {
+            "word": "agile",
+            "meaning": "nhanh nhẹn"
+          }
+        ]
+      },
+      "suffix": {
+        "text": "-ency",
+        "meaning": "trạng thái, chức năng (danh từ)",
+        "relatedWords": [
+          {
+            "word": "emergency",
+            "meaning": "tình trạng khẩn cấp"
+          },
+          {
+            "word": "frequency",
+            "meaning": "tần suất"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v767",
+    "word": "LEGAL",
+    "ipa": "ˈliːɡl",
+    "elo": 870,
+    "level": "beginner",
+    "scenario": "Ở nhiều nước, bán thuốc lá cho người dưới mười tám tuổi là không LEGAL và bị phạt nặng.",
+    "translationHint": "Hợp pháp; thuộc pháp luật",
+    "collocations": [
+      "legal action",
+      "legal advice"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Selling these animals is against the law.",
+      "targetSlot": "against the law",
+      "academicOptions": [
+        {
+          "text": "illegal",
+          "nuance": "Bất hợp pháp.",
+          "formalityScore": 8
+        },
+        {
+          "text": "unlawful",
+          "nuance": "Trái luật (trang trọng).",
+          "formalityScore": 9
+        },
+        {
+          "text": "prohibited by law",
+          "nuance": "Bị luật pháp cấm.",
+          "formalityScore": 9
+        }
+      ]
+    },
+    "surgeryModule": {
+      "root": {
+        "text": "leg-",
+        "meaning": "luật (law)",
+        "relatedWords": [
+          {
+            "word": "legislation",
+            "meaning": "pháp chế, luật"
+          },
+          {
+            "word": "legitimate",
+            "meaning": "chính đáng"
+          },
+          {
+            "word": "privilege",
+            "meaning": "đặc quyền"
+          }
+        ]
+      },
+      "suffix": {
+        "text": "-al",
+        "meaning": "thuộc về (tính từ)",
+        "relatedWords": [
+          {
+            "word": "natural",
+            "meaning": "tự nhiên"
+          },
+          {
+            "word": "national",
+            "meaning": "quốc gia"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v768",
+    "word": "PROPOSAL",
+    "ipa": "prəˈpəʊzl",
+    "elo": 880,
+    "level": "beginner",
+    "scenario": "Sếp đồng ý PROPOSAL của Quang về việc cho nhân viên làm ở nhà mỗi thứ Sáu.",
+    "translationHint": "Đề xuất, đề nghị",
+    "collocations": [
+      "submit a proposal",
+      "reject a proposal"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "The city has an idea to build a new park.",
+      "targetSlot": "an idea",
+      "academicOptions": [
+        {
+          "text": "a proposal",
+          "nuance": "Một đề xuất.",
+          "formalityScore": 8
+        },
+        {
+          "text": "a plan",
+          "nuance": "Một kế hoạch.",
+          "formalityScore": 7
+        },
+        {
+          "text": "an initiative",
+          "nuance": "Một sáng kiến.",
+          "formalityScore": 9
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "pro-",
+        "meaning": "về phía trước",
+        "relatedWords": [
+          {
+            "word": "progress",
+            "meaning": "tiến bộ"
+          },
+          {
+            "word": "promote",
+            "meaning": "thúc đẩy"
+          }
+        ]
+      },
+      "root": {
+        "text": "pos-",
+        "meaning": "đặt (to put)",
+        "relatedWords": [
+          {
+            "word": "position",
+            "meaning": "vị trí"
+          },
+          {
+            "word": "compose",
+            "meaning": "soạn"
+          }
+        ]
+      },
+      "suffix": {
+        "text": "-al",
+        "meaning": "hành động (danh từ)",
+        "relatedWords": [
+          {
+            "word": "arrival",
+            "meaning": "sự đến"
+          },
+          {
+            "word": "approval",
+            "meaning": "sự chấp thuận"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v769",
+    "word": "VERSION",
+    "ipa": "ˈvɜːʃn",
+    "elo": 850,
+    "level": "beginner",
+    "scenario": "VERSION mới của ứng dụng chạy nhanh hơn hẳn, nhưng lại ẩn mất nút cài đặt.",
+    "translationHint": "Phiên bản; cách kể",
+    "collocations": [
+      "latest version",
+      "a different version"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "The film is a new telling of an old story.",
+      "targetSlot": "a new telling of",
+      "academicOptions": [
+        {
+          "text": "a new version of",
+          "nuance": "Một phiên bản mới.",
+          "formalityScore": 7
+        },
+        {
+          "text": "a modern adaptation of",
+          "nuance": "Một bản chuyển thể hiện đại.",
+          "formalityScore": 9
+        },
+        {
+          "text": "a fresh interpretation of",
+          "nuance": "Một cách diễn giải mới.",
+          "formalityScore": 9
+        }
+      ]
+    },
+    "surgeryModule": {
+      "root": {
+        "text": "vers-/vert-",
+        "meaning": "quay, xoay (to turn)",
+        "relatedWords": [
+          {
+            "word": "reverse",
+            "meaning": "đảo ngược"
+          },
+          {
+            "word": "convert",
+            "meaning": "chuyển đổi"
+          },
+          {
+            "word": "universe",
+            "meaning": "vũ trụ"
+          }
+        ]
+      },
+      "suffix": {
+        "text": "-ion",
+        "meaning": "hành động, kết quả (danh từ)",
+        "relatedWords": [
+          {
+            "word": "action",
+            "meaning": "hành động"
+          },
+          {
+            "word": "decision",
+            "meaning": "quyết định"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v770",
+    "word": "CONVERSATION",
+    "ipa": "ˌkɒnvəˈseɪʃn",
+    "elo": 840,
+    "level": "beginner",
+    "scenario": "Ngồi cạnh một bác người Úc trên tàu, Thư có CONVERSATION tiếng Anh dài nhất từ trước tới giờ.",
+    "translationHint": "Cuộc trò chuyện",
+    "collocations": [
+      "have a conversation",
+      "conversation skills"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Families rarely talk at dinner now.",
+      "targetSlot": "talk",
+      "academicOptions": [
+        {
+          "text": "have conversations",
+          "nuance": "Trò chuyện.",
+          "formalityScore": 7
+        },
+        {
+          "text": "engage in meaningful conversation",
+          "nuance": "Trò chuyện có ý nghĩa.",
+          "formalityScore": 9
+        },
+        {
+          "text": "interact",
+          "nuance": "Giao tiếp, tương tác.",
+          "formalityScore": 8
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "con-",
+        "meaning": "cùng nhau",
+        "relatedWords": [
+          {
+            "word": "connect",
+            "meaning": "kết nối"
+          },
+          {
+            "word": "combine",
+            "meaning": "kết hợp"
+          }
+        ]
+      },
+      "root": {
+        "text": "vers-",
+        "meaning": "quay, xoay (to turn)",
+        "relatedWords": [
+          {
+            "word": "version",
+            "meaning": "phiên bản"
+          },
+          {
+            "word": "reverse",
+            "meaning": "đảo ngược"
+          }
+        ]
+      },
+      "suffix": {
+        "text": "-ation",
+        "meaning": "quá trình (danh từ)",
+        "relatedWords": [
+          {
+            "word": "education",
+            "meaning": "giáo dục"
+          },
+          {
+            "word": "information",
+            "meaning": "thông tin"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v771",
+    "word": "IMMEDIATELY",
+    "ipa": "ɪˈmiːdiətli",
+    "elo": 840,
+    "level": "beginner",
+    "scenario": "Nghe tin bà ngoại ốm, Tú IMMEDIATELY xin nghỉ phép và bắt xe về quê ngay trong đêm.",
+    "translationHint": "Ngay lập tức",
+    "collocations": [
+      "immediately after",
+      "act immediately"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "The government must act right now.",
+      "targetSlot": "right now",
+      "academicOptions": [
+        {
+          "text": "immediately",
+          "nuance": "Ngay lập tức.",
+          "formalityScore": 7
+        },
+        {
+          "text": "without delay",
+          "nuance": "Không chậm trễ.",
+          "formalityScore": 8
+        },
+        {
+          "text": "as a matter of urgency",
+          "nuance": "Như một việc khẩn cấp.",
+          "formalityScore": 10
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "im-/in-",
+        "meaning": "không",
+        "relatedWords": [
+          {
+            "word": "impossible",
+            "meaning": "không thể"
+          },
+          {
+            "word": "incorrect",
+            "meaning": "sai"
+          }
+        ]
+      },
+      "root": {
+        "text": "medi-",
+        "meaning": "ở giữa (middle)",
+        "relatedWords": [
+          {
+            "word": "medium",
+            "meaning": "trung bình"
+          },
+          {
+            "word": "media",
+            "meaning": "truyền thông"
+          },
+          {
+            "word": "intermediate",
+            "meaning": "trung cấp"
+          }
+        ]
+      },
+      "suffix": {
+        "text": "-ly",
+        "meaning": "một cách (trạng từ)",
+        "relatedWords": [
+          {
+            "word": "quickly",
+            "meaning": "nhanh"
+          },
+          {
+            "word": "clearly",
+            "meaning": "rõ ràng"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v772",
+    "word": "UNLESS",
+    "ipa": "ənˈles",
+    "elo": 870,
+    "level": "beginner",
+    "scenario": "Tối nay mình sẽ đi xem phim, UNLESS trời mưa quá to không đi xe máy được.",
+    "translationHint": "Trừ khi",
+    "collocations": [
+      "unless otherwise stated",
+      "not unless"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "If people do not change their habits, pollution will grow.",
+      "targetSlot": "If people do not change",
+      "academicOptions": [
+        {
+          "text": "Unless people change",
+          "nuance": "Trừ khi người ta thay đổi.",
+          "formalityScore": 8
+        },
+        {
+          "text": "Without a change in",
+          "nuance": "Nếu không có thay đổi trong.",
+          "formalityScore": 8
+        },
+        {
+          "text": "Failing a change in",
+          "nuance": "Nếu không thay đổi (trang trọng).",
+          "formalityScore": 10
+        }
+      ]
+    },
+    "surgeryModule": {
+      "root": {
+        "text": "un- + less",
+        "meaning": "không gì ít hơn (on less)",
+        "relatedWords": [
+          {
+            "word": "lest",
+            "meaning": "kẻo, e rằng"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v773",
+    "word": "FAMOUS",
+    "ipa": "ˈfeɪməs",
+    "elo": 830,
+    "level": "beginner",
+    "scenario": "Quán phở nhỏ này FAMOUS đến mức khách nước ngoài cũng xếp hàng từ sáu giờ sáng.",
+    "translationHint": "Nổi tiếng",
+    "collocations": [
+      "world-famous",
+      "famous for"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Hoi An is well known for its old houses.",
+      "targetSlot": "well known",
+      "academicOptions": [
+        {
+          "text": "famous",
+          "nuance": "Nổi tiếng.",
+          "formalityScore": 7
+        },
+        {
+          "text": "renowned",
+          "nuance": "Lừng danh.",
+          "formalityScore": 9
+        },
+        {
+          "text": "celebrated",
+          "nuance": "Được ca ngợi.",
+          "formalityScore": 9
+        }
+      ]
+    },
+    "surgeryModule": {
+      "root": {
+        "text": "fam-",
+        "meaning": "lời đồn, danh tiếng (rumour, fame)",
+        "relatedWords": [
+          {
+            "word": "fame",
+            "meaning": "danh tiếng"
+          },
+          {
+            "word": "infamous",
+            "meaning": "khét tiếng"
+          }
+        ]
+      },
+      "suffix": {
+        "text": "-ous",
+        "meaning": "có tính chất (tính từ)",
+        "relatedWords": [
+          {
+            "word": "dangerous",
+            "meaning": "nguy hiểm"
+          },
+          {
+            "word": "serious",
+            "meaning": "nghiêm trọng"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v774",
+    "word": "CONTENT",
+    "ipa": "ˈkɒntent",
+    "elo": 860,
+    "level": "beginner",
+    "scenario": "CONTENT trên kênh của Hoà chủ yếu là video nấu ăn ngắn dưới một phút.",
+    "translationHint": "Nội dung",
+    "collocations": [
+      "online content",
+      "content creator"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Children see too much violence on TV.",
+      "targetSlot": "violence",
+      "academicOptions": [
+        {
+          "text": "violent content",
+          "nuance": "Nội dung bạo lực.",
+          "formalityScore": 8
+        },
+        {
+          "text": "inappropriate material",
+          "nuance": "Nội dung không phù hợp.",
+          "formalityScore": 9
+        },
+        {
+          "text": "graphic content",
+          "nuance": "Nội dung phản cảm.",
+          "formalityScore": 9
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "con-",
+        "meaning": "cùng, bên trong",
+        "relatedWords": [
+          {
+            "word": "connect",
+            "meaning": "kết nối"
+          },
+          {
+            "word": "contain",
+            "meaning": "chứa"
+          }
+        ]
+      },
+      "root": {
+        "text": "ten-/tain-",
+        "meaning": "giữ (to hold)",
+        "relatedWords": [
+          {
+            "word": "contain",
+            "meaning": "chứa"
+          },
+          {
+            "word": "maintain",
+            "meaning": "duy trì"
+          },
+          {
+            "word": "retain",
+            "meaning": "giữ lại"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v775",
+    "word": "INVITE",
+    "ipa": "ɪnˈvaɪt",
+    "elo": 830,
+    "level": "beginner",
+    "scenario": "Chị Mai INVITE cả phòng đến nhà ăn tân gia vào tối thứ Bảy này.",
+    "translationHint": "Mời",
+    "collocations": [
+      "invite someone to",
+      "invite comments"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "The school asked parents to come to the meeting.",
+      "targetSlot": "asked parents to come",
+      "academicOptions": [
+        {
+          "text": "invited parents",
+          "nuance": "Mời phụ huynh.",
+          "formalityScore": 7
+        },
+        {
+          "text": "encouraged parents to attend",
+          "nuance": "Khuyến khích phụ huynh tham dự.",
+          "formalityScore": 8
+        },
+        {
+          "text": "extended an invitation to parents",
+          "nuance": "Gửi lời mời phụ huynh.",
+          "formalityScore": 9
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "in-",
+        "meaning": "vào trong",
+        "relatedWords": [
+          {
+            "word": "include",
+            "meaning": "bao gồm"
+          },
+          {
+            "word": "inform",
+            "meaning": "thông báo"
+          }
+        ]
+      },
+      "root": {
+        "text": "vit-",
+        "meaning": "mong muốn (to desire)",
+        "relatedWords": [
+          {
+            "word": "invitation",
+            "meaning": "lời mời"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v776",
+    "word": "CORRECT",
+    "ipa": "kəˈrekt",
+    "elo": 830,
+    "level": "beginner",
+    "scenario": "Cô giáo CORRECT bài viết của Ngọc rất kỹ, gạch đỏ cả những lỗi dấu phẩy nhỏ nhất.",
+    "translationHint": "Đúng; sửa lỗi",
+    "collocations": [
+      "correct answer",
+      "correct mistakes"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "The figures in the report are not right.",
+      "targetSlot": "not right",
+      "academicOptions": [
+        {
+          "text": "incorrect",
+          "nuance": "Không chính xác.",
+          "formalityScore": 7
+        },
+        {
+          "text": "inaccurate",
+          "nuance": "Thiếu chính xác.",
+          "formalityScore": 8
+        },
+        {
+          "text": "erroneous",
+          "nuance": "Sai lầm (rất trang trọng).",
+          "formalityScore": 10
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "cor-/com-",
+        "meaning": "hoàn toàn",
+        "relatedWords": [
+          {
+            "word": "complete",
+            "meaning": "hoàn thành"
+          },
+          {
+            "word": "collect",
+            "meaning": "thu thập"
+          }
+        ]
+      },
+      "root": {
+        "text": "rect-",
+        "meaning": "thẳng, đúng (straight)",
+        "relatedWords": [
+          {
+            "word": "direct",
+            "meaning": "trực tiếp"
+          },
+          {
+            "word": "rectangle",
+            "meaning": "hình chữ nhật"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v777",
+    "word": "MEDICAL",
+    "ipa": "ˈmedɪkl",
+    "elo": 850,
+    "level": "beginner",
+    "scenario": "Trước khi đi làm, công ty yêu cầu mọi người nộp giấy khám MEDICAL của bệnh viện.",
+    "translationHint": "Thuộc y tế",
+    "collocations": [
+      "medical care",
+      "medical treatment"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Poor people cannot pay for doctors.",
+      "targetSlot": "pay for doctors",
+      "academicOptions": [
+        {
+          "text": "afford medical care",
+          "nuance": "Chi trả chăm sóc y tế.",
+          "formalityScore": 8
+        },
+        {
+          "text": "access healthcare",
+          "nuance": "Tiếp cận dịch vụ y tế.",
+          "formalityScore": 9
+        },
+        {
+          "text": "cover medical expenses",
+          "nuance": "Trang trải chi phí y tế.",
+          "formalityScore": 9
+        }
+      ]
+    },
+    "surgeryModule": {
+      "root": {
+        "text": "med-",
+        "meaning": "chữa trị (to heal)",
+        "relatedWords": [
+          {
+            "word": "medicine",
+            "meaning": "thuốc, y học"
+          },
+          {
+            "word": "remedy",
+            "meaning": "phương thuốc"
+          }
+        ]
+      },
+      "suffix": {
+        "text": "-ical",
+        "meaning": "thuộc về (tính từ)",
+        "relatedWords": [
+          {
+            "word": "physical",
+            "meaning": "thể chất"
+          },
+          {
+            "word": "political",
+            "meaning": "chính trị"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v778",
+    "word": "ADVICE",
+    "ipa": "ədˈvaɪs",
+    "elo": 830,
+    "level": "beginner",
+    "scenario": "Nhờ ADVICE của anh họ, Huy chọn học ngành kế toán thay vì theo đám bạn vào ngành du lịch.",
+    "translationHint": "Lời khuyên",
+    "collocations": [
+      "give advice",
+      "a piece of advice"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Old people can give young people good ideas about life.",
+      "targetSlot": "good ideas about life",
+      "academicOptions": [
+        {
+          "text": "valuable advice",
+          "nuance": "Lời khuyên quý giá.",
+          "formalityScore": 8
+        },
+        {
+          "text": "words of wisdom",
+          "nuance": "Lời khôn ngoan.",
+          "formalityScore": 8
+        },
+        {
+          "text": "sound guidance",
+          "nuance": "Sự chỉ dẫn đúng đắn.",
+          "formalityScore": 9
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "ad-",
+        "meaning": "tới",
+        "relatedWords": [
+          {
+            "word": "admit",
+            "meaning": "thừa nhận"
+          },
+          {
+            "word": "adjust",
+            "meaning": "điều chỉnh"
+          }
+        ]
+      },
+      "root": {
+        "text": "vis-/vid-",
+        "meaning": "nhìn (to see)",
+        "relatedWords": [
+          {
+            "word": "vision",
+            "meaning": "tầm nhìn"
+          },
+          {
+            "word": "visit",
+            "meaning": "thăm"
+          },
+          {
+            "word": "revise",
+            "meaning": "ôn lại"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v779",
+    "word": "ADMINISTRATION",
+    "ipa": "ədˌmɪnɪˈstreɪʃn",
+    "elo": 890,
+    "level": "beginner",
+    "scenario": "Muốn xin giấy xác nhận sinh viên, bạn phải lên phòng ADMINISTRATION ở tầng hai.",
+    "translationHint": "Sự quản lý hành chính; chính quyền",
+    "collocations": [
+      "school administration",
+      "public administration"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Too much paperwork slows down businesses.",
+      "targetSlot": "paperwork",
+      "academicOptions": [
+        {
+          "text": "administrative work",
+          "nuance": "Công việc hành chính.",
+          "formalityScore": 8
+        },
+        {
+          "text": "bureaucracy",
+          "nuance": "Bộ máy quan liêu.",
+          "formalityScore": 9
+        },
+        {
+          "text": "red tape",
+          "nuance": "Thủ tục rườm rà.",
+          "formalityScore": 8
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "ad-",
+        "meaning": "tới",
+        "relatedWords": [
+          {
+            "word": "admit",
+            "meaning": "thừa nhận"
+          },
+          {
+            "word": "adjust",
+            "meaning": "điều chỉnh"
+          }
+        ]
+      },
+      "root": {
+        "text": "minister-",
+        "meaning": "phục vụ, người giúp việc (servant)",
+        "relatedWords": [
+          {
+            "word": "minister",
+            "meaning": "bộ trưởng"
+          },
+          {
+            "word": "ministry",
+            "meaning": "bộ"
+          }
+        ]
+      },
+      "suffix": {
+        "text": "-ation",
+        "meaning": "quá trình (danh từ)",
+        "relatedWords": [
+          {
+            "word": "education",
+            "meaning": "giáo dục"
+          },
+          {
+            "word": "population",
+            "meaning": "dân số"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v780",
+    "word": "EQUIPMENT",
+    "ipa": "ɪˈkwɪpmənt",
+    "elo": 860,
+    "level": "beginner",
+    "scenario": "Phòng gym mới mở có EQUIPMENT hiện đại, nhưng giá thẻ tập hơi cao với sinh viên.",
+    "translationHint": "Thiết bị, dụng cụ",
+    "collocations": [
+      "sports equipment",
+      "medical equipment"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Many schools do not have computers and books.",
+      "targetSlot": "computers and books",
+      "academicOptions": [
+        {
+          "text": "adequate equipment",
+          "nuance": "Thiết bị đầy đủ.",
+          "formalityScore": 8
+        },
+        {
+          "text": "essential learning resources",
+          "nuance": "Tài liệu học tập thiết yếu.",
+          "formalityScore": 9
+        },
+        {
+          "text": "basic facilities",
+          "nuance": "Cơ sở vật chất cơ bản.",
+          "formalityScore": 8
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "e-/en-",
+        "meaning": "làm cho",
+        "relatedWords": [
+          {
+            "word": "enable",
+            "meaning": "giúp có thể"
+          },
+          {
+            "word": "enrich",
+            "meaning": "làm giàu"
+          }
+        ]
+      },
+      "root": {
+        "text": "quip-",
+        "meaning": "trang bị cho tàu (to fit out a ship)",
+        "relatedWords": [
+          {
+            "word": "equip",
+            "meaning": "trang bị"
+          }
+        ]
+      },
+      "suffix": {
+        "text": "-ment",
+        "meaning": "kết quả (danh từ)",
+        "relatedWords": [
+          {
+            "word": "payment",
+            "meaning": "thanh toán"
+          },
+          {
+            "word": "treatment",
+            "meaning": "điều trị"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v781",
+    "word": "OTHERWISE",
+    "ipa": "ˈʌðəwaɪz",
+    "elo": 870,
+    "level": "beginner",
+    "scenario": "Nhớ đặt báo thức hai lần, OTHERWISE bạn sẽ lỡ chuyến bay lúc sáu giờ sáng mai.",
+    "translationHint": "Nếu không thì; khác đi",
+    "collocations": [
+      "or otherwise",
+      "unless otherwise stated"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "We must act now, or the problem will get worse.",
+      "targetSlot": "or",
+      "academicOptions": [
+        {
+          "text": "otherwise",
+          "nuance": "Nếu không thì.",
+          "formalityScore": 8
+        },
+        {
+          "text": "or else",
+          "nuance": "Hoặc là.",
+          "formalityScore": 7
+        },
+        {
+          "text": "failing which",
+          "nuance": "Nếu không làm vậy (trang trọng).",
+          "formalityScore": 10
+        }
+      ]
+    },
+    "surgeryModule": {
+      "root": {
+        "text": "other + wise",
+        "meaning": "khác + cách thức (way, manner)",
+        "relatedWords": [
+          {
+            "word": "likewise",
+            "meaning": "tương tự"
+          },
+          {
+            "word": "clockwise",
+            "meaning": "theo chiều kim đồng hồ"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v782",
+    "word": "DELIVER",
+    "ipa": "dɪˈlɪvə",
+    "elo": 850,
+    "level": "beginner",
+    "scenario": "Shipper DELIVER đơn hàng đến tận cửa chỉ sau hai tiếng, nhanh hơn Hà nghĩ nhiều.",
+    "translationHint": "Giao (hàng); thực hiện; trình bày",
+    "collocations": [
+      "deliver goods",
+      "deliver a speech"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "The government did not do what it promised.",
+      "targetSlot": "do what it promised",
+      "academicOptions": [
+        {
+          "text": "deliver on its promises",
+          "nuance": "Thực hiện lời hứa.",
+          "formalityScore": 8
+        },
+        {
+          "text": "fulfil its pledges",
+          "nuance": "Hoàn thành cam kết.",
+          "formalityScore": 9
+        },
+        {
+          "text": "honour its commitments",
+          "nuance": "Giữ đúng cam kết.",
+          "formalityScore": 9
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "de-",
+        "meaning": "hoàn toàn, khỏi",
+        "relatedWords": [
+          {
+            "word": "depart",
+            "meaning": "khởi hành"
+          },
+          {
+            "word": "detach",
+            "meaning": "tách ra"
+          }
+        ]
+      },
+      "root": {
+        "text": "liber-",
+        "meaning": "tự do (free)",
+        "relatedWords": [
+          {
+            "word": "liberty",
+            "meaning": "tự do"
+          },
+          {
+            "word": "liberal",
+            "meaning": "phóng khoáng"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v783",
+    "word": "CONNECTION",
+    "ipa": "kəˈnekʃn",
+    "elo": 860,
+    "level": "beginner",
+    "scenario": "Ở quán cà phê này CONNECTION mạng yếu quá, gửi một file nhỏ mà mất cả năm phút.",
+    "translationHint": "Sự kết nối; mối liên hệ",
+    "collocations": [
+      "internet connection",
+      "connection between"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "There is a link between diet and mood.",
+      "targetSlot": "a link",
+      "academicOptions": [
+        {
+          "text": "a connection",
+          "nuance": "Một mối liên hệ.",
+          "formalityScore": 7
+        },
+        {
+          "text": "a strong correlation",
+          "nuance": "Một tương quan mạnh.",
+          "formalityScore": 9
+        },
+        {
+          "text": "a clear association",
+          "nuance": "Một liên hệ rõ ràng.",
+          "formalityScore": 9
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "con-",
+        "meaning": "cùng nhau",
+        "relatedWords": [
+          {
+            "word": "combine",
+            "meaning": "kết hợp"
+          },
+          {
+            "word": "compare",
+            "meaning": "so sánh"
+          }
+        ]
+      },
+      "root": {
+        "text": "nect-/nex-",
+        "meaning": "buộc, nối (to tie)",
+        "relatedWords": [
+          {
+            "word": "annex",
+            "meaning": "phụ lục, sáp nhập"
+          },
+          {
+            "word": "nexus",
+            "meaning": "mối liên kết"
+          }
+        ]
+      },
+      "suffix": {
+        "text": "-ion",
+        "meaning": "hành động, kết quả (danh từ)",
+        "relatedWords": [
+          {
+            "word": "action",
+            "meaning": "hành động"
+          },
+          {
+            "word": "decision",
+            "meaning": "quyết định"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v784",
+    "word": "PRIMARY",
+    "ipa": "ˈpraɪməri",
+    "elo": 870,
+    "level": "beginner",
+    "scenario": "Lý do PRIMARY khiến Long chuyển nhà là để gần trường của con, đi bộ chỉ năm phút.",
+    "translationHint": "Chính, hàng đầu; tiểu học",
+    "collocations": [
+      "primary reason",
+      "primary school"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "The main reason for this problem is poverty.",
+      "targetSlot": "The main reason",
+      "academicOptions": [
+        {
+          "text": "The primary cause",
+          "nuance": "Nguyên nhân chính.",
+          "formalityScore": 8
+        },
+        {
+          "text": "The root cause",
+          "nuance": "Nguyên nhân gốc rễ.",
+          "formalityScore": 9
+        },
+        {
+          "text": "The principal factor",
+          "nuance": "Yếu tố chủ yếu.",
+          "formalityScore": 9
+        }
+      ]
+    },
+    "surgeryModule": {
+      "root": {
+        "text": "prim-",
+        "meaning": "thứ nhất (first)",
+        "relatedWords": [
+          {
+            "word": "prime",
+            "meaning": "hàng đầu"
+          },
+          {
+            "word": "primitive",
+            "meaning": "nguyên thuỷ"
+          },
+          {
+            "word": "primate",
+            "meaning": "động vật linh trưởng"
+          }
+        ]
+      },
+      "suffix": {
+        "text": "-ary",
+        "meaning": "thuộc về (tính từ)",
+        "relatedWords": [
+          {
+            "word": "necessary",
+            "meaning": "cần thiết"
+          },
+          {
+            "word": "ordinary",
+            "meaning": "bình thường"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v785",
+    "word": "COLLECT",
+    "ipa": "kəˈlekt",
+    "elo": 840,
+    "level": "beginner",
+    "scenario": "Tuần này Vy COLLECT được hơn ba trăm chai nhựa ở bãi biển cùng nhóm tình nguyện.",
+    "translationHint": "Thu thập, sưu tầm; đón",
+    "collocations": [
+      "collect data",
+      "collect money"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "The researchers got information from 200 schools.",
+      "targetSlot": "got information",
+      "academicOptions": [
+        {
+          "text": "collected data",
+          "nuance": "Thu thập dữ liệu.",
+          "formalityScore": 8
+        },
+        {
+          "text": "gathered evidence",
+          "nuance": "Thu thập bằng chứng.",
+          "formalityScore": 8
+        },
+        {
+          "text": "compiled statistics",
+          "nuance": "Tổng hợp số liệu.",
+          "formalityScore": 9
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "col-/com-",
+        "meaning": "cùng nhau",
+        "relatedWords": [
+          {
+            "word": "combine",
+            "meaning": "kết hợp"
+          },
+          {
+            "word": "compare",
+            "meaning": "so sánh"
+          }
+        ]
+      },
+      "root": {
+        "text": "lect-/leg-",
+        "meaning": "nhặt, chọn (to gather, to choose)",
+        "relatedWords": [
+          {
+            "word": "select",
+            "meaning": "chọn"
+          },
+          {
+            "word": "elect",
+            "meaning": "bầu"
+          },
+          {
+            "word": "lecture",
+            "meaning": "bài giảng"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v786",
+    "word": "INFORM",
+    "ipa": "ɪnˈfɔːm",
+    "elo": 870,
+    "level": "beginner",
+    "scenario": "Nhà trường INFORM phụ huynh qua tin nhắn rằng học sinh được nghỉ ngày mai vì bão.",
+    "translationHint": "Thông báo, cho biết",
+    "collocations": [
+      "inform someone of",
+      "keep informed"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "The company told customers about the price change.",
+      "targetSlot": "told customers about",
+      "academicOptions": [
+        {
+          "text": "informed customers of",
+          "nuance": "Thông báo cho khách hàng về.",
+          "formalityScore": 8
+        },
+        {
+          "text": "notified customers of",
+          "nuance": "Báo tin cho khách hàng về.",
+          "formalityScore": 9
+        },
+        {
+          "text": "alerted customers to",
+          "nuance": "Cảnh báo khách hàng về.",
+          "formalityScore": 8
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "in-",
+        "meaning": "vào trong",
+        "relatedWords": [
+          {
+            "word": "include",
+            "meaning": "bao gồm"
+          },
+          {
+            "word": "insert",
+            "meaning": "chèn vào"
+          }
+        ]
+      },
+      "root": {
+        "text": "form",
+        "meaning": "hình dạng, định hình (shape)",
+        "relatedWords": [
+          {
+            "word": "reform",
+            "meaning": "cải cách"
+          },
+          {
+            "word": "transform",
+            "meaning": "biến đổi"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v787",
+    "word": "PRINCIPLE",
+    "ipa": "ˈprɪnsəpl",
+    "elo": 890,
+    "level": "beginner",
+    "scenario": "Bố có một PRINCIPLE rất rõ: không vay tiền bạn bè dù khó khăn thế nào.",
+    "translationHint": "Nguyên tắc",
+    "collocations": [
+      "in principle",
+      "basic principle"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Everyone should be treated the same — this is a basic idea of democracy.",
+      "targetSlot": "a basic idea",
+      "academicOptions": [
+        {
+          "text": "a fundamental principle",
+          "nuance": "Một nguyên tắc cơ bản.",
+          "formalityScore": 9
+        },
+        {
+          "text": "a core value",
+          "nuance": "Một giá trị cốt lõi.",
+          "formalityScore": 8
+        },
+        {
+          "text": "a cornerstone",
+          "nuance": "Một nền tảng.",
+          "formalityScore": 10
+        }
+      ]
+    },
+    "surgeryModule": {
+      "root": {
+        "text": "prin-/prim-",
+        "meaning": "thứ nhất (first)",
+        "relatedWords": [
+          {
+            "word": "prince",
+            "meaning": "hoàng tử"
+          },
+          {
+            "word": "principal",
+            "meaning": "hiệu trưởng, chính"
+          }
+        ]
+      },
+      "suffix": {
+        "text": "-iple",
+        "meaning": "lấy, nắm (capere)",
+        "relatedWords": [
+          {
+            "word": "participle",
+            "meaning": "phân từ"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v788",
+    "word": "APPEAL",
+    "ipa": "əˈpiːl",
+    "elo": 880,
+    "level": "beginner",
+    "scenario": "Công việc này APPEAL với Quỳnh vì được đi công tác nhiều nơi, dù lương không cao.",
+    "translationHint": "Thu hút; kêu gọi; kháng cáo",
+    "collocations": [
+      "appeal to",
+      "make an appeal"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Online courses are attractive to busy workers.",
+      "targetSlot": "are attractive to",
+      "academicOptions": [
+        {
+          "text": "appeal to",
+          "nuance": "Thu hút.",
+          "formalityScore": 8
+        },
+        {
+          "text": "are popular with",
+          "nuance": "Được ưa chuộng bởi.",
+          "formalityScore": 7
+        },
+        {
+          "text": "hold particular appeal for",
+          "nuance": "Đặc biệt hấp dẫn với.",
+          "formalityScore": 9
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "ap-/ad-",
+        "meaning": "tới",
+        "relatedWords": [
+          {
+            "word": "approach",
+            "meaning": "tiếp cận"
+          },
+          {
+            "word": "appoint",
+            "meaning": "bổ nhiệm"
+          }
+        ]
+      },
+      "root": {
+        "text": "pel-/peal-",
+        "meaning": "đẩy, thúc (to drive)",
+        "relatedWords": [
+          {
+            "word": "compel",
+            "meaning": "bắt buộc"
+          },
+          {
+            "word": "expel",
+            "meaning": "trục xuất"
+          },
+          {
+            "word": "propel",
+            "meaning": "đẩy đi"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v789",
+    "word": "TRUST",
+    "ipa": "trʌst",
+    "elo": 830,
+    "level": "beginner",
+    "scenario": "Sau lần bị lừa mua hàng online, mẹ không còn TRUST mấy trang bán hàng giá rẻ nữa.",
+    "translationHint": "Tin tưởng; lòng tin",
+    "collocations": [
+      "trust someone",
+      "build trust"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "People do not believe what politicians say.",
+      "targetSlot": "do not believe",
+      "academicOptions": [
+        {
+          "text": "do not trust",
+          "nuance": "Không tin tưởng.",
+          "formalityScore": 7
+        },
+        {
+          "text": "are sceptical of",
+          "nuance": "Hoài nghi về.",
+          "formalityScore": 9
+        },
+        {
+          "text": "have lost faith in",
+          "nuance": "Đã mất niềm tin vào.",
+          "formalityScore": 8
+        }
+      ]
+    },
+    "surgeryModule": {
+      "root": {
+        "text": "trust/true",
+        "meaning": "chắc chắn, trung thành (Old Norse traust)",
+        "relatedWords": [
+          {
+            "word": "truth",
+            "meaning": "sự thật"
+          },
+          {
+            "word": "trustworthy",
+            "meaning": "đáng tin cậy"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v790",
+    "word": "ABSOLUTELY",
+    "ipa": "ˈæbsəluːtli",
+    "elo": 840,
+    "level": "beginner",
+    "scenario": "Bạn ABSOLUTELY phải thử món bánh căn ở Đà Lạt, ăn kèm nước chấm nóng là hết ý.",
+    "translationHint": "Hoàn toàn, tuyệt đối",
+    "collocations": [
+      "absolutely right",
+      "absolutely essential"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Clean water is very necessary for life.",
+      "targetSlot": "very necessary",
+      "academicOptions": [
+        {
+          "text": "absolutely essential",
+          "nuance": "Tuyệt đối cần thiết.",
+          "formalityScore": 8
+        },
+        {
+          "text": "indispensable",
+          "nuance": "Không thể thiếu.",
+          "formalityScore": 9
+        },
+        {
+          "text": "vital",
+          "nuance": "Sống còn.",
+          "formalityScore": 8
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "ab-",
+        "meaning": "rời khỏi, tách ra",
+        "relatedWords": [
+          {
+            "word": "absent",
+            "meaning": "vắng mặt"
+          },
+          {
+            "word": "abnormal",
+            "meaning": "bất thường"
+          }
+        ]
+      },
+      "root": {
+        "text": "solu-/solv-",
+        "meaning": "tháo, cởi (to loosen)",
+        "relatedWords": [
+          {
+            "word": "solve",
+            "meaning": "giải quyết"
+          },
+          {
+            "word": "dissolve",
+            "meaning": "hoà tan"
+          }
+        ]
+      },
+      "suffix": {
+        "text": "-ly",
+        "meaning": "một cách (trạng từ)",
+        "relatedWords": [
+          {
+            "word": "clearly",
+            "meaning": "rõ ràng"
+          },
+          {
+            "word": "completely",
+            "meaning": "hoàn toàn"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v791",
+    "word": "FAIR",
+    "ipa": "feə",
+    "elo": 830,
+    "level": "beginner",
+    "scenario": "Chia việc nhà mỗi người một ngày là cách FAIR nhất, không ai phải làm nhiều hơn.",
+    "translationHint": "Công bằng; hợp lý",
+    "collocations": [
+      "fair treatment",
+      "it is fair to say"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Everyone should be paid the same for the same work.",
+      "targetSlot": "be paid the same",
+      "academicOptions": [
+        {
+          "text": "receive fair pay",
+          "nuance": "Được trả công bằng.",
+          "formalityScore": 8
+        },
+        {
+          "text": "receive equal pay",
+          "nuance": "Được trả ngang nhau.",
+          "formalityScore": 8
+        },
+        {
+          "text": "be remunerated equally",
+          "nuance": "Được trả thù lao như nhau.",
+          "formalityScore": 10
+        }
+      ]
+    },
+    "surgeryModule": {
+      "root": {
+        "text": "fair",
+        "meaning": "đẹp, trong sáng (tiếng Anh cổ fæger)",
+        "relatedWords": [
+          {
+            "word": "fairly",
+            "meaning": "khá, công bằng"
+          },
+          {
+            "word": "unfair",
+            "meaning": "bất công"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v792",
+    "word": "ADDITIONAL",
+    "ipa": "əˈdɪʃənl",
+    "elo": 870,
+    "level": "beginner",
+    "scenario": "Khách sạn tính phí ADDITIONAL nếu bạn trả phòng sau mười hai giờ trưa.",
+    "translationHint": "Thêm, bổ sung",
+    "collocations": [
+      "additional cost",
+      "additional information"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Hiring more teachers will need more money.",
+      "targetSlot": "more money",
+      "academicOptions": [
+        {
+          "text": "additional funding",
+          "nuance": "Kinh phí bổ sung.",
+          "formalityScore": 9
+        },
+        {
+          "text": "extra resources",
+          "nuance": "Thêm nguồn lực.",
+          "formalityScore": 8
+        },
+        {
+          "text": "further investment",
+          "nuance": "Đầu tư thêm.",
+          "formalityScore": 8
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "ad-",
+        "meaning": "thêm vào",
+        "relatedWords": [
+          {
+            "word": "admit",
+            "meaning": "thừa nhận"
+          },
+          {
+            "word": "adjust",
+            "meaning": "điều chỉnh"
+          }
+        ]
+      },
+      "root": {
+        "text": "dit-",
+        "meaning": "đưa, cho (to give)",
+        "relatedWords": [
+          {
+            "word": "edition",
+            "meaning": "ấn bản"
+          },
+          {
+            "word": "tradition",
+            "meaning": "truyền thống"
+          }
+        ]
+      },
+      "suffix": {
+        "text": "-al",
+        "meaning": "thuộc về (tính từ)",
+        "relatedWords": [
+          {
+            "word": "natural",
+            "meaning": "tự nhiên"
+          },
+          {
+            "word": "personal",
+            "meaning": "cá nhân"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v793",
+    "word": "RESPONSIBLE",
+    "ipa": "rɪˈspɒnsəbl",
+    "elo": 850,
+    "level": "beginner",
+    "scenario": "Trong chuyến dã ngoại, Thắng là người RESPONSIBLE giữ tiền quỹ của cả lớp.",
+    "translationHint": "Chịu trách nhiệm; có trách nhiệm",
+    "collocations": [
+      "responsible for",
+      "socially responsible"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Factories cause most of the pollution in the river.",
+      "targetSlot": "cause most of",
+      "academicOptions": [
+        {
+          "text": "are largely responsible for",
+          "nuance": "Chịu trách nhiệm chính cho.",
+          "formalityScore": 8
+        },
+        {
+          "text": "are the main contributors to",
+          "nuance": "Là tác nhân chính gây ra.",
+          "formalityScore": 9
+        },
+        {
+          "text": "account for the bulk of",
+          "nuance": "Chiếm phần lớn.",
+          "formalityScore": 9
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "re-",
+        "meaning": "lại, đáp lại",
+        "relatedWords": [
+          {
+            "word": "reply",
+            "meaning": "trả lời"
+          },
+          {
+            "word": "react",
+            "meaning": "phản ứng"
+          }
+        ]
+      },
+      "root": {
+        "text": "spons-",
+        "meaning": "hứa, cam kết (to promise)",
+        "relatedWords": [
+          {
+            "word": "sponsor",
+            "meaning": "nhà tài trợ"
+          },
+          {
+            "word": "response",
+            "meaning": "phản hồi"
+          }
+        ]
+      },
+      "suffix": {
+        "text": "-ible",
+        "meaning": "có thể (tính từ)",
+        "relatedWords": [
+          {
+            "word": "possible",
+            "meaning": "có thể"
+          },
+          {
+            "word": "visible",
+            "meaning": "nhìn thấy được"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v794",
+    "word": "ALTERNATIVE",
+    "ipa": "ɔːlˈtɜːnətɪv",
+    "elo": 880,
+    "level": "beginner",
+    "scenario": "Nếu không đặt được vé máy bay, ALTERNATIVE là đi tàu đêm, chậm hơn nhưng ngắm cảnh được.",
+    "translationHint": "Sự lựa chọn khác; thay thế",
+    "collocations": [
+      "an alternative to",
+      "alternative energy"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Bicycles are a good choice instead of cars in cities.",
+      "targetSlot": "a good choice instead of",
+      "academicOptions": [
+        {
+          "text": "a viable alternative to",
+          "nuance": "Một lựa chọn thay thế khả thi.",
+          "formalityScore": 9
+        },
+        {
+          "text": "a practical substitute for",
+          "nuance": "Một vật thay thế thực tế.",
+          "formalityScore": 8
+        },
+        {
+          "text": "a greener option than",
+          "nuance": "Một lựa chọn xanh hơn.",
+          "formalityScore": 8
+        }
+      ]
+    },
+    "surgeryModule": {
+      "root": {
+        "text": "alter-",
+        "meaning": "khác (other)",
+        "relatedWords": [
+          {
+            "word": "alter",
+            "meaning": "thay đổi"
+          },
+          {
+            "word": "alternate",
+            "meaning": "luân phiên"
+          }
+        ]
+      },
+      "suffix": {
+        "text": "-ative",
+        "meaning": "có xu hướng (tính từ)",
+        "relatedWords": [
+          {
+            "word": "creative",
+            "meaning": "sáng tạo"
+          },
+          {
+            "word": "negative",
+            "meaning": "tiêu cực"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v795",
+    "word": "ATTITUDE",
+    "ipa": "ˈætɪtjuːd",
+    "elo": 850,
+    "level": "beginner",
+    "scenario": "Nhân viên mới tuy chưa giỏi nhưng ATTITUDE làm việc rất tốt, hỏi gì cũng chịu khó học.",
+    "translationHint": "Thái độ",
+    "collocations": [
+      "positive attitude",
+      "attitude towards"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "The way young people think about marriage has changed.",
+      "targetSlot": "The way young people think about",
+      "academicOptions": [
+        {
+          "text": "Young people's attitudes towards",
+          "nuance": "Thái độ của giới trẻ với.",
+          "formalityScore": 8
+        },
+        {
+          "text": "Youth perceptions of",
+          "nuance": "Nhận thức của giới trẻ về.",
+          "formalityScore": 9
+        },
+        {
+          "text": "Young people's views on",
+          "nuance": "Quan điểm của giới trẻ về.",
+          "formalityScore": 7
+        }
+      ]
+    },
+    "surgeryModule": {
+      "root": {
+        "text": "apt-/att-",
+        "meaning": "thích hợp, sẵn sàng (fit)",
+        "relatedWords": [
+          {
+            "word": "aptitude",
+            "meaning": "năng khiếu"
+          },
+          {
+            "word": "adapt",
+            "meaning": "thích nghi"
+          }
+        ]
+      },
+      "suffix": {
+        "text": "-itude",
+        "meaning": "trạng thái (danh từ)",
+        "relatedWords": [
+          {
+            "word": "gratitude",
+            "meaning": "lòng biết ơn"
+          },
+          {
+            "word": "solitude",
+            "meaning": "sự cô độc"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v796",
+    "word": "OBSERVE",
+    "ipa": "əbˈzɜːv",
+    "elo": 890,
+    "level": "beginner",
+    "scenario": "Trong giờ thực tập, Hương chỉ được OBSERVE cô giáo dạy chứ chưa được đứng lớp.",
+    "translationHint": "Quan sát; tuân thủ",
+    "collocations": [
+      "observe closely",
+      "observe the rules"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Scientists watched the birds for two years.",
+      "targetSlot": "watched",
+      "academicOptions": [
+        {
+          "text": "observed",
+          "nuance": "Quan sát.",
+          "formalityScore": 8
+        },
+        {
+          "text": "monitored",
+          "nuance": "Theo dõi.",
+          "formalityScore": 8
+        },
+        {
+          "text": "studied",
+          "nuance": "Nghiên cứu.",
+          "formalityScore": 7
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "ob-",
+        "meaning": "hướng về, đối diện",
+        "relatedWords": [
+          {
+            "word": "object",
+            "meaning": "đối tượng"
+          },
+          {
+            "word": "obtain",
+            "meaning": "đạt được"
+          }
+        ]
+      },
+      "root": {
+        "text": "serv-",
+        "meaning": "giữ, canh chừng (to keep, watch)",
+        "relatedWords": [
+          {
+            "word": "preserve",
+            "meaning": "bảo tồn"
+          },
+          {
+            "word": "reserve",
+            "meaning": "đặt trước"
+          },
+          {
+            "word": "conserve",
+            "meaning": "bảo tồn"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v797",
+    "word": "PROGRESS",
+    "ipa": "ˈprəʊɡres",
+    "elo": 850,
+    "level": "beginner",
+    "scenario": "Sau ba tháng tập, PROGRESS của Lan thấy rõ: từ không bơi được giờ đã bơi hết bể năm mươi mét.",
+    "translationHint": "Sự tiến bộ",
+    "collocations": [
+      "make progress",
+      "in progress"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Students get better quickly when they practise every day.",
+      "targetSlot": "get better quickly",
+      "academicOptions": [
+        {
+          "text": "make rapid progress",
+          "nuance": "Tiến bộ nhanh.",
+          "formalityScore": 8
+        },
+        {
+          "text": "improve significantly",
+          "nuance": "Cải thiện đáng kể.",
+          "formalityScore": 8
+        },
+        {
+          "text": "advance quickly",
+          "nuance": "Tiến lên nhanh.",
+          "formalityScore": 8
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "pro-",
+        "meaning": "về phía trước",
+        "relatedWords": [
+          {
+            "word": "promote",
+            "meaning": "thúc đẩy"
+          },
+          {
+            "word": "produce",
+            "meaning": "sản xuất"
+          }
+        ]
+      },
+      "root": {
+        "text": "gress-/grad-",
+        "meaning": "bước (to step)",
+        "relatedWords": [
+          {
+            "word": "aggressive",
+            "meaning": "hung hăng"
+          },
+          {
+            "word": "congress",
+            "meaning": "đại hội"
+          },
+          {
+            "word": "grade",
+            "meaning": "cấp lớp"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v798",
+    "word": "EXAMINE",
+    "ipa": "ɪɡˈzæmɪn",
+    "elo": 880,
+    "level": "beginner",
+    "scenario": "Bác sĩ EXAMINE tai của bé rất kỹ, rồi bảo chỉ bị viêm nhẹ, không cần uống kháng sinh.",
+    "translationHint": "Kiểm tra, xem xét kỹ",
+    "collocations": [
+      "examine carefully",
+      "examine the evidence"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "This essay will look at the effects of tourism.",
+      "targetSlot": "look at",
+      "academicOptions": [
+        {
+          "text": "examine",
+          "nuance": "Xem xét kỹ.",
+          "formalityScore": 8
+        },
+        {
+          "text": "analyse",
+          "nuance": "Phân tích.",
+          "formalityScore": 9
+        },
+        {
+          "text": "explore",
+          "nuance": "Tìm hiểu.",
+          "formalityScore": 8
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "ex-",
+        "meaning": "ra ngoài",
+        "relatedWords": [
+          {
+            "word": "extract",
+            "meaning": "chiết xuất"
+          },
+          {
+            "word": "expose",
+            "meaning": "phơi bày"
+          }
+        ]
+      },
+      "root": {
+        "text": "amen-",
+        "meaning": "cân, đo (Latin examen: cây kim của cân)",
+        "relatedWords": [
+          {
+            "word": "exam",
+            "meaning": "kỳ thi"
+          },
+          {
+            "word": "examination",
+            "meaning": "sự kiểm tra"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v799",
+    "word": "TRANSFER",
+    "ipa": "trænsˈfɜː",
+    "elo": 870,
+    "level": "beginner",
+    "scenario": "Bố TRANSFER tiền học phí cho Long qua ngân hàng, chỉ mất vài giây là xong.",
+    "translationHint": "Chuyển, chuyển giao",
+    "collocations": [
+      "transfer money",
+      "transfer to"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Students should be able to move to another university.",
+      "targetSlot": "move to",
+      "academicOptions": [
+        {
+          "text": "transfer to",
+          "nuance": "Chuyển sang.",
+          "formalityScore": 8
+        },
+        {
+          "text": "switch to",
+          "nuance": "Đổi sang.",
+          "formalityScore": 7
+        },
+        {
+          "text": "relocate to",
+          "nuance": "Chuyển đến.",
+          "formalityScore": 8
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "trans-",
+        "meaning": "qua, sang",
+        "relatedWords": [
+          {
+            "word": "translate",
+            "meaning": "dịch"
+          },
+          {
+            "word": "transport",
+            "meaning": "vận chuyển"
+          }
+        ]
+      },
+      "root": {
+        "text": "fer-",
+        "meaning": "mang (to carry)",
+        "relatedWords": [
+          {
+            "word": "refer",
+            "meaning": "tham chiếu"
+          },
+          {
+            "word": "offer",
+            "meaning": "đề nghị"
+          },
+          {
+            "word": "suffer",
+            "meaning": "chịu đựng"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v800",
+    "word": "OVERALL",
+    "ipa": "ˌəʊvərˈɔːl",
+    "elo": 850,
+    "level": "beginner",
+    "scenario": "Có vài chỗ chưa ổn, nhưng OVERALL chuyến đi Đà Nẵng của cả nhà rất vui và đáng nhớ.",
+    "translationHint": "Nhìn chung; tổng thể",
+    "collocations": [
+      "overall result",
+      "overall performance"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "In general, the number of tourists went up.",
+      "targetSlot": "In general",
+      "academicOptions": [
+        {
+          "text": "Overall",
+          "nuance": "Nhìn chung.",
+          "formalityScore": 8
+        },
+        {
+          "text": "On the whole",
+          "nuance": "Nhìn tổng thể.",
+          "formalityScore": 8
+        },
+        {
+          "text": "Broadly speaking",
+          "nuance": "Nói chung.",
+          "formalityScore": 8
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "over-",
+        "meaning": "bên trên, bao trùm",
+        "relatedWords": [
+          {
+            "word": "overview",
+            "meaning": "tổng quan"
+          },
+          {
+            "word": "overlook",
+            "meaning": "bỏ qua, nhìn xuống"
+          }
+        ]
+      },
+      "root": {
+        "text": "all",
+        "meaning": "tất cả",
+        "relatedWords": [
+          {
+            "word": "altogether",
+            "meaning": "hoàn toàn"
+          },
+          {
+            "word": "almost",
+            "meaning": "gần như"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v801",
+    "word": "INTEND",
+    "ipa": "ɪnˈtend",
+    "elo": 880,
+    "level": "beginner",
+    "scenario": "Năm sau Tâm INTEND học thạc sĩ ở Hàn Quốc, nên giờ đang học tiếng Hàn buổi tối.",
+    "translationHint": "Dự định, có ý định",
+    "collocations": [
+      "intend to",
+      "be intended for"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "The new law is meant to protect children.",
+      "targetSlot": "is meant to",
+      "academicOptions": [
+        {
+          "text": "is intended to",
+          "nuance": "Nhằm mục đích.",
+          "formalityScore": 8
+        },
+        {
+          "text": "is designed to",
+          "nuance": "Được thiết kế để.",
+          "formalityScore": 8
+        },
+        {
+          "text": "aims to",
+          "nuance": "Hướng tới.",
+          "formalityScore": 8
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "in-",
+        "meaning": "hướng vào",
+        "relatedWords": [
+          {
+            "word": "include",
+            "meaning": "bao gồm"
+          },
+          {
+            "word": "invest",
+            "meaning": "đầu tư"
+          }
+        ]
+      },
+      "root": {
+        "text": "tend-",
+        "meaning": "vươn, hướng về (to stretch)",
+        "relatedWords": [
+          {
+            "word": "extend",
+            "meaning": "mở rộng"
+          },
+          {
+            "word": "attend",
+            "meaning": "tham dự"
+          },
+          {
+            "word": "tendency",
+            "meaning": "xu hướng"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v802",
+    "word": "RESPOND",
+    "ipa": "rɪˈspɒnd",
+    "elo": 870,
+    "level": "beginner",
+    "scenario": "Gửi email ứng tuyển ba ngày rồi mà công ty vẫn chưa RESPOND, Hương bắt đầu lo.",
+    "translationHint": "Trả lời, phản ứng",
+    "collocations": [
+      "respond to",
+      "respond quickly"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "The company answered the complaints quickly.",
+      "targetSlot": "answered",
+      "academicOptions": [
+        {
+          "text": "responded to",
+          "nuance": "Phản hồi.",
+          "formalityScore": 8
+        },
+        {
+          "text": "addressed",
+          "nuance": "Giải quyết.",
+          "formalityScore": 9
+        },
+        {
+          "text": "dealt with",
+          "nuance": "Xử lý.",
+          "formalityScore": 7
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "re-",
+        "meaning": "lại, đáp lại",
+        "relatedWords": [
+          {
+            "word": "reply",
+            "meaning": "trả lời"
+          },
+          {
+            "word": "react",
+            "meaning": "phản ứng"
+          }
+        ]
+      },
+      "root": {
+        "text": "spond-/spons-",
+        "meaning": "hứa, cam kết (to promise)",
+        "relatedWords": [
+          {
+            "word": "response",
+            "meaning": "phản hồi"
+          },
+          {
+            "word": "sponsor",
+            "meaning": "tài trợ"
+          },
+          {
+            "word": "correspond",
+            "meaning": "trao đổi thư từ"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v803",
+    "word": "REGULAR",
+    "ipa": "ˈreɡjələ",
+    "elo": 840,
+    "level": "beginner",
+    "scenario": "Bác Tư là khách REGULAR của quán, sáng nào cũng ngồi đúng cái bàn cạnh cửa sổ.",
+    "translationHint": "Thường xuyên, đều đặn",
+    "collocations": [
+      "regular exercise",
+      "on a regular basis"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "People who exercise often live longer.",
+      "targetSlot": "exercise often",
+      "academicOptions": [
+        {
+          "text": "exercise regularly",
+          "nuance": "Tập thể dục đều đặn.",
+          "formalityScore": 7
+        },
+        {
+          "text": "engage in regular physical activity",
+          "nuance": "Vận động thể chất đều đặn.",
+          "formalityScore": 9
+        },
+        {
+          "text": "keep active",
+          "nuance": "Giữ cơ thể năng động.",
+          "formalityScore": 7
+        }
+      ]
+    },
+    "surgeryModule": {
+      "root": {
+        "text": "reg-",
+        "meaning": "quy tắc, cai quản (rule)",
+        "relatedWords": [
+          {
+            "word": "regulate",
+            "meaning": "điều tiết"
+          },
+          {
+            "word": "region",
+            "meaning": "vùng"
+          }
+        ]
+      },
+      "suffix": {
+        "text": "-ular",
+        "meaning": "thuộc về (tính từ)",
+        "relatedWords": [
+          {
+            "word": "popular",
+            "meaning": "phổ biến"
+          },
+          {
+            "word": "particular",
+            "meaning": "đặc biệt"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v804",
+    "word": "PHYSICAL",
+    "ipa": "ˈfɪzɪkl",
+    "elo": 840,
+    "level": "beginner",
+    "scenario": "Công việc bốc vác cần sức khoẻ PHYSICAL tốt, nên công ty kiểm tra sức khoẻ trước khi nhận.",
+    "translationHint": "Thuộc thể chất; vật chất",
+    "collocations": [
+      "physical activity",
+      "physical health"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Children need to move their bodies every day.",
+      "targetSlot": "move their bodies",
+      "academicOptions": [
+        {
+          "text": "be physically active",
+          "nuance": "Vận động thể chất.",
+          "formalityScore": 8
+        },
+        {
+          "text": "get physical exercise",
+          "nuance": "Tập thể dục.",
+          "formalityScore": 8
+        },
+        {
+          "text": "engage in physical activity",
+          "nuance": "Tham gia hoạt động thể chất.",
+          "formalityScore": 9
+        }
+      ]
+    },
+    "surgeryModule": {
+      "root": {
+        "text": "phys-",
+        "meaning": "tự nhiên (nature)",
+        "relatedWords": [
+          {
+            "word": "physics",
+            "meaning": "vật lý"
+          },
+          {
+            "word": "physician",
+            "meaning": "bác sĩ"
+          }
+        ]
+      },
+      "suffix": {
+        "text": "-ical",
+        "meaning": "thuộc về (tính từ)",
+        "relatedWords": [
+          {
+            "word": "medical",
+            "meaning": "y tế"
+          },
+          {
+            "word": "political",
+            "meaning": "chính trị"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v805",
+    "word": "STATUS",
+    "ipa": "ˈsteɪtəs",
+    "elo": 880,
+    "level": "beginner",
+    "scenario": "Ở quê Hà, có xe hơi vẫn được xem là dấu hiệu của STATUS cao trong làng.",
+    "translationHint": "Địa vị; tình trạng",
+    "collocations": [
+      "social status",
+      "status symbol"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Some people buy expensive phones to look important.",
+      "targetSlot": "to look important",
+      "academicOptions": [
+        {
+          "text": "as a status symbol",
+          "nuance": "Như biểu tượng địa vị.",
+          "formalityScore": 8
+        },
+        {
+          "text": "to signal their social status",
+          "nuance": "Để thể hiện địa vị.",
+          "formalityScore": 9
+        },
+        {
+          "text": "to gain prestige",
+          "nuance": "Để có uy tín.",
+          "formalityScore": 9
+        }
+      ]
+    },
+    "surgeryModule": {
+      "root": {
+        "text": "sta-",
+        "meaning": "đứng (to stand)",
+        "relatedWords": [
+          {
+            "word": "state",
+            "meaning": "tình trạng"
+          },
+          {
+            "word": "statue",
+            "meaning": "tượng"
+          },
+          {
+            "word": "stable",
+            "meaning": "ổn định"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v806",
+    "word": "CRIME",
+    "ipa": "kraɪm",
+    "elo": 840,
+    "level": "beginner",
+    "scenario": "Từ khi khu phố lắp thêm đèn và camera, CRIME trộm cắp xe máy giảm hẳn.",
+    "translationHint": "Tội phạm, tội ác",
+    "collocations": [
+      "commit a crime",
+      "crime rate"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "More young people are breaking the law.",
+      "targetSlot": "breaking the law",
+      "academicOptions": [
+        {
+          "text": "committing crimes",
+          "nuance": "Phạm tội.",
+          "formalityScore": 7
+        },
+        {
+          "text": "engaging in criminal activity",
+          "nuance": "Tham gia hoạt động tội phạm.",
+          "formalityScore": 9
+        },
+        {
+          "text": "turning to crime",
+          "nuance": "Sa vào phạm tội.",
+          "formalityScore": 8
+        }
+      ]
+    },
+    "surgeryModule": {
+      "root": {
+        "text": "crim-",
+        "meaning": "lời buộc tội, phán xử (judgement)",
+        "relatedWords": [
+          {
+            "word": "criminal",
+            "meaning": "tội phạm"
+          },
+          {
+            "word": "discriminate",
+            "meaning": "phân biệt đối xử"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v807",
+    "word": "DECADE",
+    "ipa": "ˈdekeɪd",
+    "elo": 850,
+    "level": "beginner",
+    "scenario": "Trong một DECADE qua, thị trấn nhỏ của Thu đã có thêm ba trường học và một bệnh viện.",
+    "translationHint": "Thập kỷ",
+    "collocations": [
+      "over the past decade",
+      "for decades"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Prices have doubled in the last ten years.",
+      "targetSlot": "in the last ten years",
+      "academicOptions": [
+        {
+          "text": "over the past decade",
+          "nuance": "Trong thập kỷ qua.",
+          "formalityScore": 8
+        },
+        {
+          "text": "in the last decade",
+          "nuance": "Trong mười năm qua.",
+          "formalityScore": 7
+        },
+        {
+          "text": "during the past ten years",
+          "nuance": "Suốt mười năm qua.",
+          "formalityScore": 7
+        }
+      ]
+    },
+    "surgeryModule": {
+      "root": {
+        "text": "dec-",
+        "meaning": "mười (ten)",
+        "relatedWords": [
+          {
+            "word": "decimal",
+            "meaning": "thập phân"
+          },
+          {
+            "word": "December",
+            "meaning": "tháng Mười Hai (tháng thứ 10 cổ)"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v808",
+    "word": "LAUNCH",
+    "ipa": "lɔːntʃ",
+    "elo": 860,
+    "level": "beginner",
+    "scenario": "Hãng điện thoại sẽ LAUNCH mẫu máy mới vào tuần sau, ai cũng chờ xem giá bán.",
+    "translationHint": "Ra mắt, khởi động",
+    "collocations": [
+      "launch a product",
+      "launch a campaign"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "The school started a new reading programme.",
+      "targetSlot": "started",
+      "academicOptions": [
+        {
+          "text": "launched",
+          "nuance": "Khởi động.",
+          "formalityScore": 8
+        },
+        {
+          "text": "introduced",
+          "nuance": "Đưa vào áp dụng.",
+          "formalityScore": 8
+        },
+        {
+          "text": "initiated",
+          "nuance": "Khởi xướng.",
+          "formalityScore": 9
+        }
+      ]
+    },
+    "surgeryModule": {
+      "root": {
+        "text": "lanc-",
+        "meaning": "ngọn giáo, phóng đi (lance)",
+        "relatedWords": [
+          {
+            "word": "lance",
+            "meaning": "ngọn giáo"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v809",
+    "word": "WARN",
+    "ipa": "wɔːn",
+    "elo": 840,
+    "level": "beginner",
+    "scenario": "Dự báo thời tiết WARN rằng ngày mai sẽ có mưa lớn, nên ngư dân không ra khơi.",
+    "translationHint": "Cảnh báo",
+    "collocations": [
+      "warn of",
+      "warn someone not to"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "Doctors say that too much sugar is dangerous.",
+      "targetSlot": "say",
+      "academicOptions": [
+        {
+          "text": "warn",
+          "nuance": "Cảnh báo.",
+          "formalityScore": 7
+        },
+        {
+          "text": "caution",
+          "nuance": "Khuyến cáo thận trọng.",
+          "formalityScore": 9
+        },
+        {
+          "text": "have raised concerns",
+          "nuance": "Đã bày tỏ lo ngại.",
+          "formalityScore": 8
+        }
+      ]
+    },
+    "surgeryModule": {
+      "root": {
+        "text": "war-/ware-",
+        "meaning": "canh chừng (to watch out)",
+        "relatedWords": [
+          {
+            "word": "aware",
+            "meaning": "nhận thức"
+          },
+          {
+            "word": "beware",
+            "meaning": "coi chừng"
+          },
+          {
+            "word": "warning",
+            "meaning": "lời cảnh báo"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v810",
+    "word": "CONSUMER",
+    "ipa": "kənˈsjuːmə",
+    "elo": 870,
+    "level": "beginner",
+    "scenario": "CONSUMER bây giờ đọc nhận xét trên mạng trước khi mua bất cứ thứ gì, kể cả một cái ốp điện thoại.",
+    "translationHint": "Người tiêu dùng",
+    "collocations": [
+      "consumer goods",
+      "consumer behaviour"
+    ],
+    "upgradeModule": {
+      "simpleSentence": "People who buy things want cheaper prices.",
+      "targetSlot": "People who buy things",
+      "academicOptions": [
+        {
+          "text": "Consumers",
+          "nuance": "Người tiêu dùng.",
+          "formalityScore": 8
+        },
+        {
+          "text": "Shoppers",
+          "nuance": "Người mua sắm.",
+          "formalityScore": 7
+        },
+        {
+          "text": "Customers",
+          "nuance": "Khách hàng.",
+          "formalityScore": 7
+        }
+      ]
+    },
+    "surgeryModule": {
+      "prefix": {
+        "text": "con-",
+        "meaning": "hoàn toàn",
+        "relatedWords": [
+          {
+            "word": "complete",
+            "meaning": "hoàn thành"
+          },
+          {
+            "word": "confirm",
+            "meaning": "xác nhận"
+          }
+        ]
+      },
+      "root": {
+        "text": "sum-",
+        "meaning": "lấy, dùng (to take)",
+        "relatedWords": [
+          {
+            "word": "assume",
+            "meaning": "cho rằng"
+          },
+          {
+            "word": "resume",
+            "meaning": "tiếp tục"
+          }
+        ]
+      },
+      "suffix": {
+        "text": "-er",
+        "meaning": "người làm việc gì",
+        "relatedWords": [
+          {
+            "word": "worker",
+            "meaning": "công nhân"
+          },
+          {
+            "word": "teacher",
+            "meaning": "giáo viên"
+          }
+        ]
+      }
+    }
+  }
+]
