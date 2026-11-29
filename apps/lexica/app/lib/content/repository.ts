@@ -39,10 +39,14 @@ const listeners = new Set<() => void>();
 
 let CORE_IDS = new Set(CORE.map(c => c.id));
 let corePassages: readonly Passage[] = [];
-/** The deck file; the layout preloads the same address. */
+/** The deck file; the layout preloads the same address for a returning learner. */
 export const DECK_URL = '/deck/core.json';
+/** A few easy cards (scripts/build-deck.mjs): enough for a new learner's first screen. */
+export const STARTER_URL = '/deck/starter.json';
 let deckReady = false;
 let deckLoading: Promise<void> | null = null;
+let starterReady = false;
+let starterLoading: Promise<void> | null = null;
 
 /** Puts the IELTS deck in place (the loader below; tests call it directly). */
 export function setCoreDeck(cards: readonly ContentCard[], passages: readonly Passage[] = corePassages) {
@@ -85,6 +89,35 @@ export function loadCoreDeck(): Promise<void> {
 }
 
 export const isDeckReady = () => deckReady;
+
+/**
+ * Loads the starter cards: a new learner's first screen (the try-first card) needs only a
+ * few easy cards, so it shows without waiting for the whole deck, which keeps loading after.
+ * The full deck replaces them when it arrives; their ids are the same.
+ */
+export function loadStarterDeck(): Promise<void> {
+    if (deckReady || starterReady) return Promise.resolve();
+    starterLoading ??= fetch(STARTER_URL)
+        .then((r) => (r.ok ? (r.json() as Promise<{ cards: ContentCard[] }>) : Promise.reject(new Error(`starter ${r.status}`))))
+        .then(
+            (d) => {
+                if (!Array.isArray(d?.cards) || d.cards.length === 0) throw new Error('starter shape');
+                starterReady = true;
+                if (deckReady) return;
+                CORE = [...d.cards, ...TALK_CARDS];
+                CORE_IDS = new Set(CORE.map(c => c.id));
+                rebuild();
+            },
+            (e) => {
+                starterLoading = null;
+                throw e;
+            },
+        );
+    return starterLoading;
+}
+
+/** Enough cards for a new learner's first screen: the starter cards or the whole deck. */
+export const isStarterReady = () => starterReady || deckReady;
 
 /** The IELTS deck only (no Giao tiếp, no Studio packs): Blend's own word list. */
 export function getCoreVocab(): readonly ContentCard[] {
@@ -238,6 +271,10 @@ export function useContentVersion(): number {
 /** Whether the IELTS deck is loaded; false on the server. */
 export function useDeckReady(): boolean {
     return useSyncExternalStore(subscribe, isDeckReady, () => false);
+}
+
+export function useStarterReady(): boolean {
+    return useSyncExternalStore(subscribe, isStarterReady, () => false);
 }
 
 /**

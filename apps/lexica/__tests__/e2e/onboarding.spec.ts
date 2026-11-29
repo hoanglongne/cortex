@@ -33,6 +33,24 @@ test.describe('Onboarding Flow — lần đầu sử dụng', () => {
     await expect(page.getByRole('navigation', { name: 'Điều hướng' })).toHaveCount(0);
   });
 
+  test('người mới thấy thẻ thử trước khi cả kho thẻ tải xong, rồi vẫn làm bài kiểm tra được', async ({ page }) => {
+    // Hold the whole deck back: the first card must come from the starter cards alone.
+    let release: () => void = () => {};
+    const held = new Promise<void>((r) => (release = r));
+    await page.route('**/deck/core.json', async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto('/');
+    await expect(page.getByTestId('try-card')).toBeVisible({ timeout: 10_000 });
+
+    // A page that needs every card waits for the deck, then shows.
+    release();
+    await page.goto('/test');
+    await expect(page.getByRole('heading', { name: 'Lexica' })).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+  });
+
   // -------------------------------------------------------------------------
   // Test 2: Trang /onboarding hiển thị modal chào mừng
   // -------------------------------------------------------------------------

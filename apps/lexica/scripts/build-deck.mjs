@@ -1,4 +1,4 @@
-// Writes public/deck/core.json: the IELTS deck and the core passages, which the app
+// Writes public/deck/core.json (and starter.json, below): the IELTS deck and the core passages, which the app
 // fetches at start (app/lib/content/repository.ts, issue #178). The layout preloads it,
 // so it downloads alongside the main JavaScript instead of after it. Generated from
 // app/data/*.ts before dev and build (package.json); not committed.
@@ -19,4 +19,8 @@ const { CORE_PASSAGES } = load('app/data/passages.ts');
 if (!Array.isArray(VOCAB_DATABASE) || VOCAB_DATABASE.length < 100 || !Array.isArray(CORE_PASSAGES)) throw new Error('deck not read');
 fs.mkdirSync(`${root}public/deck`, { recursive: true });
 fs.writeFileSync(`${root}public/deck/core.json`, JSON.stringify({ cards: VOCAB_DATABASE, passages: CORE_PASSAGES }));
-console.log(`public/deck/core.json: ${VOCAB_DATABASE.length} cards, ${CORE_PASSAGES.length} passages`);
+// The starter cards: a new learner's first screen (TryFirst picks an easy beginner word) shows
+// with these while the whole deck loads (components/HydrationGate.tsx).
+const starter = VOCAB_DATABASE.filter((c) => c.level === 'beginner' && c.word.length <= 9).slice(0, 40);
+fs.writeFileSync(`${root}public/deck/starter.json`, JSON.stringify({ cards: starter }));
+console.log(`public/deck/core.json: ${VOCAB_DATABASE.length} cards, ${CORE_PASSAGES.length} passages; starter.json: ${starter.length} cards`);

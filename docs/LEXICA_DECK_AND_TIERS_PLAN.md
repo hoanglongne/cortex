@@ -67,6 +67,11 @@ Studio đã có đủ khâu: sinh nháp bằng AI, kiểm bằng luật, duyệt
 ### A5. Ảnh hưởng tới tốc độ (phải làm cùng)
 Kho 570 thẻ là khoảng 700 KB. **2.000 thẻ sẽ là khoảng 3 MB**, phá phần tối ưu vừa làm. Phải tách kho theo cấp: tải cấp của người học trước, các cấp khác tải sau. Việc này làm **trước** khi xuất bản lô đầu.
 
+**Đã làm (29/11, 760 thẻ):** tách theo người học thay vì theo cấp, vì bài ôn của người cũ có thẻ ở mọi cấp.
+- Người mới: chỉ tải `starter.json` (40 thẻ dễ, 13 KB nén) để hiện thẻ thử; kho đầy đủ tải nền sau. Trang khác ngoài `/` và `/onboarding` vẫn chờ kho đầy đủ.
+- Người cũ: tải ngay `core.json` (243 KB nén lúc 760 thẻ), thường đã có sẵn trong bộ nhớ đệm.
+- Đo (bản build webpack, 4G chậm, CPU chậm 4 lần, Pixel 5): người mới thấy thẻ đầu sau khoảng 3,0–3,2 giây, **không đổi khi kho lớn thêm**. Người cũ lần đầu không có bộ nhớ đệm: khoảng 4,5 giây, sẽ tăng theo kho (ước khoảng 650 KB nén lúc 2.000 thẻ).
+
 ### A6. Bài đọc
 54 bài đọc đang phủ 419 từ. Với 2.000 từ cần thêm khoảng 150 bài để bước "Gặp" có đủ chỗ gặp từ. Studio đã có mục bài đọc. Làm sau, theo từng lô từ.
 

@@ -1,6 +1,12 @@
 import MotionPrefs from "./components/MotionPrefs";
 import ThemeSync from './components/ThemeSync';
 import { THEME_BOOT } from './lib/theme';
+
+/**
+ * Preloads what the first screen needs (see HydrationGate): the whole deck for a learner past
+ * onboarding, only the starter cards for a new one.
+ */
+const DECK_BOOT = `(function(){var f='/deck/starter.json';try{var s=JSON.parse(localStorage.getItem('lexica-storage')||'null');if(s&&s.state&&s.state.hasSeenOnboarding===true)f='/deck/core.json';}catch(e){}var l=document.createElement('link');l.rel='preload';l.as='fetch';l.href=f;l.crossOrigin='anonymous';document.head.appendChild(l);})();`;
 import DialTapBridge from './components/DialTapBridge';
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
@@ -85,8 +91,9 @@ export default function RootLayout({
       <head>
         {/* Light theme and branch accent before first paint (lib/theme.ts). */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
-        {/* The card deck (lib/content/repository.ts): start downloading it with the page, not after the app's code (#178). */}
-        <link rel="preload" href="/deck/core.json" as="fetch" crossOrigin="anonymous" />
+        {/* The cards (lib/content/repository.ts): start downloading them with the page, not after the app's code (#178).
+            A new learner needs only the starter cards first; a returning one, the whole deck. */}
+        <script dangerouslySetInnerHTML={{ __html: DECK_BOOT }} />
       </head>
       <body className="min-h-full flex flex-col bg-bg text-ink overflow-x-hidden" suppressHydrationWarning>
         <AuthProvider>
