@@ -43,10 +43,14 @@ let corePassages: readonly Passage[] = [];
 export const DECK_URL = '/deck/core.json';
 /** A few easy cards (scripts/build-deck.mjs): enough for a new learner's first screen. */
 export const STARTER_URL = '/deck/starter.json';
+/** The cards' two lab modules (upgrade, surgery): half the deck's weight, fetched once the first page is up (HydrationGate). */
+export const LABS_URL = '/deck/labs.json';
 let deckReady = false;
 let deckLoading: Promise<void> | null = null;
 let starterReady = false;
 let starterLoading: Promise<void> | null = null;
+let labsReady = false;
+let labsLoading: Promise<void> | null = null;
 
 /** Puts the IELTS deck in place (the loader below; tests call it directly). */
 export function setCoreDeck(cards: readonly ContentCard[], passages: readonly Passage[] = corePassages) {
@@ -72,14 +76,19 @@ export function loadCoreDeck(): Promise<void> {
             if (!Array.isArray(d?.cards) || d.cards.length === 0 || !Array.isArray(d.passages)) throw new Error('deck shape');
             return d;
         })
+        .then((d) => ({ ...d, full: false }))
         .catch(() =>
             Promise.all([import('../../data/vocabCards'), import('../../data/passages')]).then(([m, p]) => ({
                 cards: m.VOCAB_DATABASE as unknown as ContentCard[],
                 passages: p.CORE_PASSAGES,
+                full: true, // the bundled source still holds the lab modules
             })),
         )
         .then(
-            ({ cards, passages }) => setCoreDeck(cards, passages),
+            ({ cards, passages, full }) => {
+                if (full) labsReady = true;
+                setCoreDeck(cards, passages); // HydrationGate fetches labs.json once the page is up
+            },
             (e) => {
                 deckLoading = null; // a later call tries again (offline, chunk not cached yet)
                 throw e;
@@ -89,6 +98,37 @@ export function loadCoreDeck(): Promise<void> {
 }
 
 export const isDeckReady = () => deckReady;
+
+/**
+ * Adds the lab modules (public/deck/labs.json) to the core cards once the deck is in.
+ * The cards are updated in place, so a card a page already holds gains them too.
+ */
+export function loadLabs(): Promise<void> {
+    if (labsReady) return Promise.resolve();
+    labsLoading ??= loadCoreDeck()
+        .then(() => (labsReady ? null : fetch(LABS_URL)))
+        .then((r) => {
+            if (!r) return;
+            if (!r.ok) throw new Error(`labs ${r.status}`);
+            return (r.json() as Promise<Record<string, Partial<ContentCard>>>).then((labs) => {
+                if (!labs || typeof labs !== 'object') throw new Error('labs shape');
+                if (labsReady) return;
+                for (const c of vocab) {
+                    const lab = labs[c.id];
+                    if (lab) Object.assign(c as ContentCard, lab);
+                }
+                labsReady = true;
+                rebuild();
+            });
+        })
+        .catch((e) => {
+            labsLoading = null; // a later call tries again
+            throw e;
+        });
+    return labsLoading;
+}
+
+export const isLabsReady = () => labsReady;
 
 /**
  * Loads the starter cards: a new learner's first screen (the try-first card) needs only a
@@ -275,6 +315,10 @@ export function useDeckReady(): boolean {
 
 export function useStarterReady(): boolean {
     return useSyncExternalStore(subscribe, isStarterReady, () => false);
+}
+
+export function useLabsReady(): boolean {
+    return useSyncExternalStore(subscribe, isLabsReady, () => false);
 }
 
 /**

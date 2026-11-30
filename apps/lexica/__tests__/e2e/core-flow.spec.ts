@@ -64,16 +64,22 @@ test.describe('Core Learning Flow — Hôm nay', () => {
 
     // Read: a ready-made passage that holds at least two of the new words, or one the API writes
     // around them. Since the deck grew past the passages' words (common words such as task, project are in
-    // many passages), either can happen for a given draw; both must show the words.
-    await expect(page.getByTestId('passage-text')).toBeVisible({ timeout: 8_000 });
-    if (asked.length > 0) {
-      expect(asked.length).toBeGreaterThanOrEqual(2);
-      await expect(page.getByTestId('passage-text')).toContainText(asked[0], { ignoreCase: true });
+    // many passages), either can happen for a given draw; both must show the words. A build without
+    // the API (NEXT_PUBLIC_CORTEX_API_URL) skips Đọc when no ready-made passage has today's words.
+    const speakEmpty = page.getByText('Chưa có từ nào để nói.');
+    await expect(page.getByTestId('passage-text').or(speakEmpty)).toBeVisible({ timeout: 8_000 });
+    if (await page.getByTestId('passage-text').isVisible()) {
+      if (asked.length > 0) {
+        expect(asked.length).toBeGreaterThanOrEqual(2);
+        await expect(page.getByTestId('passage-text')).toContainText(asked[0], { ignoreCase: true });
+      } else {
+        await expect(page.getByText('Từ mới', { exact: true })).toBeVisible();
+      }
+      await page.getByRole('button', { name: /Đọc xong/ }).click();
+      await page.getByTestId('stage-next').click();
     } else {
-      await expect(page.getByText('Từ mới', { exact: true })).toBeVisible();
+      expect(asked).toHaveLength(0); // the API was there: Đọc should have asked it for a passage
     }
-    await page.getByRole('button', { name: /Đọc xong/ }).click();
-    await page.getByTestId('stage-next').click();
 
     // Nói: chưa có từ nào để nói thì bỏ qua được.
     await page.getByTestId('stage-next').click();

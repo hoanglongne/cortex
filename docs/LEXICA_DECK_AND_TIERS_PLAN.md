@@ -72,6 +72,13 @@ Kho 570 thẻ là khoảng 700 KB. **2.000 thẻ sẽ là khoảng 3 MB**, phá 
 - Người cũ: tải ngay `core.json` (243 KB nén lúc 760 thẻ), thường đã có sẵn trong bộ nhớ đệm.
 - Đo (bản build webpack, 4G chậm, CPU chậm 4 lần, Pixel 5): người mới thấy thẻ đầu sau khoảng 3,0–3,2 giây, **không đổi khi kho lớn thêm**. Người cũ lần đầu không có bộ nhớ đệm: khoảng 4,5 giây, sẽ tăng theo kho (ước khoảng 650 KB nén lúc 2.000 thẻ).
 
+**Đo lại lúc đủ 2.000 từ (30/11, 2.121 thẻ), cùng cách đo:**
+- Trước khi sửa: người mới 3,0–3,5 giây; người cũ chưa có bộ nhớ đệm 7,7–8,5 giây (`core.json` 583 KB nén).
+- Hai thay đổi:
+  - Tách `upgradeModule` và `surgeryModule` sang `labs.json` (341 KB nén). `core.json` còn 230 KB. `labs.json` tải lúc trình duyệt rảnh; chỉ các trang Viết, Chơi, Từ của tôi, Album chờ nó.
+  - Tìm từ của kho trong bài đọc (`splitByWords`): trước đây mỗi bài dựng khoảng 2.000 regex rồi chạy một regex gộp 2.000 từ. Giờ chỉ đưa vào regex những từ có thể có trong bài. Kết quả giống hệt (đã so trên 2.215 đoạn), nhanh khoảng 7 lần.
+- Sau khi sửa: người mới 2,9–3,4 giây; người cũ khoảng 5,0 giây, phần lớn là thời gian tải `core.json` trên 4G chậm. Host có nén brotli sẽ nhỏ hơn nữa.
+
 ### A6. Bài đọc
 54 bài đọc đang phủ 419 từ. Với 2.000 từ cần thêm khoảng 150 bài để bước "Gặp" có đủ chỗ gặp từ. Studio đã có mục bài đọc. Làm sau, theo từng lô từ.
 

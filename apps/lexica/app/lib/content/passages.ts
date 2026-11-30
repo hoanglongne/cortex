@@ -101,26 +101,76 @@ export interface Segment {
     cardId?: string;
 }
 
-/**
- * Splits the text into plain pieces and deck words, matching each word and
- * its simple forms ("dilemmas", "mitigated"). The longest word wins when two
- * overlap.
- */
-export function splitByWords(text: string, targets: readonly { id: string; word: string }[]): Segment[] {
+type Matcher = {
+    list: { id: string; word: string; parts: string[]; pattern: string }[];
+    byKey: Map<string, { t: { id: string; word: string }; rank: number }>;
+};
+const ENDINGS = ['s', 'es', 'd', 'ed', 'ing', 'ly'];
+const keyOf = (s: string) => s.trim().toLowerCase().split(/\s+/).join(' ');
+// One matcher per word list (sorted, with each word's pattern), as the
+// core passages are all checked against the same list.
+const matchers = new WeakMap<readonly { id: string; word: string }[], Matcher>();
+
+function matcherFor(targets: readonly { id: string; word: string }[]): Matcher | null {
+    const cached = matchers.get(targets);
+    if (cached) return cached;
     const list = [...targets].filter((t) => t.word.trim()).sort((a, b) => b.word.length - a.word.length);
-    if (list.length === 0) return [{ text }];
+    if (list.length === 0) return null;
     const esc = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     // A phrase ("follow up on") takes its ending on the first word: "followed up on", "makes sense".
     const pattern = (word: string) => {
         const [head, ...rest] = word.trim().toLowerCase().split(/\s+/);
         return [`${esc(head)}(?:s|es|d|ed|ing|ly)?`, ...rest.map(esc)].join('\\s+');
     };
-    const re = new RegExp(`\\b(${list.map((t) => pattern(t.word)).join('|')})\\b`, 'gi');
-    const own = list.map((t) => ({ t, re: new RegExp(`^${pattern(t.word)}$`, 'i') }));
+    const byKey: Matcher['byKey'] = new Map();
+    list.forEach((t, rank) => {
+        const k = keyOf(t.word);
+        if (!byKey.has(k)) byKey.set(k, { t, rank });
+    });
+    const m = { list: list.map((t) => ({ ...t, parts: t.word.toLowerCase().match(/\w+/g) ?? [], pattern: pattern(t.word) })), byKey };
+    matchers.set(targets, m);
+    return m;
+}
+
+/**
+ * The regex for one text, over only the words that can occur in it: each of a word's parts
+ * must be a whole word of the text, the one before an ending possibly with it. A word left
+ * out could never match, so the result is the same as with the whole list, and much faster
+ * than one pattern of 2,000 words.
+ */
+function regexFor(m: Matcher, text: string): RegExp | null {
+    const seen = new Set(text.toLowerCase().match(/\w+/g) ?? []);
+    const has = (w: string) => seen.has(w) || ENDINGS.some((e) => seen.has(w + e));
+    const fit = m.list.filter((t) => t.parts.length > 0 && t.parts.every(has));
+    return fit.length ? new RegExp(`\\b(${fit.map((t) => t.pattern).join('|')})\\b`, 'gi') : null;
+}
+
+/** The word a match stands for: the longest (first-listed) word whose form it is. */
+function targetOf(m: Matcher, found: string): { id: string; word: string } | undefined {
+    const [head, ...rest] = keyOf(found).split(' ');
+    const tail = rest.length ? ` ${rest.join(' ')}` : '';
+    let best: { t: { id: string; word: string }; rank: number } | undefined;
+    for (const h of [head, ...ENDINGS.filter((e) => head.endsWith(e)).map((e) => head.slice(0, -e.length))]) {
+        const hit = m.byKey.get(h + tail);
+        if (hit && (!best || hit.rank < best.rank)) best = hit;
+    }
+    return best?.t;
+}
+
+/**
+ * Splits the text into plain pieces and deck words, matching each word and
+ * its simple forms ("dilemmas", "mitigated"). The longest word wins when two
+ * overlap.
+ */
+export function splitByWords(text: string, targets: readonly { id: string; word: string }[]): Segment[] {
+    const m = matcherFor(targets);
+    if (!m) return [{ text }];
+    const { list } = m;
+    const re = regexFor(m, text);
     const hits: { start: number; end: number; cardId: string }[] = [];
-    for (const m of text.matchAll(re)) {
-        const target = own.find((o) => o.re.test(m[0]))?.t;
-        if (target && m.index !== undefined) hits.push({ start: m.index, end: m.index + m[0].length, cardId: target.id });
+    for (const found of re ? text.matchAll(re) : []) {
+        const target = targetOf(m, found[0]);
+        if (target && found.index !== undefined) hits.push({ start: found.index, end: found.index + found[0].length, cardId: target.id });
     }
     // Phrases also in other forms and split ("came up with", "push the show back").
     const toks = tokens(text);

@@ -2,13 +2,17 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
-import { loadCoreDeck, loadStarterDeck, useDeckReady, useStarterReady } from '../lib/content/repository';
+import { loadCoreDeck, loadLabs, loadStarterDeck, useDeckReady, useLabsReady, useStarterReady } from '../lib/content/repository';
 import { useLexicaStore } from '../store/lexicaStore';
 
 const noopSubscribe = () => () => {};
 
 /** Pages a new learner sees first: they show with the starter cards, before the whole deck. */
 const STARTER_PAGES = new Set(['/', '/onboarding']);
+
+/** Pages that read the cards' lab modules (labs.json): they wait for them too. */
+const LAB_PAGES = ['/write', '/play', '/learned', '/album'];
+const needsLabs = (path: string) => LAB_PAGES.some((p) => path === p || path.startsWith(`${p}/`));
 
 /** Whether this browser has a learner past onboarding (read before the store is set up). */
 function returningLearner(): boolean {
@@ -47,14 +51,29 @@ export default function HydrationGate({ children }: { children: React.ReactNode 
     const starterReady = useStarterReady();
     const isNew = !useLexicaStore((s) => s.hasSeenOnboarding);
     const pathname = usePathname();
-    const ready = deckReady || (starterReady && isNew && STARTER_PAGES.has(pathname));
+    const labsReady = useLabsReady();
+    const [labsFailed, setLabsFailed] = useState(false);
+    // Without labs.json (offline, first visit) a lab page still opens: its lab parts stay hidden.
+    const labsOk = labsReady || labsFailed || !needsLabs(pathname);
+    const ready = (deckReady && labsOk) || (starterReady && isNew && STARTER_PAGES.has(pathname));
     const [failed, setFailed] = useState(false);
 
     useEffect(() => {
         loadCoreDeck().catch(() => setFailed(true));
     }, []);
 
-    if (isClient && failed && !ready) {
+    // A lab page needs labs.json now; elsewhere it waits until the browser is idle, so it does not
+    // compete with the first page's own code.
+    const labsNow = needsLabs(pathname);
+    useEffect(() => {
+        if (!deckReady || labsReady) return;
+        const load = () => void loadLabs().catch(() => setLabsFailed(true));
+        if (labsNow || typeof requestIdleCallback === 'undefined') return load();
+        const id = requestIdleCallback(load, { timeout: 4000 });
+        return () => cancelIdleCallback(id);
+    }, [deckReady, labsReady, labsNow]);
+
+    if (isClient && failed && !deckReady && !ready) {
         return (
             <div className="min-h-dvh bg-bg flex items-center justify-center px-6 text-center">
                 <div className="space-y-3">
