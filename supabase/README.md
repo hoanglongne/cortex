@@ -35,9 +35,31 @@ Project Supabase **gói Free bị tự động pause sau ~7 ngày không có req
 
 Để tránh bị pause lần nữa: gắn uptime monitor vào `GET /health` của Cortex API. Endpoint này truy vấn Supabase mỗi lần được gọi, nên project luôn có hoạt động.
 
+## Đổi database từ nay: migration có đánh số
+
+Bộ `restore_all.sql`, `teach_all.sql`, `oratio_2026_10.sql` là **điểm gốc (baseline), đã đóng băng**. Mọi thay đổi database sau đó là **một file mới** `supabase/migrations/NNNN_ten.sql`, chạy **một lần**, theo thứ tự, và được ghi vào bảng `cortex_migrations`. Test SQL sẽ đỏ nếu ai sửa ba file gốc.
+
+Cần `DATABASE_URL` (Supabase: Project Settings → Database → Connection string) và `psql`, `pg_dump` trên máy.
+
+```sh
+export DATABASE_URL='postgresql://postgres.xxxx:MẬT-KHẨU@aws-0-….pooler.supabase.com:5432/postgres'
+bash supabase/migrate.sh status          # đã chạy gì, còn gì, có file nào bị sửa không
+bash supabase/migrate.sh baseline        # project ĐÃ dựng từ restore_all/teach_all: ghi 0000 là đã chạy (một lần)
+bash supabase/migrate.sh up --dry        # xem sẽ chạy file nào
+bash supabase/migrate.sh up              # sao lưu (pg_dump → supabase/backups/, không đưa lên git), rồi chạy từng file trong một transaction
+bash supabase/migrate.sh up --fresh      # project TRỐNG: restore_all.sql rồi mọi migration
+```
+
+- **Dự án thử trước:** tạo một project Supabase riêng (gói Free), chạy `up --fresh` ở đó, kiểm tra, rồi mới chạy `up` trên project thật.
+- File đã chạy mà bị sửa thì `up` từ chối. Muốn đổi tiếp, viết file mới.
+- Viết migration cho chạy lại được (`create or replace`, `if not exists`), để project dựng từ bản gốc mới hơn chạy cũng không hại.
+- Đừng để mật khẩu trong lệnh lưu lại hay trong repo. `supabase/backups/` đã nằm trong `.gitignore`.
+
+`0001` (sửa hồ sơ cho khách ẩn danh và bỏ giới hạn 200 trung tâm) áp cho project dựng trước hai thay đổi đó.
+
 ## Sửa SQL
 
-`restore_all.sql` được **sinh tự động**, đừng sửa trực tiếp. Hãy sửa file gốc trong `apps/*/supabase/`, thêm file mới vào danh sách trong [`build-restore.sh`](build-restore.sh), rồi chạy:
+(Trước khi có migration. Từ nay xem mục trên: thay đổi mới đi vào `migrations/`, không sửa file gốc.) `restore_all.sql` được **sinh tự động**, đừng sửa trực tiếp. Hãy sửa file gốc trong `apps/*/supabase/`, thêm file mới vào danh sách trong [`build-restore.sh`](build-restore.sh), rồi chạy:
 
 ```sh
 supabase/build-restore.sh

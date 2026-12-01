@@ -12,6 +12,13 @@ cd "$(dirname "$0")/../.."
 DB=${TEST_DB:-cortex_sql_tests}
 PSQL=(psql -X -q -v ON_ERROR_STOP=1 --set=SHOW_CONTEXT=errors)
 
+# The baseline bundles are frozen since migrations began: a change goes in supabase/migrations/NNNN_name.sql
+if [ "$(bash supabase/migrate.sh baseline-sum)" != "$(cat supabase/migrations/BASELINE_SHA256)" ]; then
+  echo "restore_all.sql / teach_all.sql / oratio_2026_10.sql changed after the baseline was frozen." >&2
+  echo "Put the change in a new supabase/migrations/NNNN_name.sql instead (and revert the source edit)." >&2
+  exit 1
+fi
+
 # The bundles must match their sources (they are what people run on Supabase)
 tmp=$(mktemp -d)
 cp supabase/restore_all.sql supabase/teach_all.sql "$tmp/"
@@ -32,6 +39,24 @@ run -f supabase/restore_all.sql
 echo "Loading it again (every file must be safe to re-run)…"
 run -f supabase/restore_all.sql
 run -f supabase/teach_all.sql
+
+echo "Migrations on a project built from the bundles (baseline, then up)…"
+export PGDATABASE=$DB
+bash supabase/migrate.sh baseline
+bash supabase/migrate.sh up --no-backup
+[ "$(bash supabase/migrate.sh up --no-backup)" = "Up to date." ] || { echo "second 'up' did something" >&2; exit 1; }
+cp supabase/migrations/0001_*.sql "$tmp/0001.bak"
+echo "-- tampered" >> supabase/migrations/0001_anonymous_profile_and_signup_cap.sql
+if bash supabase/migrate.sh up --no-backup 2>/dev/null; then echo "a changed migration was not refused" >&2; cp "$tmp/0001.bak" supabase/migrations/0001_anonymous_profile_and_signup_cap.sql; exit 1; fi
+cp "$tmp/0001.bak" supabase/migrations/0001_anonymous_profile_and_signup_cap.sql
+unset PGDATABASE
+
+echo "Migrations on an empty project (up --fresh)…"
+"${PSQL[@]}" -d postgres -c "drop database if exists ${DB}_fresh" -c "create database ${DB}_fresh"
+"${PSQL[@]}" -d "${DB}_fresh" -f supabase/tests/supabase_shim.sql 2> >(grep -v -E 'NOTICE|wal_level|HINT:  Set wal_level' >&2)
+PGDATABASE=${DB}_fresh bash supabase/migrate.sh up --fresh --no-backup
+[ "$(PGDATABASE=${DB}_fresh bash supabase/migrate.sh status | grep -c '^  000')" = "2" ] || { echo "fresh project: expected 0000 and 0001 applied" >&2; exit 1; }
+"${PSQL[@]}" -d postgres -c "drop database ${DB}_fresh"
 
 echo "Running the tests…"
 run -f supabase/tests/helpers.sql
