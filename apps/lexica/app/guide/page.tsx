@@ -95,6 +95,9 @@ export default function GuidePage() {
                         </ul>
                     </section>
                 ))}
+                <p className="text-xs text-subtle leading-relaxed">
+                    Nguồn danh sách từ: NGSL và NAWL (Browne, Culligan &amp; Phillips, 2013; newgeneralservicelist.com, CC BY-SA 4.0), dùng để chọn từ nào có thẻ. Phiên âm Anh (RP) từ Wiktionary (CC BY-SA). Nội dung từng thẻ do Lexica tự viết.
+                </p>
             </div>
         </div>
     );
