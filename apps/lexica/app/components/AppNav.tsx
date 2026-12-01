@@ -4,15 +4,18 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BookOpen, Dumbbell, Gamepad2, Home, LayoutGrid, RotateCcw, UserRound, Users } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
+import { useFeatureTier } from '../hooks/useFeatureTier';
+import type { Tier } from '../lib/tiers';
 
 type TabId = 'home' | 'practice' | 'words' | 'album' | 'me';
 
-const TABS: { id: TabId; href: string; label: string; icon: React.ReactNode }[] = [
-    { id: 'home', href: '/', label: 'Hôm nay', icon: <Home className="w-6 h-6" /> },
-    { id: 'practice', href: '/practice', label: 'Luyện', icon: <Dumbbell className="w-6 h-6" /> },
-    { id: 'words', href: '/learned', label: 'Từ của tôi', icon: <BookOpen className="w-6 h-6" /> },
-    { id: 'album', href: '/album', label: 'Album', icon: <LayoutGrid className="w-6 h-6" /> },
-    { id: 'me', href: '/me', label: 'Tôi', icon: <UserRound className="w-6 h-6" /> },
+/** `tier`: the feature tier from which the tab shows (lib/tiers.ts). */
+const TABS: { id: TabId; href: string; label: string; icon: React.ReactNode; tier: Tier }[] = [
+    { id: 'home', href: '/', label: 'Hôm nay', icon: <Home className="w-6 h-6" />, tier: 0 },
+    { id: 'practice', href: '/practice', label: 'Luyện', icon: <Dumbbell className="w-6 h-6" />, tier: 1 },
+    { id: 'words', href: '/learned', label: 'Từ của tôi', icon: <BookOpen className="w-6 h-6" />, tier: 0 },
+    { id: 'album', href: '/album', label: 'Album', icon: <LayoutGrid className="w-6 h-6" />, tier: 2 },
+    { id: 'me', href: '/me', label: 'Tôi', icon: <UserRound className="w-6 h-6" />, tier: 0 },
 ];
 
 /**
@@ -28,16 +31,16 @@ export function tabOf(path: string): TabId | null {
     return null;
 }
 
-/** The desktop's links: the phone's five tabs plus the places they lead to. */
-const DESK: { href: string; label: string; icon: React.ReactNode; tab: TabId }[] = [
-    { href: '/', label: 'Hôm nay', icon: <Home className="w-4 h-4" />, tab: 'home' },
-    { href: '/review', label: 'Ôn tập', icon: <RotateCcw className="w-4 h-4" />, tab: 'home' },
-    { href: '/practice', label: 'Luyện', icon: <Dumbbell className="w-4 h-4" />, tab: 'practice' },
-    { href: '/play', label: 'Chơi', icon: <Gamepad2 className="w-4 h-4" />, tab: 'practice' },
-    { href: '/learned', label: 'Từ của tôi', icon: <BookOpen className="w-4 h-4" />, tab: 'words' },
-    { href: '/album', label: 'Album', icon: <LayoutGrid className="w-4 h-4" />, tab: 'album' },
-    { href: '/buddy', label: 'Buddy', icon: <Users className="w-4 h-4" />, tab: 'me' },
-    { href: '/me', label: 'Tôi', icon: <UserRound className="w-4 h-4" />, tab: 'me' },
+/** The desktop's links: the phone's tabs plus the places they lead to. */
+const DESK: { href: string; label: string; icon: React.ReactNode; tab: TabId; tier: Tier }[] = [
+    { href: '/', label: 'Hôm nay', icon: <Home className="w-4 h-4" />, tab: 'home', tier: 0 },
+    { href: '/review', label: 'Ôn tập', icon: <RotateCcw className="w-4 h-4" />, tab: 'home', tier: 0 },
+    { href: '/practice', label: 'Luyện', icon: <Dumbbell className="w-4 h-4" />, tab: 'practice', tier: 1 },
+    { href: '/play', label: 'Chơi', icon: <Gamepad2 className="w-4 h-4" />, tab: 'practice', tier: 1 },
+    { href: '/learned', label: 'Từ của tôi', icon: <BookOpen className="w-4 h-4" />, tab: 'words', tier: 0 },
+    { href: '/album', label: 'Album', icon: <LayoutGrid className="w-4 h-4" />, tab: 'album', tier: 2 },
+    { href: '/buddy', label: 'Bạn học', icon: <Users className="w-4 h-4" />, tab: 'me', tier: 2 },
+    { href: '/me', label: 'Tôi', icon: <UserRound className="w-4 h-4" />, tab: 'me', tier: 0 },
 ];
 
 /** Which desktop link is current: the exact page, else the first link of its tab. */
@@ -55,6 +58,7 @@ export function deskActive(path: string): string | null {
  */
 export function DesktopNav() {
     const path = usePathname();
+    const { tier } = useFeatureTier();
     if (path === '/') return null;
     const active = deskActive(path);
     const known = tabOf(path) !== null || path.startsWith('/play/') || path.startsWith('/buddy/');
@@ -66,7 +70,7 @@ export function DesktopNav() {
                     LEXICA
                 </Link>
                 <nav className="ml-auto flex items-center gap-1" aria-label="Điều hướng">
-                    {DESK.map((d) => (
+                    {DESK.filter((d) => d.tier <= tier).map((d) => (
                         <Link
                             key={d.href}
                             href={d.href}
@@ -90,14 +94,16 @@ export default function AppNav() {
     // Not during the first minutes: the onboarding fills the screen at /, and the bar's
     // links would prefetch five pages on a slow phone (issue #178).
     const onboarded = useLexicaStore((state) => state.hasSeenOnboarding);
+    const { tier } = useFeatureTier();
     if (!active || !onboarded) return null;
+    const tabs = TABS.filter((t) => t.tier <= tier);
     return (
         <>
             {/* Room at the end of every page, so the bar never covers the last row */}
             <div aria-hidden className="lg:hidden h-20 shrink-0" />
             <nav aria-label="Điều hướng" className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-bg/95 backdrop-blur-md border-t border-line pb-[env(safe-area-inset-bottom)]">
-                <div className="grid grid-cols-5 max-w-md mx-auto">
-                    {TABS.map((t) => (
+                <div data-testid="app-nav" className="grid max-w-md mx-auto" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+                    {tabs.map((t) => (
                         <Link
                             key={t.id}
                             href={t.href}

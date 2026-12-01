@@ -19,6 +19,8 @@ import RetakeCard from './components/RetakeCard';
 import RecentWords from './components/RecentWords';
 import GuideCard from './components/GuideCard';
 import PledgeCard from './components/PledgeCard';
+import TierNote from './components/TierNote';
+import { useFeatureTier } from './hooks/useFeatureTier';
 import Motivation from './components/Motivation';
 import DailyProgress from './components/DailyProgress';
 import OnboardingModal from './components/OnboardingModal';
@@ -93,6 +95,9 @@ function HomeContent() {
   const previousProgressRef = useRef<number | null>(null);
   const hasShownGoalCelebration = useRef<boolean>(false);
   const hasShownOverlearningReminder = useRef<boolean>(false);
+  // F0 (lib/tiers.ts): the first days have no dialogs outside the learning flow
+  // and no game layer on Home; they come with tier 1 and 2.
+  const { tier } = useFeatureTier();
 
 
   // Initialize store on mount
@@ -167,8 +172,8 @@ function HomeContent() {
       return () => clearTimeout(t);
     }
 
-    // Nothing to connect to when Cortex isn't configured
-    if (!CORTEX_HUB_URL) return;
+    // Nothing to connect to when Cortex isn't configured; not in the first days (F0)
+    if (!CORTEX_HUB_URL || tier < 1) return;
 
     // Check if already connected
     const cortexUserId = localStorage.getItem('cortex_user_id');
@@ -192,7 +197,7 @@ function HomeContent() {
       }, 1500); // Show after 1.5s delay
       return () => clearTimeout(t);
     }
-  }, [learnedCount, forceCortexReminder]);
+  }, [learnedCount, forceCortexReminder, tier]);
 
 
 
@@ -208,7 +213,7 @@ function HomeContent() {
     }
 
     // Check if we just reached the goal (progress changed from below to equal/above goal)
-    if (previousProgress < dailyGoal && dailyProgress >= dailyGoal && dailyProgress > 0 && !hasShownGoalCelebration.current) {
+    if (tier >= 1 && previousProgress < dailyGoal && dailyProgress >= dailyGoal && dailyProgress > 0 && !hasShownGoalCelebration.current) {
       hasShownGoalCelebration.current = true;
 
       // Play celebration
@@ -225,7 +230,7 @@ function HomeContent() {
     }
 
     // Check if user reached 30 words - show overlearning reminder
-    if (previousProgress < 30 && dailyProgress >= 30 && !hasShownOverlearningReminder.current) {
+    if (tier >= 1 && previousProgress < 30 && dailyProgress >= 30 && !hasShownOverlearningReminder.current) {
       hasShownOverlearningReminder.current = true;
 
       setTimeout(() => {
@@ -236,7 +241,7 @@ function HomeContent() {
 
     // Update ref
     previousProgressRef.current = dailyProgress;
-  }, [dailyProgress, dailyGoal]);
+  }, [dailyProgress, dailyGoal, tier]);
 
   return (
     <div className="relative h-screen flex flex-col bg-bg overflow-hidden">
@@ -514,13 +519,14 @@ function HomeContent() {
               <LexicaLogo className="h-5 w-auto text-ink" />
               <span className="text-sm text-muted">{greeting}</span>
             </div>
+            <TierNote />
             <ErrorBoundary>
               <TodayCard />
             </ErrorBoundary>
             <LevelHintCard />
             <RetakeCard />
             <GuideCard />
-            <PledgeCard />
+            {tier >= 1 && <PledgeCard />}
             <RecentWords />
           </div>
         )}
@@ -533,7 +539,7 @@ function HomeContent() {
             <PaceCard />
             <PaceNudge />
             <WordSteps />
-            <Motivation variant="column" />
+            {tier >= 2 && <Motivation variant="column" />}
           </div>
         )}
       </main>

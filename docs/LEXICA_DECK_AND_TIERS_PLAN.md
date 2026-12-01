@@ -125,6 +125,17 @@ Không ẩn hay bỏ trang nào. Mỗi trang có một cấp. **Cấp quyết đ
 - Người học cũ (đã qua 7 ngày) thấy đủ như hiện tại: không ai bị mất gì đang dùng.
 - Ước tính: 3–4 ngày, kèm e2e cho từng cấp.
 
+### B4. Đã làm (01/12)
+- `app/lib/tiers.ts`: `featureTier({ days, words, unlocked })`. Số ngày học là số ngày khác nhau có trong `daysDone` hoặc `studyHistory`. F1: 3 ngày hoặc 30 từ; F2: 7 ngày. Hook `useFeatureTier()`.
+- Thanh dưới (điện thoại): F0 có 3 mục (Hôm nay, Từ của tôi, Tôi), F1 thêm Luyện, F2 thêm Album. Thanh trên máy tính lọc giống vậy (Chơi theo Luyện, Bạn học theo Album).
+- Tôi: F0 chỉ còn bốn con số, Lexica có gì, Cài đặt, Góp ý. Lộ trình, Điểm từ vựng, Thống kê, Từ khó mở ở F1. Bạn học mở ở F2. Lớp học mở ở F2, hoặc ngay khi đã vào lớp. Có khối "Còn nhiều thứ khác" nói khi nào mở, kèm nút **Hiện mọi tính năng** (mở ngay F2).
+- Hôm nay: một lời báo nhẹ khi mở cấp mới (`TierNote`, không hộp thoại). Người học cũ không thấy lời báo về cấp họ đã có sẵn: lần đầu chỉ ghi lại cấp hiện tại.
+- F0 không bật hộp thoại: nhắc Cortex Hub, chúc mừng mục tiêu, nhắc học quá nhiều. Trang chủ ẩn lời hẹn (F1) và lớp trò chơi `Motivation` (F2).
+- Màn tổng kết ở F0: chỉ còn tổng kết, chuỗi ngày và lời mời lưu tiến độ. Lời hẹn, nút Xem lộ trình và lời mời cài app mở ở F1. Bụi, Hộp, đúc thẻ, bộ sưu tập mở ở F2.
+- Danh sách tuần đầu và mẹo: các mục Viết (Nhật ký), Bắt gặp, săn từ chờ F2; lời hẹn chờ F1.
+- Link trực tiếp vẫn mở mọi trang. Test: `__tests__/unit/tiers.test.ts`, `__tests__/e2e/tiers.spec.ts`. Dữ liệu e2e mặc định mở hết cấp, vì các test cũ được viết cho thanh đầy đủ.
+- Chưa làm: tiêu chí B2.5 (người mới tới thẻ đầu của phiên Hôm nay dưới 60 giây, đo bằng e2e). Tiêu chí này chưa có test riêng.
+
 ---
 
 ## Cần bạn quyết

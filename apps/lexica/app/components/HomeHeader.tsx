@@ -7,6 +7,7 @@ import { useLexicaStore } from '../store/lexicaStore';
 import { levelDef } from '../lib/levels';
 import { BRANCH_LABEL, currentDay, PATH_DAYS } from '../lib/journey/path';
 import { localDate } from '../lib/engagement/ghost';
+import { useFeatureTier } from '../hooks/useFeatureTier';
 
 /**
  * Desktop header of the home screen: logo, level chip, streak, then the
@@ -17,6 +18,8 @@ export default function HomeHeader({ due, onChangeLevel }: { due: number; onChan
     const streak = useLexicaStore((s) => s.currentStreak);
     const path = useLexicaStore((s) => s.path);
     const daysDone = useLexicaStore((s) => s.daysDone);
+    // Places appear by feature tier (lib/tiers.ts), as in the phone's bar
+    const { tier } = useFeatureTier();
     return (
         <header className="hidden lg:block shrink-0 border-b border-line">
             <div className="max-w-6xl xl:max-w-7xl mx-auto px-8 h-16 flex items-center gap-3">
@@ -39,11 +42,11 @@ export default function HomeHeader({ due, onChangeLevel }: { due: number; onChan
                 </span>
                 <nav className="ml-auto flex shrink-0 items-center gap-1" aria-label="Điều hướng">
                     <NavLink href="/review" icon={<RotateCcw className="w-4 h-4" />} label="Ôn tập" badge={due > 0 ? due : undefined} />
-                    <NavLink href="/practice" icon={<Dumbbell className="w-4 h-4" />} label="Luyện" />
-                    <NavLink href="/play" icon={<Gamepad2 className="w-4 h-4" />} label="Chơi" />
+                    {tier >= 1 && <NavLink href="/practice" icon={<Dumbbell className="w-4 h-4" />} label="Luyện" />}
+                    {tier >= 1 && <NavLink href="/play" icon={<Gamepad2 className="w-4 h-4" />} label="Chơi" />}
                     <NavLink href="/learned" icon={<BookOpen className="w-4 h-4" />} label="Từ của tôi" />
-                    <NavLink href="/album" icon={<LayoutGrid className="w-4 h-4" />} label="Album" />
-                    <NavLink href="/buddy" icon={<Users className="w-4 h-4" />} label="Bạn học" />
+                    {tier >= 2 && <NavLink href="/album" icon={<LayoutGrid className="w-4 h-4" />} label="Album" />}
+                    {tier >= 2 && <NavLink href="/buddy" icon={<Users className="w-4 h-4" />} label="Bạn học" />}
                     <NavLink href="/me" icon={<UserRound className="w-4 h-4" />} label="Tôi" />
                 </nav>
             </div>
