@@ -18,3 +18,10 @@
 **Rủi ro:** sửa khoá ngoại trên 4 bảng đang có dữ liệu thật (làm bằng migration, có sao lưu); xoá tài khoản `auth.users` không còn tự xoá dòng lớp của em. Ước tính 5–7 ngày.
 
 **Cần bạn quyết:** (a) đồng ý hướng "dùng chung id" này; (b) xoá học viên giữ chỗ có xoá luôn điểm danh và báo cáo của em không (mình đề nghị: có, kèm hộp xác nhận).
+
+## Đã làm (01/12)
+- Migration `0002_center_made_students.sql`: bảng `cortex_students`, bỏ 4 khoá ngoại tới `auth.users` (thay bằng trigger kiểm "tài khoản hoặc học viên giữ chỗ" và trigger xoá khi xoá tài khoản), các hàm `classroom_student_add/update/new_code/delete/claim`, bảng lớp trả thêm `managed`, `claim_code`, `phone`.
+- Test SQL: `supabase/tests/teach_students.sql` (quyền 6 vai, điểm danh, link phụ huynh, báo cáo tuần, hạn mức chỗ, nhận hồ sơ giữ dữ liệu, xoá). 551 bài.
+- Teach: ô "Thêm học viên chưa có tài khoản" (mỗi em một dòng, trả về mã), trạng thái "Chưa dùng app" (không bị nhắc, không có dự báo), trang của em có mã, tên, số điện thoại, xoá.
+- Lexica: Lớp học → "Tôi có mã nhận hồ sơ".
+- Chưa làm: nhập/xuất Excel (mục riêng).

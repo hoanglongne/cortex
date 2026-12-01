@@ -46,6 +46,10 @@ const MESSAGES: Record<string, string> = {
     'too many trials': 'Đang mở quá nhiều buổi học thử. Đóng bớt một buổi.',
     'no such placement': 'Không tìm thấy bài xếp lớp này.',
     'bad center name': 'Nhập tên từ 2 đến 80 ký tự.',
+    'no such person': 'Không tìm thấy học viên này.',
+    'no such student': 'Không tìm thấy học viên này, hoặc em đã có tài khoản.',
+    'no such code': 'Mã không đúng hoặc đã dùng rồi. Hỏi lại giáo viên nhé.',
+    'bad names': 'Nhập từ 1 đến 100 tên, mỗi tên một dòng.',
     'try later': 'Hệ thống đang bận. Thử lại sau ít phút nhé.',
 };
 
@@ -61,9 +65,11 @@ const DAY_MS = 86_400_000;
 const daysSince = (iso: string, now: number) => Math.floor((now - Date.parse(iso)) / DAY_MS);
 
 /** Where a student is: new (joined, nothing yet), learning, or needs a nudge (more than 3 days quiet). */
-export type StudentState = 'new' | 'active' | 'nudge';
+/** `offline`: a student the center made, who has no account yet (nothing to nudge). */
+export type StudentState = 'new' | 'active' | 'nudge' | 'offline';
 
-export function studentState(s: Pick<BoardStudent, 'inactive_days' | 'joined_at'>, now = Date.now()): StudentState {
+export function studentState(s: Pick<BoardStudent, 'inactive_days' | 'joined_at'> & { managed?: boolean }, now = Date.now()): StudentState {
+    if (s.managed) return 'offline';
     if (s.inactive_days === null) return daysSince(s.joined_at, now) > 3 ? 'nudge' : 'new';
     return s.inactive_days > 3 ? 'nudge' : 'active';
 }
@@ -71,7 +77,8 @@ export function studentState(s: Pick<BoardStudent, 'inactive_days' | 'joined_at'
 export const isSlipping = (s: Pick<BoardStudent, 'inactive_days' | 'joined_at'>, now = Date.now()) => studentState(s, now) === 'nudge';
 
 /** "3 ngày chưa học" or "Hôm nay"; someone who just joined is new, not idle. */
-export function activeLabel(inactiveDays: number | null, joinedAt?: string, now = Date.now()): string {
+export function activeLabel(inactiveDays: number | null, joinedAt?: string, now = Date.now(), managed = false): string {
+    if (managed) return 'Chưa dùng app';
     if (inactiveDays === null) return joinedAt && daysSince(joinedAt, now) <= 3 ? 'Mới vào lớp' : 'Chưa học';
     if (inactiveDays <= 0) return 'Hôm nay';
     if (inactiveDays === 1) return 'Hôm qua';

@@ -62,6 +62,18 @@ export interface BoardStudent {
     /** Days with any report in the last 30. */
     days: string[];
     apps: Record<AppId, StudentApp>;
+    /** Made by the center, no account yet (sql/migrations 0002): no numbers, attendance and reports only. */
+    managed?: boolean;
+    /** The code the child enters in Lexica to take over their place (managed students only, teachers only). */
+    claim_code?: string | null;
+    phone?: string | null;
+}
+
+/** What a center-made student call returns. */
+export interface NewStudent {
+    id: string;
+    name: string;
+    claim_code: string;
 }
 
 export interface Board {

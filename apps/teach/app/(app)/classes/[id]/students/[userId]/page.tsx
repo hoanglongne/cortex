@@ -12,6 +12,7 @@ import { parentMessage } from '../../../../../lib/today';
 import { moduleFor, modulesOf } from '../../../../../modules';
 import { boardForecasts, localDay } from '../../../../../lib/forecasts';
 import { useScoreHistories } from '../../../../../lib/useForecasts';
+import ManagedStudent from '../../../../../components/class/ManagedStudent';
 import { ForecastBlock } from '../../../../../components/Forecast';
 import ParentCard from '../../../../../components/parents/ParentCard';
 import { MARK_DOT } from '../../../../../components/lessons/Roll';
@@ -51,7 +52,7 @@ export default function StudentPage({ params }: { params: Promise<{ id: string; 
             <div className="mt-4">
                 <PageHeader
                     title={s.name}
-                    sub={`${activeLabel(s.inactive_days, s.joined_at, now)} · vào lớp ${new Date(s.joined_at).toLocaleDateString('vi-VN')}${s.streak ? ` · chuỗi ${s.streak} ngày` : ''}`}
+                    sub={`${activeLabel(s.inactive_days, s.joined_at, now, s.managed)} · vào lớp ${new Date(s.joined_at).toLocaleDateString('vi-VN')}${s.streak ? ` · chuỗi ${s.streak} ngày` : ''}`}
                     actions={<CopyChip text={parentMessage(s, board, moduleFor)} label="Chép tin cho phụ huynh" />}
                 />
             </div>
@@ -85,7 +86,8 @@ export default function StudentPage({ params }: { params: Promise<{ id: string; 
                             )}
                         </section>
                     )}
-                    {modulesOf(board).map((m) => (
+                    {s.managed && <ManagedStudent board={board} student={s} onChanged={() => void reload()} />}
+                    {!s.managed && modulesOf(board).map((m) => (
                         <section key={m.core.id}>
                             <SectionTitle aside={state === 'nudge' ? 'Cần nhắc' : state === 'active' ? 'Đang học' : 'Mới vào'} tone={state === 'nudge' ? 'warm' : state === 'active' ? 'accent' : 'muted'}>
                                 {many ? <AppDot app={m.core.id} /> : 'Tiến độ của em'}
@@ -132,7 +134,7 @@ export default function StudentPage({ params }: { params: Promise<{ id: string; 
                             Lưu ghi chú
                         </Button>
                     </section>
-                    <Button
+                    {!s.managed && <Button
                         kind="danger"
                         size="sm"
                         onClick={async () => {
@@ -147,7 +149,7 @@ export default function StudentPage({ params }: { params: Promise<{ id: string; 
                         }}
                     >
                         Mời ra khỏi lớp
-                    </Button>
+                    </Button>}
                     <ErrorNote error={error} />
                 </div>
             </div>

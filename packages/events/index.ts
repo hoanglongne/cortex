@@ -49,6 +49,8 @@ export const EVENTS = {
   questionAnswered: 'question_answered',
   /** A teacher marked a forecast wrong in Teach: props `kind`, `urgency` (to tune THRESHOLDS) */
   forecastWrong: 'forecast_wrong',
+  /** A center added students without accounts in Teach: prop `count` */
+  studentsAdded: 'students_added',
 } as const;
 export type SharedEvent = (typeof EVENTS)[keyof typeof EVENTS];
 

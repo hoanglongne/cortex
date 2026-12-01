@@ -9,7 +9,7 @@ import AuthGate from '../components/AuthGate';
 import { useLexicaStore } from '../store/lexicaStore';
 import { capture } from '../lib/productAnalytics';
 import { EVENTS } from '@cortex/events';
-import { arenaOpenRooms, myTests, assignedCounts, daysUntil, joinClass, leaderboard, leaveClass, lessonOf, type ArenaRoomOpen, type ClassInfo, type LeaderRow, type MyTest } from '../lib/classes';
+import { arenaOpenRooms, myTests, assignedCounts, daysUntil, joinClass, claimStudent, leaderboard, leaveClass, lessonOf, type ArenaRoomOpen, type ClassInfo, type LeaderRow, type MyTest } from '../lib/classes';
 import { dungFromScore, lexicaModule } from '@cortex/classroom-lexica';
 import { TEACH_URL } from '../lib/cortexConfig';
 import { refreshClasses, reportNow } from '../lib/classSync';
@@ -206,7 +206,49 @@ function JoinForm({ onJoined, onError }: { onJoined: () => void; onError: (e: st
                     {busy ? 'Đang vào…' : 'Vào lớp'}
                 </button>
             </div>
+            <ClaimForm onClaimed={onJoined} onError={onError} />
         </section>
+    );
+}
+
+/** A student the center made (attendance, parent reports) takes their place over with the code the teacher gave. */
+function ClaimForm({ onClaimed, onError }: { onClaimed: () => void; onError: (e: string) => void }) {
+    const [open, setOpen] = useState(false);
+    const [code, setCode] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [done, setDone] = useState(false);
+    if (done) return <p className="mt-3 text-sm text-accent">Xong, lớp của bạn đã hiện ở dưới. Điểm danh giáo viên đã ghi vẫn được giữ.</p>;
+    if (!open)
+        return (
+            <button onClick={() => setOpen(true)} className="mt-3 text-sm text-accent hover:underline">
+                Tôi có mã nhận hồ sơ
+            </button>
+        );
+    const claim = async () => {
+        setBusy(true);
+        onError('');
+        try {
+            await claimStudent(code);
+            setCode('');
+            setDone(true);
+            onClaimed();
+            void reportNow();
+        } catch (e) {
+            onError(e instanceof Error ? e.message : String(e));
+        } finally {
+            setBusy(false);
+        }
+    };
+    return (
+        <div className="mt-3 space-y-2">
+            <p className="text-xs text-muted">Trung tâm đã thêm tên bạn vào lớp? Nhập mã 8 ký tự giáo viên đưa để nhận lại chỗ của mình, kèm điểm danh đã ghi.</p>
+            <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
+                <input value={code} onChange={(e) => setCode(e.target.value.toLowerCase())} placeholder="Mã nhận hồ sơ (8 ký tự)" maxLength={8} className="lx-soft h-11 rounded-xl bg-bg px-3 font-mono tracking-widest text-ink" aria-label="Mã nhận hồ sơ" />
+                <button onClick={() => void claim()} disabled={busy || code.trim().length < 8} className="lx-soft h-11 px-5 rounded-xl bg-surface-2 text-ink font-medium disabled:opacity-40">
+                    {busy ? 'Đang nhận…' : 'Nhận hồ sơ'}
+                </button>
+            </div>
+        </div>
     );
 }
 
