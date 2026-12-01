@@ -11,6 +11,7 @@ import SwipeDeck from './components/SwipeDeck';
 import HomeHeader from './components/HomeHeader';
 import { LexicaLogo } from './components/LexicaLogo';
 import TodayCard from './components/TodayCard';
+import WelcomeBackCard from './components/WelcomeBackCard';
 import StepNumbers from './components/StepNumbers';
 import PaceCard from './components/PaceCard';
 import PaceNudge from './components/PaceNudge';
@@ -513,6 +514,7 @@ function HomeContent() {
               <LexicaLogo className="h-5 w-auto text-ink" />
               <span className="text-sm text-muted">{greeting}</span>
             </div>
+            <WelcomeBackCard />
             <ErrorBoundary>
               <TodayCard />
             </ErrorBoundary>

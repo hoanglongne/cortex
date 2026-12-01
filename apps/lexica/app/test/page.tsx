@@ -5,6 +5,7 @@ import { useLexicaStore } from '../store/lexicaStore';
 import LevelTestWelcome from '../components/LevelTestWelcome';
 import { ArrowLeft } from 'lucide-react';
 import { useSoundEffects } from '../hooks/useSoundEffects';
+import { capture } from '../lib/productAnalytics';
 
 export default function TestPage() {
     const router = useRouter();
@@ -14,12 +15,14 @@ export default function TestPage() {
 
     const handleStartTest = () => {
         buttonPress();
+        capture('test_start', {});
         startTest();
         router.push('/test/quiz');
     };
 
     const handleSkipToManual = () => {
         const skipToManual = useLexicaStore.getState().skipToManual;
+        capture('test_skip', {});
         skipToManual(); // Set hasSeenWelcome: true to prevent redirect loop
         router.push('/level-select');
     };

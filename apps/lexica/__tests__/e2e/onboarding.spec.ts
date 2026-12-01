@@ -73,43 +73,18 @@ test.describe('Onboarding Flow — lần đầu sử dụng', () => {
     // Đảm bảo option được chọn (có thể kiểm tra via aria-pressed hoặc visual state)
     await expect(techOption).toBeVisible();
 
-    // Tiếp tục qua các bước còn lại bằng cách click "Tiếp theo" nhiều lần
-    // Số bước = 6 (STEPS.length trong OnboardingModal.tsx)
-    // Đã ở bước 3, cần đến bước cuối
-    const REMAINING_STEPS = 3;
-    for (let i = 0; i < REMAINING_STEPS; i++) {
-      const btn = page.getByRole('button', { name: /tiếp theo/i });
-      if (await btn.isVisible()) {
-        await btn.click();
-        await page.waitForTimeout(300); // đợi animation
-      } else {
-        // Bước cuối cùng: nút "Bắt đầu" hoặc tương đương
-        break;
-      }
-    }
+    // Lần đầu chỉ còn 3 bước (ý tưởng, nhánh, kiểu đời sống): bước cuối bắt đầu phiên đầu tiên, không còn bài test level.
+    await page.getByRole('button', { name: /bắt đầu hôm nay/i }).click();
+    await page.waitForURL('**/today', { timeout: 10_000 });
+    const path = await page.evaluate(() => JSON.parse(localStorage.getItem('lexica-storage') ?? '{}').state?.path);
+    expect(path).toMatchObject({ branch: 'talk', pace: 10, level: 'beginner' });
 
-    // Bước cuối — nút có thể là "Bắt đầu" hoặc tương tự
-    const startButton = page.getByRole('button', { name: /làm bài test level/i });
-    if (await startButton.isVisible({ timeout: 2_000 }).catch(() => false)) {
-      await startButton.click();
-    } else {
-      // Thử nút tiếp theo một lần nữa (nếu còn bước)
-      const lastNext = page.getByRole('button', { name: /tiếp theo/i });
-      if (await lastNext.isVisible({ timeout: 2_000 }).catch(() => false)) {
-        await lastNext.click();
-      }
-    }
-
-    // Sau khi hoàn thành onboarding:
-    // - completeOnboarding() sets hasSeenOnboarding = true
-    // - router.replace('/test') chuyển đến trang test
-    // => URL KHÔNG còn là /onboarding
     await page.waitForURL((url) => !url.pathname.includes('/onboarding'), {
       timeout: 10_000,
     });
 
     expect(page.url()).not.toContain('/onboarding');
-    // The branch picked here is waiting for the path setup after the level test.
+    // The branch picked here is kept for later (Home, settings).
     expect(await page.evaluate(() => localStorage.getItem('lexica-branch-pick'))).toBe('talk');
   });
 
@@ -141,6 +116,10 @@ test.describe('Onboarding Flow — lần đầu sử dụng', () => {
     });
 
     expect(page.url()).not.toContain('/onboarding');
+    // Bỏ qua không chọn nhánh: vào Giao tiếp, level beginner, thẳng tới phiên đầu tiên.
+    await page.waitForURL('**/today', { timeout: 10_000 });
+    const path = await page.evaluate(() => JSON.parse(localStorage.getItem('lexica-storage') ?? '{}').state?.path);
+    expect(path).toMatchObject({ branch: 'talk', level: 'beginner' });
   });
 
   // -------------------------------------------------------------------------

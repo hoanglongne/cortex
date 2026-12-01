@@ -5,6 +5,7 @@
  * app keeps the last few here so a reload does not ask again.
  */
 import { CORTEX_API_URL } from '../cortexConfig';
+import { capture } from '../productAnalytics';
 import { authHeaders, getCortexAuth } from '../cortexAuth';
 import { getCard } from './repository';
 import { deckWordsIn, parsePassage, type Passage } from './passages';
@@ -76,6 +77,7 @@ export async function generatedReading(cardIds: readonly string[], level: Diffic
         body: JSON.stringify({ level, kind, words }),
         signal: AbortSignal.timeout(READING_TIMEOUT_MS),
     });
+    if (res.status === 429) capture('limit_reached', { kind: 'reading' });
     if (!res.ok) throw new Error(`reading ${res.status}`);
     const body = (await res.json()) as { id?: string; title?: string; text?: string; translation?: string; questions?: unknown[] };
     const passage = parsePassage({

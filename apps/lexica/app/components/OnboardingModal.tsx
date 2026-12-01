@@ -9,6 +9,7 @@ import type { UserArchetype } from '../types/vocab';
 import { BRANCH_HINT, BRANCH_LABEL, type Branch } from '../lib/journey/path';
 import BranchCompare from './BranchCompare';
 import { readBranchPick, writeBranchPick } from '../lib/journey/branchPick';
+import { capture } from '../lib/productAnalytics';
 
 interface OnboardingModalProps {
     onComplete: () => void;
@@ -39,7 +40,7 @@ const STEPS = [
         iconColor: 'text-accent',
         iconBg: 'lx-soft bg-surface-2',
         title: 'Câu ví dụ theo đời bạn',
-        body: 'Từ mới luôn đến trong một tình huống quen. Chọn kiểu đời sống gần bạn nhất để câu ví dụ giống chuyện của bạn.',
+        body: 'Từ mới luôn đến trong một tình huống quen. Chọn kiểu đời sống gần bạn nhất để câu ví dụ giống chuyện của bạn, hoặc bỏ qua.',
         detail: null,
         isPersonaSelection: true,
     },
@@ -48,6 +49,7 @@ const STEPS = [
         iconColor: 'text-accent',
         iconBg: 'lx-soft bg-surface-2',
         title: '4 bước của một từ',
+        helpOnly: true,
         body: 'Lexica chỉ đếm từ bạn dùng được. Mỗi từ đi qua 4 bước, theo thứ tự:',
         detail: 'Trả lời sai khi ôn thì từ lùi về Nhớ, nhưng giữ những lần Gặp và Dùng đã có.',
         cards: [
@@ -62,6 +64,7 @@ const STEPS = [
         iconColor: 'text-accent',
         iconBg: 'lx-soft bg-surface-2',
         title: 'Mỗi ngày một nút',
+        helpOnly: true,
         body: 'Bấm "Bắt đầu hôm nay": Ôn → Học → Đọc → Nói, khoảng 10 phút. Không cần chọn làm gì.',
         detail: 'Học thẻ: đọc câu, đoán nghĩa. Bấm "Đã nhớ" thì trả lời đúng một câu hỏi nhanh mới được tính.',
     },
@@ -70,6 +73,7 @@ const STEPS = [
         iconColor: 'text-warning',
         iconBg: 'bg-warning/15 border-warning/30',
         title: 'Lộ trình 30 ngày',
+        helpOnly: true,
         body: 'Mốc ngày 7, 14, 21 cho bạn thấy mình đi được bao xa. Ngày 30 có bài kiểm tra 30 từ và thẻ kết quả để chia sẻ.',
         detail: 'Bỏ một ngày thì lộ trình dời theo, không mất gì. Album, hũ điểm và Bạn học là phần thưởng sau khi học.',
     },
@@ -118,7 +122,9 @@ const PERSONA_OPTIONS: Array<{
     ];
 
 export default function OnboardingModal({ onComplete, firstTime = false }: OnboardingModalProps) {
-    const steps = STEPS.filter(st => firstTime || !('isBranchSelection' in st));
+    // First run: the idea, the branch, the life style, then straight to the first session.
+    // The longer explanation (4 steps, the daily button, the 30 days) stays in the "?" help and on Home.
+    const steps = STEPS.filter(st => (firstTime ? !('helpOnly' in st) : !('isBranchSelection' in st)));
     const [step, setStep] = useState(0);
     const [branch, setBranch] = useState<Branch | null>(() => readBranchPick());
     const [direction, setDirection] = useState(1);
@@ -137,9 +143,18 @@ export default function OnboardingModal({ onComplete, firstTime = false }: Onboa
         if (isPersonaStep && selectedPersona) {
             setUserArchetype(selectedPersona);
         }
-        if (isBranchStep && branch) writeBranchPick(branch);
+        // The life style is optional: skipping it keeps the default, and we still learn how many skip.
+        if (isPersonaStep && firstTime) capture('onb_persona', { persona: selectedPersona ?? 'none' });
+        if (isBranchStep && branch) {
+            writeBranchPick(branch);
+            if (firstTime) capture('onb_branch', { branch });
+        }
 
-        if (isLast) { onComplete(); return; }
+        if (isLast) {
+            if (firstTime) capture('onb_steps_done', { skipped: false });
+            onComplete();
+            return;
+        }
         setDirection(1);
         setStep(s => s + 1);
     };
@@ -169,6 +184,7 @@ export default function OnboardingModal({ onComplete, firstTime = false }: Onboa
                 <button
                     onClick={() => {
                         click();
+                        if (firstTime) capture('onb_steps_done', { skipped: true, at_step: step });
                         onComplete();
                     }}
                     className="absolute top-4 right-4 p-2 rounded-lg hover:bg-surface-2 transition-colors text-muted hover:text-ink"
@@ -309,10 +325,10 @@ export default function OnboardingModal({ onComplete, firstTime = false }: Onboa
                             click();
                             goNext();
                         }}
-                        disabled={(isPersonaStep && !selectedPersona) || (isBranchStep && !branch)}
+                        disabled={isBranchStep && !branch}
                         className="lx-hard lx-press flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-accent hover:bg-accent-strong text-on-accent font-extrabold text-sm transition-colors active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-accent-strong"
                     >
-                        {isLast ? (firstTime ? 'Làm bài test level' : 'Đã hiểu') : 'Tiếp theo'}
+                        {isLast ? (firstTime ? 'Bắt đầu hôm nay' : 'Đã hiểu') : 'Tiếp theo'}
                         {!isLast && <ChevronRight className="w-4 h-4" />}
                     </button>
                 </div>
