@@ -25,3 +25,4 @@
 - Teach: ô "Thêm học viên chưa có tài khoản" (mỗi em một dòng, trả về mã), trạng thái "Chưa dùng app" (không bị nhắc, không có dự báo), trang của em có mã, tên, số điện thoại, xoá.
 - Lexica: Lớp học → "Tôi có mã nhận hồ sơ".
 - Chưa làm: nhập/xuất Excel (mục riêng).
+- Nhập/xuất Excel (01/12): Teach → lớp → Học viên: "Nhập từ Excel" (file .xlsx/.csv hoặc dán ô từ Excel, kiểm từng dòng trước, dòng lỗi bị bỏ qua và liệt kê, số điện thoại mất số 0 được sửa, tải file mẫu, tải danh sách mã sau khi nhập) và "Xuất Excel" (sheet Học viên và Điểm danh 6 tháng). Thư viện `read-excel-file`, `write-excel-file`, nạp khi dùng. Chưa có: xuất kết quả bài kiểm tra, nhập nhiều lớp một file.

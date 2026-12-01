@@ -8,6 +8,8 @@ import { modulesOf } from '../../modules';
 import AppDot from './AppDot';
 import InviteStudents from './InviteStudents';
 import AddStudents from './AddStudents';
+import ImportStudents from './ImportStudents';
+import ExportClass from './ExportClass';
 
 const STATE: Record<StudentState, { label: string; tone: 'accent' | 'warm' | 'neutral' }> = {
     active: { label: 'Đang học', tone: 'accent' },
@@ -26,6 +28,10 @@ export default function Students({ board, onChanged, welcome, filter }: { board:
 
     return (
         <div className="space-y-8">
+            <div className="flex flex-wrap items-center gap-3">
+                <ImportStudents board={board} onChanged={onChanged} />
+                {board.students.length > 0 && <ExportClass board={board} />}
+            </div>
             {(welcome || board.students.length === 0) && <InviteStudents board={board} onChanged={onChanged} highlight={welcome} />}
             {board.students.length === 0 ? (
                 <Empty title="Chưa có học viên">Khi học viên mở link mời và đăng nhập, các em sẽ hiện ở đây kèm tiến độ. Em chưa có tài khoản thì thêm theo tên ở dưới.</Empty>
