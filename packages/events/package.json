@@ -9,5 +9,9 @@
   },
   "devDependencies": {
     "vitest": "^4.1.7"
+  },
+  "exports": {
+    ".": "./index.ts",
+    "./errorReport": "./errorReport.ts"
   }
 }

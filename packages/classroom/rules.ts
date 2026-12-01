@@ -46,7 +46,7 @@ const MESSAGES: Record<string, string> = {
     'too many trials': 'Đang mở quá nhiều buổi học thử. Đóng bớt một buổi.',
     'no such placement': 'Không tìm thấy bài xếp lớp này.',
     'bad center name': 'Nhập tên từ 2 đến 80 ký tự.',
-    'try later': 'Hôm nay có quá nhiều lượt đăng ký. Thử lại sau nhé.',
+    'try later': 'Hệ thống đang bận. Thử lại sau ít phút nhé.',
 };
 
 export function classMessage(raw: string): string {

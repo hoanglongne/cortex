@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import EmailSignIn from '../components/EmailSignIn';
+import { LegalLinks } from '../components/LegalPage';
 import { Button, ErrorNote, errorText, inputClass } from '../components/ui';
 import { api } from '../lib/supabase';
 import { hasAccess, useSession } from '../lib/session';
@@ -77,10 +79,21 @@ export default function SignUpPage() {
                             <Button type="submit" disabled={busy || name.trim().length < 2} className="w-full">
                                 {busy ? 'Đang tạo…' : 'Bắt đầu'}
                             </Button>
-                            <p className="text-xs text-muted">Bạn có thể đổi tên và mời giáo viên khác sau.</p>
+                            <p className="text-xs text-muted">
+                                Bạn có thể đổi tên và mời giáo viên khác sau. Bấm Bắt đầu là bạn đồng ý với{' '}
+                                <Link href="/terms" className="underline">
+                                    Điều khoản
+                                </Link>{' '}
+                                và{' '}
+                                <Link href="/privacy" className="underline">
+                                    Chính sách riêng tư
+                                </Link>
+                                .
+                            </p>
                         </form>
                     )}
                 </div>
+                <LegalLinks className="mt-6 border-t border-line pt-4" />
             </div>
         </div>
     );

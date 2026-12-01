@@ -927,8 +927,9 @@ begin
   if existing is not null then return jsonb_build_object('org_id', existing, 'created', false); end if;
   if exists (select 1 from cortex_staff where user_id = uid) then return jsonb_build_object('org_id', null, 'created', false); end if;
   if char_length(nm) < 2 or char_length(nm) > 80 then raise exception 'bad center name'; end if;
-  -- A brake against a script making centers in bulk: at most 200 new self-made centers a day.
-  if (select count(*) from cortex_orgs where self_signup and created_at > now() - interval '1 day') >= 200 then raise exception 'try later'; end if;
+  -- No app-wide daily cap (issue #177): one stranger filling it would lock out real
+  -- teachers. One account makes at most one center (above); making accounts in bulk
+  -- is held back by Supabase Auth itself (CAPTCHA, email and sign-up rate limits).
   insert into cortex_orgs (name, owner_id, self_signup) values (nm, uid, true) returning id into oid;
   insert into cortex_org_members (org_id, user_id, role) values (oid, uid, 'admin');
   return jsonb_build_object('org_id', oid, 'created', true);

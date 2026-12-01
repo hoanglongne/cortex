@@ -16,6 +16,7 @@ import { ForecastBlock } from '../../../../../components/Forecast';
 import ParentCard from '../../../../../components/parents/ParentCard';
 import { MARK_DOT } from '../../../../../components/lessons/Roll';
 import { useClassAttendance } from '../../../../../lib/useAttendance';
+import { confirmAction } from '../../../../../components/Confirm';
 
 /** "Em này kẹt ở đâu?": each app's own section, 30 days of learning, a private note. */
 export default function StudentPage({ params }: { params: Promise<{ id: string; userId: string }> }) {
@@ -135,7 +136,7 @@ export default function StudentPage({ params }: { params: Promise<{ id: string; 
                         kind="danger"
                         size="sm"
                         onClick={async () => {
-                            if (!window.confirm(`Mời ${s.name} ra khỏi lớp? Em ấy vẫn giữ tiến độ học trong ứng dụng.`)) return;
+                            if (!(await confirmAction({ title: `Mời ${s.name} ra khỏi lớp?`, body: 'Em ấy vẫn giữ tiến độ học trong ứng dụng.', action: 'Mời ra khỏi lớp', danger: true }))) return;
                             try {
                                 await api.removeStudent(id, userId);
                                 await reload();

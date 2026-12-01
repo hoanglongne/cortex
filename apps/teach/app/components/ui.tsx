@@ -50,7 +50,7 @@ export function Stat({ label, value, tone }: { label: string; value: React.React
     );
 }
 
-type ButtonProps = { kind?: 'primary' | 'secondary' | 'ghost' | 'danger'; size?: 'md' | 'sm' } & React.ButtonHTMLAttributes<HTMLButtonElement>;
+type ButtonProps = { kind?: 'primary' | 'secondary' | 'ghost' | 'danger'; size?: 'md' | 'sm'; ref?: React.Ref<HTMLButtonElement> } & React.ButtonHTMLAttributes<HTMLButtonElement>;
 
 const BUTTON = {
     primary: 'bg-accent text-on-accent hover:bg-accent-strong',

@@ -41,6 +41,7 @@ Không có khoá thì không gửi gì và app chạy bình thường. Sau khi �
 | `match_search_started` | bắt đầu tìm bạn luyện | `bandMin`, `bandMax` | Oratio |
 | `match_found` | tìm được bạn luyện | — | Oratio |
 | `question_answered` | trả lời một câu/cảnh | `correct`, `where`, `stage` | Synapse |
+| `forecast_wrong` | giáo viên bấm "Dự báo này sai" | `kind`, `urgency` | Teach |
 
 Lexica giữ thêm các sự kiện riêng (`today_start`, `swipe`, `story_*`, `buddy_*`, `speak_attempt`…); chúng vẫn gửi như cũ và được gắn `track` theo tiền tố tên.
 

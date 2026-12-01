@@ -6,7 +6,7 @@ describe('self sign-up messages', () => {
         expect(classMessage('bad center name')).toMatch(/2 đến 80/);
         expect(classMessage('bad name')).toMatch(/20 ký tự/);
     });
-    it('says when the daily brake is on', () => {
+    it('says when to try again (a busy moment, e.g. no free trial code)', () => {
         expect(classMessage('try later')).toMatch(/Thử lại sau/);
     });
 });

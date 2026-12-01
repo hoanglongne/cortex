@@ -121,6 +121,7 @@ export function ForecastBlock({
     variant?: 'card' | 'row';
 }) {
     const [open, setOpen] = useState(false);
+    const [wrong, setWrong] = useState(false);
     const u = URGENCY[forecast.urgency];
     const body = (
         <div className="flex gap-4">
@@ -135,6 +136,8 @@ export function ForecastBlock({
                     <p className={`text-[13px] font-semibold uppercase tracking-[0.06em] ${u.className}`}>{u.label}</p>
                 )}
                 <p className={who ? 'mt-1 text-ink-2' : 'mt-1 text-[17px] font-medium text-ink'}>{forecast.title}</p>
+                {/* The rules are new and not yet checked against real classes (issue #177) */}
+                <p className="mt-1 text-[13px] text-muted">Đang thử, có thể chưa đúng.</p>
                 {note && <p className="mt-1 font-medium text-warm">{note}</p>}
                 <Why forecast={forecast} open={open} />
                 <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -146,6 +149,24 @@ export function ForecastBlock({
                         <Link prefetch={false} href={`/classes/${board.class.id}/students/${userId}`} className="px-1 text-[15px] text-accent-strong hover:underline">
                             Xem em
                         </Link>
+                    )}
+                    {wrong ? (
+                        <span data-testid="forecast-wrong-thanks" className="px-1 text-[15px] text-muted">
+                            Cảm ơn, đã ghi lại.
+                        </span>
+                    ) : (
+                        <button
+                            data-testid="forecast-wrong"
+                            onClick={() => {
+                                setWrong(true);
+                                analytics.capture(EVENTS.forecastWrong, { kind: forecast.kind, urgency: forecast.urgency }, { track: 'teaching', classId: board.class.id });
+                                // On Hôm nay the item leaves the list, as when it is done
+                                if (onDone) setTimeout(onDone, 1200);
+                            }}
+                            className="px-1 text-[15px] text-muted hover:text-ink hover:underline"
+                        >
+                            Dự báo này sai
+                        </button>
                     )}
                 </div>
             </div>

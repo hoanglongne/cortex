@@ -1,5 +1,6 @@
 'use client';
 
+import { LegalLinks } from './LegalPage';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -63,6 +64,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                     </button>
                     <SetPassword />
                     <ThemeToggle />
+                    <LegalLinks className="!flex-col !gap-1 pt-3 text-xs" />
                 </div>
             </aside>
             <div className="sticky top-0 z-30 flex gap-1.5 overflow-x-auto bg-bg/95 px-4 py-3 backdrop-blur lg:hidden">

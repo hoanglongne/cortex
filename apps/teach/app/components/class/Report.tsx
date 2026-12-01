@@ -10,6 +10,7 @@ import { TEACH_URL } from '../../lib/config';
 import { localDay } from '../../lib/forecasts';
 import { linksMessage, NOTE_CHIPS } from '../../lib/parentReport';
 import { useClassParents, useDrafts } from '../../lib/useParents';
+import { confirmAction } from '../Confirm';
 
 /**
  * "Báo cáo tuần" (docs/TEACH_PLAN.md 3.3): for a finished week, each
@@ -32,7 +33,7 @@ export default function Report({ board }: { board: Board }) {
     const pending = parents && drafts ? board.students.filter((s) => !parents.reports[s.user_id]) : [];
 
     const approveAll = async () => {
-        if (!drafts || !window.confirm(`Duyệt ${pending.length} báo cáo còn lại như hệ thống đã soạn (chưa có lời nhắn riêng)?`)) return;
+        if (!drafts || !(await confirmAction({ title: `Duyệt ${pending.length} báo cáo còn lại?`, body: 'Các báo cáo này giữ nguyên như hệ thống đã soạn, chưa có lời nhắn riêng của bạn.', action: 'Duyệt tất cả' }))) return;
         setBusy(true);
         setErr('');
         try {

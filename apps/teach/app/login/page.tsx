@@ -4,6 +4,7 @@ import { Suspense, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import EmailSignIn from '../components/EmailSignIn';
+import { LegalLinks } from '../components/LegalPage';
 import { useSession } from '../lib/session';
 
 export default function LoginPage() {
@@ -32,6 +33,7 @@ function Login() {
                 <p className="mt-4 text-sm text-muted">
                     Mới mở lớp hoặc trung tâm? <Link href="/dang-ky" className="text-accent underline">Bắt đầu miễn phí</Link>
                 </p>
+                <LegalLinks className="mt-6 border-t border-line pt-4" />
             </div>
         </div>
     );

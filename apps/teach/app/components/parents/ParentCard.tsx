@@ -7,6 +7,7 @@ import { api } from '../../lib/supabase';
 import { TEACH_URL } from '../../lib/config';
 import { localDay } from '../../lib/forecasts';
 import { useClassParents } from '../../lib/useParents';
+import { confirmAction } from '../Confirm';
 
 /**
  * A student's parent link (docs/TEACH_PLAN.md 3.1): get it, copy it for
@@ -24,7 +25,7 @@ export default function ParentCard({ board, userId, name }: { board: Board; user
     const report = parents?.reports[userId];
 
     const make = async () => {
-        if (link && !window.confirm('Tạo link mới? Link cũ sẽ không mở được nữa.')) return;
+        if (link && !(await confirmAction({ title: 'Tạo link mới cho phụ huynh?', body: 'Link cũ sẽ không mở được nữa.', action: 'Tạo link mới' }))) return;
         setBusy(true);
         setErr('');
         try {

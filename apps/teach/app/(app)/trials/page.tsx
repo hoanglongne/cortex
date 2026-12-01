@@ -9,6 +9,7 @@ import { LEXICA_URL } from '../../lib/config';
 import { useSession } from '../../lib/session';
 import { api } from '../../lib/supabase';
 import { useTeaching } from '../../lib/teaching';
+import { confirmAction } from '../../components/Confirm';
 
 const STATUS: Record<TrialGuestStatus, string> = { new: 'Mới', invited: 'Đã mời', enrolled: 'Đã ghi danh' };
 const tone = (s: TrialGuestStatus) => (s === 'enrolled' ? 'accent' : s === 'invited' ? 'lilac' : 'warm');
@@ -179,8 +180,8 @@ function TrialCard({ trial: t, center, onClose, onGuest }: { trial: Trial; cente
                                 <Button
                                     kind="danger"
                                     size="sm"
-                                    onClick={() => {
-                                        if (window.confirm(`Xoá ${g.name} và số điện thoại khỏi danh sách?`)) onGuest(g, { remove: true });
+                                    onClick={async () => {
+                                        if (await confirmAction({ title: `Xoá ${g.name} khỏi danh sách?`, body: 'Tên và số điện thoại của khách sẽ bị xoá.', action: 'Xoá khách', danger: true })) onGuest(g, { remove: true });
                                     }}
                                 >
                                     Xoá
