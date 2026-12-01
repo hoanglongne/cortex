@@ -67,6 +67,36 @@ jobs:
           NEXT_PUBLIC_CORTEX_API_URL: "http://localhost:3001"
           NEXT_PUBLIC_CORTEX_HUB_URL: "http://localhost:3000"
 
+  # The SQL every app runs on Supabase, loaded twice into an empty Postgres, then
+  # the access tests: each Teach function refuses the people it is not for, no
+  # classroom table can be read directly, anon can call only listed functions
+  # (supabase/tests, issue #177).
+  sql:
+    name: SQL tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run the SQL tests
+        run: bash supabase/tests/run.sh
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: postgres
+
   # Deploys to Vercel only from here: one finished build per changed app, after
   # everything above passed. Vercel's own Git builds are switched off (docs/DEPLOY.md),
   # so a push or a merge no longer starts a build in every project.

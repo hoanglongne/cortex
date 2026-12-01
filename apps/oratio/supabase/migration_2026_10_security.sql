@@ -250,7 +250,10 @@ CREATE TRIGGER on_feedback_received
     AFTER INSERT ON public.session_feedback
     FOR EACH ROW EXECUTE FUNCTION public.update_current_band_from_feedback();
 
--- Signup trigger: pin search_path like the others
+-- Signup trigger: pin search_path like the others.
+-- An anonymous user (an Arena or trial guest, signInAnonymously) has no email: the
+-- username falls back to "khach-" and the start of the id, or profiles.username
+-- (not null) would fail the sign-in itself (found by supabase/tests, issue #177).
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -261,7 +264,11 @@ BEGIN
     INSERT INTO public.profiles (id, username, email)
     VALUES (
         NEW.id,
-        LEFT(COALESCE(NULLIF(TRIM(NEW.raw_user_meta_data->>'username'), ''), split_part(NEW.email, '@', 1)), 40),
+        LEFT(COALESCE(
+            NULLIF(TRIM(NEW.raw_user_meta_data->>'username'), ''),
+            NULLIF(split_part(NEW.email, '@', 1), ''),
+            'khach-' || LEFT(NEW.id::text, 8)
+        ), 40),
         NEW.email
     )
     ON CONFLICT (id) DO NOTHING;

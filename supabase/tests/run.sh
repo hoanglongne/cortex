@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# SQL tests (issue #177): loads every app's SQL into an empty Postgres with a
+# stand-in for what Supabase provides (supabase_shim.sql), loads it twice (all
+# our SQL must be safe to re-run), then runs the access tests.
+#
+# Needs a Postgres the current user can create databases on, e.g.
+#   PGHOST=localhost PGUSER=postgres PGPASSWORD=postgres bash supabase/tests/run.sh
+# Never point it at a real Supabase project: it creates and drops its own database.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+DB=${TEST_DB:-cortex_sql_tests}
+PSQL=(psql -X -q -v ON_ERROR_STOP=1 --set=SHOW_CONTEXT=errors)
+
+# The bundles must match their sources (they are what people run on Supabase)
+tmp=$(mktemp -d)
+cp supabase/restore_all.sql supabase/teach_all.sql "$tmp/"
+bash supabase/build-restore.sh >/dev/null
+for f in restore_all.sql teach_all.sql; do
+  if ! cmp -s "$tmp/$f" "supabase/$f"; then
+    echo "supabase/$f was out of date with its sources: run bash supabase/build-restore.sh and commit it." >&2
+    exit 1
+  fi
+done
+
+"${PSQL[@]}" -d postgres -c "drop database if exists $DB" -c "create database $DB"
+run() { "${PSQL[@]}" -d "$DB" "$@" 2> >(grep -v -E 'NOTICE|wal_level|HINT:  Set wal_level' >&2); }
+
+echo "Loading the schema…"
+run -f supabase/tests/supabase_shim.sql
+run -f supabase/restore_all.sql
+echo "Loading it again (every file must be safe to re-run)…"
+run -f supabase/restore_all.sql
+run -f supabase/teach_all.sql
+
+echo "Running the tests…"
+run -f supabase/tests/helpers.sql
+run -c "truncate tests.results" -f supabase/tests/coverage.sql
+run -c "begin" -f supabase/tests/teach_access.sql -c "commit"
+
+"${PSQL[@]}" -d "$DB" -At -c "select count(*) filter (where ok) || ' passed, ' || count(*) filter (where not ok) || ' failed' from tests.results"
+failed=$("${PSQL[@]}" -d "$DB" -At -c "select count(*) from tests.results where not ok")
+if [ "$failed" != "0" ]; then
+  "${PSQL[@]}" -d "$DB" -At -c "select 'FAIL ' || name || coalesce(': ' || detail, '') from tests.results where not ok order by id"
+  exit 1
+fi
