@@ -42,6 +42,7 @@ FILES=(
   apps/lexica/supabase/migration_engagement_review_dust.sql
   apps/lexica/supabase/migration_feedback.sql
   packages/classroom/sql/classroom_core.sql
+  packages/classroom/sql/classroom_signup.sql
   packages/classroom/sql/classroom_parents.sql
   packages/classroom/sql/classroom_attendance.sql
   packages/classroom/sql/classroom_arena.sql
@@ -55,6 +56,7 @@ FILES=(
   packages/classroom-lexica/sql/classroom_writing.sql
   apps/lexica/supabase/migration_placement.sql
   apps/lexica/supabase/placement_bank.sql
+  packages/classroom/sql/classroom_trials.sql
   packages/classroom-oratio/sql/classroom_oratio.sql
   packages/classroom-synapse/sql/classroom_synapse.sql
   apps/oratio/supabase/migration_2026_10_answers.sql
@@ -89,6 +91,7 @@ echo "Wrote $OUT"
 # Lexica's verified scores). Safe to re-run; no seed data.
 TEACH=(
   packages/classroom/sql/classroom_core.sql
+  packages/classroom/sql/classroom_signup.sql
   packages/classroom/sql/classroom_parents.sql
   packages/classroom/sql/classroom_attendance.sql
   packages/classroom/sql/classroom_arena.sql
@@ -101,6 +104,7 @@ TEACH=(
   packages/classroom-lexica/sql/classroom_lexica.sql
   packages/classroom-lexica/sql/classroom_writing.sql
   apps/lexica/supabase/migration_placement.sql
+  packages/classroom/sql/classroom_trials.sql
   packages/classroom-oratio/sql/classroom_oratio.sql
   packages/classroom-synapse/sql/classroom_synapse.sql
   # Synapse: the story rounds of the Arena read it, and the player's progress and reports

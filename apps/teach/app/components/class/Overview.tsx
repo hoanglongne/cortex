@@ -69,6 +69,7 @@ export default function Overview({ board, onGo, onChanged }: { board: Board; onG
                     <p className="mt-3 flex flex-wrap gap-2">
                         <Badge tone="accent">{states.filter((s) => s === 'active').length} đang học</Badge>
                         {states.includes('new') && <Badge>{states.filter((s) => s === 'new').length} mới vào</Badge>}
+                        {states.includes('offline') && <Badge>{states.filter((s) => s === 'offline').length} chưa dùng app</Badge>}
                         {states.includes('nudge') && (
                             <button onClick={() => onGo('students')}>
                                 <Badge tone="warm">{states.filter((s) => s === 'nudge').length} cần nhắc</Badge>

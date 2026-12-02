@@ -101,6 +101,13 @@ describe('guide', () => {
         expect(showChecklist(facts({ words: 10, recalls: 1, spoken: 1, sentences: 1, met: 1, pledged: true, daysStudied: 3 }), false)).toBe(false);
     });
 
+    it('leaves out items and tips about places the learner has not opened yet (lib/tiers.ts)', () => {
+        expect(checklist(facts({ tier: 0 })).map((i) => i.id)).toEqual(['learn', 'review', 'speak', 'days']);
+        expect(checklist(facts({ tier: 1 })).map((i) => i.id)).toContain('pledge');
+        expect(checklist(facts({ tier: 1 })).map((i) => i.id)).not.toContain('spot');
+        expect(nextTip(facts({ remembered: 4, tier: 1 }), {}, '2026-10-19')).toBeNull();
+    });
+
     it('gives the tip the numbers call for; a daily tip comes back the next day', () => {
         expect(nextTip(facts(), {}, '2026-10-19')).toBeNull();
         expect(nextTip(facts({ remembered: 4 }), {}, '2026-10-19')?.id).toBe('spot-first');

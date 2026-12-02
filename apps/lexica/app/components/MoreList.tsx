@@ -7,6 +7,7 @@ import { useLexicaStore } from '../store/lexicaStore';
 import { getProgressStats } from '../lib/eloAlgorithm';
 import { hardWords } from '../lib/engagement/hard';
 import { getCurrentDrop, useContentVersion } from '../lib/content/repository';
+import { useFeatureTier } from '../hooks/useFeatureTier';
 
 const DAY_MS = 86_400_000;
 
@@ -24,6 +25,8 @@ export default function MoreList({ onLearnMore }: { onLearnMore: () => void }) {
     const hard = hardWords(cardProgress).length;
     const drop = getCurrentDrop(now);
     const dropFresh = drop ? drop.cards.filter((c) => !cardProgress[c.id]).length : 0;
+    // Bắt gặp belongs to F2 (lib/tiers.ts); someone who opens Luyện early by link sees F1 only
+    const { tier } = useFeatureTier();
 
     return (
         <div className="w-full space-y-5">
@@ -60,9 +63,11 @@ export default function MoreList({ onLearnMore }: { onLearnMore: () => void }) {
                 )}
             </Group>
 
-            <Group title="Ngoài đời" sub="Gặp lại từ ngoài app">
-                <Row href="/spot" icon={<ScanSearch className="w-4 h-4" />} title="Bắt gặp" color="var(--color-game-mint)" hint="Săn từ của tuần, dán đoạn đọc được, xem bộ sưu tập" />
-            </Group>
+            {tier >= 2 && (
+                <Group title="Ngoài đời" sub="Gặp lại từ ngoài app">
+                    <Row href="/spot" icon={<ScanSearch className="w-4 h-4" />} title="Bắt gặp" color="var(--color-game-mint)" hint="Săn từ của tuần, dán đoạn đọc được, xem bộ sưu tập" />
+                </Group>
+            )}
 
             <Link href="/guide" className="flex items-center justify-center gap-1.5 text-sm text-muted hover:text-ink">
                 <Compass className="w-4 h-4" /> Lexica có gì, dùng gì khi nào

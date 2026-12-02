@@ -7,6 +7,7 @@ import { Badge, Button, Card, CardTitle, Drawer, Empty, ErrorNote, errorText, Fi
 import InviteDrawer from '../../components/InviteDrawer';
 import { api } from '../../lib/supabase';
 import { useSession } from '../../lib/session';
+import { confirmAction } from '../../components/Confirm';
 
 /** System admin: centers and their seats, independent teachers, open invitations. */
 export default function AdminPage() {
@@ -86,7 +87,7 @@ export default function AdminPage() {
                                                 kind="danger"
                                                 size="sm"
                                                 onClick={async () => {
-                                                    if (!window.confirm(`Thu quyền tạo lớp của ${t.email}? Lớp hiện có vẫn giữ.`)) return;
+                                                    if (!(await confirmAction({ title: `Thu quyền tạo lớp của ${t.email}?`, body: 'Lớp hiện có vẫn giữ.', action: 'Thu quyền', danger: true }))) return;
                                                     await api.revokeIndie(t.user_id);
                                                     await load();
                                                 }}

@@ -10,6 +10,7 @@ import { moduleFor, MODULES } from '../../modules';
 import { useClassParents } from '../../lib/useParents';
 import { localDay } from '../../lib/forecasts';
 import { lastWeek } from '@cortex/classroom';
+import { confirmAction } from '../Confirm';
 
 /** The class's name, its apps and their settings; the leaderboard switch (off by default); archiving. */
 export default function Settings({ board, onChanged }: { board: Board; onChanged: () => void }) {
@@ -104,7 +105,7 @@ export default function Settings({ board, onChanged }: { board: Board; onChanged
                     kind="danger"
                     className="mt-3"
                     onClick={async () => {
-                        if (!window.confirm(`Lưu trữ lớp “${c.name}”?`)) return;
+                        if (!(await confirmAction({ title: `Lưu trữ lớp “${c.name}”?`, body: 'Lớp ẩn khỏi danh sách của bạn và của học viên, không còn vào được bằng mã. Tiến độ học của các em vẫn giữ.', action: 'Lưu trữ lớp', danger: true }))) return;
                         await save({ archived: true });
                         router.push('/classes');
                     }}

@@ -124,6 +124,12 @@ interface LexicaStore {
     dismissTip: (id: string) => void;
     checklistHidden: boolean;
     hideChecklist: () => void;
+    /** Feature tier the learner opened early from Tôi (lib/tiers.ts); 0 when they did not. */
+    tierUnlocked: number;
+    unlockAllFeatures: () => void;
+    /** Highest tier the "Đã mở" note on Home has announced; -1 before the first look. */
+    tierSeen: number;
+    setTierSeen: (tier: number) => void;
 
     // The 30-day path and the Today session (lib/journey/path.ts, today.ts)
     path: LearningPath | null;
@@ -519,6 +525,10 @@ export const useLexicaStore = create<LexicaStore>()(
             dismissTip: (id) => set({ tipsDismissed: { ...get().tipsDismissed, [id]: getTodayDateString() } }),
             checklistHidden: false,
             hideChecklist: () => set({ checklistHidden: true }),
+            tierUnlocked: 0,
+            unlockAllFeatures: () => set({ tierUnlocked: 2, tierSeen: 2 }),
+            tierSeen: -1,
+            setTierSeen: (tier) => set({ tierSeen: tier }),
 
             markSaidInOratio: (words) => {
                 const now = Date.now();
@@ -743,6 +753,8 @@ export const useLexicaStore = create<LexicaStore>()(
                     hunt: null,
                     tipsDismissed: {},
                     checklistHidden: false,
+                    tierUnlocked: 0,
+                    tierSeen: -1,
                     stepHistory: {},
                     path: null,
                     daysDone: [],
@@ -1165,6 +1177,8 @@ export const useLexicaStore = create<LexicaStore>()(
                 hunt: state.hunt,
                 tipsDismissed: state.tipsDismissed,
                 checklistHidden: state.checklistHidden,
+                tierUnlocked: state.tierUnlocked,
+                tierSeen: state.tierSeen,
                 stepHistory: state.stepHistory,
                 path: state.path,
                 daysDone: state.daysDone,

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import { PartyPopper, Plus } from 'lucide-react';
 import { Card, CopyChip, Empty, Label, LinkButton, PageHeader, SectionTitle, Stat } from '../components/ui';
 import { useTeaching } from '../lib/teaching';
@@ -15,6 +15,7 @@ import { dropoutStudents, forecastItems, localDay, type ForecastItem } from '../
 import { useDone, useScoreHistories } from '../lib/useForecasts';
 import { loadBoard } from '../lib/teaching';
 import { ForecastBlock } from '../components/Forecast';
+import Welcome from '../components/Welcome';
 
 /**
  * "Hôm nay": the question is "what do I need to do today?". A to-do list,
@@ -100,6 +101,10 @@ export default function TodayPage() {
                 }
             />
             {error && <p className="mb-6 text-danger">{error}</p>}
+            {/* After sign-up: the first three steps (useSearchParams needs a Suspense boundary) */}
+            <Suspense>
+                <Welcome />
+            </Suspense>
             {!data ? (
                 <div className="space-y-6">
                     <div className="h-40 animate-pulse rounded-[var(--radius-card)] bg-surface-2" />

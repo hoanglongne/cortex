@@ -51,6 +51,9 @@ interface LexicaPersistedState {
   /** The 30-day path (lib/journey/path.ts); without one Home sends the learner to /path/setup. */
   path: Record<string, unknown> | null;
   daysDone: string[];
+  /** Feature tier opened early (app/lib/tiers.ts) and the tier the Home note has announced. */
+  tierUnlocked: number;
+  tierSeen: number;
   journeys: Record<string, unknown>;
 }
 
@@ -112,6 +115,10 @@ export function makeBypassState(
     path: { branch: 'cert', pace: 10, level: 'intermediate', startDate: todayString(), seen: [] },
     daysDone: [],
     journeys: {},
+    // Most tests are about pages behind the full navigation: open every tier.
+    // The tier tests (tiers.spec.ts) set these back to 0 and -1.
+    tierUnlocked: 2,
+    tierSeen: 2,
     ...overrides,
   };
 }

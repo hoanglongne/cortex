@@ -11,6 +11,7 @@ import { moduleFor, modulesOf, type ModuleUI } from '../../modules';
 import AppDot from './AppDot';
 import { dueText } from './Overview';
 import Suggestions from './Suggestions';
+import { confirmAction } from '../Confirm';
 
 /** "Giao gì, tới đâu rồi?": every app's work, newest first, each with its due date and how far the class got. */
 export default function Assignments({ board, onChanged, startOpen }: { board: Board; onChanged: () => void; startOpen: boolean }) {
@@ -68,7 +69,7 @@ export default function Assignments({ board, onChanged, startOpen }: { board: Bo
                                         kind="danger"
                                         size="sm"
                                         onClick={async () => {
-                                            if (!window.confirm(`Xoá bài “${a.title}”? Học viên sẽ không còn được giao phần này (tiến độ các em vẫn giữ).`)) return;
+                                            if (!(await confirmAction({ title: `Xoá bài “${a.title}”?`, body: 'Học viên sẽ không còn được giao phần này. Tiến độ các em vẫn giữ.', action: 'Xoá bài', danger: true }))) return;
                                             try {
                                                 await api.unassign(a.id);
                                                 onChanged();
