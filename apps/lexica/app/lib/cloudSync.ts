@@ -8,6 +8,7 @@
  * Conflicts are last-write-wins on the client-side save time.
  */
 
+import { useSyncExternalStore } from 'react';
 import { CORTEX_API_URL } from './cortexConfig';
 import { useLexicaStore } from '../store/lexicaStore';
 import { authHeaders, getCortexAuth, type CortexAuth } from './cortexAuth';
@@ -31,6 +32,51 @@ export type SyncMeta = {
 export type BackupData = { savedAt: string; state: unknown };
 
 export type SyncAction = 'restore' | 'upload' | 'none';
+
+/**
+ * What the learner can be told about the backup: when it last worked, and why it did not
+ * (Tôi and Cài đặt show it). Before this, a failing backup was invisible.
+ */
+export type SyncStatus = { lastOkAt: string | null; error: 'too_big' | 'offline' | 'failed' | null };
+let status: SyncStatus = { lastOkAt: null, error: null };
+const statusListeners = new Set<() => void>();
+function setStatus(next: Partial<SyncStatus>) {
+    status = { ...status, ...next };
+    statusListeners.forEach((l) => l());
+}
+export const getSyncStatus = () => status;
+export function useSyncStatus(): SyncStatus {
+    return useSyncExternalStore(
+        (l) => {
+            statusListeners.add(l);
+            return () => void statusListeners.delete(l);
+        },
+        () => status,
+        () => status,
+    );
+}
+
+class BackupError extends Error {
+    constructor(readonly kind: NonNullable<SyncStatus['error']>) {
+        super(kind);
+    }
+}
+const errorKind = (e: unknown): NonNullable<SyncStatus['error']> => (e instanceof BackupError ? e.kind : e instanceof TypeError ? 'offline' : 'failed');
+
+/**
+ * The body gzip-compressed when the browser can (a JSON backup shrinks to about a fifth),
+ * so it travels faster and more often fits keepalive's 64 KB when the page is closing.
+ * The server inflates it (Content-Encoding: gzip); an old server or browser takes plain JSON.
+ */
+export async function encodeBody(json: string): Promise<{ body: BodyInit; headers: Record<string, string>; size: number }> {
+    if (typeof CompressionStream === 'undefined' || typeof Response === 'undefined') return { body: json, headers: {}, size: json.length };
+    try {
+        const zipped = await new Response(new Response(json).body!.pipeThrough(new CompressionStream('gzip'))).blob();
+        return { body: zipped, headers: { 'Content-Encoding': 'gzip' }, size: zipped.size };
+    } catch {
+        return { body: json, headers: {}, size: json.length };
+    }
+}
 
 const t = (iso: string | null | undefined) => (iso ? Date.parse(iso) || 0 : 0);
 
@@ -158,14 +204,16 @@ async function upload(target: Target, opts: { keepalive?: boolean } = {}): Promi
         data: { savedAt, state: JSON.parse(raw) } satisfies BackupData,
     });
 
+    const encoded = await encodeBody(body);
     const res = await fetch(`${target.base}/v1/sync/backup`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...authHeaders(target) },
-        body,
-        keepalive: Boolean(opts.keepalive) && body.length < KEEPALIVE_LIMIT,
+        headers: { 'Content-Type': 'application/json', ...encoded.headers, ...authHeaders(target) },
+        body: encoded.body,
+        keepalive: Boolean(opts.keepalive) && encoded.size < KEEPALIVE_LIMIT,
     });
-    if (!res.ok) throw new Error(`Backup failed: ${res.status}`);
+    if (!res.ok) throw new BackupError(res.status === 413 || res.status === 400 ? 'too_big' : 'failed');
     writeMeta({ ...readMeta(), userId: target.userId, lastSyncedAt: savedAt });
+    setStatus({ lastOkAt: new Date().toISOString(), error: null });
 }
 
 async function fetchRemote(target: Target): Promise<BackupData | null> {
@@ -226,7 +274,10 @@ async function syncOnce(): Promise<void> {
         });
         if (action === 'restore' && remote) await restore(remote, target.userId);
         else if (action === 'upload') await upload(target);
+        else setStatus({ lastOkAt: readMeta().lastSyncedAt, error: null });
+        if (action === 'restore') setStatus({ lastOkAt: new Date().toISOString(), error: null });
     } catch (err) {
+        setStatus({ error: errorKind(err) });
         if (process.env.NODE_ENV === 'development') console.warn('[CloudSync]', err);
     }
 }
@@ -237,7 +288,7 @@ function scheduleUpload() {
         uploadTimer = null;
         void getTarget()
             .then((target) => target && upload(target))
-            .catch(() => {});
+            .catch((e: unknown) => setStatus({ error: errorKind(e) }));
     }, UPLOAD_DEBOUNCE_MS);
 }
 

@@ -8,7 +8,7 @@ import { useLexicaStore } from '../store/lexicaStore';
 const noopSubscribe = () => () => {};
 
 /** Pages a new learner sees first: they show with the starter cards, before the whole deck. */
-const STARTER_PAGES = new Set(['/', '/onboarding']);
+const STARTER_PAGES = new Set(['/', '/onboarding', '/dang-nhap']);
 
 /** Pages that read the cards' lab modules (labs.json): they wait for them too. */
 const LAB_PAGES = ['/write', '/play', '/learned', '/album'];

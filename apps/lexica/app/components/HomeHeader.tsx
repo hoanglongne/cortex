@@ -8,6 +8,7 @@ import { levelDef } from '../lib/levels';
 import { BRANCH_LABEL, currentDay, PATH_DAYS } from '../lib/journey/path';
 import { localDate } from '../lib/engagement/ghost';
 import { useFeatureTier } from '../hooks/useFeatureTier';
+import AccountChip from './AccountChip';
 
 /**
  * Desktop header of the home screen: logo, level chip, streak, then the
@@ -48,6 +49,7 @@ export default function HomeHeader({ due, onChangeLevel }: { due: number; onChan
                     {tier >= 2 && <NavLink href="/album" icon={<LayoutGrid className="w-4 h-4" />} label="Album" />}
                     {tier >= 2 && <NavLink href="/buddy" icon={<Users className="w-4 h-4" />} label="Bạn học" />}
                     <NavLink href="/me" icon={<UserRound className="w-4 h-4" />} label="Tôi" />
+                    <AccountChip className="ml-2" />
                 </nav>
             </div>
         </header>

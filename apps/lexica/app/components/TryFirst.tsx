@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
-import { Volume2 } from 'lucide-react';
+import Link from 'next/link';
+import { LogIn, Volume2 } from 'lucide-react';
+import { getSupabaseClient } from '../lib/supabase';
 import { getAllCards } from '../lib/content/repository';
 import { AudioService } from '../lib/audio/AudioService';
 import { HAPTIC, vibrate } from '../lib/engagement/haptics';
@@ -40,6 +42,10 @@ export default function TryFirst({ onDone }: { onDone: () => void }) {
 
     return (
         <div data-testid="try-first" className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-bg px-6">
+            {/* Someone who already has an account (a new phone, cleared data) signs in here and gets their progress back */}
+            {getSupabaseClient() && <Link href="/dang-nhap?next=/" data-testid="have-account" className="absolute right-4 top-4 inline-flex h-9 items-center gap-1.5 rounded-xl bg-surface-2 px-3 text-sm font-medium text-ink hover:bg-surface-3">
+                <LogIn className="h-4 w-4" /> Đã có tài khoản
+            </Link>}
             <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-muted">Thử một thẻ</p>
             <h1 className="mt-2 text-center font-display text-3xl font-extrabold tracking-tight text-ink">Bạn biết từ này không?</h1>
             <p className="mt-1 text-center text-sm text-muted">Chạm để nghe · quẹt phải nếu biết, quẹt trái nếu chưa</p>

@@ -20,6 +20,7 @@ import RecentWords from './components/RecentWords';
 import GuideCard from './components/GuideCard';
 import PledgeCard from './components/PledgeCard';
 import TierNote from './components/TierNote';
+import AccountChip from './components/AccountChip';
 import { useFeatureTier } from './hooks/useFeatureTier';
 import Motivation from './components/Motivation';
 import DailyProgress from './components/DailyProgress';
@@ -517,7 +518,10 @@ function HomeContent() {
             {/* Mobile: a greeting; the day and streak live in "Nhịp học" */}
             <div className="lg:hidden flex items-center justify-between px-1">
               <LexicaLogo className="h-5 w-auto text-ink" />
-              <span className="text-sm text-muted">{greeting}</span>
+              <span className="flex items-center gap-3">
+                <span className="text-sm text-muted">{greeting}</span>
+                <AccountChip />
+              </span>
             </div>
             <TierNote />
             <ErrorBoundary>

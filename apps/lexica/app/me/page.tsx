@@ -7,6 +7,7 @@ import { useLexicaStore } from '../store/lexicaStore';
 import { hardWords } from '../lib/engagement/hard';
 import { CORTEX_HUB_URL } from '../lib/cortexConfig';
 import StepNumbers from '../components/StepNumbers';
+import AccountCard from '../components/AccountCard';
 import { useFeatureTier } from '../hooks/useFeatureTier';
 import { nextTierHint } from '../lib/tiers';
 import { readCachedClasses } from '../lib/classes';
@@ -29,6 +30,8 @@ export default function MePage() {
         <div className="min-h-screen bg-bg px-4 py-6">
             <div className="max-w-xl mx-auto space-y-5">
                 <h1 className="text-xl font-semibold text-ink">Tôi</h1>
+
+                <AccountCard />
 
                 {tier >= 1 ? (
                     <Link href="/stats" className="lx-soft block rounded-[18px] bg-surface p-4 hover:border-line-strong">

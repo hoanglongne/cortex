@@ -17,8 +17,18 @@ export const SYNC_APP_SOURCES = [
 
 export type SyncAppSource = (typeof SYNC_APP_SOURCES)[number];
 
-/** Upper bound for one app's serialized backup. */
-export const MAX_BACKUP_BYTES = 512 * 1024;
+/**
+ * Upper bound for one app's serialized backup. A learner with 2,000 words learned
+ * is about 700 KB, with the rest of Lexica's state well over 1 MB; the old 512 KB
+ * made backups fail silently for anyone past ~1,200 words (issue: backup limit).
+ */
+export const MAX_BACKUP_BYTES = 3 * 1024 * 1024;
+
+/**
+ * Express's JSON body limit, applied to the body AFTER it is gunzipped (Lexica sends
+ * its backups gzip-compressed). A little above MAX_BACKUP_BYTES for the envelope.
+ */
+export const JSON_BODY_LIMIT = '4mb';
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

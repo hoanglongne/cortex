@@ -14,7 +14,7 @@ export default function SaveProgressCard() {
     const { user, loading } = useAuth();
     if (loading || user || !getSupabaseClient()) return null;
     return (
-        <Link href="/settings" data-testid="save-progress" className="flex items-start gap-3 rounded-2xl bg-surface-2 p-4 text-ink lx-soft hover:border-ink">
+        <Link href="/dang-nhap?next=/" data-testid="save-progress" className="flex items-start gap-3 rounded-2xl bg-surface-2 p-4 text-ink lx-soft hover:border-ink">
             <CloudUpload className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
             <span>
                 <span className="block font-semibold">Lưu tiến độ của bạn</span>
