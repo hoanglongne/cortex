@@ -3,6 +3,7 @@
  * restored on a fresh device B, and B opening the app does not overwrite A.
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { gunzipSync } from 'node:zlib';
 
 const API = 'https://api.test';
 const USER = '3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b';
@@ -27,25 +28,41 @@ function caller(init?: RequestInit): string | null {
     return TOKENS[header.replace('Bearer ', '')] ?? null;
 }
 
-function fakeFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+// Node's own (the jsdom test environment has none; browsers do)
+const nodeCompressionStream = ((await import('node:stream/web')) as unknown as { CompressionStream: unknown }).CompressionStream;
+
+/** The request body as the server sees it: gunzipped when the client said Content-Encoding: gzip (express does this). */
+async function bodyText(init: RequestInit): Promise<string> {
+    const gz = new Headers(init.headers).get('Content-Encoding') === 'gzip';
+    if (!gz) return String(init.body);
+    const bytes = new Uint8Array(await new Response(init.body as Blob).arrayBuffer());
+    return gunzipSync(bytes).toString('utf8');
+}
+/** Cortex API's own caps (apps/cortex-core-api/src/modules/sync/sync.service.ts). */
+const MAX_BACKUP_BYTES = 3 * 1024 * 1024;
+const sent: { gzip: boolean; wire: number; decoded: number }[] = [];
+
+async function fakeFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
     const url = String(input);
     const who = caller(init);
-    if (!who) return Promise.resolve(new Response('{}', { status: 401 }));
+    if (!who) return new Response('{}', { status: 401 });
     if (init?.method === 'POST' && url === `${API}/v1/sync/backup`) {
-        const body = JSON.parse(String(init.body)) as { userId: string; data: unknown };
-        if (body.userId !== who) return Promise.resolve(new Response('{}', { status: 403 }));
+        const text = await bodyText(init);
+        const body = JSON.parse(text) as { userId: string; data: unknown };
+        const wire = typeof init.body === 'string' ? init.body.length : (init.body as Blob).size;
+        sent.push({ gzip: new Headers(init.headers).get('Content-Encoding') === 'gzip', wire, decoded: text.length });
+        if (body.userId !== who) return new Response('{}', { status: 403 });
+        if (JSON.stringify(body.data).length > MAX_BACKUP_BYTES) return new Response('{}', { status: 400 });
         server.set(body.userId, body.data);
-        return Promise.resolve(new Response('{}', { status: 201 }));
+        return new Response('{}', { status: 201 });
     }
     const m = url.match(/\/v1\/sync\/backup\/([^/]+)\/lexica$/);
     if (m) {
-        if (decodeURIComponent(m[1]) !== who) return Promise.resolve(new Response('{}', { status: 403 }));
+        if (decodeURIComponent(m[1]) !== who) return new Response('{}', { status: 403 });
         const data = server.get(decodeURIComponent(m[1]));
-        return Promise.resolve(
-            data ? new Response(JSON.stringify({ data }), { status: 200 }) : new Response('{}', { status: 404 }),
-        );
+        return data ? new Response(JSON.stringify({ data }), { status: 200 }) : new Response('{}', { status: 404 });
     }
-    return Promise.reject(new Error(`unexpected ${url}`));
+    throw new Error(`unexpected ${url}`);
 }
 
 /** Fresh module instances = a fresh page load on a device. */
@@ -66,6 +83,8 @@ beforeAll(async () => {
 
 beforeEach(() => {
     server = new Map();
+    sent.length = 0;
+    vi.stubGlobal('CompressionStream', nodeCompressionStream);
     session = { userId: USER, token: 'token-for-user' };
     localStorage.clear();
     vi.stubEnv('NEXT_PUBLIC_CORTEX_API_URL', API);
@@ -134,3 +153,58 @@ describe('cloud sync across devices', { timeout: 20_000 }, () => {
         expect(fetch).not.toHaveBeenCalled();
     });
 });
+
+describe('a big backup (2,000 words learned)', { timeout: 60_000 }, () => {
+    /** About `words` learned words: progress, journeys and the learned list, like a real learner's state. */
+    const heavy = (words: number) => {
+        const cardProgress: Record<string, unknown> = {};
+        const journeys: Record<string, unknown> = {};
+        const learnedWords: string[] = [];
+        for (let i = 1; i <= words; i++) {
+            const id = `v${String(i).padStart(4, '0')}`;
+            learnedWords.push(id);
+            cardProgress[id] = { cardId: id, state: 'gold', lastReviewedAt: 1796067224372 + i, nextReviewAt: 1796667224372, reviewCount: 5, wrongCount: 1, ease: 2.4, intervalDays: 12, streak: 3 };
+            journeys[id] = { understoodAt: 1796067224372 + i, recalls: ['2026-11-20', '2026-11-24', '2026-11-29'], rememberedAt: 1796067224372, metAt: 1796067224372, usedAt: 1796067224372 };
+        }
+        return { cardProgress, journeys, learnedWords: new Set(learnedWords) };
+    };
+
+    it('is backed up (it was over the old 512 KB limit), travels gzip-compressed, and restores whole on a new device', async () => {
+        const a = await bootDevice();
+        const stop = a.sync.startCloudSync();
+        a.store.setState(heavy(2000) as never);
+        await a.sync.syncNow();
+        stop();
+
+        const last = sent[sent.length - 1];
+        expect(last.decoded).toBeGreaterThan(512 * 1024); // the old limit
+        expect(last.gzip).toBe(true);
+        expect(last.wire).toBeLessThan(last.decoded / 3);
+        expect(a.sync.getSyncStatus().error).toBeNull();
+        expect(a.sync.getSyncStatus().lastOkAt).not.toBeNull();
+
+        localStorage.clear();
+        const b = await bootDevice();
+        await b.sync.syncNow();
+        expect(Object.keys(b.store.getState().cardProgress)).toHaveLength(2000);
+        expect(Object.keys(b.store.getState().journeys)).toHaveLength(2000);
+        expect(b.store.getState().learnedWords.size).toBe(2000);
+    });
+
+    it('says so when the server refuses it (over the cap), instead of failing silently', async () => {
+        const dev = await bootDevice();
+        dev.store.setState(heavy(10_500) as never); // over 3 MB
+        await dev.sync.syncNow();
+        expect(dev.sync.getSyncStatus().error).toBe('too_big');
+    });
+
+    it('falls back to plain JSON where the browser has no CompressionStream', async () => {
+        vi.stubGlobal('CompressionStream', undefined);
+        const dev = await bootDevice();
+        dev.store.setState(heavy(300) as never);
+        await dev.sync.syncNow();
+        expect(sent[sent.length - 1].gzip).toBe(false);
+        expect(server.has(USER)).toBe(true);
+    });
+});
+

@@ -10,6 +10,7 @@ import ScheduleEditor from '../lessons/ScheduleEditor';
 import { api } from '../../lib/supabase';
 import { localDay } from '../../lib/forecasts';
 import { useClassAttendance } from '../../lib/useAttendance';
+import { confirmAction } from '../Confirm';
 
 const PAST_SHOWN = 10;
 const RECORD_WEEKS = 8;
@@ -45,7 +46,7 @@ export default function Lessons({ board, startRoll }: { board: Board; startRoll?
     const rollDay = roll ? (classDays(attendance, roll, roll, today)[0] ?? { date: roll, state: 'open' as const }) : null;
 
     const cancel = async (d: ClassDay, cancelled: boolean) => {
-        if (cancelled && d.state === 'marked' && !window.confirm(`Nghỉ buổi ${dayLabel(d.date)}? Điểm danh của buổi này sẽ bị xoá.`)) return;
+        if (cancelled && d.state === 'marked' && !(await confirmAction({ title: `Nghỉ buổi ${dayLabel(d.date)}?`, body: 'Điểm danh của buổi này sẽ bị xoá.', action: 'Cho nghỉ buổi này', danger: true }))) return;
         setErr('');
         try {
             await api.setSession(board.class.id, d.date, { cancelled });

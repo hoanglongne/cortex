@@ -34,7 +34,8 @@ export function recentReview(board: Board, userId: string, today: string) {
 export function boardForecasts(board: Board, history: ScoreHistory, today: string): StudentForecastRow[] {
     if (!board.class.apps.includes(LEXICA)) return [];
     const course = courseInput(board.class.settings[LEXICA]);
-    return board.students.map((s) => {
+    // A center-made student has no numbers: nothing to forecast
+    return board.students.filter((s) => !s.managed).map((s) => {
         const forecast = studentForecast(forecastInput(s, history[s.user_id] ?? []), course, today);
         const given = recentReview(board, s.user_id, today);
         if (given) {

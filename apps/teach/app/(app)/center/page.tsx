@@ -9,6 +9,7 @@ import InviteDrawer from '../../components/InviteDrawer';
 import { moduleFor } from '../../modules';
 import { api } from '../../lib/supabase';
 import { useSession } from '../../lib/session';
+import { confirmAction } from '../../components/Confirm';
 
 /** "Trung tâm có ổn không?": seats, people, classes; inviting a teacher is a link. */
 export default function CenterPage() {
@@ -96,7 +97,7 @@ function Center({ orgId }: { orgId: string }) {
                                             kind="danger"
                                             size="sm"
                                             onClick={async () => {
-                                                if (!window.confirm(`Gỡ ${p.email} khỏi trung tâm? Các lớp của họ vẫn còn, quản lý trung tâm tiếp tục quản lý.`)) return;
+                                                if (!(await confirmAction({ title: `Gỡ ${p.email} khỏi trung tâm?`, body: 'Các lớp của họ vẫn còn, quản lý trung tâm tiếp tục quản lý.', action: 'Gỡ khỏi trung tâm', danger: true }))) return;
                                                 try {
                                                     await api.removeMember(orgId, p.user_id);
                                                     await load();

@@ -24,7 +24,9 @@ import QuoteMeet from '../components/QuoteMeet';
 import SpeakDrill from '../components/SpeakDrill';
 import StepNumbers from '../components/StepNumbers';
 import InstallCard from '../components/InstallCard';
+import SaveProgressCard from '../components/SaveProgressCard';
 import PledgeCard from '../components/PledgeCard';
+import { useFeatureTier } from '../hooks/useFeatureTier';
 import RecapHero from '../components/RecapHero';
 import { classWordsToQueue } from '../lib/classes';
 
@@ -252,6 +254,9 @@ function Recap({ lucky, firstDay }: { lucky: LuckyReward[]; firstDay: boolean })
     const nearest = nearestSet(buildSets(getAllCards(), drop ? { [drop.id]: drop.title } : {}), cardProgress);
     const dust = lucky.filter((l) => l.item === 'dust').reduce((n, l) => n + l.amount, 0);
     const boxes = lucky.filter((l) => l.item === 'box').reduce((n, l) => n + l.amount, 0);
+    // F0 (lib/tiers.ts): the numbers and one invitation (back up the progress). The pledge,
+    // the path, installing and the Album's terms (Bụi, Hộp) come with the later tiers.
+    const { tier } = useFeatureTier();
 
     return (
         <motion.div data-testid="today-recap" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
@@ -264,7 +269,7 @@ function Recap({ lucky, firstDay }: { lucky: LuckyReward[]; firstDay: boolean })
                 {path && <p className="mt-3 text-xs text-muted">Nhánh {BRANCH_LABEL[path.branch]} · số trên là từ đã tới mỗi bước, từ đầu tới giờ.</p>}
             </div>
 
-            <PledgeCard offer />
+            {tier >= 1 && <PledgeCard offer />}
 
             {checkpoint && (
                 <Link href={`/path/checkpoint?day=${checkpoint}`} className="block rounded-2xl p-4 text-ink hover:border-ink lx-soft bg-surface-2">
@@ -273,7 +278,10 @@ function Recap({ lucky, firstDay }: { lucky: LuckyReward[]; firstDay: boolean })
                 </Link>
             )}
 
-            {firstDay && <InstallCard />}
+            <SaveProgressCard />
+
+            {/* Asked once the learner has a habit (tier 1), not after the first session; it remembers a dismissal */}
+            {tier >= 1 && <InstallCard />}
 
             {firstDay && (
                 <Link href="/test" onClick={() => capture('test_invite_click', {})} className="block rounded-2xl p-4 text-ink hover:border-ink lx-soft bg-surface-2">
@@ -287,27 +295,27 @@ function Recap({ lucky, firstDay }: { lucky: LuckyReward[]; firstDay: boolean })
                 <p className="flex items-center gap-2 text-ink">
                     <Flame className={`w-4 h-4 ${streak > 0 ? 'text-warning' : 'text-subtle'}`} /> Chuỗi {streak} ngày
                 </p>
-                {(dust > 0 || boxes > 0) && (
+                {tier >= 2 && (dust > 0 || boxes > 0) && (
                     <p className="flex items-center gap-2 text-accent">
                         <Sparkles className="w-4 h-4" /> Thẻ may mắn: {[dust > 0 && `+${dust} Bụi`, boxes > 0 && `+${boxes} Hộp`].filter(Boolean).join(' · ')}
                     </p>
                 )}
-                {readyToMint > 0 && (
+                {tier >= 2 && readyToMint > 0 && (
                     <Link href="/album" className="flex items-center gap-2 text-ink hover:text-accent">
                         <Hammer className="w-4 h-4 text-accent" /> {readyToMint} thẻ sẵn sàng đúc
                     </Link>
                 )}
-                {nearest && (
+                {tier >= 2 && nearest && (
                     <Link href="/album" className="flex items-center gap-2 text-ink-2 hover:text-ink">
                         <LayoutGrid className="w-4 h-4 text-muted" /> Còn {nearest.missing} từ là đủ bộ {nearest.label}
                     </Link>
                 )}
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
-                <Link href="/path" className="lx-soft h-12 rounded-xl bg-surface text-ink font-medium flex items-center justify-center hover:border-line-strong">
+            <div className={`grid gap-2 ${tier >= 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                {tier >= 1 && <Link href="/path" className="lx-soft h-12 rounded-xl bg-surface text-ink font-medium flex items-center justify-center hover:border-line-strong">
                     Xem lộ trình
-                </Link>
+                </Link>}
                 <Link href="/" className="lx-hard lx-press h-12 rounded-xl bg-accent text-on-accent font-extrabold flex items-center justify-center hover:bg-accent-strong">
                     Về trang chủ
                 </Link>

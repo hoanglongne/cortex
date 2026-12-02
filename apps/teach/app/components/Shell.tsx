@@ -1,9 +1,10 @@
 'use client';
 
+import { LegalLinks } from './LegalPage';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { BarChart3, Building2, CalendarCheck, GraduationCap, KeyRound, LogOut, ShieldCheck, Users } from 'lucide-react';
+import { DoorOpen, BarChart3, Building2, CalendarCheck, GraduationCap, KeyRound, LogOut, ShieldCheck, Users } from 'lucide-react';
 import { hasAccess, useSession } from '../lib/session';
 import { setPassword } from '../lib/auth';
 import ThemeToggle from './ThemeToggle';
@@ -28,6 +29,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     const nav = [
         { href: '/', label: 'Hôm nay', icon: CalendarCheck },
         { href: '/classes', label: 'Lớp của tôi', icon: GraduationCap },
+        ...(me!.orgs.length > 0 ? [{ href: '/trials', label: 'Buổi học thử', icon: DoorOpen }] : []),
         { href: '/students', label: 'Học viên', icon: Users },
         { href: '/reports', label: 'Báo cáo', icon: BarChart3 },
         ...(orgAdmin && me!.orgs.length > 0 ? [{ href: '/center', label: 'Trung tâm', icon: Building2 }] : []),
@@ -62,6 +64,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                     </button>
                     <SetPassword />
                     <ThemeToggle />
+                    <LegalLinks className="!flex-col !gap-1 pt-3 text-xs" />
                 </div>
             </aside>
             <div className="sticky top-0 z-30 flex gap-1.5 overflow-x-auto bg-bg/95 px-4 py-3 backdrop-blur lg:hidden">
@@ -84,9 +87,13 @@ function NoAccess({ email, onSignOut }: { email: string; onSignOut: () => void }
             <div className="max-w-md rounded-[var(--radius-card)] bg-surface p-8 text-center shadow-[var(--shadow-card)]">
                 <p className="font-serif text-2xl font-semibold text-ink">Trang này dành cho giáo viên và trung tâm</p>
                 <p className="mt-2 text-sm text-muted">
-                    Tài khoản <b className="text-ink-2">{email}</b> chưa có lời mời. Nếu trung tâm của bạn dùng Lexica, nhờ quản lý gửi link mời; nếu muốn đưa Lexica vào lớp của mình, hãy liên hệ đội Lexica.
+                    Tài khoản <b className="text-ink-2">{email}</b> chưa thuộc trung tâm nào. Nếu trung tâm của bạn đã dùng Cortex, nhờ quản lý gửi link mời. Nếu bạn muốn mở lớp của riêng mình thì tạo ngay, miễn phí.
                 </p>
-                <button onClick={onSignOut} className="mt-5 text-sm text-accent hover:underline">
+                <Link href="/dang-ky" className="mt-5 inline-flex h-11 items-center rounded-[10px] bg-accent px-5 font-semibold text-on-accent">
+                    Tạo lớp của tôi
+                </Link>
+                <br />
+                <button onClick={onSignOut} className="mt-3 text-sm text-accent hover:underline">
                     Đăng nhập bằng tài khoản khác
                 </button>
             </div>

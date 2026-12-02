@@ -14,6 +14,7 @@ import { testReviews } from '../../lib/suggest';
 import type { IndexCard } from '../../modules/lexica/words';
 import { useWordIndex } from './Suggestions';
 import { dueText } from './Overview';
+import { confirmAction } from '../Confirm';
 
 /**
  * "Kiểm tra" (T3): a test of the class's words that each student takes in
@@ -305,8 +306,8 @@ function Results({ board, testId, onChanged }: { board: Board; testId: string; o
                         size="sm"
                         kind="danger"
                         disabled={busy}
-                        onClick={() => {
-                            if (!window.confirm(`Xoá “${r.title}” và mọi bài làm của học viên?`)) return;
+                        onClick={async () => {
+                            if (!(await confirmAction({ title: `Xoá “${r.title}”?`, body: 'Mọi bài làm của học viên trong bài kiểm tra này cũng bị xoá.', action: 'Xoá bài kiểm tra', danger: true }))) return;
                             // The list reloads without it; nothing left here to reload
                             api.testDelete(testId).then(onChanged, (e: unknown) => setError(errorText(e)));
                         }}

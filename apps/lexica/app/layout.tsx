@@ -1,5 +1,12 @@
+import MotionPrefs from "./components/MotionPrefs";
 import ThemeSync from './components/ThemeSync';
 import { THEME_BOOT } from './lib/theme';
+
+/**
+ * Preloads what the first screen needs (see HydrationGate): the whole deck for a learner past
+ * onboarding, only the starter cards for a new one.
+ */
+const DECK_BOOT = `(function(){var f='/deck/starter.json';try{var s=JSON.parse(localStorage.getItem('lexica-storage')||'null');if(s&&s.state&&s.state.hasSeenOnboarding===true)f='/deck/core.json';}catch(e){}var l=document.createElement('link');l.rel='preload';l.as='fetch';l.href=f;l.crossOrigin='anonymous';document.head.appendChild(l);})();`;
 import DialTapBridge from './components/DialTapBridge';
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
@@ -11,6 +18,8 @@ import ContentLoader from "./components/ContentLoader";
 import HydrationGate from "./components/HydrationGate";
 import AppNav, { DesktopNav } from "./components/AppNav";
 import ErrorReporter from "./components/ErrorReporter";
+import NativeShell from "./components/NativeShell";
+import PersistStorage from "./components/PersistStorage";
 import BuddySync from "./components/BuddySync";
 import StudyDateBanner from "./components/StudyDateBanner";
 import { DeviceVoiceBoot } from "./components/DeviceVoiceCard";
@@ -82,23 +91,31 @@ export default function RootLayout({
       <head>
         {/* Light theme and branch accent before first paint (lib/theme.ts). */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+        {/* The cards (lib/content/repository.ts): start downloading them with the page, not after the app's code (#178).
+            A new learner needs only the starter cards first; a returning one, the whole deck. */}
+        <script dangerouslySetInnerHTML={{ __html: DECK_BOOT }} />
       </head>
       <body className="min-h-full flex flex-col bg-bg text-ink overflow-x-hidden" suppressHydrationWarning>
         <AuthProvider>
           <ErrorReporter />
-          <CloudSync />
-          <ClassSync />
-          <BuddySync />
-          <StudyDateBanner />
-          <DeviceVoiceBoot />
-          <EngagementSync />
+          <NativeShell />
+          <PersistStorage />
           <ContentLoader />
-          <DialTapBridge />
           <ThemeSync />
           <HydrationGate>
-            <DesktopNav />
-            {children}
-            <AppNav />
+            {/* Inside the gate: these read cards (sync, class reports, rewards), so they wait for the deck (#178). */}
+            <CloudSync />
+            <ClassSync />
+            <BuddySync />
+            <StudyDateBanner />
+            <DeviceVoiceBoot />
+            <EngagementSync />
+            <DialTapBridge />
+            <MotionPrefs>
+              <DesktopNav />
+              {children}
+              <AppNav />
+            </MotionPrefs>
           </HydrationGate>
         </AuthProvider>
       </body>

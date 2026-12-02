@@ -1,9 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { classMessage } from './rules';
-import type { AdminOverview, AppId, Assignment, Board, ClassInfo, InviteKind, LeaderRow, OpenInvite, OrgOverview, Whoami } from './types';
+import type { AdminOverview, AppId, Assignment, Board, ClassInfo, InviteKind, LeaderRow, NewStudent, OpenInvite, OrgOverview, Whoami } from './types';
 import type { ClassParents, ParentView, ReportContent, WeekMetrics } from './parents';
 import type { AttendanceByClass, Mark, Session, Slot } from './attendance';
 import type { ClassTest, MyTest, TestResults, TestTake } from './tests';
+import type { Trial, TrialGuestStatus, TrialInfo } from './trials';
 import type { ArenaHistoryRow, ArenaHost, ArenaMode, ArenaPlayerView, ArenaQuestionInput, ArenaResult, ArenaRoomOpen, ArenaState } from './arena';
 
 export class ClassError extends Error {}
@@ -24,6 +25,8 @@ export function classroomApi(getClient: () => SupabaseClient | null) {
 
         // Students
         joinClass: (code: string, displayName: string) => rpc<{ class_id: string; name: string; apps: AppId[] }>('classroom_class_join', { p_code: code, p_display_name: displayName }),
+        /** The child enters the code the center gave: their place (attendance, reports) becomes their account's. */
+        claimStudent: (code: string) => rpc<{ classes: { class_id: string; name: string; apps: AppId[] }[] }>('classroom_student_claim', { p_code: code }),
         leaveClass: (classId: string) => rpc<{ left: boolean }>('classroom_class_leave', { p_class: classId }),
         leaderboard: (classId: string) => rpc<LeaderRow[]>('classroom_class_leaderboard', { p_class: classId }),
         /** A learning app's own numbers, sent to every class that uses it; the module cleans them per class. */
@@ -43,6 +46,13 @@ export function classroomApi(getClient: () => SupabaseClient | null) {
                 p_archived: patch.archived ?? null,
             }),
         newCode: (classId: string) => rpc<{ code: string }>('classroom_class_new_code', { p_class: classId }),
+        /** Students without an account: by name (1 to 100 at a time). */
+        addStudents: (classId: string, names: string[]) => rpc<{ added: NewStudent[] }>('classroom_student_add', { p_class: classId, p_names: names }),
+        updateStudent: (id: string, patch: { name?: string; phone?: string | null }) =>
+            rpc<{ ok: boolean }>('classroom_student_update', { p_student: id, p_name: patch.name ?? null, p_phone: patch.phone ?? null, p_clear_phone: patch.phone === null }),
+        newStudentCode: (id: string) => rpc<{ claim_code: string }>('classroom_student_new_code', { p_student: id }),
+        /** Deletes the student with their attendance, parent links and reports. */
+        deleteStudent: (id: string) => rpc<{ ok: boolean }>('classroom_student_delete', { p_student: id }),
         board: (classId: string) => rpc<Board>('classroom_class_board', { p_class: classId }),
         assign: (classId: string, a: { app: AppId; kind: string; title: string; payload: unknown; due: string | null }) =>
             rpc<{ id: string; payload: unknown }>('classroom_assign', { p_class: classId, p_app: a.app, p_kind: a.kind, p_title: a.title, p_payload: a.payload, p_due: a.due }),
@@ -130,6 +140,8 @@ export function classroomApi(getClient: () => SupabaseClient | null) {
         updateOrg: (orgId: string, patch: { name?: string; seats?: number }) => rpc<{ ok: boolean }>('classroom_org_update', { p_org: orgId, p_name: patch.name ?? null, p_seats: patch.seats ?? null }),
         removeMember: (orgId: string, userId: string) => rpc<{ ok: boolean }>('classroom_org_remove_member', { p_org: orgId, p_user: userId }),
         createOrg: (name: string) => rpc<{ id: string }>('classroom_org_create', { p_name: name }),
+        /** A new teacher or center makes its own workspace, no invitation (free plan). Idempotent. */
+        selfSignup: (name: string) => rpc<{ org_id: string | null; created: boolean }>('classroom_self_signup', { p_name: name }),
         adminOverview: () => rpc<AdminOverview>('classroom_admin_overview'),
         revokeIndie: (userId: string) => rpc<{ ok: boolean }>('classroom_indie_revoke', { p_user: userId }),
         createInvite: (kind: InviteKind, orgId: string | null, note?: string) => rpc<{ token: string }>('classroom_invite_create', { p_kind: kind, p_org: orgId, p_note: note ?? null }),
@@ -137,6 +149,16 @@ export function classroomApi(getClient: () => SupabaseClient | null) {
         acceptInvite: (token: string) => rpc<{ kind: InviteKind; org_id: string | null }>('classroom_invite_accept', { p_token: token }),
         openInvites: (orgId: string | null) => rpc<OpenInvite[]>('classroom_invites_open', { p_org: orgId }),
         revokeInvite: (token: string) => rpc<{ ok: boolean }>('classroom_invite_revoke', { p_token: token }),
+
+        // Trial sessions (sql/classroom_trials.sql)
+        trialCreate: (orgId: string, title: string, classId?: string | null, days?: number) => rpc<{ id: string; code: string }>('classroom_trial_create', { p_org: orgId, p_title: title, p_class: classId ?? null, p_days: days ?? 7 }),
+        trialClose: (trialId: string) => rpc<{ ok: boolean }>('classroom_trial_close', { p_trial: trialId }),
+        trialsList: (orgId: string) => rpc<Trial[]>('classroom_trials_list', { p_org: orgId }),
+        trialGuestUpdate: (guestId: string, patch: { status?: TrialGuestStatus; remove?: boolean }) => rpc<{ ok: boolean }>('classroom_trial_guest_update', { p_guest: guestId, p_status: patch.status ?? null, p_delete: patch.remove ?? false }),
+        /** A guest's side: what the code is for, then leaving a name (and a phone only with consent), then tying the finished test. */
+        trialInfo: (code: string) => rpc<TrialInfo>('classroom_trial_info', { p_code: code }),
+        trialRegister: (code: string, name: string, phone: string | null, consent: boolean) => rpc<{ guest: string; title: string }>('classroom_trial_register', { p_code: code, p_name: name, p_phone: phone, p_consent: consent }),
+        trialAttach: (code: string, scoreCode: string) => rpc<{ ok: boolean }>('classroom_trial_attach', { p_code: code, p_score: scoreCode }),
     };
 }
 

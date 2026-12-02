@@ -6,6 +6,7 @@ import { joinLink, type Board } from '@cortex/classroom';
 import { Button, Card, CardTitle, CopyField, ErrorNote, errorText } from '../ui';
 import { api } from '../../lib/supabase';
 import { modulesOf } from '../../modules';
+import { confirmAction } from '../Confirm';
 
 /**
  * How students get in: a link that opens one of the class's apps (signs in,
@@ -36,7 +37,7 @@ export default function InviteStudents({ board, onChanged, highlight }: { board:
                         size="sm"
                         disabled={busy}
                         onClick={async () => {
-                            if (!window.confirm('Đổi mã? Link và mã cũ sẽ ngừng hoạt động; học viên đã vào lớp vẫn giữ nguyên.')) return;
+                            if (!(await confirmAction({ title: 'Đổi mã lớp?', body: 'Link và mã cũ sẽ ngừng hoạt động. Học viên đã vào lớp vẫn giữ nguyên.', action: 'Đổi mã' }))) return;
                             setBusy(true);
                             try {
                                 await api.newCode(board.class.id);

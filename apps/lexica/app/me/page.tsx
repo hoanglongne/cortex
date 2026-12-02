@@ -1,11 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { BarChart3, ChevronRight, Compass, Gauge, MessageSquareHeart, Route, School, Settings, Swords, Users } from 'lucide-react';
+import { useState } from 'react';
+import { BarChart3, ChevronRight, Compass, Gauge, MessageSquareHeart, Route, School, Settings, Sparkles, Swords, Users } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { hardWords } from '../lib/engagement/hard';
 import { CORTEX_HUB_URL } from '../lib/cortexConfig';
 import StepNumbers from '../components/StepNumbers';
+import AccountCard from '../components/AccountCard';
+import { useFeatureTier } from '../hooks/useFeatureTier';
+import { nextTierHint } from '../lib/tiers';
+import { readCachedClasses } from '../lib/classes';
 
 
 /**
@@ -16,30 +21,58 @@ export default function MePage() {
     const cardProgress = useLexicaStore((s) => s.cardProgress);
     const hardCount = hardWords(cardProgress).length;
     const lastScore = useLexicaStore((s) => s.placements[s.placements.length - 1]?.score ?? null);
+    // Rows appear by feature tier (lib/tiers.ts); a class joined by code shows at once
+    const { tier, days, words } = useFeatureTier();
+    const [inClass] = useState(() => typeof window !== 'undefined' && readCachedClasses().length > 0);
+    const hint = nextTierHint(tier, days, words);
 
     return (
         <div className="min-h-screen bg-bg px-4 py-6">
             <div className="max-w-xl mx-auto space-y-5">
                 <h1 className="text-xl font-semibold text-ink">Tôi</h1>
 
-                <Link href="/stats" className="lx-soft block rounded-[18px] bg-surface p-4 hover:border-line-strong">
-                    <StepNumbers href={null} compact />
-                    <p className="mt-3 flex items-center gap-2 text-sm text-accent">
-                        <BarChart3 className="w-4 h-4" /> Xem thống kê <ChevronRight className="w-4 h-4 ml-auto text-subtle" />
-                    </p>
-                </Link>
+                <AccountCard />
+
+                {tier >= 1 ? (
+                    <Link href="/stats" className="lx-soft block rounded-[18px] bg-surface p-4 hover:border-line-strong">
+                        <StepNumbers href={null} compact />
+                        <p className="mt-3 flex items-center gap-2 text-sm text-accent">
+                            <BarChart3 className="w-4 h-4" /> Xem thống kê <ChevronRight className="w-4 h-4 ml-auto text-subtle" />
+                        </p>
+                    </Link>
+                ) : (
+                    <div className="lx-soft rounded-[18px] bg-surface p-4">
+                        <StepNumbers href={null} compact />
+                    </div>
+                )}
 
                 <section className="lx-soft rounded-[18px] bg-surface divide-y divide-line">
-                    <Row href="/path" icon={<Route className="w-4 h-4" />} title="Lộ trình 30 ngày" color="var(--color-game-mint)" />
-                    <Row href="/score" icon={<Gauge className="w-4 h-4" />} title="Điểm từ vựng" color="var(--color-game-sky)" hint={lastScore ? String(lastScore) : 'Chưa thi'} />
-                    <Row href="/class" icon={<School className="w-4 h-4" />} title="Lớp học" color="var(--color-game-violet)" />
-                    <Row href="/buddy" icon={<Users className="w-4 h-4" />} title="Bạn học" color="var(--color-game-coral)" />
-                    {hardCount > 0 && <Row href="/review?hard=1" icon={<Swords className="w-4 h-4" />} title="Từ khó của bạn" color="var(--color-game-coral)" hint={`${hardCount} từ`} />}
+                    {tier >= 1 && <Row href="/path" icon={<Route className="w-4 h-4" />} title="Lộ trình 30 ngày" color="var(--color-game-mint)" />}
+                    {tier >= 1 && <Row href="/score" icon={<Gauge className="w-4 h-4" />} title="Điểm từ vựng" color="var(--color-game-sky)" hint={lastScore ? String(lastScore) : 'Chưa thi'} />}
+                    {(tier >= 2 || inClass) && <Row href="/class" icon={<School className="w-4 h-4" />} title="Lớp học" color="var(--color-game-violet)" />}
+                    {tier >= 2 && <Row href="/buddy" icon={<Users className="w-4 h-4" />} title="Bạn học" color="var(--color-game-coral)" />}
+                    {tier >= 1 && hardCount > 0 && <Row href="/review?hard=1" icon={<Swords className="w-4 h-4" />} title="Từ khó của bạn" color="var(--color-game-coral)" hint={`${hardCount} từ`} />}
                     <Row href="/guide" icon={<Compass className="w-4 h-4" />} title="Lexica có gì" />
                     {CORTEX_HUB_URL && <Row href={CORTEX_HUB_URL} icon={<Compass className="w-4 h-4" />} title="Về Cortex" hint="Giáo viên, trung tâm và các app khác" />}
                     <Row href="/settings" icon={<Settings className="w-4 h-4" />} title="Cài đặt" hint="Lộ trình, nhịp học, giọng, âm thanh" />
                     <Row href="/feedback?from=/me" icon={<MessageSquareHeart className="w-4 h-4" />} title="Góp ý và báo lỗi" />
                 </section>
+
+                {hint && (
+                    <section data-testid="tier-more" className="lx-soft rounded-[18px] bg-surface p-4 space-y-3">
+                        <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+                            <Sparkles className="w-4 h-4 text-accent" /> Còn nhiều thứ khác
+                        </p>
+                        <p className="text-sm text-muted">{hint} Lexica mở dần để mấy ngày đầu bạn chỉ cần lo một việc: học.</p>
+                        <button
+                            data-testid="tier-unlock"
+                            onClick={() => useLexicaStore.getState().unlockAllFeatures()}
+                            className="lx-soft h-10 px-4 rounded-xl bg-surface-2 text-sm font-medium text-ink hover:border-line-strong"
+                        >
+                            Hiện mọi tính năng
+                        </button>
+                    </section>
+                )}
 
                 <p className="flex justify-center gap-4 text-xs text-subtle">
                     <Link href="/privacy" className="hover:text-ink">Chính sách riêng tư</Link>

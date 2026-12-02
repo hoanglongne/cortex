@@ -12,7 +12,7 @@ export default function StudentsPage() {
     const { data } = useTeaching();
     const [q, setQ] = useState('');
     const [now] = useState(() => Date.now());
-    const order: Record<StudentState, number> = { nudge: 0, new: 1, active: 2 };
+    const order: Record<StudentState, number> = { nudge: 0, new: 1, active: 2, offline: 3 };
     const rows = data
         ? data.classes
               .flatMap((c) => (data.boards[c.id]?.students ?? []).map((s) => ({ c, s, state: studentState(s, now) })))
@@ -36,11 +36,11 @@ export default function StudentsPage() {
                                     <div className="min-w-0">
                                         <p className="truncate font-medium text-ink">{s.name}</p>
                                         <p className="truncate text-xs text-muted">
-                                            {c.name} · {activeLabel(s.inactive_days, s.joined_at, now)}
+                                            {c.name} · {activeLabel(s.inactive_days, s.joined_at, now, s.managed)}
                                         </p>
                                     </div>
                                     <Summary app={c.apps[0]} data={s.apps[c.apps[0]] ?? null} />
-                                    <Badge tone={state === 'nudge' ? 'warm' : state === 'active' ? 'accent' : 'neutral'}>{state === 'nudge' ? 'Cần nhắc' : state === 'active' ? 'Đang học' : 'Mới vào'}</Badge>
+                                    <Badge tone={state === 'nudge' ? 'warm' : state === 'active' ? 'accent' : 'neutral'}>{{ nudge: 'Cần nhắc', active: 'Đang học', new: 'Mới vào', offline: 'Chưa dùng app' }[state]}</Badge>
                                 </Link>
                             </li>
                         ))}

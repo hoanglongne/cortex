@@ -53,7 +53,7 @@ export default function LevelSelector({ onSelect, currentLevel }: LevelSelectorP
         <div className="w-full max-w-5xl mx-auto px-4 pt-20 md:pt-24 pb-10 space-y-6">
             <header className="space-y-1">
                 <h1 className="text-3xl md:text-4xl font-semibold text-ink tracking-tight">Chọn độ khó</h1>
-                <p className="text-muted text-sm">Đổi lúc nào cũng được. Khi bạn nhớ từ quá dễ hoặc quá khó, trang chủ sẽ gợi ý đổi level.</p>
+                <p className="text-muted text-sm">Đổi lúc nào cũng được. Khi bạn nhớ từ quá dễ hoặc quá khó, trang chủ sẽ gợi ý đổi trình độ.</p>
             </header>
 
             <EloScale elo={elo} tested={testScore !== null} />
@@ -81,7 +81,7 @@ export default function LevelSelector({ onSelect, currentLevel }: LevelSelectorP
                                 <Icon className={`w-5 h-5 ${selected ? 'text-accent' : 'text-muted'}`} />
                                 <span className="font-mono text-[11px] text-subtle">{l.cefr}</span>
                                 {suggested === l.id && (
-                                    <span className="rounded-md bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-accent">Đề xuất</span>
+                                    <span className="lx-sticker whitespace-nowrap bg-accent px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-on-accent">Đề xuất</span>
                                 )}
                             </div>
                             <p className="mt-3 text-xl font-semibold text-ink">{l.label}</p>

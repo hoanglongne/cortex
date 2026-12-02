@@ -1,5 +1,6 @@
 'use client';
 
+import { useFeatureTier } from '../hooks/useFeatureTier';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { Check, Lightbulb, X } from 'lucide-react';
@@ -35,6 +36,7 @@ export default function GuideCard() {
     const [now] = useState(() => Date.now());
     const today = localDate(now);
 
+    const { tier } = useFeatureTier();
     const facts = useMemo<GuideFacts>(() => {
         const js = Object.values(journeys);
         const first = js.length ? Math.min(...js.map((j) => j.understoodAt)) : null;
@@ -59,8 +61,9 @@ export default function GuideCard() {
                 const kind = practiceSuggestion(soundLog ?? {}, today);
                 return kind ? { kind, label: SOUND_LABEL[kind] } : null;
             })(),
+            tier,
         };
-    }, [journeys, mySentences, sightings, pledge, studyHistory, cardProgress, hunt, today, now, soundLog]);
+    }, [journeys, mySentences, sightings, pledge, studyHistory, cardProgress, hunt, today, now, soundLog, tier]);
 
     if (showChecklist(facts, checklistHidden)) {
         const items = checklist(facts);
@@ -70,7 +73,7 @@ export default function GuideCard() {
                 <div className="flex items-start justify-between gap-3">
                     <div>
                         <p className="font-semibold text-ink">Tuần đầu với Lexica</p>
-                        <p className="text-sm text-muted">Bảy việc nhỏ để biết app làm được gì. Xong {done}/{items.length}.</p>
+                        <p className="text-sm text-muted">Vài việc nhỏ để biết app làm được gì. Xong {done}/{items.length}.</p>
                     </div>
                     <button onClick={hideChecklist} aria-label="Ẩn danh sách tuần đầu" className="w-8 h-8 rounded-lg flex items-center justify-center text-subtle hover:text-ink hover:bg-surface-2">
                         <X className="w-4 h-4" />
