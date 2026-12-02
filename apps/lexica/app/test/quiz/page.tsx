@@ -8,6 +8,7 @@ import PlacementTest, { type TestOutcome } from '../../components/PlacementTest'
 import { signedIn } from '../../lib/engagement/economy';
 import PlacementResultView from '../../components/PlacementResultView';
 import { retake } from '../../lib/placement/engine';
+import { capture } from '../../lib/productAnalytics';
 
 /**
  * The adaptive vocabulary test and its result (docs/LEXICA_LEVEL_TEST_DESIGN.md).
@@ -49,6 +50,7 @@ export default function TestQuizPage() {
                 result={done.result}
                 previous={done.previous}
                 onAccept={() => {
+                    capture('test_done', { level: done.result.level, questions: done.result.questions });
                     acceptRecommendedLevel();
                     router.replace('/');
                 }}

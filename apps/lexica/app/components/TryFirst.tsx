@@ -10,19 +10,37 @@ import { AudioService } from '../lib/audio/AudioService';
 import { HAPTIC, vibrate } from '../lib/engagement/haptics';
 import { TOPIC_BLOCK } from '../lib/brand';
 import { topicOf } from '../lib/engagement/collection';
+import { capture } from '../lib/productAnalytics';
 
 const SWIPE = 90;
 
+/** The sentence with the English phrase marked, the way the learner will meet it. */
+function Marked({ text, word }: { text: string; word: string }) {
+    const i = text.toLowerCase().indexOf(word.toLowerCase());
+    if (i < 0) return <>{text}</>;
+    return (
+        <>
+            {text.slice(0, i)}
+            <mark className="rounded-md bg-accent px-1 text-on-accent">{text.slice(i, i + word.length)}</mark>
+            {text.slice(i + word.length)}
+        </>
+    );
+}
+
 /**
  * Try first (issue #146): before any question, the first seconds are one
- * real card. Tap to hear it, swipe right if you know it, left if not, and
- * see its meaning. Then the welcome steps. "Để sau" skips straight to them.
+ * real card: a Vietnamese sentence with an English phrase in it (the
+ * "câu chêm"). Tap to hear the phrase, swipe right if you get it, left if
+ * not, and see its meaning. Then the welcome steps. "Để sau" skips to them.
  */
 export default function TryFirst({ onDone }: { onDone: () => void }) {
     const still = useReducedMotion();
     const [card] = useState(() => {
-        const easy = getAllCards().filter((c) => c.level === 'beginner' && c.word.length <= 9);
-        return easy[Math.floor(Math.random() * Math.max(1, easy.length))] ?? getAllCards()[0];
+        // A code-switched sentence (the "câu chêm"), so the first card already shows what Lexica does differently.
+        const all = getAllCards();
+        const sentences = all.filter((c) => c.branch === 'talk' && c.level === 'beginner' && (c.scenario ?? '').toLowerCase().includes(c.word.toLowerCase()));
+        const pool = sentences.length > 0 ? sentences : all.filter((c) => c.level === 'beginner' && c.word.length <= 9);
+        return pool[Math.floor(Math.random() * Math.max(1, pool.length))] ?? all[0];
     });
     useEffect(() => {
         if (!card) onDone();
@@ -37,6 +55,7 @@ export default function TryFirst({ onDone }: { onDone: () => void }) {
     const speak = () => void AudioService.play(card.id, 'word');
     const pick = (a: 'know' | 'learn') => {
         setAnswer(a);
+        capture('onb_try_answer', { answer: a });
         vibrate(a === 'know' ? HAPTIC.known : HAPTIC.unknown);
     };
 
@@ -47,8 +66,8 @@ export default function TryFirst({ onDone }: { onDone: () => void }) {
                 <LogIn className="h-4 w-4" /> Đã có tài khoản
             </Link>}
             <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-muted">Thử một thẻ</p>
-            <h1 className="mt-2 text-center font-display text-3xl font-extrabold tracking-tight text-ink">Bạn biết từ này không?</h1>
-            <p className="mt-1 text-center text-sm text-muted">Chạm để nghe · quẹt phải nếu biết, quẹt trái nếu chưa</p>
+            <h1 className="mt-2 text-center font-display text-3xl font-extrabold tracking-tight text-ink">Bạn đoán được nghĩa không?</h1>
+            <p className="mt-1 text-center text-sm text-muted">Chạm để nghe cụm tiếng Anh · quẹt phải nếu hiểu, quẹt trái nếu chưa</p>
 
             <div className="relative mt-6 h-72 w-60">
                 <AnimatePresence mode="wait">
@@ -70,8 +89,9 @@ export default function TryFirst({ onDone }: { onDone: () => void }) {
                         >
                             <motion.span style={{ opacity: knowGlow }} className="lx-sticker absolute left-4 top-4 bg-accent px-2 py-0.5 font-mono text-[11px] font-bold text-on-accent">BIẾT</motion.span>
                             <motion.span style={{ opacity: learnGlow }} className="lx-sticker absolute right-4 top-4 bg-surface px-2 py-0.5 font-mono text-[11px] font-bold text-ink">CHƯA</motion.span>
-                            <p className="font-display text-4xl font-extrabold lowercase tracking-tight text-ink">{card.word}</p>
-                            {card.ipa && <p className="mt-1 font-mono text-sm text-muted">/{card.ipa}/</p>}
+                            <p className="px-4 text-center font-display text-xl font-bold leading-snug text-ink">
+                                <Marked text={card.scenario ?? card.word} word={card.word} />
+                            </p>
                             <span className="lx-sticker mt-6 flex items-center gap-1.5 bg-surface-2 px-3 py-1 text-sm font-bold text-ink">
                                 <Volume2 className="h-4 w-4" /> Chạm để nghe
                             </span>
@@ -86,7 +106,7 @@ export default function TryFirst({ onDone }: { onDone: () => void }) {
                             style={{ background: TOPIC_BLOCK[topicOf({ scenario: card.scenario })] }}
                         >
                             <p className="font-display text-xl font-extrabold lowercase">{card.word}</p>
-                            <p className="mt-2 font-display text-3xl font-extrabold">{card.translationHint}</p>
+                            <p className="mt-2 font-display text-2xl font-extrabold">{card.translationHint}</p>
                             <p className="mt-4 text-sm">
                                 {answer === 'know' ? 'Tốt! Từ bạn đã biết sẽ ít khi quay lại.' : 'Không sao. Từ chưa biết sẽ quay lại đúng lúc bạn sắp quên.'}
                             </p>
@@ -105,12 +125,12 @@ export default function TryFirst({ onDone }: { onDone: () => void }) {
                     </button>
                 </div>
             ) : (
-                <button type="button" onClick={onDone} className="lx-hard lx-press mt-6 h-12 w-60 rounded-[18px] bg-accent font-extrabold text-on-accent">
+                <button type="button" onClick={() => { capture('onb_try_done', { skipped: false }); onDone(); }} className="lx-hard lx-press mt-6 h-12 w-60 rounded-[18px] bg-accent font-extrabold text-on-accent">
                     Học như vậy mỗi ngày →
                 </button>
             )}
             {!answer && (
-                <button type="button" onClick={onDone} className="mt-4 text-sm text-muted hover:text-ink">
+                <button type="button" onClick={() => { capture('onb_try_done', { skipped: true }); onDone(); }} className="mt-4 text-sm text-muted hover:text-ink">
                     Để sau
                 </button>
             )}

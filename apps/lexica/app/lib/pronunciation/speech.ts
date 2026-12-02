@@ -7,6 +7,7 @@
  * sent to the API to be transcribed, and later attempts go there directly.
  */
 import { CORTEX_API_URL } from '../cortexConfig';
+import { capture } from '../productAnalytics';
 import { NATURAL_VOICES, speakNatural, stop as stopAudio, voiceQuality } from '../audio/AudioService';
 import { detectPitch } from './pitch';
 import type { Alternative } from './score';
@@ -351,6 +352,7 @@ async function transcribe(wav: Blob, target: string): Promise<Alternative[]> {
         throw e;
     });
     if (!res.ok) {
+        if (res.status === 429) capture('limit_reached', { kind: 'transcribe' });
         transcribeDown = true;
         throw new Error(`transcribe ${res.status}`);
     }

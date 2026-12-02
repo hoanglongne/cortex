@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Check, Sparkles } from 'lucide-react';
-import { checkSentence, type SentenceFeedback } from '../lib/content/sentenceCheck';
+import { checkSentence, isSentenceLimit, type SentenceFeedback } from '../lib/content/sentenceCheck';
 import { usesWord } from '../lib/journey/outside';
 
 /**
@@ -29,13 +29,17 @@ export default function SentenceBox({
     const [text, setText] = useState('');
     const [busy, setBusy] = useState(false);
     const [feedback, setFeedback] = useState<SentenceFeedback | null>(null);
+    /** Today's free checks are used up: the sentence is still kept, the check comes back tomorrow. */
+    const [limited, setLimited] = useState(false);
     const [checked, setChecked] = useState('');
     const has = text.trim().length > 0;
     const missing = has && !usesWord(text, word);
 
     const check = async () => {
         setBusy(true);
-        setFeedback(await checkSentence(word, meaning, text.trim()));
+        const r = await checkSentence(word, meaning, text.trim());
+        setLimited(r !== null && isSentenceLimit(r));
+        setFeedback(r !== null && !isSentenceLimit(r) ? r : null);
         setChecked(text.trim());
         setBusy(false);
     };
@@ -53,6 +57,11 @@ export default function SentenceBox({
                 className="w-full lx-soft rounded-xl bg-bg px-3 py-2 text-ink outline-none focus:border-accent"
             />
             {missing && <p className="text-xs text-warning">Câu chưa có “{word}” (hoặc một dạng của nó).</p>}
+            {limited && fresh && (
+                <p data-testid="sentence-limit" className="rounded-xl bg-surface-2 p-3 text-sm text-ink-2">
+                    Hôm nay Lexica đã xem hết số câu miễn phí. Câu của bạn vẫn lưu được, và mai bạn có lượt mới.
+                </p>
+            )}
             {feedback && fresh && (
                 <div data-testid="sentence-feedback" className="rounded-xl bg-surface-2 p-3 text-sm space-y-1">
                     <p className={feedback.uses && feedback.ok ? 'text-accent' : 'text-ink-2'}>{feedback.note}</p>

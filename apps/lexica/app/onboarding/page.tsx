@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLexicaStore } from '../store/lexicaStore';
 import OnboardingFlow from '../components/OnboardingFlow';
 
@@ -10,10 +10,12 @@ export default function OnboardingPage() {
     const router = useRouter();
     const hasSeenOnboarding = useLexicaStore((state) => state.hasSeenOnboarding);
 
+    // Only someone who had already finished is sent Home; finishing here must reach /today, not /.
+    const seenAtMount = useRef(hasSeenOnboarding);
     useEffect(() => {
-        if (hasSeenOnboarding) router.replace('/');
-    }, [hasSeenOnboarding, router]);
+        if (seenAtMount.current) router.replace('/');
+    }, [router]);
 
-    if (hasSeenOnboarding) return null;
+    if (seenAtMount.current) return null;
     return <OnboardingFlow />;
 }

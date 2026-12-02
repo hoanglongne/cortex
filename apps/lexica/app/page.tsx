@@ -11,6 +11,7 @@ import SwipeDeck from './components/SwipeDeck';
 import HomeHeader from './components/HomeHeader';
 import { LexicaLogo } from './components/LexicaLogo';
 import TodayCard from './components/TodayCard';
+import WelcomeBackCard from './components/WelcomeBackCard';
 import StepNumbers from './components/StepNumbers';
 import PaceCard from './components/PaceCard';
 import PaceNudge from './components/PaceNudge';
@@ -523,6 +524,7 @@ function HomeContent() {
                 <AccountChip />
               </span>
             </div>
+            <WelcomeBackCard />
             <TierNote />
             <ErrorBoundary>
               <TodayCard />
