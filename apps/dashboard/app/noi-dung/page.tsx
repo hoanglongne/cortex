@@ -9,7 +9,7 @@ import { PLATFORM } from '../lib/labels';
 import { todayISO } from '../lib/today';
 import { shortDate } from '../lib/week';
 import type { Platform, Post } from '../lib/types';
-import { Badge, Button, Card, Empty, ErrorLine, Field, Loading, inputCls } from '../components/ui';
+import { Badge, Button, Card, Empty, ErrorLine, Field, Loading, PageHeader, inputCls } from '../components/ui';
 
 type NumKey = 'views' | 'clicks' | 'comments' | 'signups';
 const NUMS: { k: NumKey; label: string }[] = [
@@ -59,25 +59,26 @@ export default function ContentPage() {
     };
 
     return (
-        <div className="space-y-5">
-            <h1 className="text-lg font-semibold">Nội dung đã đăng</h1>
+        <div className="space-y-6">
+            <PageHeader title="Nội dung" desc="Ghi lại mỗi bài bạn đã tự đăng, rồi cập nhật số sau 1–2 ngày. Dashboard không đăng gì." />
             <Card>
                 <div className="flex items-center gap-3 flex-wrap">
-                    <span className="text-sm">
-                        {posts.rows.length}/{product.stop.posts} bài
+                    <span className="text-2xl font-bold tabular-nums">
+                        {posts.rows.length}
+                        <span className="text-sm font-normal text-muted"> / {product.stop.posts} bài để đánh giá</span>
                     </span>
                     <Badge tone={rule.state === 'dung' ? 'bad' : rule.state === 'on' ? 'ok' : 'neutral'}>{rule.detail}</Badge>
                 </div>
-                <div className="mt-3 grid grid-cols-4 gap-2 text-center">
+                <div className="mt-4 grid grid-cols-4 gap-2 text-center rounded-xl bg-surface-2 py-3">
                     {NUMS.map(n => (
                         <div key={n.k}>
-                            <div className="font-mono text-lg tabular-nums">{total(n.k)}</div>
-                            <div className="text-[11px] text-muted">{n.label}</div>
+                            <div className="text-xl font-bold tabular-nums">{total(n.k)}</div>
+                            <div className="text-xs text-muted">{n.label}</div>
                         </div>
                     ))}
                 </div>
-                <p className="mt-3 text-xs text-subtle">
-                    Ghi lại bài sau khi bạn tự đăng. Dashboard không đăng gì. Ngưỡng: sau {product.stop.posts} bài mà gần như không ai bấm link hay nhắn hỏi thì đổi nền tảng, không tăng giờ.
+                <p className="mt-3 text-xs text-muted">
+                    Ngưỡng: sau {product.stop.posts} bài mà gần như không ai bấm link hay nhắn hỏi thì đổi nền tảng, không tăng giờ.
                 </p>
             </Card>
 
@@ -119,10 +120,10 @@ export default function ContentPage() {
             <div className="space-y-2">
                 {posts.rows.length === 0 && <Empty>Chưa có bài nào.</Empty>}
                 {posts.rows.map(p => (
-                    <div key={p.id} className="rounded-2xl border border-line bg-surface p-3 sm:p-4">
+                    <div key={p.id} className="rounded-2xl border border-line bg-surface p-4">
                         <div className="flex items-start gap-2">
                             <div className="flex-1">
-                                <div className="font-medium">{p.title}</div>
+                                <div className="font-semibold">{p.title}</div>
                                 <div className="text-xs text-muted mt-0.5">
                                     {PLATFORM[p.platform]} · {shortDate(p.posted_at)}
                                 </div>
@@ -149,7 +150,7 @@ export default function ContentPage() {
                                         inputMode="numeric"
                                         defaultValue={p[n.k] ?? ''}
                                         onBlur={e => setNum(p, n.k, e.target.value)}
-                                        className={`${inputCls} font-mono`}
+                                        className={`${inputCls} tabular-nums`}
                                     />
                                 </Field>
                             ))}

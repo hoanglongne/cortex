@@ -1,30 +1,39 @@
 @import "tailwindcss";
 
-/* Same "Focus" tokens as Lexica (apps/lexica/docs/DESIGN_SYSTEM.md). */
+/* Light, high-contrast theme: the dashboard is read in daylight, often on a phone. */
 @theme {
-  --color-bg: #0E0F11;
-  --color-surface: #16171A;
-  --color-surface-2: #1E2024;
-  --color-surface-3: #26282D;
-  --color-line: #26282D;
-  --color-line-strong: #34373D;
-  --color-ink: #EDEEF0;
-  --color-ink-2: #C4C6CB;
-  --color-muted: #9A9DA3;
-  --color-subtle: #6B6E75;
-  --color-accent: #C6F432;
-  --color-accent-strong: #DBFF6E;
-  --color-on-accent: #0E0F11;
-  --color-danger: #FF6B5B;
-  --color-warning: #F5B83D;
-  --color-on-status: #0E0F11;
-  --font-sans: var(--font-space-grotesk), system-ui, sans-serif;
+  --color-bg: #F4F5F7;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #F1F3F6;
+  --color-surface-3: #E5E8ED;
+  --color-line: #E2E5EA;
+  --color-line-strong: #C9CFD8;
+  --color-ink: #111827;
+  --color-ink-2: #374151;
+  --color-muted: #586174;
+  --color-subtle: #737D8E;
+  --color-accent: #2F5BEA;
+  --color-accent-strong: #2449C4;
+  --color-on-accent: #FFFFFF;
+  --color-ok: #15803D;
+  --color-danger: #C62828;
+  --color-warning: #B45309;
+  --font-sans: var(--font-be-vietnam), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+html {
+  color-scheme: light;
 }
 
 body {
   background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-size: 15px;
   -webkit-font-smoothing: antialiased;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--color-accent);
 }

@@ -7,7 +7,7 @@ import { insertRow, updateRow, useRows } from '../lib/data';
 import { todayISO } from '../lib/today';
 import { shortDate } from '../lib/week';
 import type { Decision } from '../lib/types';
-import { Button, Card, Empty, ErrorLine, Field, Loading, inputCls } from '../components/ui';
+import { Button, Card, Empty, ErrorLine, Field, Loading, PageHeader, inputCls } from '../components/ui';
 
 export default function DecisionsPage() {
     const { product } = useProduct();
@@ -31,8 +31,8 @@ export default function DecisionsPage() {
     };
 
     return (
-        <div className="space-y-5">
-            <h1 className="text-lg font-semibold">Quyết định</h1>
+        <div className="space-y-6">
+            <PageHeader title="Quyết định" desc="Những việc chỉ bạn quyết được. Gõ lựa chọn rồi bấm Chốt, dashboard ghi lại ngày." />
             <ErrorLine text={error} />
 
             <Card title={`Đang chờ (${open.length})`}>
@@ -76,7 +76,7 @@ export default function DecisionsPage() {
                         <li key={d.id} className="py-3 flex gap-3">
                             <div className="flex-1">
                                 <div className="text-sm font-medium">{d.title}</div>
-                                <div className="text-sm text-accent mt-0.5">→ {d.decision}</div>
+                                <div className="text-[15px] text-ok font-medium mt-0.5">→ {d.decision}</div>
                                 <div className="text-xs text-subtle mt-0.5">Chốt {shortDate(d.decided_at)}</div>
                             </div>
                             <button
@@ -98,9 +98,9 @@ export default function DecisionsPage() {
 function OpenDecision({ d, onDecide }: { d: Decision; onDecide: (text: string) => void }) {
     const [text, setText] = useState(d.decision ?? '');
     return (
-        <div className="rounded-xl border border-line p-3">
-            <div className="text-sm font-medium">{d.title}</div>
-            {d.context && <div className="text-xs text-muted mt-0.5">{d.context}</div>}
+        <div className="rounded-xl border border-line-strong p-4">
+            <div className="font-semibold">{d.title}</div>
+            {d.context && <div className="text-sm text-muted mt-0.5">{d.context}</div>}
             <form
                 className="mt-2 flex flex-col sm:flex-row gap-2"
                 onSubmit={e => {
