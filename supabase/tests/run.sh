@@ -55,7 +55,7 @@ echo "Migrations on an empty project (up --fresh)…"
 "${PSQL[@]}" -d postgres -c "drop database if exists ${DB}_fresh" -c "create database ${DB}_fresh"
 "${PSQL[@]}" -d "${DB}_fresh" -f supabase/tests/supabase_shim.sql 2> >(grep -v -E 'NOTICE|wal_level|HINT:  Set wal_level' >&2)
 PGDATABASE=${DB}_fresh bash supabase/migrate.sh up --fresh --no-backup
-[ "$(PGDATABASE=${DB}_fresh bash supabase/migrate.sh status | grep -c '^  000')" = "3" ] || { echo "fresh project: expected 0000, 0001 and 0002 applied" >&2; exit 1; }
+[ "$(PGDATABASE=${DB}_fresh bash supabase/migrate.sh status | grep -c '^  000')" = "4" ] || { echo "fresh project: expected 0000 to 0003 applied" >&2; exit 1; }
 "${PSQL[@]}" -d postgres -c "drop database ${DB}_fresh"
 
 echo "Running the tests…"
@@ -63,6 +63,7 @@ run -f supabase/tests/helpers.sql
 run -c "truncate tests.results" -f supabase/tests/coverage.sql
 run -c "begin" -f supabase/tests/teach_access.sql -c "commit"
 run -c "begin" -f supabase/tests/teach_students.sql -c "commit"
+run -c "begin" -f supabase/tests/dashboard_access.sql -c "commit"
 
 "${PSQL[@]}" -d "$DB" -At -c "select count(*) filter (where ok) || ' passed, ' || count(*) filter (where not ok) || ' failed' from tests.results"
 failed=$("${PSQL[@]}" -d "$DB" -At -c "select count(*) from tests.results where not ok")
