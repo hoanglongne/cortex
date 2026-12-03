@@ -108,7 +108,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <ProductContext.Provider value={{ product, setProduct }}>
             <div className="min-h-screen lg:flex">
                 {/* Sidebar on wide screens */}
-                <aside className="hidden lg:flex lg:flex-col w-60 shrink-0 border-r-[2.5px] border-ink bg-bg h-screen sticky top-0">
+                <aside className="hidden lg:flex lg:flex-col w-60 shrink-0 border-r-2 border-ink bg-bg h-screen sticky top-0">
                     <div className="px-5 h-16 flex items-center font-extrabold text-lg">
                         Cortex <span className="ml-1.5 px-2 rounded-lg border-2 border-ink bg-lime">Dash</span>
                     </div>
@@ -144,7 +144,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
                 <div className="flex-1 min-w-0 flex flex-col min-h-screen">
                     {/* Top bar on phones and tablets */}
-                    <header className="lg:hidden sticky top-0 z-20 border-b-[2.5px] border-ink bg-bg">
+                    <header className="lg:hidden sticky top-0 z-20 border-b-2 border-ink bg-bg">
                         <div className="px-4 h-14 flex items-center gap-2">
                             <span className="font-extrabold">
                                 Cortex <span className="ml-1 px-1.5 rounded-md border-2 border-ink bg-lime">Dash</span>
@@ -210,7 +210,7 @@ function ProductPicker({ value, onChange, compact }: { value: string; onChange: 
 function Centered({ title, children }: { title: string; children: React.ReactNode }) {
     return (
         <div className="min-h-screen flex items-center justify-center p-4">
-            <div className="w-full max-w-md rounded-2xl bg-surface border-[2.5px] border-ink shadow-[var(--shadow-block)] p-6 text-sm text-ink-2">
+            <div className="w-full max-w-md rounded-2xl bg-surface border-2 border-ink shadow-[var(--shadow-block)] p-6 text-sm text-ink-2">
                 <h1 className="text-2xl font-extrabold text-ink mb-3">{title} ✦</h1>
                 {children}
             </div>

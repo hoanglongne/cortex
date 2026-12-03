@@ -104,9 +104,9 @@ export default function PeoplePage() {
             ) : (
                 <>
                     {/* Table on wide screens */}
-                    <div className="hidden md:block rounded-2xl border-[2.5px] border-ink shadow-[var(--shadow-block)] bg-surface overflow-hidden">
+                    <div className="hidden md:block rounded-2xl border-2 border-ink shadow-[var(--shadow-block)] bg-surface overflow-hidden">
                         <table className="w-full text-[15px]">
-                            <thead className="bg-sky text-left text-[13px] text-ink border-b-[2.5px] border-ink">
+                            <thead className="bg-sky text-left text-[13px] text-ink border-b-2 border-ink">
                                 <tr>
                                     <th className="px-4 py-2.5 font-bold w-16">Mã</th>
                                     <th className="px-4 py-2.5 font-bold">Tên</th>

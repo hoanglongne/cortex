@@ -130,7 +130,7 @@ export default function WeekPage() {
                 title="Tuần"
                 desc="Việc của từng tuần và 4 con số. Mỗi thứ Hai: tích việc đã xong, điền số, dời việc còn lại sang tuần sau."
             />
-            <div className="flex items-center gap-2 rounded-2xl border-[2.5px] border-ink shadow-[var(--shadow-block)] bg-surface p-2">
+            <div className="flex items-center gap-2 rounded-2xl border-2 border-ink shadow-[var(--shadow-block)] bg-surface p-2">
                 <Button onClick={() => setMonday(m => addWeeks(m, -1))} title="Tuần trước">
                     <ChevronLeft className="w-4 h-4" />
                 </Button>

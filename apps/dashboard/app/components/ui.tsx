@@ -15,7 +15,7 @@ const FILL: Record<Fill, string> = {
 };
 
 /** The outlined, block-shadowed box every panel is built from. */
-export const boxCls = 'border-[2.5px] border-ink rounded-2xl shadow-[var(--shadow-block)]';
+export const boxCls = 'border-2 border-ink rounded-2xl shadow-[var(--shadow-block)]';
 
 export function PageHeader({ title, desc, action }: { title: string; desc?: ReactNode; action?: ReactNode }) {
     return (
@@ -204,8 +204,8 @@ export function Drawer({ title, onClose, children }: { title: ReactNode; onClose
     return (
         <div className="fixed inset-0 z-40 flex justify-end" role="dialog" aria-modal="true">
             <button className="absolute inset-0 bg-ink/40" onClick={onClose} aria-label="Đóng" />
-            <div className="relative w-full sm:max-w-xl h-full bg-bg sm:border-l-[2.5px] border-ink flex flex-col">
-                <div className="flex items-center gap-3 px-4 sm:px-6 h-16 border-b-[2.5px] border-ink bg-lime shrink-0">
+            <div className="relative w-full sm:max-w-xl h-full bg-bg sm:border-l-2 border-ink flex flex-col">
+                <div className="flex items-center gap-3 px-4 sm:px-6 h-16 border-b-2 border-ink bg-lime shrink-0">
                     <div className="flex-1 min-w-0 font-extrabold text-xl truncate">{title}</div>
                     <button onClick={onClose} className="w-10 h-10 rounded-xl border-2 border-ink bg-surface flex items-center justify-center" aria-label="Đóng">
                         <X className="w-5 h-5" />
