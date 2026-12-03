@@ -145,7 +145,8 @@ Không áp dụng (docs nói không chạy quảng cáo, chưa có ngân sách).
 *Decisions and tested lessons. Newest first. Keep it to about 20 active entries.*
 | Date | Learning | Evidence | Applies to | Status |
 |------|----------|----------|------------|--------|
-| | | | | |
+| 2026-12-03 | Kênh nội dung đầu tiên: Facebook group (đăng như người chia sẻ, link `?src=fb` tuỳ chọn); 6 bài nháp ở `noi-dung-cau-chem-2026-12.md` | Quyết định của bạn, chưa có dữ liệu | Việc 2 | Decided, chờ số sau 15 bài |
+| 2026-12-03 | Người thử được nhờ tạo tài khoản bằng email ngay khi mời | Quyết định của bạn; lý do: theo dõi từng người trên PostHog, không mất tiến độ khi đổi máy | Việc 1, churn | Decided |
 
 ## Changelog
 *Newest first. One line per revision: what changed and why.*

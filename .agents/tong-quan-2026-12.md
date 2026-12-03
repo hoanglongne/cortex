@@ -34,8 +34,8 @@ Lấy số ở đâu: cột 1 và 4 đếm trong `tracker-nguoi-dung-2026-11.csv
 
 | Việc | Ghi chú |
 |---|---|
-| Nền tảng nội dung | Chọn xong thì Claude viết 6 bài mẫu |
-| Có bắt tạo tài khoản không | Tin mời trong interview-kit đang yêu cầu tạo |
+| ~~Nền tảng nội dung~~ | **Đã chốt 03/12: Facebook group.** 6 bài nháp: `noi-dung-cau-chem-2026-12.md` |
+| ~~Có bắt tạo tài khoản không~~ | **Đã chốt 03/12: có, nhờ tạo ngay** (khớp tin mời trong interview-kit) |
 | Chính sách tạm dừng / hoàn tiền | Chưa gấp, chỉ cần khi thu tiền |
 | Gọi hỏi cơ quan thuế | Phải làm trước khi thu tiền |
 
