@@ -26,8 +26,8 @@
   --color-warning: #9A4A00;
   --font-sans: var(--font-be-vietnam), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
-  --shadow-block: 3px 3px 0 #151515;
-  --shadow-block-sm: 2px 2px 0 #151515;
+  --shadow-block: 1px 1px 0 #151515;
+  --shadow-block-sm: 1px 1px 0 #151515;
 }
 
 html {

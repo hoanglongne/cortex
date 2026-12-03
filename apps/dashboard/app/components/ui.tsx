@@ -139,7 +139,7 @@ export function Button({
             onClick={onClick}
             disabled={disabled}
             title={title}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-ink font-bold whitespace-nowrap shadow-[var(--shadow-block-sm)] transition-transform hover:-translate-y-px active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50 ${h} ${cls}`}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-ink font-bold whitespace-nowrap shadow-[var(--shadow-block-sm)] transition-transform hover:-translate-y-px active:translate-x-px active:translate-y-px active:shadow-none disabled:opacity-50 ${h} ${cls}`}
         >
             {children}
         </button>
