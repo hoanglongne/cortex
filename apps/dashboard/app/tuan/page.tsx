@@ -10,12 +10,13 @@ import { WORKSTREAM } from '../lib/labels';
 import type { Person, Task, Weekly, Workstream } from '../lib/types';
 import { Badge, Button, Card, ErrorLine, Field, Loading, PageHeader, inputCls } from '../components/ui';
 
-type Form = { interviews: string; active_3plus: string; d1_rate: string; teachers: string; hours: string; spent_vnd: string; notes: string };
+type Form = { interviews: string; active_3plus: string; d1_rate: string; d7_rate: string; teachers: string; hours: string; spent_vnd: string; notes: string };
 
 const toForm = (w?: Weekly): Form => ({
     interviews: String(w?.interviews ?? 0),
     active_3plus: w?.active_3plus == null ? '' : String(w.active_3plus),
     d1_rate: w?.d1_rate == null ? '' : String(w.d1_rate),
+    d7_rate: w?.d7_rate == null ? '' : String(w.d7_rate),
     teachers: String(w?.teachers ?? 0),
     hours: w?.hours == null ? '' : String(w.hours),
     spent_vnd: String(w?.spent_vnd ?? 0),
@@ -99,7 +100,7 @@ export default function WeekPage() {
             interviews: String(ppl.filter(p => p.segment === 'b2c' && upTo(p)).length),
             teachers: String(ppl.filter(p => p.segment === 'gv' && upTo(p)).length),
             ...(live?.connected
-                ? { active_3plus: String(live.active3plus), d1_rate: String(pct(live.d1.back, live.d1.cohort) ?? '') }
+                ? { active_3plus: String(live.active3plus), d1_rate: String(pct(live.d1.back, live.d1.cohort) ?? ''), d7_rate: String(pct(live.d7.back, live.d7.cohort) ?? '') }
                 : {}),
         }));
     };
@@ -112,6 +113,7 @@ export default function WeekPage() {
                 interviews: intOr(form.interviews, 0),
                 active_3plus: intOr(form.active_3plus, null),
                 d1_rate: form.d1_rate.trim() === '' ? null : Math.min(100, Math.max(0, Number(form.d1_rate))),
+                d7_rate: form.d7_rate.trim() === '' ? null : Math.min(100, Math.max(0, Number(form.d7_rate))),
                 teachers: intOr(form.teachers, 0),
                 hours: form.hours.trim() === '' ? null : Math.max(0, Number(form.hours)),
                 spent_vnd: intOr(form.spent_vnd, 0),
@@ -213,6 +215,9 @@ export default function WeekPage() {
                     <Field label="Quay lại ngày 1 (%)">
                         <input inputMode="decimal" value={form.d1_rate} onChange={set('d1_rate')} className={inputCls} placeholder="PostHog" />
                     </Field>
+                    <Field label="Quay lại ngày 7 (%)">
+                        <input inputMode="decimal" value={form.d7_rate} onChange={set('d7_rate')} className={inputCls} placeholder="PostHog" />
+                    </Field>
                     <Field label="Giáo viên (cộng dồn)">
                         <input inputMode="numeric" value={form.teachers} onChange={set('teachers')} className={inputCls} />
                     </Field>
@@ -245,6 +250,7 @@ export default function WeekPage() {
                                 <th className="py-2 px-2 font-normal text-right">Phỏng vấn</th>
                                 <th className="py-2 px-2 font-normal text-right">≥3 phiên</th>
                                 <th className="py-2 px-2 font-normal text-right">Ngày 1</th>
+                                <th className="py-2 px-2 font-normal text-right">Ngày 7</th>
                                 <th className="py-2 px-2 font-normal text-right">Giáo viên</th>
                                 <th className="py-2 px-2 font-normal text-right">Giờ</th>
                             </tr>
@@ -256,6 +262,7 @@ export default function WeekPage() {
                                     <td className="py-2 px-2 text-right">{w.interviews}</td>
                                     <td className="py-2 px-2 text-right">{w.active_3plus ?? '–'}</td>
                                     <td className="py-2 px-2 text-right">{w.d1_rate == null ? '–' : `${w.d1_rate}%`}</td>
+                                    <td className="py-2 px-2 text-right">{w.d7_rate == null ? '–' : `${w.d7_rate}%`}</td>
                                     <td className="py-2 px-2 text-right">{w.teachers}</td>
                                     <td className="py-2 px-2 text-right">{w.hours ?? '–'}</td>
                                 </tr>

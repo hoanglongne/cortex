@@ -1,11 +1,11 @@
 # Lexica marketing: một trang duy nhất
 
-> Bản có thể bấm được: app `apps/dashboard` (sẽ chạy ở dashboard.cortexlearn.app). Khi dashboard chạy, dùng nó thay cho file này.
+> Bản có thể bấm được: dashboard.cortexlearn.app. Lộ trình dài hạn, 3 mảng việc, định vị và sổ quyết định (mọi thứ đã chốt) nằm ở đó; dùng dashboard thay cho file này.
 
 Chỉ cần mở file này. Các file khác trong `.agents/` là tài liệu tham khảo, khi cần mới mở.
 Cập nhật mỗi thứ Hai, mất khoảng 10 phút: đánh dấu việc đã xong, điền 4 con số, chép việc tuần sau.
 
-## Mục tiêu (đến giữa tháng 1/2027)
+## Mục tiêu (giai đoạn 1, đến 15/01/2027)
 **30–50 người dùng thật (mỗi người ≥3 phiên), và biết họ có quay lại không.**
 
 ## 4 con số (điền mỗi thứ Hai)

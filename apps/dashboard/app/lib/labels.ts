@@ -1,4 +1,4 @@
-import type { Platform, Signal, Source, Stage, Workstream } from './types';
+import type { DecisionGroup, Platform, Signal, Source, Stage, Workstream } from './types';
 
 export const WORKSTREAM: Record<Workstream, string> = {
     phong_van: 'Phỏng vấn',
@@ -36,5 +36,15 @@ export const PLATFORM: Record<Platform, string> = {
     facebook: 'Facebook',
     tiktok: 'TikTok',
     threads: 'Threads',
+    khac: 'Khác',
+};
+
+export const DECISION_GROUP: Record<DecisionGroup, string> = {
+    dinh_vi: 'Định vị',
+    gia: 'Giá',
+    paywall: 'Gói trả phí',
+    san_pham: 'Sản phẩm',
+    kenh: 'Kênh',
+    van_hanh: 'Vận hành',
     khac: 'Khác',
 };
