@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { ArrowRight, Check } from 'lucide-react';
 import { useProduct } from './lib/product-context';
 import { useLive, useRows, updateRow } from './lib/data';
 import { contentRule, interviewRule, nextMessage, teacherRule, type RuleResult } from './lib/rules';
@@ -8,10 +9,13 @@ import { thisMonday, todayISO, pct, vnd } from './lib/today';
 import { weekLabel } from './lib/week';
 import { WORKSTREAM } from './lib/labels';
 import type { Decision, Person, Post, Task, Weekly } from './lib/types';
-import { Badge, Card, ErrorLine, Loading, Progress, Stat } from './components/ui';
+import { Badge, Card, Dot, ErrorLine, Kpi, Loading, PageHeader, Progress, type Tone } from './components/ui';
 
-const RULE_TONE = { chua_du: 'neutral', on: 'ok', dung: 'bad' } as const;
-const RULE_TEXT = { chua_du: 'Chưa đủ dữ liệu', on: 'Tiếp tục', dung: 'Chạm ngưỡng dừng' } as const;
+const RULE: Record<RuleResult['state'], { tone: Tone; text: string }> = {
+    chua_du: { tone: 'neutral', text: 'Chưa đủ dữ liệu' },
+    on: { tone: 'ok', text: 'Ổn, làm tiếp' },
+    dung: { tone: 'bad', text: 'Chạm ngưỡng: dừng lại xem' },
+};
 
 export default function Overview() {
     const { product } = useProduct();
@@ -37,11 +41,14 @@ export default function Overview() {
     const active = live?.connected ? live.active3plus : (lastManual?.active_3plus ?? 0);
     const d1 = live?.connected ? pct(live.d1.back, live.d1.cohort) : (lastD1?.d1_rate ?? null);
     const [lo, hi] = product.activeTarget;
+    const [ivLo, ivHi] = product.interviewTarget;
 
     const weekTasks = tasks.rows.filter(t => t.week_start === monday);
-    const doneCount = weekTasks.filter(t => t.done).length;
+    const todo = weekTasks.filter(t => !t.done);
+    const doneCount = weekTasks.length - todo.length;
     const toMessage = ppl.map(p => ({ p, m: nextMessage(p, today) })).filter(x => x.m);
     const open = decisions.rows.filter(d => d.status === 'mo');
+    const nothingToDo = todo.length === 0 && toMessage.length === 0 && open.length === 0;
 
     const month = today.slice(0, 7);
     const spent =
@@ -57,145 +64,133 @@ export default function Overview() {
         }
     };
 
+    const rules: [string, RuleResult][] = [
+        ['Phỏng vấn', interviewRule(ppl, product)],
+        ['Nội dung', contentRule(posts.rows, product)],
+        ['Giáo viên', teacherRule(ppl, product)],
+    ];
+
     return (
-        <div className="space-y-5">
-            <Card>
-                <div className="text-xs text-muted">Mục tiêu 6 tuần · {product.name}</div>
-                <p className="mt-1 text-lg font-semibold">{product.goal}</p>
-                <div className="mt-4 flex items-baseline gap-2">
-                    <span className="font-mono text-3xl text-accent tabular-nums">{active}</span>
-                    <span className="text-sm text-muted">
-                        / {lo}–{hi} người dùng ≥3 phiên
-                    </span>
-                </div>
-                <div className="mt-2">
-                    <Progress value={active} max={hi} target={lo} />
-                </div>
-                <p className="mt-2 text-xs text-subtle">
-                    {live === null
-                        ? 'Đang hỏi PostHog…'
-                        : live.connected
-                          ? `Số trực tiếp từ PostHog (cập nhật ${new Date(live.fetchedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}).`
-                          : `PostHog chưa kết nối: ${live.reason} Đang dùng số bạn nhập ở tab Tuần.`}
-                </p>
+        <div className="space-y-6">
+            <PageHeader title="Tổng quan" desc={<>Tuần {weekLabel(monday)} · Mục tiêu: {product.goal}</>} />
+
+            {/* 1. What to do now */}
+            <Card title={<>Cần làm {!nothingToDo && <Badge tone="info">{todo.length + toMessage.length + open.length} việc</Badge>}</>} desc={nothingToDo ? undefined : 'Làm từ trên xuống. Xong việc nào thì tích việc đó.'}>
+                {nothingToDo ? (
+                    <p className="text-[15px] font-bold flex items-center gap-2">
+                        <Check className="w-4 h-4" /> Không còn gì gấp. Thêm việc tuần sau ở tab Tuần.
+                    </p>
+                ) : (
+                    <div className="grid lg:grid-cols-3 gap-5 lg:gap-6">
+                        <TodoGroup title="Việc tuần này" count={`${doneCount}/${weekTasks.length} xong`} href="/tuan" empty="Đã xong hết việc tuần này.">
+                            {todo.map(t => (
+                                <label key={t.id} className="flex items-start gap-3 py-2 cursor-pointer">
+                                    <input type="checkbox" checked={false} onChange={() => void toggle(t)} className="mt-0.5 w-[18px] h-[18px] shrink-0" />
+                                    <span className="text-[15px] leading-snug flex-1">
+                                        {t.title}
+                                        <span className="block text-xs text-muted mt-0.5">{WORKSTREAM[t.workstream]}</span>
+                                    </span>
+                                </label>
+                            ))}
+                        </TodoGroup>
+                        <TodoGroup title="Nhắn hỏi thăm" count={toMessage.length ? `${toMessage.length} người` : undefined} href="/nguoi?loc=can_nhan" empty="Hôm nay không cần nhắn ai.">
+                            {toMessage.map(({ p, m }) => (
+                                <Link key={p.id} href="/nguoi?loc=can_nhan" className="flex items-center gap-3 py-2 hover:bg-surface-2 -mx-1 px-1 rounded-lg">
+                                    <Dot tone="warn" />
+                                    <span className="flex-1 text-[15px]">
+                                        {p.name}
+                                        <span className="block text-xs text-muted">
+                                            Nghỉ {m!.idle} ngày · tin thứ {m!.slot}
+                                        </span>
+                                    </span>
+                                </Link>
+                            ))}
+                        </TodoGroup>
+                        <TodoGroup title="Chờ bạn quyết" count={open.length ? `${open.length} việc` : undefined} href="/quyet-dinh" empty="Không còn gì để quyết.">
+                            {open.map(d => (
+                                <Link key={d.id} href="/quyet-dinh" className="flex items-center gap-3 py-2 hover:bg-surface-2 -mx-1 px-1 rounded-lg">
+                                    <Dot tone="info" />
+                                    <span className="flex-1 text-[15px]">{d.title}</span>
+                                </Link>
+                            ))}
+                        </TodoGroup>
+                    </div>
+                )}
             </Card>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <Stat label="Đã phỏng vấn" value={interviews} sub={`đích ${product.interviewTarget.join('–')}`} />
-                <Stat label="Dùng ≥3 phiên" value={active} sub={`đích ${lo}–${hi}`} tone={active >= lo ? 'ok' : undefined} />
-                <Stat
-                    label="Quay lại ngày 1"
-                    value={d1 === null ? '–' : `${d1}%`}
-                    sub={live?.connected ? `${live.d1.back}/${live.d1.cohort} người` : 'chỉ ghi nhận, chưa có đích'}
-                />
-                <Stat label="Giáo viên đã nói chuyện" value={teachers} sub={`đích ${product.teacherTarget}`} />
+            {/* 2. Progress against the 6-week targets */}
+            <div>
+                <h2 className="text-xl font-extrabold mb-3">Tiến độ 6 tuần</h2>
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <Kpi
+                        label="Người dùng ≥3 phiên"
+                        value={active}
+                        target={`${lo}–${hi}`}
+                        max={{ value: active, of: lo }}
+                        fill="lime"
+                        sub={live?.connected ? 'Tự động từ PostHog' : 'Số nhập tay ở tab Tuần'}
+                    />
+                    <Kpi label="Đã phỏng vấn" value={interviews} target={`${ivLo}–${ivHi}`} max={{ value: interviews, of: ivLo }} fill="sky" sub="Đếm từ tab Người" />
+                    <Kpi
+                        fill="pink"
+                        label="Quay lại ngày 1"
+                        value={d1 === null ? '–' : `${d1}%`}
+                        sub={live?.connected ? `${live.d1.back}/${live.d1.cohort} người quay lại` : 'Chỉ ghi lại, chưa có đích'}
+                    />
+                    <Kpi
+                        label="Giáo viên đã nói chuyện"
+                        value={teachers}
+                        target={String(product.teacherTarget)}
+                        max={{ value: teachers, of: product.teacherTarget }}
+                        fill="peach"
+                        sub="Đếm từ tab Người"
+                    />
+                </div>
+                {live && !live.connected && <p className="mt-2 text-xs text-muted">PostHog chưa kết nối ({live.reason}). Đang dùng số bạn nhập.</p>}
             </div>
 
+            {/* 3. Stop rules and money */}
             <div className="grid lg:grid-cols-2 gap-5">
-                <Card
-                    title={`Tuần này (${weekLabel(monday)})`}
-                    action={
-                        <Link href="/tuan" className="text-sm text-muted hover:text-ink">
-                            {doneCount}/{weekTasks.length} xong →
-                        </Link>
-                    }
-                >
-                    {weekTasks.length === 0 ? (
-                        <p className="text-sm text-subtle">
-                            Chưa có việc cho tuần này.{' '}
-                            <Link href="/tuan" className="text-accent">
-                                Thêm việc
-                            </Link>
-                        </p>
-                    ) : (
-                        <ul className="space-y-1">
-                            {weekTasks.map(t => (
-                                <li key={t.id}>
-                                    <label className="flex items-start gap-3 py-1.5 cursor-pointer">
-                                        <input type="checkbox" checked={t.done} onChange={() => void toggle(t)} className="mt-0.5 w-4 h-4 accent-[#C6F432]" />
-                                        <span className={`text-sm flex-1 ${t.done ? 'line-through text-subtle' : ''}`}>{t.title}</span>
-                                        <Badge>{WORKSTREAM[t.workstream]}</Badge>
-                                    </label>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </Card>
-
-                <Card title="Ngưỡng dừng">
-                    <ul className="space-y-3">
-                        <RuleRow name="Phỏng vấn" rule={interviewRule(ppl, product)} />
-                        <RuleRow name="Nội dung" rule={contentRule(posts.rows, product)} />
-                        <RuleRow name="Giáo viên" rule={teacherRule(ppl, product)} />
+                <Card title="Ngưỡng dừng" desc="Khi một dòng đỏ: dừng việc đó, xem lại trước khi làm tiếp.">
+                    <ul className="divide-y divide-line-soft">
+                        {rules.map(([name, r]) => (
+                            <li key={name} className="flex items-center gap-3 py-3">
+                                <Dot tone={RULE[r.state].tone} />
+                                <div className="flex-1 min-w-0">
+                                    <div className="font-bold">{name}</div>
+                                    <div className="text-sm text-muted">{r.detail}</div>
+                                </div>
+                                <Badge tone={RULE[r.state].tone}>{RULE[r.state].text}</Badge>
+                            </li>
+                        ))}
                     </ul>
                 </Card>
-
-                <Card
-                    title="Cần nhắn hỏi thăm hôm nay"
-                    action={
-                        <Link href="/nguoi?loc=can_nhan" className="text-sm text-muted hover:text-ink">
-                            Xem →
-                        </Link>
-                    }
-                >
-                    {toMessage.length === 0 ? (
-                        <p className="text-sm text-subtle">Không ai. Chỉ nhắn người đã đồng ý, tối đa 2 tin.</p>
-                    ) : (
-                        <ul className="space-y-1.5">
-                            {toMessage.map(({ p, m }) => (
-                                <li key={p.id} className="flex items-center gap-2 text-sm">
-                                    <span className="flex-1">{p.name}</span>
-                                    <span className="text-xs text-subtle">nghỉ {m!.idle} ngày</span>
-                                    <Badge tone="warn">Tin {m!.slot}</Badge>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                    <p className="mt-3 text-[11px] text-subtle">Không nhắn sau 21:00 hay trước 8:00.</p>
-                </Card>
-
-                <Card
-                    title="Đang chờ bạn quyết"
-                    action={
-                        <Link href="/quyet-dinh" className="text-sm text-muted hover:text-ink">
-                            {open.length} việc →
-                        </Link>
-                    }
-                >
-                    {open.length === 0 ? (
-                        <p className="text-sm text-subtle">Không còn gì để quyết.</p>
-                    ) : (
-                        <ul className="space-y-1.5 text-sm list-disc pl-5">
-                            {open.map(d => (
-                                <li key={d.id}>{d.title}</li>
-                            ))}
-                        </ul>
-                    )}
+                <Card fill="white" title="Chi tiêu tháng này" desc="Quà phỏng vấn (tab Người) + chi phí nhập ở tab Tuần. Không gồm hạ tầng.">
+                    <div className="flex items-baseline gap-2">
+                        <span className="text-4xl font-extrabold tabular-nums">{vnd(spent)}</span>
+                        <span className="text-sm text-muted">/ {vnd(product.budgetVnd)}</span>
+                    </div>
+                    <div className="mt-3">
+                        <Progress value={spent} max={product.budgetVnd} tone={spent > product.budgetVnd ? 'bad' : 'info'} />
+                    </div>
+                    <p className="mt-2 text-sm text-muted">Còn {vnd(Math.max(0, product.budgetVnd - spent))}</p>
                 </Card>
             </div>
-
-            <Card title="Chi tiêu tháng này">
-                <div className="flex items-baseline gap-2">
-                    <span className="font-mono text-xl tabular-nums">{vnd(spent)}</span>
-                    <span className="text-sm text-muted">/ {vnd(product.budgetVnd)}</span>
-                </div>
-                <div className="mt-2">
-                    <Progress value={spent} max={product.budgetVnd} />
-                </div>
-                <p className="mt-2 text-xs text-subtle">Gồm quà phỏng vấn (tab Người) và chi phí bạn nhập ở tab Tuần. Không gồm hạ tầng.</p>
-            </Card>
         </div>
     );
 }
 
-function RuleRow({ name, rule }: { name: string; rule: RuleResult }) {
+function TodoGroup({ title, count, href, empty, children }: { title: string; count?: string; href: string; empty: string; children: React.ReactNode[] }) {
     return (
-        <li className="flex items-start gap-3">
-            <div className="flex-1">
-                <div className="text-sm font-medium">{name}</div>
-                <div className="text-xs text-muted">{rule.detail}</div>
+        <div className="min-w-0">
+            <div className="flex items-center gap-2 pb-2 border-b-2 border-ink">
+                <h3 className="font-extrabold">{title}</h3>
+                {count && <span className="text-sm text-muted">{count}</span>}
+                <Link href={href} className="ml-auto text-sm font-bold underline underline-offset-4 decoration-2 decoration-lime inline-flex items-center gap-1">
+                    Mở <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
             </div>
-            <Badge tone={RULE_TONE[rule.state]}>{RULE_TEXT[rule.state]}</Badge>
-        </li>
+            {children.length === 0 ? <p className="py-3 text-sm text-muted">{empty}</p> : <div className="divide-y divide-line-soft">{children}</div>}
+        </div>
     );
 }

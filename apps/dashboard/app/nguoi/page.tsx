@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Copy, Plus, X } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Copy, Plus } from 'lucide-react';
 import { useProduct } from '../lib/product-context';
 import { deleteRow, insertRow, updateRow, useRows } from '../lib/data';
 import { MESSAGE_TEMPLATES, fillName, nextMessage } from '../lib/rules';
@@ -9,32 +9,27 @@ import { SIGNAL, SOURCE, STAGE } from '../lib/labels';
 import { todayISO } from '../lib/today';
 import { shortDate } from '../lib/week';
 import type { Person, Signal, Source, Stage } from '../lib/types';
-import { Badge, Button, Card, Empty, ErrorLine, Field, Loading, inputCls } from '../components/ui';
+import { Badge, Button, Card, Chip, Drawer, Empty, ErrorLine, Field, Loading, PageHeader, inputCls, type Tone } from '../components/ui';
 
-type Filter = 'tat_ca' | 'can_nhan' | 'b2c' | 'gv' | Stage;
+type StageFilter = 'tat_ca' | 'can_nhan' | Stage;
+type Segment = 'all' | 'b2c' | 'gv';
 
-const FILTERS: { id: Filter; label: string }[] = [
-    { id: 'tat_ca', label: 'Tất cả' },
-    { id: 'can_nhan', label: 'Cần nhắn' },
-    { id: 'b2c', label: 'Người học' },
-    { id: 'gv', label: 'Giáo viên' },
-    { id: 'dang_dung', label: STAGE.dang_dung },
-    { id: 'da_bo', label: STAGE.da_bo },
-];
-
-const STAGE_TONE: Record<Stage, 'neutral' | 'ok' | 'warn' | 'bad'> = {
+const STAGE_TONE: Record<Stage, Tone> = {
     danh_sach: 'neutral',
-    da_moi: 'neutral',
+    da_moi: 'info',
     da_pv: 'warn',
     dang_dung: 'ok',
     da_bo: 'bad',
     tu_choi: 'bad',
 };
 
+const STAGES = Object.keys(STAGE) as Stage[];
+
 export default function PeoplePage() {
     const { product } = useProduct();
     const people = useRows<Person>('dash_people', product.id, { column: 'created_at' });
-    const [filter, setFilter] = useState<Filter>('tat_ca');
+    const [stage, setStage] = useState<StageFilter>('tat_ca');
+    const [segment, setSegment] = useState<Segment>('all');
     const [openId, setOpenId] = useState<string | null>(null);
     const [adding, setAdding] = useState(false);
     const [error, setError] = useState('');
@@ -42,17 +37,21 @@ export default function PeoplePage() {
 
     useEffect(() => {
         const f = new URLSearchParams(window.location.search).get('loc');
-        if (f && FILTERS.some(x => x.id === f)) setFilter(f as Filter);
+        if (f === 'can_nhan' || (f && f in STAGE)) setStage(f as StageFilter);
+    }, []);
+
+    const close = useCallback(() => {
+        setOpenId(null);
+        setAdding(false);
     }, []);
 
     if (!people.rows) return people.error ? <ErrorLine text={people.error} /> : <Loading />;
 
-    const rows = people.rows.filter(p => {
-        if (filter === 'tat_ca') return true;
-        if (filter === 'can_nhan') return !!nextMessage(p, today);
-        if (filter === 'b2c' || filter === 'gv') return p.segment === filter;
-        return p.stage === filter;
-    });
+    const inSegment = people.rows.filter(p => segment === 'all' || p.segment === segment);
+    const count = (f: StageFilter) =>
+        f === 'tat_ca' ? inSegment.length : f === 'can_nhan' ? inSegment.filter(p => nextMessage(p, today)).length : inSegment.filter(p => p.stage === f).length;
+    const rows = inSegment.filter(p => (stage === 'tat_ca' ? true : stage === 'can_nhan' ? !!nextMessage(p, today) : p.stage === stage));
+    const selected = people.rows.find(p => p.id === openId) ?? null;
 
     const run = async (fn: () => Promise<void>) => {
         setError('');
@@ -65,18 +64,110 @@ export default function PeoplePage() {
     };
 
     return (
-        <div className="space-y-4">
-            <div className="flex items-center gap-2">
-                <h1 className="text-lg font-semibold flex-1">Người ({people.rows.length})</h1>
-                <Button variant="primary" onClick={() => setAdding(a => !a)}>
-                    {adding ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />} {adding ? 'Đóng' : 'Thêm người'}
-                </Button>
-            </div>
-            <p className="text-xs text-subtle">Tên và liên hệ là dữ liệu thật của người khác: chỉ admin xem được. Đừng chụp màn hình gửi đi.</p>
+        <div>
+            <PageHeader
+                title="Người"
+                desc="Người bạn mời phỏng vấn, người dùng thử và giáo viên. Bấm vào một người để cập nhật."
+                action={
+                    <Button variant="primary" onClick={() => setAdding(true)}>
+                        <Plus className="w-4 h-4" /> Thêm người
+                    </Button>
+                }
+            />
             <ErrorLine text={error} />
 
-            {adding && (
+            <div className="flex flex-wrap items-center gap-2 mb-3">
+                {(['all', 'b2c', 'gv'] as Segment[]).map(s => (
+                    <Chip key={s} active={segment === s} onClick={() => setSegment(s)}>
+                        {s === 'all' ? 'Tất cả' : s === 'b2c' ? 'Người học' : 'Giáo viên'}
+                    </Chip>
+                ))}
+            </div>
+            <div className="flex gap-2 overflow-x-auto pb-1 mb-4">
+                <Chip active={stage === 'tat_ca'} onClick={() => setStage('tat_ca')} count={count('tat_ca')}>
+                    Mọi trạng thái
+                </Chip>
+                <Chip active={stage === 'can_nhan'} onClick={() => setStage('can_nhan')} count={count('can_nhan')}>
+                    Cần nhắn
+                </Chip>
+                {STAGES.map(st => (
+                    <Chip key={st} active={stage === st} onClick={() => setStage(st)} count={count(st)}>
+                        {STAGE[st]}
+                    </Chip>
+                ))}
+            </div>
+
+            {rows.length === 0 ? (
                 <Card>
+                    <Empty>{people.rows.length === 0 ? 'Chưa có ai. Bấm "Thêm người" để bắt đầu danh sách 30 người + 10 giáo viên.' : 'Không có ai trong nhóm này.'}</Empty>
+                </Card>
+            ) : (
+                <>
+                    {/* Table on wide screens */}
+                    <div className="hidden md:block rounded-2xl border-2 border-ink shadow-[var(--shadow-block)] bg-surface overflow-hidden">
+                        <table className="w-full text-[15px]">
+                            <thead className="bg-sky text-left text-[13px] text-ink border-b-2 border-ink">
+                                <tr>
+                                    <th className="px-4 py-2.5 font-bold w-16">Mã</th>
+                                    <th className="px-4 py-2.5 font-bold">Tên</th>
+                                    <th className="px-4 py-2.5 font-bold">Trạng thái</th>
+                                    <th className="px-4 py-2.5 font-bold text-right">Phiên</th>
+                                    <th className="px-4 py-2.5 font-bold">Học lần cuối</th>
+                                    <th className="px-4 py-2.5 font-bold">Việc cần làm</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {rows.map(p => {
+                                    const m = nextMessage(p, today);
+                                    return (
+                                        <tr key={p.id} onClick={() => setOpenId(p.id)} className="border-t border-line-soft cursor-pointer hover:bg-surface-2">
+                                            <td className="px-4 py-3 font-mono text-[13px] text-muted">{p.code}</td>
+                                            <td className="px-4 py-3">
+                                                <div className="font-semibold">{p.name}</div>
+                                                <div className="text-xs text-muted">{p.segment === 'gv' ? 'Giáo viên' : `Người học · ${SOURCE[p.source]}`}</div>
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                <Badge tone={STAGE_TONE[p.stage]}>{STAGE[p.stage]}</Badge>
+                                            </td>
+                                            <td className="px-4 py-3 text-right tabular-nums">{p.segment === 'b2c' ? p.sessions : '–'}</td>
+                                            <td className="px-4 py-3 text-muted">{shortDate(p.last_study)}</td>
+                                            <td className="px-4 py-3">{m ? <Badge tone="warn">Nhắn tin {m.slot} · nghỉ {m.idle} ngày</Badge> : <span className="text-subtle">–</span>}</td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {/* Cards on phones */}
+                    <div className="md:hidden space-y-2">
+                        {rows.map(p => {
+                            const m = nextMessage(p, today);
+                            return (
+                                <button key={p.id} onClick={() => setOpenId(p.id)} className="w-full text-left rounded-2xl border-2 border-ink bg-surface p-4 shadow-[var(--shadow-block-sm)]">
+                                    <div className="flex items-center gap-2">
+                                        <span className="font-semibold flex-1">{p.name}</span>
+                                        <Badge tone={STAGE_TONE[p.stage]}>{STAGE[p.stage]}</Badge>
+                                    </div>
+                                    <div className="mt-1 text-[13px] text-muted">
+                                        {p.code} · {p.segment === 'gv' ? 'Giáo viên' : `${p.sessions} phiên · học cuối ${shortDate(p.last_study)}`}
+                                    </div>
+                                    {m && (
+                                        <div className="mt-2">
+                                            <Badge tone="warn">Nhắn tin {m.slot} · nghỉ {m.idle} ngày</Badge>
+                                        </div>
+                                    )}
+                                </button>
+                            );
+                        })}
+                    </div>
+                </>
+            )}
+
+            <p className="mt-4 text-xs text-muted">Tên và liên hệ là dữ liệu thật của người khác: chỉ admin xem được. Đừng chụp màn hình gửi đi.</p>
+
+            {adding && (
+                <Drawer title="Thêm người" onClose={close}>
                     <AddPerson
                         nextCode={(seg: 'b2c' | 'gv') => {
                             const prefix = seg === 'gv' ? 'GV' : 'P';
@@ -90,64 +181,40 @@ export default function PeoplePage() {
                             })
                         }
                     />
-                </Card>
+                </Drawer>
             )}
 
-            <div className="flex gap-1.5 overflow-x-auto">
-                {FILTERS.map(f => (
-                    <button
-                        key={f.id}
-                        onClick={() => setFilter(f.id)}
-                        className={`px-3 h-8 rounded-full text-sm whitespace-nowrap border transition-colors ${
-                            filter === f.id ? 'bg-ink text-bg border-ink' : 'border-line text-muted hover:text-ink hover:bg-surface-2'
-                        }`}
-                    >
-                        {f.label}
-                    </button>
-                ))}
-            </div>
-
-            <div className="space-y-2">
-                {rows.length === 0 && <Empty>Không có ai trong nhóm này.</Empty>}
-                {rows.map(p => {
-                    const m = nextMessage(p, today);
-                    const open = openId === p.id;
-                    return (
-                        <div key={p.id} className="rounded-2xl border border-line bg-surface">
-                            <button onClick={() => setOpenId(open ? null : p.id)} className="w-full text-left p-3 sm:p-4 flex items-center gap-3 flex-wrap">
-                                <span className="font-mono text-xs text-subtle w-10">{p.code ?? ''}</span>
-                                <span className="font-medium flex-1 min-w-[8rem]">{p.name}</span>
-                                {m && <Badge tone="warn">Nhắn tin {m.slot}</Badge>}
-                                {p.segment === 'b2c' && p.stage === 'dang_dung' && <span className="text-xs text-muted">{p.sessions} phiên</span>}
-                                <Badge tone={STAGE_TONE[p.stage]}>{STAGE[p.stage]}</Badge>
-                            </button>
-                            {open && (
-                                <div className="border-t border-line p-3 sm:p-4 space-y-4">
-                                    {m && (
-                                        <MessageBox
-                                            person={p}
-                                            kind={m.kind}
-                                            idle={m.idle}
-                                            onSent={() => run(() => updateRow('dash_people', p.id, { [m.slot === 1 ? 'msg1_at' : 'msg2_at']: today }))}
-                                        />
-                                    )}
-                                    <EditPerson
-                                        person={p}
-                                        onSave={patch => run(() => updateRow('dash_people', p.id, patch))}
-                                        onDelete={() =>
-                                            run(async () => {
-                                                if (!confirm(`Xoá ${p.name}? Không khôi phục được.`)) return;
-                                                await deleteRow('dash_people', p.id);
-                                                setOpenId(null);
-                                            })
-                                        }
+            {selected && (
+                <Drawer title={selected.name} onClose={close}>
+                    {(() => {
+                        const m = nextMessage(selected, today);
+                        return (
+                            <div className="space-y-6">
+                                {m && (
+                                    <MessageBox
+                                        person={selected}
+                                        kind={m.kind}
+                                        idle={m.idle}
+                                        onSent={() => run(() => updateRow('dash_people', selected.id, { [m.slot === 1 ? 'msg1_at' : 'msg2_at']: today }))}
                                     />
-                                </div>
-                            )}
-                        </div>
-                    );
-                })}
-            </div>
+                                )}
+                                <EditPerson
+                                    key={selected.id}
+                                    person={selected}
+                                    onSave={patch => run(() => updateRow('dash_people', selected.id, patch))}
+                                    onDelete={() =>
+                                        run(async () => {
+                                            if (!confirm(`Xoá ${selected.name}? Không khôi phục được.`)) return;
+                                            await deleteRow('dash_people', selected.id);
+                                            setOpenId(null);
+                                        })
+                                    }
+                                />
+                            </div>
+                        );
+                    })()}
+                </Drawer>
+            )}
         </div>
     );
 }
@@ -157,12 +224,12 @@ function MessageBox({ person, kind, idle, onSent }: { person: Person; kind: keyo
     const text = fillName(t.text, person.name);
     const [copied, setCopied] = useState(false);
     return (
-        <div className="rounded-xl bg-warning/10 border border-warning/30 p-3 text-sm">
+        <div className="rounded-2xl bg-pink border-2 border-ink shadow-[var(--shadow-block-sm)] p-4 text-[15px]">
             <div className="flex items-center gap-2 mb-2">
-                <b className="text-warning">{t.label}</b>
-                <span className="text-xs text-muted">nghỉ {idle} ngày · bản nháp, sửa theo người</span>
+                <b className="font-extrabold">{t.label}</b>
+                <span className="text-xs text-muted">Nghỉ {idle} ngày · bản nháp, sửa theo người</span>
             </div>
-            <p className="text-ink-2">{text}</p>
+            <p className="text-ink leading-relaxed">{text}</p>
             <div className="mt-3 flex gap-2 flex-wrap">
                 <Button
                     onClick={() => {
@@ -187,7 +254,7 @@ function AddPerson({ onAdd, nextCode }: { onAdd: (row: Record<string, unknown>) 
     const [source, setSource] = useState<Source>('pv');
     return (
         <form
-            className="grid sm:grid-cols-2 gap-3"
+            className="grid gap-4"
             onSubmit={e => {
                 e.preventDefault();
                 if (!name.trim()) return;
@@ -247,7 +314,7 @@ function EditPerson({ person, onSave, onDelete }: { person: Person; onSave: (pat
 
     return (
         <div className="space-y-4">
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 gap-3">
                 <Field label="Tên">
                     <input {...text('name')} />
                 </Field>
@@ -321,7 +388,7 @@ function EditPerson({ person, onSave, onDelete }: { person: Person; onSave: (pat
                 </div>
             )}
 
-            <div className="grid sm:grid-cols-2 gap-3">
+            <div className="grid gap-3">
                 {!isGv && (
                     <>
                         <Field label="Phản ứng về giá (nguyên văn)">
@@ -359,7 +426,7 @@ function EditPerson({ person, onSave, onDelete }: { person: Person; onSave: (pat
 function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
     return (
         <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} className="w-4 h-4 accent-[#C6F432]" />
+            <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} className="w-4 h-4" />
             {label}
         </label>
     );

@@ -106,63 +106,112 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
     return (
         <ProductContext.Provider value={{ product, setProduct }}>
-            <div className="min-h-screen flex flex-col">
-                <header className="sticky top-0 z-20 border-b border-line bg-bg/95 backdrop-blur-sm">
-                    <div className="max-w-5xl mx-auto px-4 h-14 flex items-center gap-2">
-                        <span className="font-bold mr-2 whitespace-nowrap">
-                            Cortex <span className="text-accent">Dashboard</span>
-                        </span>
-                        {PRODUCTS.length > 1 ? (
-                            <select
-                                value={product.id}
-                                onChange={e => setProduct(e.target.value)}
-                                className="h-8 rounded-lg bg-surface-2 border border-line px-2 text-sm"
-                                aria-label="Sản phẩm"
-                            >
-                                {PRODUCTS.map(p => (
-                                    <option key={p.id} value={p.id}>
-                                        {p.name}
-                                    </option>
-                                ))}
-                            </select>
-                        ) : (
-                            <span className="text-sm text-muted">· {product.name}</span>
-                        )}
-                        <button
-                            onClick={() => supabase.auth.signOut()}
-                            className="ml-auto w-9 h-9 rounded-xl flex items-center justify-center text-muted hover:text-ink hover:bg-surface-2"
-                            aria-label="Đăng xuất"
-                            title={session.user.email ?? ''}
-                        >
-                            <LogOut className="w-4 h-4" />
+            <div className="min-h-screen lg:flex">
+                {/* Sidebar on wide screens */}
+                <aside className="hidden lg:flex lg:flex-col w-60 shrink-0 border-r-2 border-ink bg-bg h-screen sticky top-0">
+                    <div className="px-5 h-16 flex items-center font-extrabold text-lg">
+                        Cortex <span className="ml-1.5 px-2 rounded-lg border-2 border-ink bg-lime">Dash</span>
+                    </div>
+                    <div className="px-3">
+                        <ProductPicker value={product.id} onChange={setProduct} />
+                    </div>
+                    <nav className="mt-4 px-3 flex flex-col gap-1">
+                        {NAV.map(({ href, label, icon: Icon }) => {
+                            const active = isActive(href, pathname);
+                            return (
+                                <Link
+                                    key={href}
+                                    href={href}
+                                    className={`flex items-center gap-3 px-3 h-11 rounded-xl text-[15px] font-bold border-2 transition-colors ${
+                                        active ? 'bg-lime border-ink shadow-[var(--shadow-block-sm)]' : 'border-transparent text-ink-2 hover:bg-surface-2'
+                                    }`}
+                                >
+                                    <Icon className="w-[18px] h-[18px]" />
+                                    {label}
+                                </Link>
+                            );
+                        })}
+                    </nav>
+                    <div className="mt-auto p-3 border-t-2 border-ink">
+                        <div className="px-2 text-xs text-muted truncate" title={session.user.email ?? ''}>
+                            {session.user.email}
+                        </div>
+                        <button onClick={() => supabase.auth.signOut()} className="mt-1 w-full flex items-center gap-2 px-2 h-9 rounded-lg text-sm text-ink-2 hover:bg-surface-2">
+                            <LogOut className="w-4 h-4" /> Đăng xuất
                         </button>
                     </div>
-                    <nav className="max-w-5xl mx-auto px-4 pb-2 flex gap-1 overflow-x-auto">
-                        {NAV.map(({ href, label, icon: Icon }) => (
-                            <Link
-                                key={href}
-                                href={href}
-                                className={`flex items-center gap-1.5 px-3 h-9 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
-                                    isActive(href, pathname) ? 'bg-accent/10 text-accent' : 'text-muted hover:text-ink hover:bg-surface-2'
-                                }`}
+                </aside>
+
+                <div className="flex-1 min-w-0 flex flex-col min-h-screen">
+                    {/* Top bar on phones and tablets */}
+                    <header className="lg:hidden sticky top-0 z-20 border-b-2 border-ink bg-bg">
+                        <div className="px-4 h-14 flex items-center gap-2">
+                            <span className="font-extrabold">
+                                Cortex <span className="ml-1 px-1.5 rounded-md border-2 border-ink bg-lime">Dash</span>
+                            </span>
+                            <div className="ml-2">
+                                <ProductPicker value={product.id} onChange={setProduct} compact />
+                            </div>
+                            <button
+                                onClick={() => supabase.auth.signOut()}
+                                className="ml-auto w-9 h-9 rounded-lg flex items-center justify-center text-muted hover:bg-surface-2"
+                                aria-label="Đăng xuất"
                             >
-                                <Icon className="w-4 h-4" />
-                                {label}
-                            </Link>
-                        ))}
-                    </nav>
-                </header>
-                <main className="flex-1 w-full max-w-5xl mx-auto px-4 py-6">{children}</main>
+                                <LogOut className="w-4 h-4" />
+                            </button>
+                        </div>
+                        <nav className="px-3 pb-2.5 flex gap-1.5 overflow-x-auto">
+                            {NAV.map(({ href, label }) => {
+                                const active = isActive(href, pathname);
+                                return (
+                                    <Link
+                                        key={href}
+                                        href={href}
+                                        className={`px-3 h-9 flex items-center rounded-full text-sm font-bold whitespace-nowrap border-2 ${
+                                            active ? 'bg-lime border-ink' : 'border-transparent text-ink-2'
+                                        }`}
+                                    >
+                                        {label}
+                                    </Link>
+                                );
+                            })}
+                        </nav>
+                    </header>
+                    <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">{children}</main>
+                </div>
             </div>
         </ProductContext.Provider>
+    );
+}
+
+function ProductPicker({ value, onChange, compact }: { value: string; onChange: (id: string) => void; compact?: boolean }) {
+    if (PRODUCTS.length < 2) {
+        const p = productById(value);
+        return compact ? (
+            <span className="text-sm text-muted">· {p.name}</span>
+        ) : (
+            <div className="px-3 py-2 rounded-xl border-2 border-ink bg-sky text-sm">
+                <div className="text-xs font-bold uppercase tracking-wider">Sản phẩm</div>
+                <div className="font-extrabold text-base">{p.name}</div>
+            </div>
+        );
+    }
+    return (
+        <select value={value} onChange={e => onChange(e.target.value)} aria-label="Sản phẩm" className="w-full h-9 rounded-lg bg-surface border border-line-strong px-2 text-sm font-medium">
+            {PRODUCTS.map(p => (
+                <option key={p.id} value={p.id}>
+                    {p.name}
+                </option>
+            ))}
+        </select>
     );
 }
 
 function Centered({ title, children }: { title: string; children: React.ReactNode }) {
     return (
         <div className="min-h-screen flex items-center justify-center p-4">
-            <div className="w-full max-w-md rounded-3xl bg-surface border border-line p-6 text-sm text-ink-2">
-                <h1 className="text-xl font-bold text-ink mb-3">{title}</h1>
+            <div className="w-full max-w-md rounded-2xl bg-surface border-2 border-ink shadow-[var(--shadow-block)] p-6 text-sm text-ink-2">
+                <h1 className="text-2xl font-extrabold text-ink mb-3">{title} ✦</h1>
                 {children}
             </div>
         </div>
@@ -239,7 +288,7 @@ function SignIn() {
     };
 
     const field =
-        'h-12 rounded-xl bg-surface-2 border border-line-strong px-3.5 text-ink placeholder-subtle focus:border-accent outline-none';
+        'h-12 rounded-xl bg-surface border-2 border-ink px-3.5 text-ink placeholder-subtle focus:ring-4 focus:ring-lime outline-none';
 
     return (
         <Centered title="Cortex Dashboard">
@@ -260,7 +309,7 @@ function SignIn() {
                     {error && <p className="text-danger">{error}</p>}
                     <button
                         disabled={state === 'busy'}
-                        className="h-12 rounded-xl bg-accent text-on-accent font-bold hover:bg-accent-strong disabled:opacity-40"
+                        className="h-12 rounded-xl border-2 border-ink bg-lime text-ink font-extrabold shadow-[var(--shadow-block-sm)] disabled:opacity-40"
                     >
                         {state === 'busy' ? 'Đang đăng nhập…' : 'Đăng nhập'}
                     </button>

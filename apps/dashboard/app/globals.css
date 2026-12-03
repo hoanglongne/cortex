@@ -1,30 +1,47 @@
 @import "tailwindcss";
 
-/* Same "Focus" tokens as Lexica (apps/lexica/docs/DESIGN_SYSTEM.md). */
+/* "Bảng màu nổi": cream paper, thick ink outlines, block shadows, colour-filled tiles. */
 @theme {
-  --color-bg: #0E0F11;
-  --color-surface: #16171A;
-  --color-surface-2: #1E2024;
-  --color-surface-3: #26282D;
-  --color-line: #26282D;
-  --color-line-strong: #34373D;
-  --color-ink: #EDEEF0;
-  --color-ink-2: #C4C6CB;
-  --color-muted: #9A9DA3;
-  --color-subtle: #6B6E75;
-  --color-accent: #C6F432;
-  --color-accent-strong: #DBFF6E;
-  --color-on-accent: #0E0F11;
-  --color-danger: #FF6B5B;
-  --color-warning: #F5B83D;
-  --color-on-status: #0E0F11;
-  --font-sans: var(--font-space-grotesk), system-ui, sans-serif;
+  --color-bg: #FFF8EE;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #FFF1DC;
+  --color-surface-3: #F3E6D0;
+  --color-line: #151515;
+  --color-line-soft: #E9DCC6;
+  --color-line-strong: #151515;
+  --color-ink: #151515;
+  --color-ink-2: #2B2B2B;
+  --color-muted: #4A4A4A;
+  --color-subtle: #6B6B6B;
+  --color-accent: #151515;
+  --color-accent-strong: #000000;
+  --color-on-accent: #FFFFFF;
+  --color-lime: #C6F432;
+  --color-sky: #B9D8FF;
+  --color-pink: #FFD6E8;
+  --color-peach: #FFB86B;
+  --color-rose: #FF9C9C;
+  --color-ok: #146C2E;
+  --color-danger: #B42318;
+  --color-warning: #9A4A00;
+  --font-sans: var(--font-be-vietnam), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --shadow-block: 1px 1px 0 #151515;
+  --shadow-block-sm: 1px 1px 0 #151515;
+}
+
+html {
+  color-scheme: light;
 }
 
 body {
   background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-size: 15px;
   -webkit-font-smoothing: antialiased;
+}
+
+input[type="checkbox"] {
+  accent-color: #151515;
 }
