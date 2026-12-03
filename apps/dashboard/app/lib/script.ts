@@ -1,0 +1,128 @@
+/**
+ * Video scripts in the dashboard's plain-text format:
+ *
+ *   [0-3s]
+ *   NÓI: what you say            (teleprompter + subtitles)
+ *   CHỮ: text on screen          (for editing)
+ *   CẢNH: shot idea
+ *
+ * Blocks without a time get one from the length of what is said.
+ */
+
+export interface Scene {
+    start: number;
+    end: number;
+    say: string;
+    onScreen: string;
+    shot: string;
+}
+
+/** Speaking pace for estimates: about 2.5 words a second (Vietnamese mixed with English). */
+const WORDS_PER_SEC = 2.5;
+const estimate = (text: string) => Math.max(1.5, text.split(/\s+/).filter(Boolean).length / WORDS_PER_SEC);
+
+const TIME = /^\[\s*(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*s?\s*\]/i;
+const FIELD = /^(NÓI|NOI|CHỮ|CHU|CẢNH|CANH)\s*:\s*(.*)$/i;
+
+export function parseScript(script: string | null | undefined): Scene[] {
+    if (!script?.trim()) return [];
+    const raw: { start?: number; end?: number; say: string[]; onScreen: string[]; shot: string[] }[] = [];
+    let cur: (typeof raw)[number] | null = null;
+    for (const line of script.split(/\r?\n/)) {
+        const t = line.trim();
+        const time = t.match(TIME);
+        if (time) {
+            cur = { start: Number(time[1]), end: Number(time[2]), say: [], onScreen: [], shot: [] };
+            raw.push(cur);
+            const rest = t.slice(time[0].length).trim();
+            if (rest) cur.say.push(rest);
+            continue;
+        }
+        if (!t) {
+            // A blank line ends the block; text after it without a time mark starts a new one
+            cur = null;
+            continue;
+        }
+        if (!cur) {
+            cur = { say: [], onScreen: [], shot: [] };
+            raw.push(cur);
+        }
+        const f = t.match(FIELD);
+        if (!f) {
+            cur.say.push(t);
+            continue;
+        }
+        const key = f[1].toUpperCase();
+        const target = key.startsWith('N') ? cur.say : key.startsWith('CH') ? cur.onScreen : cur.shot;
+        if (f[2].trim()) target.push(f[2].trim());
+    }
+
+    const scenes: Scene[] = [];
+    let clock = 0;
+    for (const r of raw) {
+        const say = r.say.join(' ');
+        const start = r.start ?? clock;
+        const end = r.end !== undefined && r.end > start ? r.end : start + estimate(say || r.onScreen.join(' '));
+        scenes.push({ start, end, say, onScreen: r.onScreen.join(' / '), shot: r.shot.join(' / ') });
+        clock = end;
+    }
+    return scenes.filter(s => s.say || s.onScreen || s.shot);
+}
+
+/**
+ * Split a line into subtitle-sized pieces (≤ max characters where possible), at word
+ * boundaries, of similar length so no piece is a lone word. Prefers breaking after
+ * punctuation.
+ */
+export function chunk(text: string, max = 42): string[] {
+    const words = text.split(/\s+/).filter(Boolean);
+    const len = words.join(' ').length;
+    if (len <= max) return words.length ? [words.join(' ')] : [];
+    const n = Math.ceil(len / max);
+    const target = len / n;
+    const out: string[] = [];
+    let line = '';
+    words.forEach((w, i) => {
+        line = line ? `${line} ${w}` : w;
+        const left = words.length - 1 - i;
+        const atPunct = /[,.:;?!]$/.test(w) && line.length >= target * 0.6;
+        const full = line.length >= target || (line + ' ' + (words[i + 1] ?? '')).length > max;
+        if (left > 0 && (atPunct || full)) {
+            out.push(line);
+            line = '';
+        }
+    });
+    if (line) out.push(line);
+    return out;
+}
+
+const stamp = (sec: number) => {
+    const ms = Math.round(sec * 1000);
+    const h = Math.floor(ms / 3_600_000);
+    const m = Math.floor((ms % 3_600_000) / 60_000);
+    const s = Math.floor((ms % 60_000) / 1000);
+    const pad = (n: number, l = 2) => String(n).padStart(l, '0');
+    return `${pad(h)}:${pad(m)}:${pad(s)},${pad(ms % 1000, 3)}`;
+};
+
+/**
+ * SubRip subtitles from what is said. Each scene's time is shared between its pieces
+ * by length, so a long sentence stays on screen longer.
+ */
+export function toSrt(scenes: Scene[]): string {
+    const cues: { start: number; end: number; text: string }[] = [];
+    for (const s of scenes) {
+        if (!s.say) continue;
+        const pieces = chunk(s.say);
+        const total = pieces.reduce((n, p) => n + p.length, 0);
+        let t = s.start;
+        for (const p of pieces) {
+            const d = ((s.end - s.start) * p.length) / total;
+            cues.push({ start: t, end: t + d, text: p });
+            t += d;
+        }
+    }
+    return cues.map((c, i) => `${i + 1}\n${stamp(c.start)} --> ${stamp(c.end)}\n${c.text}\n`).join('\n');
+}
+
+export const scriptLength = (scenes: Scene[]) => (scenes.length ? Math.round(scenes[scenes.length - 1].end) : 0);

@@ -1,10 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, Copy, CopyPlus, ExternalLink, Plus, Trash2 } from 'lucide-react';
+import { Captions, Check, Copy, CopyPlus, ExternalLink, MonitorPlay, Plus, Trash2 } from 'lucide-react';
 import { deleteRow, insertRow, insertRowId, updateRow } from '../lib/data';
 import { DURATION_HINT, SCRIPT_TEMPLATE, SRC, isVideo, newChecklist, progress } from '../lib/content';
 import { CONTENT_STATUS, FORMAT, PLATFORM } from '../lib/labels';
+import { parseScript, scriptLength, toSrt } from '../lib/script';
+import { Teleprompter } from './Teleprompter';
 import { todayISO } from '../lib/today';
 import { shortDate } from '../lib/week';
 import type { Channel, Content, ContentFormat, ContentStatus, Platform, Post } from '../lib/types';
@@ -60,9 +62,20 @@ export function ContentEditor({
     const [saved, setSaved] = useState('');
     const [error, setError] = useState('');
     const [copied, setCopied] = useState(false);
+    const [prompter, setPrompter] = useState(false);
     const [remake, setRemake] = useState<ContentFormat>(content.format === 'bai_viet' ? 'video_ngan' : 'bai_viet');
 
     const video = isVideo(f.format);
+    const scenes = video ? parseScript(f.script) : [];
+
+    const downloadSrt = () => {
+        const blob = new Blob([toSrt(scenes)], { type: 'application/x-subrip;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${f.title.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase() || 'phu-de'}.srt`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+    };
     const mine = posts.filter(p => p.content_id === content.id).sort((a, b) => a.posted_at.localeCompare(b.posted_at));
     const parent = content.parent_id ? all.find(c => c.id === content.parent_id) : undefined;
     const children = all.filter(c => c.parent_id === content.id);
@@ -216,13 +229,53 @@ export function ContentEditor({
 
                 {video && (
                     <>
-                        <Field label="Kịch bản" hint="Theo cảnh: lời nói, chữ trên màn hình, cảnh quay.">
+                        <Field label="Kịch bản" hint="Mỗi đoạn: [0-3s] rồi các dòng NÓI: / CHỮ: / CẢNH:">
                             <textarea value={f.script ?? ''} onChange={set('script')} rows={10} className={`${textarea} font-mono text-[13px]`} />
                         </Field>
                         {!f.script?.trim() && SCRIPT_TEMPLATE[f.format] && (
                             <Button size="sm" onClick={() => setF(x => ({ ...x, script: SCRIPT_TEMPLATE[f.format]! }))}>
                                 Dùng khung kịch bản mẫu
                             </Button>
+                        )}
+                        {scenes.length > 0 && (
+                            <div className="rounded-2xl border-2 border-ink bg-surface p-3 space-y-3">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <Button size="sm" variant="primary" onClick={() => setPrompter(true)}>
+                                        <MonitorPlay className="w-4 h-4" /> Teleprompter
+                                    </Button>
+                                    <Button size="sm" onClick={downloadSrt}>
+                                        <Captions className="w-4 h-4" /> Tải phụ đề (.srt)
+                                    </Button>
+                                    <span className="text-xs text-muted">
+                                        {scenes.length} đoạn · ~{scriptLength(scenes)} giây
+                                    </span>
+                                </div>
+                                <div className="overflow-x-auto -mx-3 px-3">
+                                    <table className="w-full text-xs min-w-[480px]">
+                                        <thead className="text-muted text-left">
+                                            <tr>
+                                                <th className="py-1 pr-2 font-normal">Giây</th>
+                                                <th className="py-1 pr-2 font-normal">Nói</th>
+                                                <th className="py-1 pr-2 font-normal">Chữ trên hình</th>
+                                                <th className="py-1 font-normal">Cảnh</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {scenes.map((sc, i) => (
+                                                <tr key={i} className="border-t border-line-soft align-top">
+                                                    <td className="py-1.5 pr-2 tabular-nums whitespace-nowrap">
+                                                        {Math.round(sc.start)}–{Math.round(sc.end)}
+                                                    </td>
+                                                    <td className="py-1.5 pr-2">{sc.say}</td>
+                                                    <td className="py-1.5 pr-2 font-bold">{sc.onScreen}</td>
+                                                    <td className="py-1.5 text-muted">{sc.shot}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p className="text-xs text-muted">Phụ đề lấy từ dòng NÓI, chia theo mốc giây. Quay xong thấy lệch thì sửa mốc, bấm Lưu rồi tải lại. Trong CapCut: Văn bản → Nhập phụ đề.</p>
+                            </div>
                         )}
                         <div className="grid grid-cols-2 gap-3">
                             <Field label="Độ dài (giây)" hint={DURATION_HINT[f.format] ? `Gợi ý ${DURATION_HINT[f.format]}, chưa có số của mình` : undefined}>
@@ -313,6 +366,8 @@ export function ContentEditor({
                     </Button>
                 </div>
             </section>
+
+            {prompter && <Teleprompter title={f.title} scenes={scenes} onClose={() => setPrompter(false)} />}
 
             <section className="border-t-2 border-ink pt-4">
                 <Button variant="danger" onClick={() => void remove()}>

@@ -23,25 +23,42 @@ export const DURATION_HINT: Partial<Record<ContentFormat, string>> = {
 
 /** A skeleton to start a script from. Written for the câu chêm format. */
 export const SCRIPT_TEMPLATE: Partial<Record<ContentFormat, string>> = {
-    video_ngan: `[0–3s] Câu mở: tình huống + câu hay nói sai (chữ to trên màn hình)
-[3–15s] Câu tự nhiên, nói chậm một lần, chữ trên màn hình
-[15–30s] Một biến thể / khi nào dùng, khi nào không
-[30–40s] Nói lại câu chính. Kết nhẹ, không kêu gọi tải app.
+    video_ngan: `[0-3s]
+NÓI: Tình huống + câu hay nói sai
+CHỮ: Câu sai, chữ to
+CẢNH: 
 
-Cảnh quay:
-- 
-Chữ trên màn hình:
-- `,
-    video_dai: `Mở đầu (0:00–0:30): vấn đề người xem gặp, video này giải quyết gì
-Phần 1: tình huống 1, câu hay dùng sai → câu tự nhiên, ví dụ
-Phần 2: tình huống 2
-Phần 3: tình huống 3
-Tóm tắt: nhắc lại các câu chính (chữ trên màn hình)
-Kết: hỏi người xem hay gặp tình huống nào; link app để trong mô tả
+[3-12s]
+NÓI: Câu tự nhiên, nói chậm một lần
+CHỮ: Câu tự nhiên
 
-Mốc thời gian (cho mô tả):
-0:00 
-`,
+[12-22s]
+NÓI: Một biến thể, khi nào dùng
+CHỮ: 
+
+[22-28s]
+NÓI: Nhắc lại câu chính, kết nhẹ (không kêu gọi tải app)
+CHỮ: cụm 1 · cụm 2`,
+    video_dai: `[0-30s]
+NÓI: Vấn đề người xem gặp, video này giải quyết gì
+CHỮ: Tiêu đề video
+
+[30-120s]
+NÓI: Tình huống 1: câu hay dùng sai, câu tự nhiên, ví dụ
+CHỮ: 
+CẢNH: 
+
+[120-210s]
+NÓI: Tình huống 2
+CHỮ: 
+
+[210-300s]
+NÓI: Tình huống 3
+CHỮ: 
+
+[300-330s]
+NÓI: Tóm tắt các câu chính, hỏi người xem hay gặp tình huống nào
+CHỮ: Tóm tắt`,
 };
 
 /** "Chờ duyệt" only makes sense once every step is done; this is what the board shows. */
