@@ -25,7 +25,8 @@ export function interviewRule(people: Person[], p: Product): RuleResult {
 }
 
 /** Việc 2: after N posts, almost nobody clicked or signed up → change platform or format. */
-export function contentRule(posts: Post[], p: Product): RuleResult {
+export function contentRule(all: Post[], p: Product): RuleResult {
+    const posts = all.filter(x => x.status !== 'len_lich');
     const clicks = posts.reduce((n, x) => n + (x.clicks ?? 0) + (x.signups ?? 0), 0);
     const { posts: max, minClicks } = p.stop;
     if (posts.length < max) return { state: 'chua_du', detail: `${posts.length}/${max} bài, ${clicks} lượt bấm/đăng ký.` };

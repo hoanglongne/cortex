@@ -1,4 +1,4 @@
-import type { DecisionGroup, Platform, Signal, Source, Stage, Workstream } from './types';
+import type { ChannelKind, ChannelStatus, ContentFormat, ContentStatus, DecisionGroup, Platform, QuoteKind, Signal, Source, Stage, Workstream } from './types';
 
 export const WORKSTREAM: Record<Workstream, string> = {
     phong_van: 'Phỏng vấn',
@@ -29,6 +29,8 @@ export const SOURCE: Record<Source, string> = {
     gv: 'Giáo viên',
     tt: 'TikTok',
     th: 'Threads',
+    yt: 'YouTube',
+    ig: 'Instagram',
     khac: 'Khác',
 };
 
@@ -36,6 +38,8 @@ export const PLATFORM: Record<Platform, string> = {
     facebook: 'Facebook',
     tiktok: 'TikTok',
     threads: 'Threads',
+    youtube: 'YouTube',
+    instagram: 'Instagram',
     khac: 'Khác',
 };
 
@@ -46,5 +50,41 @@ export const DECISION_GROUP: Record<DecisionGroup, string> = {
     san_pham: 'Sản phẩm',
     kenh: 'Kênh',
     van_hanh: 'Vận hành',
+    khac: 'Khác',
+};
+
+export const FORMAT: Record<ContentFormat, string> = {
+    bai_viet: 'Bài viết',
+    anh: 'Ảnh / carousel',
+    video_ngan: 'Video ngắn',
+    video_dai: 'Video dài',
+};
+
+export const CONTENT_STATUS: Record<ContentStatus, string> = {
+    y_tuong: 'Ý tưởng',
+    dang_lam: 'Đang làm',
+    cho_duyet: 'Chờ duyệt',
+    san_sang: 'Sẵn sàng đăng',
+    da_dang: 'Đã đăng',
+    luu_tru: 'Lưu trữ',
+};
+
+export const CHANNEL_KIND: Record<ChannelKind, string> = {
+    nhom: 'Nhóm',
+    trang: 'Trang',
+    tai_khoan: 'Tài khoản',
+    kenh: 'Kênh',
+};
+
+export const CHANNEL_STATUS: Record<ChannelStatus, string> = {
+    thu: 'Đang thử',
+    dang_dung: 'Dùng đều',
+    dung: 'Đã dừng',
+};
+
+export const QUOTE_KIND: Record<QuoteKind, string> = {
+    comment: 'Comment',
+    phong_van: 'Phỏng vấn',
+    tin_nhan: 'Tin nhắn',
     khac: 'Khác',
 };

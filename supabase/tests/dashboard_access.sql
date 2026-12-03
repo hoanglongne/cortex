@@ -19,7 +19,7 @@ begin
   res := tests.run_as(null, 'select is_dash_admin()::text');
   perform tests.check('is_dash_admin is not callable signed out', res like 'error: %', res);
 
-  foreach t in array array['dash_weekly', 'dash_tasks', 'dash_people', 'dash_posts', 'dash_decisions'] loop
+  foreach t in array array['dash_weekly', 'dash_tasks', 'dash_people', 'dash_posts', 'dash_decisions', 'dash_channels', 'dash_content', 'dash_quotes'] loop
     res := tests.run_as('dash_admin', format('select count(*)::text from %I', t));
     perform tests.check(t || ': admin can read', res like 'ok: %', res);
 
@@ -62,4 +62,30 @@ begin
   perform tests.check('dash_tasks: phase-1 calendar has six more weeks', res = 'ok: 6', res);
   res := tests.attempt('dash_admin', $q$insert into dash_decisions (title, grp) values ('x', 'linh_tinh') returning id::text$q$);
   perform tests.check('dash_decisions: unknown group is refused', res like 'error: %', res);
+end $$;
+
+-- Migration 0005: content management
+do $$
+declare
+  res text;
+  c uuid;
+begin
+  res := tests.run_as('dash_admin', $q$select count(*)::text from dash_content where status = 'cho_duyet' and format = 'bai_viet'$q$);
+  perform tests.check('dash_content: the 6 drafts are seeded for review', res = 'ok: 6', res);
+  res := tests.attempt('dash_admin', $q$insert into dash_content (title, format, checklist) values ('Clip check in', 'video_ngan', '[{"label":"Quay","done":false}]') returning format$q$);
+  perform tests.check('dash_content: admin can add a short video', res = 'ok: video_ngan', res);
+  res := tests.attempt('dash_admin', $q$insert into dash_content (title, format) values ('x', 'podcast') returning id::text$q$);
+  perform tests.check('dash_content: unknown format is refused', res like 'error: %', res);
+  res := tests.attempt('dash_admin', $q$insert into dash_channels (platform, name, allows_link) values ('youtube', 'Kênh Lexica', true) returning platform$q$);
+  perform tests.check('dash_channels: admin can add a YouTube channel', res = 'ok: youtube', res);
+  res := tests.attempt('dash_admin', $q$insert into dash_posts (platform, title, status, watch_pct, content_id, channel_id) select 'youtube', 'x', 'len_lich', 42.5, (select id from dash_content limit 1), (select id from dash_channels limit 1) returning status$q$);
+  perform tests.check('dash_posts: a scheduled video publication with % watched', res = 'ok: len_lich', res);
+  res := tests.attempt('dash_admin', $q$insert into dash_posts (platform, title, status) values ('facebook', 'x', 'nhap') returning id::text$q$);
+  perform tests.check('dash_posts: unknown status is refused', res like 'error: %', res);
+  res := tests.attempt('dash_admin', $q$update dash_people set source = 'yt' returning source$q$);
+  perform tests.check('dash_people: YouTube is a valid source', res like 'ok: %', res);
+  res := tests.attempt('dash_admin', $q$insert into dash_quotes (text, kind) values ('Mình hay bị đúng cái này', 'comment') returning kind$q$);
+  perform tests.check('dash_quotes: admin can save a quote', res = 'ok: comment', res);
+  res := tests.attempt('dash_other', $q$insert into dash_quotes (text) values ('x') returning id::text$q$);
+  perform tests.check('dash_quotes: another account cannot insert', res like 'error: %', res);
 end $$;
