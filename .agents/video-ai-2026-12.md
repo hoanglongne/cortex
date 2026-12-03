@@ -65,7 +65,7 @@ Ràng buộc: 3–4 giờ/tuần cho nội dung, ngân sách ~3 triệu/tháng, 
 ## 5. Đề xuất
 
 1. **Bây giờ:** quay 6 video bằng cách A (kịch bản đã có, teleprompter, phụ đề .srt → CapCut). Không mua gì.
-2. **Nếu sau 6 video thấy quay mặt quá mệt**, làm 1 thử nghiệm nhỏ cho cách B (chưa làm, chờ bạn quyết):
+2. **Thử nghiệm nhỏ cho cách B** (đã dựng 3 video thử ngày 03/12, xem `faceless-thu-2026-12.md`; chưa đăng):
    - lấy 3 kịch bản có sẵn, làm bản faceless: chữ to + giọng (FPT.AI/Vbee bản miễn phí cho tiếng Việt, Kokoro cho câu Anh), dựng bằng ffmpeg từ chính file kịch bản;
    - đăng xen với bản quay mặt **cùng chủ đề**, cùng kênh;
    - so số lượt xem hết (% xem), comment, bấm link sau 7 ngày;
