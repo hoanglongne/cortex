@@ -104,23 +104,23 @@ export default function PeoplePage() {
             ) : (
                 <>
                     {/* Table on wide screens */}
-                    <div className="hidden md:block rounded-2xl border border-line bg-surface overflow-hidden">
+                    <div className="hidden md:block rounded-2xl border-[2.5px] border-ink shadow-[var(--shadow-block)] bg-surface overflow-hidden">
                         <table className="w-full text-[15px]">
-                            <thead className="bg-surface-2 text-left text-[13px] text-muted">
+                            <thead className="bg-sky text-left text-[13px] text-ink border-b-[2.5px] border-ink">
                                 <tr>
-                                    <th className="px-4 py-2.5 font-semibold w-16">Mã</th>
-                                    <th className="px-4 py-2.5 font-semibold">Tên</th>
-                                    <th className="px-4 py-2.5 font-semibold">Trạng thái</th>
-                                    <th className="px-4 py-2.5 font-semibold text-right">Phiên</th>
-                                    <th className="px-4 py-2.5 font-semibold">Học lần cuối</th>
-                                    <th className="px-4 py-2.5 font-semibold">Việc cần làm</th>
+                                    <th className="px-4 py-2.5 font-bold w-16">Mã</th>
+                                    <th className="px-4 py-2.5 font-bold">Tên</th>
+                                    <th className="px-4 py-2.5 font-bold">Trạng thái</th>
+                                    <th className="px-4 py-2.5 font-bold text-right">Phiên</th>
+                                    <th className="px-4 py-2.5 font-bold">Học lần cuối</th>
+                                    <th className="px-4 py-2.5 font-bold">Việc cần làm</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {rows.map(p => {
                                     const m = nextMessage(p, today);
                                     return (
-                                        <tr key={p.id} onClick={() => setOpenId(p.id)} className="border-t border-line cursor-pointer hover:bg-surface-2">
+                                        <tr key={p.id} onClick={() => setOpenId(p.id)} className="border-t border-line-soft cursor-pointer hover:bg-surface-2">
                                             <td className="px-4 py-3 font-mono text-[13px] text-muted">{p.code}</td>
                                             <td className="px-4 py-3">
                                                 <div className="font-semibold">{p.name}</div>
@@ -144,7 +144,7 @@ export default function PeoplePage() {
                         {rows.map(p => {
                             const m = nextMessage(p, today);
                             return (
-                                <button key={p.id} onClick={() => setOpenId(p.id)} className="w-full text-left rounded-xl border border-line bg-surface p-3.5">
+                                <button key={p.id} onClick={() => setOpenId(p.id)} className="w-full text-left rounded-2xl border-2 border-ink bg-surface p-4 shadow-[var(--shadow-block-sm)]">
                                     <div className="flex items-center gap-2">
                                         <span className="font-semibold flex-1">{p.name}</span>
                                         <Badge tone={STAGE_TONE[p.stage]}>{STAGE[p.stage]}</Badge>
@@ -224,9 +224,9 @@ function MessageBox({ person, kind, idle, onSent }: { person: Person; kind: keyo
     const text = fillName(t.text, person.name);
     const [copied, setCopied] = useState(false);
     return (
-        <div className="rounded-xl bg-warning/5 border border-warning/30 p-4 text-[15px]">
+        <div className="rounded-2xl bg-pink border-2 border-ink shadow-[var(--shadow-block-sm)] p-4 text-[15px]">
             <div className="flex items-center gap-2 mb-2">
-                <b className="text-warning">{t.label}</b>
+                <b className="font-extrabold">{t.label}</b>
                 <span className="text-xs text-muted">Nghỉ {idle} ngày · bản nháp, sửa theo người</span>
             </div>
             <p className="text-ink leading-relaxed">{text}</p>

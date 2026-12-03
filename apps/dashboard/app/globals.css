@@ -1,25 +1,33 @@
 @import "tailwindcss";
 
-/* Light, high-contrast theme: the dashboard is read in daylight, often on a phone. */
+/* "Bảng màu nổi": cream paper, thick ink outlines, block shadows, colour-filled tiles. */
 @theme {
-  --color-bg: #F4F5F7;
+  --color-bg: #FFF8EE;
   --color-surface: #FFFFFF;
-  --color-surface-2: #F1F3F6;
-  --color-surface-3: #E5E8ED;
-  --color-line: #E2E5EA;
-  --color-line-strong: #C9CFD8;
-  --color-ink: #111827;
-  --color-ink-2: #374151;
-  --color-muted: #586174;
-  --color-subtle: #737D8E;
-  --color-accent: #2F5BEA;
-  --color-accent-strong: #2449C4;
+  --color-surface-2: #FFF1DC;
+  --color-surface-3: #F3E6D0;
+  --color-line: #151515;
+  --color-line-soft: #E9DCC6;
+  --color-line-strong: #151515;
+  --color-ink: #151515;
+  --color-ink-2: #2B2B2B;
+  --color-muted: #4A4A4A;
+  --color-subtle: #6B6B6B;
+  --color-accent: #151515;
+  --color-accent-strong: #000000;
   --color-on-accent: #FFFFFF;
-  --color-ok: #15803D;
-  --color-danger: #C62828;
-  --color-warning: #B45309;
+  --color-lime: #C6F432;
+  --color-sky: #B9D8FF;
+  --color-pink: #FFD6E8;
+  --color-peach: #FFB86B;
+  --color-rose: #FF9C9C;
+  --color-ok: #146C2E;
+  --color-danger: #B42318;
+  --color-warning: #9A4A00;
   --font-sans: var(--font-be-vietnam), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --shadow-block: 5px 5px 0 #151515;
+  --shadow-block-sm: 3px 3px 0 #151515;
 }
 
 html {
@@ -35,5 +43,5 @@ body {
 }
 
 input[type="checkbox"] {
-  accent-color: var(--color-accent);
+  accent-color: #151515;
 }

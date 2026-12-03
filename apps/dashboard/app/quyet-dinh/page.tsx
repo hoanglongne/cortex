@@ -71,12 +71,12 @@ export default function DecisionsPage() {
 
             <Card title={`Đã chốt (${closed.length})`}>
                 {closed.length === 0 && <Empty>Chưa chốt gì.</Empty>}
-                <ul className="divide-y divide-line">
+                <ul className="divide-y divide-line-soft">
                     {closed.map(d => (
                         <li key={d.id} className="py-3 flex gap-3">
                             <div className="flex-1">
                                 <div className="text-sm font-medium">{d.title}</div>
-                                <div className="text-[15px] text-ok font-medium mt-0.5">→ {d.decision}</div>
+                                <div className="text-[15px] font-bold mt-1 inline-block px-2 rounded-md bg-lime">→ {d.decision}</div>
                                 <div className="text-xs text-subtle mt-0.5">Chốt {shortDate(d.decided_at)}</div>
                             </div>
                             <button
@@ -98,7 +98,7 @@ export default function DecisionsPage() {
 function OpenDecision({ d, onDecide }: { d: Decision; onDecide: (text: string) => void }) {
     const [text, setText] = useState(d.decision ?? '');
     return (
-        <div className="rounded-xl border border-line-strong p-4">
+        <div className="rounded-2xl border-2 border-ink bg-surface p-4 shadow-[var(--shadow-block-sm)]">
             <div className="font-semibold">{d.title}</div>
             {d.context && <div className="text-sm text-muted mt-0.5">{d.context}</div>}
             <form

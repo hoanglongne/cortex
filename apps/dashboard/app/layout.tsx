@@ -6,7 +6,7 @@ import Shell from "./components/Shell";
 const beVietnam = Be_Vietnam_Pro({
   variable: "--font-be-vietnam",
   subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   icons: { icon: "/icon.svg" },
 };
 
-export const viewport: Viewport = { themeColor: "#F4F5F7" };
+export const viewport: Viewport = { themeColor: "#FFF8EE" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

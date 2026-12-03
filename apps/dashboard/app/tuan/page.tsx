@@ -130,16 +130,16 @@ export default function WeekPage() {
                 title="Tuần"
                 desc="Việc của từng tuần và 4 con số. Mỗi thứ Hai: tích việc đã xong, điền số, dời việc còn lại sang tuần sau."
             />
-            <div className="flex items-center gap-2 rounded-2xl border border-line bg-surface p-2">
+            <div className="flex items-center gap-2 rounded-2xl border-[2.5px] border-ink shadow-[var(--shadow-block)] bg-surface p-2">
                 <Button onClick={() => setMonday(m => addWeeks(m, -1))} title="Tuần trước">
                     <ChevronLeft className="w-4 h-4" />
                 </Button>
                 <div className="flex-1 text-center">
                     <div className="font-semibold">Tuần {weekLabel(monday)}</div>
                     {monday === thisMonday() ? (
-                        <div className="text-xs text-accent font-medium">Tuần này</div>
+                        <div className="text-xs font-bold underline decoration-2 decoration-lime underline-offset-4">Tuần này</div>
                     ) : (
-                        <button onClick={() => setMonday(thisMonday())} className="text-xs text-accent font-medium">
+                        <button onClick={() => setMonday(thisMonday())} className="text-xs font-bold underline decoration-2 decoration-lime underline-offset-4">
                             Về tuần này
                         </button>
                     )}
@@ -160,7 +160,7 @@ export default function WeekPage() {
                     )
                 }
             >
-                <ul className="divide-y divide-line">
+                <ul className="divide-y divide-line-soft">
                     {weekTasks.map(t => (
                         <li key={t.id} className="flex items-center gap-3 py-3">
                             <input type="checkbox" checked={t.done} onChange={() => void toggle(t)} className="w-[18px] h-[18px] shrink-0" aria-label="Xong" />
@@ -232,7 +232,7 @@ export default function WeekPage() {
                     <Button variant="primary" onClick={() => void save()}>
                         Lưu
                     </Button>
-                    <span className="text-sm text-accent">{saved}</span>
+                    <span className="text-sm font-bold">{saved}</span>
                 </div>
             </Card>
 
@@ -251,7 +251,7 @@ export default function WeekPage() {
                         </thead>
                         <tbody className="tabular-nums">
                             {weekly.rows.map(w => (
-                                <tr key={w.week_start} className={`border-t border-line cursor-pointer hover:bg-surface-2 ${w.week_start === monday ? 'bg-accent/5 font-semibold' : ''}`} onClick={() => setMonday(w.week_start)}>
+                                <tr key={w.week_start} className={`border-t border-line-soft cursor-pointer hover:bg-surface-2 ${w.week_start === monday ? 'bg-lime/50 font-bold' : ''}`} onClick={() => setMonday(w.week_start)}>
                                     <td className="py-2 px-4 sm:px-2 font-sans">{weekLabel(w.week_start)}</td>
                                     <td className="py-2 px-2 text-right">{w.interviews}</td>
                                     <td className="py-2 px-2 text-right">{w.active_3plus ?? '–'}</td>

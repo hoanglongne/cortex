@@ -108,9 +108,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <ProductContext.Provider value={{ product, setProduct }}>
             <div className="min-h-screen lg:flex">
                 {/* Sidebar on wide screens */}
-                <aside className="hidden lg:flex lg:flex-col w-60 shrink-0 border-r border-line bg-surface h-screen sticky top-0">
-                    <div className="px-5 h-16 flex items-center font-bold text-lg">
-                        Cortex<span className="text-accent ml-1">Dashboard</span>
+                <aside className="hidden lg:flex lg:flex-col w-60 shrink-0 border-r-[2.5px] border-ink bg-bg h-screen sticky top-0">
+                    <div className="px-5 h-16 flex items-center font-extrabold text-lg">
+                        Cortex <span className="ml-1.5 px-2 rounded-lg border-2 border-ink bg-lime">Dash</span>
                     </div>
                     <div className="px-3">
                         <ProductPicker value={product.id} onChange={setProduct} />
@@ -122,8 +122,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                                 <Link
                                     key={href}
                                     href={href}
-                                    className={`flex items-center gap-3 px-3 h-10 rounded-lg text-[15px] font-medium transition-colors ${
-                                        active ? 'bg-accent/10 text-accent' : 'text-ink-2 hover:bg-surface-2'
+                                    className={`flex items-center gap-3 px-3 h-11 rounded-xl text-[15px] font-bold border-2 transition-colors ${
+                                        active ? 'bg-lime border-ink shadow-[var(--shadow-block-sm)]' : 'border-transparent text-ink-2 hover:bg-surface-2'
                                     }`}
                                 >
                                     <Icon className="w-[18px] h-[18px]" />
@@ -132,7 +132,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                             );
                         })}
                     </nav>
-                    <div className="mt-auto p-3 border-t border-line">
+                    <div className="mt-auto p-3 border-t-2 border-ink">
                         <div className="px-2 text-xs text-muted truncate" title={session.user.email ?? ''}>
                             {session.user.email}
                         </div>
@@ -144,10 +144,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
                 <div className="flex-1 min-w-0 flex flex-col min-h-screen">
                     {/* Top bar on phones and tablets */}
-                    <header className="lg:hidden sticky top-0 z-20 border-b border-line bg-surface">
+                    <header className="lg:hidden sticky top-0 z-20 border-b-[2.5px] border-ink bg-bg">
                         <div className="px-4 h-14 flex items-center gap-2">
-                            <span className="font-bold">
-                                Cortex<span className="text-accent ml-1">Dashboard</span>
+                            <span className="font-extrabold">
+                                Cortex <span className="ml-1 px-1.5 rounded-md border-2 border-ink bg-lime">Dash</span>
                             </span>
                             <div className="ml-2">
                                 <ProductPicker value={product.id} onChange={setProduct} compact />
@@ -160,15 +160,15 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                                 <LogOut className="w-4 h-4" />
                             </button>
                         </div>
-                        <nav className="px-2 flex overflow-x-auto">
+                        <nav className="px-3 pb-2.5 flex gap-1.5 overflow-x-auto">
                             {NAV.map(({ href, label }) => {
                                 const active = isActive(href, pathname);
                                 return (
                                     <Link
                                         key={href}
                                         href={href}
-                                        className={`px-3 h-11 flex items-center text-sm font-semibold whitespace-nowrap border-b-2 ${
-                                            active ? 'border-accent text-accent' : 'border-transparent text-muted'
+                                        className={`px-3 h-9 flex items-center rounded-full text-sm font-bold whitespace-nowrap border-2 ${
+                                            active ? 'bg-lime border-ink' : 'border-transparent text-ink-2'
                                         }`}
                                     >
                                         {label}
@@ -190,9 +190,9 @@ function ProductPicker({ value, onChange, compact }: { value: string; onChange: 
         return compact ? (
             <span className="text-sm text-muted">· {p.name}</span>
         ) : (
-            <div className="px-3 py-2 rounded-lg bg-surface-2 text-sm">
-                <div className="text-xs text-muted">Sản phẩm</div>
-                <div className="font-semibold">{p.name}</div>
+            <div className="px-3 py-2 rounded-xl border-2 border-ink bg-sky text-sm">
+                <div className="text-xs font-bold uppercase tracking-wider">Sản phẩm</div>
+                <div className="font-extrabold text-base">{p.name}</div>
             </div>
         );
     }
@@ -210,8 +210,8 @@ function ProductPicker({ value, onChange, compact }: { value: string; onChange: 
 function Centered({ title, children }: { title: string; children: React.ReactNode }) {
     return (
         <div className="min-h-screen flex items-center justify-center p-4">
-            <div className="w-full max-w-md rounded-3xl bg-surface border border-line p-6 text-sm text-ink-2">
-                <h1 className="text-xl font-bold text-ink mb-3">{title}</h1>
+            <div className="w-full max-w-md rounded-2xl bg-surface border-[2.5px] border-ink shadow-[var(--shadow-block)] p-6 text-sm text-ink-2">
+                <h1 className="text-2xl font-extrabold text-ink mb-3">{title} ✦</h1>
                 {children}
             </div>
         </div>
@@ -288,7 +288,7 @@ function SignIn() {
     };
 
     const field =
-        'h-12 rounded-xl bg-surface-2 border border-line-strong px-3.5 text-ink placeholder-subtle focus:border-accent outline-none';
+        'h-12 rounded-xl bg-surface border-2 border-ink px-3.5 text-ink placeholder-subtle focus:ring-4 focus:ring-lime outline-none';
 
     return (
         <Centered title="Cortex Dashboard">
@@ -309,7 +309,7 @@ function SignIn() {
                     {error && <p className="text-danger">{error}</p>}
                     <button
                         disabled={state === 'busy'}
-                        className="h-12 rounded-xl bg-accent text-on-accent font-bold hover:bg-accent-strong disabled:opacity-40"
+                        className="h-12 rounded-xl border-2 border-ink bg-lime text-ink font-extrabold shadow-[var(--shadow-block-sm)] disabled:opacity-40"
                     >
                         {state === 'busy' ? 'Đang đăng nhập…' : 'Đăng nhập'}
                     </button>

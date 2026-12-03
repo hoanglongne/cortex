@@ -75,9 +75,9 @@ export default function Overview() {
             <PageHeader title="Tổng quan" desc={<>Tuần {weekLabel(monday)} · Mục tiêu: {product.goal}</>} />
 
             {/* 1. What to do now */}
-            <Card title="Cần làm" desc={nothingToDo ? undefined : 'Làm từ trên xuống. Xong việc nào thì tích việc đó.'}>
+            <Card title={<>Cần làm {!nothingToDo && <Badge tone="info">{todo.length + toMessage.length + open.length} việc</Badge>}</>} desc={nothingToDo ? undefined : 'Làm từ trên xuống. Xong việc nào thì tích việc đó.'}>
                 {nothingToDo ? (
-                    <p className="text-sm text-ok font-medium flex items-center gap-2">
+                    <p className="text-[15px] font-bold flex items-center gap-2">
                         <Check className="w-4 h-4" /> Không còn gì gấp. Thêm việc tuần sau ở tab Tuần.
                     </p>
                 ) : (
@@ -95,7 +95,7 @@ export default function Overview() {
                         </TodoGroup>
                         <TodoGroup title="Nhắn hỏi thăm" count={toMessage.length ? `${toMessage.length} người` : undefined} href="/nguoi?loc=can_nhan" empty="Hôm nay không cần nhắn ai.">
                             {toMessage.map(({ p, m }) => (
-                                <Link key={p.id} href="/nguoi?loc=can_nhan" className="flex items-center gap-3 py-2 hover:text-accent">
+                                <Link key={p.id} href="/nguoi?loc=can_nhan" className="flex items-center gap-3 py-2 hover:bg-surface-2 -mx-1 px-1 rounded-lg">
                                     <Dot tone="warn" />
                                     <span className="flex-1 text-[15px]">
                                         {p.name}
@@ -108,7 +108,7 @@ export default function Overview() {
                         </TodoGroup>
                         <TodoGroup title="Chờ bạn quyết" count={open.length ? `${open.length} việc` : undefined} href="/quyet-dinh" empty="Không còn gì để quyết.">
                             {open.map(d => (
-                                <Link key={d.id} href="/quyet-dinh" className="flex items-center gap-3 py-2 hover:text-accent">
+                                <Link key={d.id} href="/quyet-dinh" className="flex items-center gap-3 py-2 hover:bg-surface-2 -mx-1 px-1 rounded-lg">
                                     <Dot tone="info" />
                                     <span className="flex-1 text-[15px]">{d.title}</span>
                                 </Link>
@@ -120,18 +120,19 @@ export default function Overview() {
 
             {/* 2. Progress against the 6-week targets */}
             <div>
-                <h2 className="text-base font-semibold mb-3">Tiến độ 6 tuần</h2>
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <h2 className="text-xl font-extrabold mb-3">Tiến độ 6 tuần</h2>
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                     <Kpi
                         label="Người dùng ≥3 phiên"
                         value={active}
                         target={`${lo}–${hi}`}
                         max={{ value: active, of: lo }}
-                        tone={active >= lo ? 'ok' : 'info'}
+                        fill="lime"
                         sub={live?.connected ? 'Tự động từ PostHog' : 'Số nhập tay ở tab Tuần'}
                     />
-                    <Kpi label="Đã phỏng vấn" value={interviews} target={`${ivLo}–${ivHi}`} max={{ value: interviews, of: ivLo }} tone={interviews >= ivLo ? 'ok' : 'info'} sub="Đếm từ tab Người" />
+                    <Kpi label="Đã phỏng vấn" value={interviews} target={`${ivLo}–${ivHi}`} max={{ value: interviews, of: ivLo }} fill="sky" sub="Đếm từ tab Người" />
                     <Kpi
+                        fill="pink"
                         label="Quay lại ngày 1"
                         value={d1 === null ? '–' : `${d1}%`}
                         sub={live?.connected ? `${live.d1.back}/${live.d1.cohort} người quay lại` : 'Chỉ ghi lại, chưa có đích'}
@@ -141,7 +142,7 @@ export default function Overview() {
                         value={teachers}
                         target={String(product.teacherTarget)}
                         max={{ value: teachers, of: product.teacherTarget }}
-                        tone={teachers >= product.teacherTarget ? 'ok' : 'info'}
+                        fill="peach"
                         sub="Đếm từ tab Người"
                     />
                 </div>
@@ -151,12 +152,12 @@ export default function Overview() {
             {/* 3. Stop rules and money */}
             <div className="grid lg:grid-cols-2 gap-5">
                 <Card title="Ngưỡng dừng" desc="Khi một dòng đỏ: dừng việc đó, xem lại trước khi làm tiếp.">
-                    <ul className="divide-y divide-line">
+                    <ul className="divide-y divide-line-soft">
                         {rules.map(([name, r]) => (
                             <li key={name} className="flex items-center gap-3 py-3">
                                 <Dot tone={RULE[r.state].tone} />
                                 <div className="flex-1 min-w-0">
-                                    <div className="font-medium">{name}</div>
+                                    <div className="font-bold">{name}</div>
                                     <div className="text-sm text-muted">{r.detail}</div>
                                 </div>
                                 <Badge tone={RULE[r.state].tone}>{RULE[r.state].text}</Badge>
@@ -164,9 +165,9 @@ export default function Overview() {
                         ))}
                     </ul>
                 </Card>
-                <Card title="Chi tiêu tháng này" desc="Quà phỏng vấn (tab Người) + chi phí nhập ở tab Tuần. Không gồm hạ tầng.">
+                <Card fill="white" title="Chi tiêu tháng này" desc="Quà phỏng vấn (tab Người) + chi phí nhập ở tab Tuần. Không gồm hạ tầng.">
                     <div className="flex items-baseline gap-2">
-                        <span className="text-3xl font-bold tabular-nums">{vnd(spent)}</span>
+                        <span className="text-4xl font-extrabold tabular-nums">{vnd(spent)}</span>
                         <span className="text-sm text-muted">/ {vnd(product.budgetVnd)}</span>
                     </div>
                     <div className="mt-3">
@@ -182,14 +183,14 @@ export default function Overview() {
 function TodoGroup({ title, count, href, empty, children }: { title: string; count?: string; href: string; empty: string; children: React.ReactNode[] }) {
     return (
         <div className="min-w-0">
-            <div className="flex items-center gap-2 pb-2 border-b border-line">
-                <h3 className="font-semibold">{title}</h3>
+            <div className="flex items-center gap-2 pb-2 border-b-2 border-ink">
+                <h3 className="font-extrabold">{title}</h3>
                 {count && <span className="text-sm text-muted">{count}</span>}
-                <Link href={href} className="ml-auto text-sm font-medium text-accent inline-flex items-center gap-1">
+                <Link href={href} className="ml-auto text-sm font-bold underline underline-offset-4 decoration-2 decoration-lime inline-flex items-center gap-1">
                     Mở <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
             </div>
-            {children.length === 0 ? <p className="py-3 text-sm text-muted">{empty}</p> : <div className="divide-y divide-line">{children}</div>}
+            {children.length === 0 ? <p className="py-3 text-sm text-muted">{empty}</p> : <div className="divide-y divide-line-soft">{children}</div>}
         </div>
     );
 }

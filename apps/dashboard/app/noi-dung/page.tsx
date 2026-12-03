@@ -69,7 +69,7 @@ export default function ContentPage() {
                     </span>
                     <Badge tone={rule.state === 'dung' ? 'bad' : rule.state === 'on' ? 'ok' : 'neutral'}>{rule.detail}</Badge>
                 </div>
-                <div className="mt-4 grid grid-cols-4 gap-2 text-center rounded-xl bg-surface-2 py-3">
+                <div className="mt-4 grid grid-cols-4 gap-2 text-center rounded-xl border-2 border-ink bg-sky py-3">
                     {NUMS.map(n => (
                         <div key={n.k}>
                             <div className="text-xl font-bold tabular-nums">{total(n.k)}</div>
@@ -120,10 +120,10 @@ export default function ContentPage() {
             <div className="space-y-2">
                 {posts.rows.length === 0 && <Empty>Chưa có bài nào.</Empty>}
                 {posts.rows.map(p => (
-                    <div key={p.id} className="rounded-2xl border border-line bg-surface p-4">
+                    <div key={p.id} className="rounded-2xl border-[2.5px] border-ink shadow-[var(--shadow-block)] bg-surface p-4">
                         <div className="flex items-start gap-2">
                             <div className="flex-1">
-                                <div className="font-semibold">{p.title}</div>
+                                <div className="font-bold">{p.title}</div>
                                 <div className="text-xs text-muted mt-0.5">
                                     {PLATFORM[p.platform]} · {shortDate(p.posted_at)}
                                 </div>
