@@ -18,7 +18,7 @@ pnpm --filter @cortex/dashboard dev                        # http://localhost:30
 
 ## Cài một lần
 
-1. **Database:** chạy migration `supabase/migrations/0003_marketing_dashboard.sql`
+1. **Database:** chạy migration `0003_marketing_dashboard.sql` và `0004_dashboard_plan.sql` trong `supabase/migrations/`
    (`bash supabase/migrate.sh up`, xem `supabase/README.md`; thử trên project test trước).
    Migration có sẵn việc tuần 30/11 và 5 quyết định đang mở của Lexica.
 2. **Cho mình quyền admin** (Supabase SQL Editor; email phải đã có tài khoản, ví dụ từng đăng nhập Lexica hay Studio):

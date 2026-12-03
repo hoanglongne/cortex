@@ -3,6 +3,7 @@ export type Stage = 'danh_sach' | 'da_moi' | 'da_pv' | 'dang_dung' | 'da_bo' | '
 export type Signal = 'tich_cuc' | 'trung_tinh' | 'tieu_cuc';
 export type Platform = 'facebook' | 'tiktok' | 'threads' | 'khac';
 export type Source = 'pv' | 'fb' | 'gv' | 'tt' | 'th' | 'khac';
+export type DecisionGroup = 'dinh_vi' | 'gia' | 'paywall' | 'san_pham' | 'kenh' | 'van_hanh' | 'khac';
 
 export interface Weekly {
     product: string;
@@ -10,6 +11,7 @@ export interface Weekly {
     interviews: number;
     active_3plus: number | null;
     d1_rate: number | null;
+    d7_rate: number | null;
     teachers: number;
     hours: number | null;
     spent_vnd: number;
@@ -77,6 +79,9 @@ export interface Decision {
     status: 'mo' | 'da_chot';
     decision: string | null;
     decided_at: string | null;
+    grp: DecisionGroup;
+    /** The document (or conversation) the decision came from. */
+    source: string | null;
     sort: number;
 }
 

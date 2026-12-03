@@ -8,8 +8,12 @@ import { contentRule, interviewRule, nextMessage, teacherRule, type RuleResult }
 import { thisMonday, todayISO, pct, vnd } from './lib/today';
 import { weekLabel } from './lib/week';
 import { WORKSTREAM } from './lib/labels';
+import { CURRENT_PHASE, WORKSTREAMS, conditionMet } from './lib/plan';
+import { planNumbers } from './lib/plan-data';
+import { contentFunnel, interviewFunnel, teacherFunnel } from './lib/funnel';
+import { daysBetween } from './lib/week';
 import type { Decision, Person, Post, Task, Weekly } from './lib/types';
-import { Badge, Card, Dot, ErrorLine, Kpi, Loading, PageHeader, Progress, type Tone } from './components/ui';
+import { Badge, Card, Dot, ErrorLine, Kpi, Loading, PageHeader, Progress, boxCls, type Tone } from './components/ui';
 
 const RULE: Record<RuleResult['state'], { tone: Tone; text: string }> = {
     chua_du: { tone: 'neutral', text: 'Chưa đủ dữ liệu' },
@@ -64,15 +68,45 @@ export default function Overview() {
         }
     };
 
-    const rules: [string, RuleResult][] = [
-        ['Phỏng vấn', interviewRule(ppl, product)],
-        ['Nội dung', contentRule(posts.rows, product)],
-        ['Giáo viên', teacherRule(ppl, product)],
-    ];
+    const rules: Record<string, RuleResult> = {
+        phong_van: interviewRule(ppl, product),
+        noi_dung: contentRule(posts.rows, product),
+        giao_vien: teacherRule(ppl, product),
+    };
+    const iv = interviewFunnel(ppl);
+    const ct = contentFunnel(posts.rows, ppl);
+    const gv = teacherFunnel(ppl);
+    const headline: Record<string, string> = {
+        phong_van: `${iv[1].count} đã mời · ${iv[2].count} đã phỏng vấn · ${iv[4].count} dùng ≥3 phiên`,
+        noi_dung: `${ct[0].count}/${product.stop.posts} bài · ${ct[2].count} lượt bấm link · ${ct[3].count} người tới`,
+        giao_vien: `${gv[2].count}/${product.teacherTarget} đã nói chuyện · ${gv[3].count} muốn thử`,
+    };
+
+    const phase = CURRENT_PHASE;
+    const numbers = planNumbers(live, weekly.rows, ppl);
+    const missing = phase.exit.filter(c => !conditionMet(c.check, numbers)?.met);
+    const daysLeft = Math.max(0, daysBetween(today, phase.end!));
 
     return (
         <div className="space-y-6">
             <PageHeader title="Tổng quan" desc={<>Tuần {weekLabel(monday)} · Mục tiêu: {product.goal}</>} />
+
+            {/* 0. Where we are in the long-term plan */}
+            <Link href="/lo-trinh" className={`${boxCls} bg-ink text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 hover:-translate-y-px transition-transform`}>
+                <span className="w-11 h-11 rounded-xl border-2 border-white bg-lime text-ink flex items-center justify-center text-xl font-extrabold shrink-0">{phase.id}</span>
+                <span className="flex-1 min-w-0">
+                    <span className="block text-xs font-bold uppercase tracking-wider text-lime">Giai đoạn hiện tại · còn {daysLeft} ngày</span>
+                    <span className="block text-lg font-extrabold">{phase.name}</span>
+                    <span className="block text-sm text-white/80">
+                        {missing.length === 0
+                            ? 'Đủ điều kiện sang giai đoạn 2. Mở Lộ trình để xem bước tiếp.'
+                            : `Còn thiếu ${missing.length}/${phase.exit.length} điều kiện: ${missing.map(c => c.text).join('; ')}`}
+                    </span>
+                </span>
+                <span className="text-sm font-bold inline-flex items-center gap-1 text-lime">
+                    Lộ trình <ArrowRight className="w-4 h-4" />
+                </span>
+            </Link>
 
             {/* 1. What to do now */}
             <Card title={<>Cần làm {!nothingToDo && <Badge tone="info">{todo.length + toMessage.length + open.length} việc</Badge>}</>} desc={nothingToDo ? undefined : 'Làm từ trên xuống. Xong việc nào thì tích việc đó.'}>
@@ -149,20 +183,25 @@ export default function Overview() {
                 {live && !live.connected && <p className="mt-2 text-xs text-muted">PostHog chưa kết nối ({live.reason}). Đang dùng số bạn nhập.</p>}
             </div>
 
-            {/* 3. Stop rules and money */}
+            {/* 3. Workstreams and money */}
             <div className="grid lg:grid-cols-2 gap-5">
-                <Card title="Ngưỡng dừng" desc="Khi một dòng đỏ: dừng việc đó, xem lại trước khi làm tiếp.">
+                <Card title="3 mảng việc" desc="Một dòng mỗi mảng. Đỏ là chạm ngưỡng dừng: dừng mảng đó, xem lại trước khi làm tiếp." action={<Link href="/mang-viec" className="text-sm font-bold underline underline-offset-4 decoration-2 decoration-lime inline-flex items-center gap-1">Chi tiết <ArrowRight className="w-3.5 h-3.5" /></Link>}>
                     <ul className="divide-y divide-line-soft">
-                        {rules.map(([name, r]) => (
-                            <li key={name} className="flex items-center gap-3 py-3">
-                                <Dot tone={RULE[r.state].tone} />
-                                <div className="flex-1 min-w-0">
-                                    <div className="font-bold">{name}</div>
-                                    <div className="text-sm text-muted">{r.detail}</div>
-                                </div>
-                                <Badge tone={RULE[r.state].tone}>{RULE[r.state].text}</Badge>
-                            </li>
-                        ))}
+                        {WORKSTREAMS.map(w => {
+                            const r = rules[w.id];
+                            return (
+                                <li key={w.id}>
+                                    <Link href="/mang-viec" className="flex items-center gap-3 py-3 hover:bg-surface-2 -mx-1 px-1 rounded-lg">
+                                        <Dot tone={RULE[r.state].tone} />
+                                        <div className="flex-1 min-w-0">
+                                            <div className="font-bold">{w.name}</div>
+                                            <div className="text-sm text-muted">{headline[w.id]}</div>
+                                        </div>
+                                        <Badge tone={RULE[r.state].tone}>{RULE[r.state].text}</Badge>
+                                    </Link>
+                                </li>
+                            );
+                        })}
                     </ul>
                 </Card>
                 <Card fill="white" title="Chi tiêu tháng này" desc="Quà phỏng vấn (tab Người) + chi phí nhập ở tab Tuần. Không gồm hạ tầng.">

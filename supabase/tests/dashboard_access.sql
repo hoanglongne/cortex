@@ -48,3 +48,18 @@ begin
   res := tests.run_as('dash_other', 'select count(*)::text from dash_admins');
   perform tests.check('dash_admins: another account sees no admins', res = 'ok: 0', res);
 end $$;
+
+-- Migration 0004: the decision log and the phase-1 calendar are seeded once, and groups are checked
+do $$
+declare
+  res text;
+begin
+  res := tests.run_as('dash_admin', $q$select count(*)::text from dash_decisions where status = 'da_chot' and grp <> 'khac' and source is not null$q$);
+  perform tests.check('dash_decisions: decided items are seeded with group and source', res = 'ok: 17', res);
+  res := tests.run_as('dash_admin', $q$select count(*)::text from dash_decisions where title = 'Nền tảng nội dung' and status = 'da_chot'$q$);
+  perform tests.check('dash_decisions: the content platform is marked decided', res = 'ok: 1', res);
+  res := tests.run_as('dash_admin', $q$select count(distinct week_start)::text from dash_tasks where week_start between '2026-12-07' and '2027-01-11'$q$);
+  perform tests.check('dash_tasks: phase-1 calendar has six more weeks', res = 'ok: 6', res);
+  res := tests.attempt('dash_admin', $q$insert into dash_decisions (title, grp) values ('x', 'linh_tinh') returning id::text$q$);
+  perform tests.check('dash_decisions: unknown group is refused', res like 'error: %', res);
+end $$;
