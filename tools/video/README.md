@@ -1,22 +1,24 @@
 # Công cụ làm video (lexvid)
 
-Từ kịch bản trong dashboard và giọng bạn thu, ra video dọc 9:16 (mp4) kèm phụ đề (.srt).
+Từ kịch bản trong dashboard và giọng bạn thu, ra video (mp4; 9:16, 16:9 hoặc 1:1) kèm phụ đề (.srt).
+Phần tiếng do Python lo; phần hình do Remotion vẽ (`studio/`, xem `studio/README.md`).
 
 - Plan: `.agents/cong-cu-video-plan-2026-12.md`
-- Issue tổng: hoanglongne/cortex#194
+- Issue tổng: hoanglongne/cortex#194, bộ máy hình: hoanglongne/cortex#201 (`.agents/bo-may-video-plan-2026-12.md`)
 
 | Chế độ | Bạn làm | Máy làm |
 |---|---|---|
-| `faceless` | Thu **phần tiếng Việt** | Lọc ồn, tách đoạn, đọc câu `{tiếng Anh}` bằng Kokoro (cùng họ giọng với app), vẽ khung chữ, ghép, phụ đề |
-| `cam` | Quay **cả kịch bản** | Lọc ồn, cắt khoảng lặng (auto-editor), chèn chữ trên hình và phụ đề, cắt khung 9:16, xuất project Kdenlive |
+| `faceless` | Thu **phần tiếng Việt** | Lọc ồn, tách đoạn, đọc câu `{tiếng Anh}` bằng Kokoro (cùng họ giọng với app), Remotion vẽ cảnh và phụ đề |
+| `cam` | Quay **cả kịch bản** | Lọc ồn, cắt khoảng lặng (auto-editor), Remotion vẽ chữ trên hình và phụ đề, cắt khung, xuất project Kdenlive |
 
 ## Cài (một lần)
 
 ```bash
-# Cần Python 3.10+ và ffmpeg (Mac: brew install ffmpeg · Windows: winget install ffmpeg)
+# Cần Python 3.10+, Node.js 20+ và ffmpeg (Mac: brew install ffmpeg node · Windows: winget install ffmpeg OpenJS.NodeJS)
 python3 -m venv .venv
 .venv/bin/pip install -r tools/video/requirements.txt
 .venv/bin/python tools/video/lexvid.py setup    # tải giọng Anh Kokoro (~120 MB) vào ~/.cache/lexvid
+(cd tools/video/studio && npm ci)                # phần vẽ hình (Remotion)
 .venv/bin/python tools/video/lexvid.py check
 ```
 
@@ -59,6 +61,7 @@ Không muốn cài gì thì gửi gói dựng và file giọng cho Claude trong 
 | Tuỳ chọn | Tác dụng |
 |---|---|
 | `-o thu-muc` | Đổi thư mục ra |
+| `--size 16:9` | Khung YouTube; `1:1` cho bài vuông; mặc định `9:16` |
 | `--en-voice am_michael` | Đổi giọng tiếng Anh (danh sách giọng ở kokoro-onnx) |
 | `--no-kdenlive` | Không xuất project Kdenlive |
 | `LEXVID_HOME=…` | Đổi chỗ để model và cache giọng |
@@ -75,6 +78,7 @@ Phụ đề:
 
 ```bash
 cd tools/video && ../../.venv/bin/python -m unittest discover -s tests -t .
+cd tools/video/studio && npm test
 ```
 
 Test chạy trọn vẹn được bỏ qua nếu chưa tải model hoặc chưa có auto-editor. Test `script` dùng chung `fixtures/scripts.json` với `apps/dashboard/app/lib/script.test.ts`, nên sửa luật kịch bản phải sửa cả hai.

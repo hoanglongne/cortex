@@ -39,7 +39,7 @@ def report(r, video, what):
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog='lexvid', description='Kịch bản dashboard + giọng bạn thu → video dọc 9:16 + phụ đề.')
+    ap = argparse.ArgumentParser(prog='lexvid', description='Kịch bản dashboard + giọng bạn thu → video (9:16, 16:9, 1:1) + phụ đề.')
     sub = ap.add_subparsers(dest='cmd', required=True)
     sub.add_parser('setup', help='tải model giọng Anh (một lần)')
     sub.add_parser('check', help='kiểm tra ffmpeg, thư viện, model')
@@ -49,6 +49,7 @@ def main(argv=None) -> int:
         p.add_argument('-o', '--out', default='out', help='thư mục ra (mặc định: out)')
         p.add_argument('--cuts', type=cuts_arg, help='tự chỉ chỗ cắt (giây), khi máy tách sai')
         p.add_argument('--denoise', choices=['ffmpeg', 'deep'], default='ffmpeg', help='lọc ồn: ffmpeg (mặc định) hoặc DeepFilterNet')
+        p.add_argument('--size', choices=['9:16', '16:9', '1:1'], default='9:16', help='khung: 9:16 (Reels, TikTok, Shorts; mặc định), 16:9 (YouTube), 1:1')
 
     f = sub.add_parser('faceless', help='bạn thu tiếng Việt, máy đọc câu tiếng Anh')
     common(f)
@@ -76,13 +77,13 @@ def main(argv=None) -> int:
             from lexvid import faceless, voices
 
             print(f'{video.title}: {len(video.scenes)} cảnh, {len(video.vi_pieces)} đoạn tiếng Việt cần thu')
-            r = faceless.build(video, a.recording, a.out, voices.English(a.en_voice), a.cuts, a.denoise == 'deep')
+            r = faceless.build(video, a.recording, a.out, voices.English(a.en_voice), a.cuts, a.denoise == 'deep', a.size)
             report(r, video, 'đoạn')
         else:
             from lexvid import cam
 
             print(f'{video.title}: {len(video.scenes)} cảnh')
-            r = cam.build(video, a.clip, a.out, a.cuts, a.denoise == 'deep', a.margin, not a.no_kdenlive)
+            r = cam.build(video, a.clip, a.out, a.cuts, a.denoise == 'deep', a.margin, not a.no_kdenlive, a.size)
             report(r, video, 'cảnh')
     except (audio.SplitError, ValueError, RuntimeError) as e:
         print(f'✗ {e}', file=sys.stderr)

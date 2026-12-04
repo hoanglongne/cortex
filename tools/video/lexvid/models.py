@@ -48,7 +48,7 @@ def check() -> list[str]:
     problems = []
     if not shutil.which('ffmpeg'):
         problems.append('Chưa có ffmpeg (Mac: brew install ffmpeg; Windows: winget install ffmpeg).')
-    for mod, pip in [('numpy', 'numpy'), ('soundfile', 'soundfile'), ('PIL', 'pillow'), ('kokoro_onnx', 'kokoro-onnx')]:
+    for mod, pip in [('numpy', 'numpy'), ('soundfile', 'soundfile'), ('kokoro_onnx', 'kokoro-onnx')]:
         try:
             __import__(mod)
         except ImportError:
@@ -57,4 +57,6 @@ def check() -> list[str]:
         problems.append('Chưa có auto-editor (chỉ cần cho chế độ quay mặt): pip install auto-editor')
     if missing():
         problems.append('Chưa tải model giọng Anh: python tools/video/lexvid.py setup')
-    return problems
+    from .studio import problems as studio_problems
+
+    return problems + studio_problems()

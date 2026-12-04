@@ -21,7 +21,7 @@ def duration(p: Path) -> float:
 
 def size(p: Path) -> tuple[int, int]:
     out = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', str(p)], capture_output=True, text=True, check=True)
-    w, h = out.stdout.strip().split(',')
+    w, h = out.stdout.strip().split(',')[:2]
     return int(w), int(h)
 
 
