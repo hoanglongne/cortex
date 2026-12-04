@@ -5,7 +5,7 @@ import { Captions, Check, Copy, CopyPlus, ExternalLink, FileDown, MonitorPlay, P
 import { deleteRow, insertRow, insertRowId, updateRow } from '../lib/data';
 import { DURATION_HINT, SCRIPT_TEMPLATE, SRC, isVideo, newChecklist, progress } from '../lib/content';
 import { CONTENT_STATUS, FORMAT, PLATFORM } from '../lib/labels';
-import { parseScript, recordPieces, scriptLength, slug, toSrt, videoPackage } from '../lib/script';
+import { parseScript, recordPieces, SCENE_KINDS, scriptLength, slug, toSrt, videoPackage } from '../lib/script';
 import { Teleprompter } from './Teleprompter';
 import { todayISO } from '../lib/today';
 import { shortDate } from '../lib/week';
@@ -231,7 +231,7 @@ export function ContentEditor({
 
                 {video && (
                     <>
-                        <Field label="Kịch bản" hint="Mỗi đoạn: [0-3s] rồi các dòng NÓI: / CHỮ: / CẢNH:. Câu tiếng Anh để trong {ngoặc nhọn}.">
+                        <Field label="Kịch bản" hint="Mỗi đoạn: [0-3s] rồi các dòng NÓI: / CHỮ: / CẢNH:. Câu tiếng Anh để trong {ngoặc nhọn}. Thêm KIỂU: tin nhắn / thư / hội thoại / sai đúng / danh sách / mở đầu / kết để máy vẽ cảnh; mỗi dòng CHỮ là một ý, ✗/✓ ở đầu là câu sai/đúng, Tên: … là người nói.">
                             <textarea value={f.script ?? ''} onChange={set('script')} rows={10} className={`${textarea} font-mono text-[13px]`} />
                         </Field>
                         {!f.script?.trim() && SCRIPT_TEMPLATE[f.format] && (
@@ -256,10 +256,11 @@ export function ContentEditor({
                                     </span>
                                 </div>
                                 <div className="overflow-x-auto -mx-3 px-3">
-                                    <table className="w-full text-xs min-w-[480px]">
+                                    <table className="w-full text-xs min-w-[560px]">
                                         <thead className="text-muted text-left">
                                             <tr>
                                                 <th className="py-1 pr-2 font-normal">Giây</th>
+                                                <th className="py-1 pr-2 font-normal">Kiểu</th>
                                                 <th className="py-1 pr-2 font-normal">Nói</th>
                                                 <th className="py-1 pr-2 font-normal">Chữ trên hình</th>
                                                 <th className="py-1 font-normal">Cảnh</th>
@@ -271,8 +272,15 @@ export function ContentEditor({
                                                     <td className="py-1.5 pr-2 tabular-nums whitespace-nowrap">
                                                         {Math.round(sc.start)}–{Math.round(sc.end)}
                                                     </td>
+                                                    <td className="py-1.5 pr-2 whitespace-nowrap">
+                                                        {SCENE_KINDS[sc.kind] ? SCENE_KINDS[sc.kind].label : <span className="text-danger font-bold">Không rõ: {sc.kind}</span>}
+                                                    </td>
                                                     <td className="py-1.5 pr-2">{sc.say}</td>
-                                                    <td className="py-1.5 pr-2 font-bold">{sc.onScreen}</td>
+                                                    <td className="py-1.5 pr-2 font-bold">
+                                                        {sc.screen.map((l, j) => (
+                                                            <div key={j}>{l}</div>
+                                                        ))}
+                                                    </td>
                                                     <td className="py-1.5 text-muted">{sc.shot}</td>
                                                 </tr>
                                             ))}

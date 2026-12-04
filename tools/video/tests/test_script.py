@@ -24,6 +24,9 @@ class SharedFixtures(unittest.TestCase):
                     self.assertEqual([list(p) for p in s.parts], want['parts'])
                     self.assertEqual(s.on_screen, want['onScreen'])
                     self.assertEqual(s.shot, want['shot'])
+                    self.assertEqual(s.kind, want.get('kind', 'card'))
+                    if 'screen' in want:
+                        self.assertEqual(s.screen, want['screen'])
 
 
 class Package(unittest.TestCase):

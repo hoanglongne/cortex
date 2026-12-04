@@ -25,26 +25,35 @@ class Result:
     warnings: list[str] = field(default_factory=list)
 
 
-def timeline(video: Video, pieces: list[np.ndarray], english) -> tuple[list[np.ndarray], list[tuple[int, float, float]], list[tuple[float, float, str, str]]]:
-    """Order the audio. Returns audio chunks, scene spans (scene, start, end) and subtitle cues (start, end, text, lang)."""
+def timeline(video: Video, pieces: list[np.ndarray], english):
+    """Order the audio. Returns audio chunks, scene spans (scene, start, end), subtitle cues (start, end, text, lang)
+    and when each part is said, per scene."""
     chunks = [audio.silence(LEAD)]
     spans, cues = [], []
+    spoken: dict[int, list[tuple[str, str, float]]] = {}
     t = LEAD
     vi = iter(pieces)
     for si, scene in enumerate(video.scenes):
-        if not scene.parts:
-            continue
         s0 = t
+        if not scene.parts:
+            # Nothing said (a title, a silent wrong/right): show it for its scripted time
+            if scene.screen or scene.on_screen:
+                hold = min(max(scene.end - scene.start, 1.5), 6.0)
+                chunks.append(audio.silence(hold))
+                t += hold
+                spans.append((si, 0.0 if not spans else s0, t))
+            continue
         for lang, text in scene.parts:
             a = audio.normalize(next(vi) if lang == 'vi' else english.say(text))
             dur = len(a) / audio.SR
+            spoken.setdefault(si, []).append((lang, text, t))
             cues += [(x, y, z, lang) for x, y, z in subs.spread(t, t + dur, text)]
             chunks += [a, audio.silence(GAP)]
             t += dur + GAP
         chunks.append(audio.silence(SCENE_GAP))
         t += SCENE_GAP
         spans.append((si, 0.0 if not spans else s0, t))
-    return chunks, spans, cues
+    return chunks, spans, cues, spoken
 
 
 def build(video: Video, recording: str | Path | None, out_dir: str | Path, english, cuts: list[float] | None = None, deep: bool = False, size: str = '9:16') -> Result:
@@ -64,11 +73,11 @@ def build(video: Video, recording: str | Path | None, out_dir: str | Path, engli
             audio.clean(recording, clean, deep=deep)
             pieces, at, warnings = audio.split(audio.load(clean), need, cuts)
 
-        chunks, spans, cues = timeline(video, pieces, english)
+        chunks, spans, cues, spoken = timeline(video, pieces, english)
         audio.save(np.concatenate(chunks), tmp / 'mix.wav')
         seconds = spans[-1][2] if spans else LEAD
         ai = any(lang == 'en' for s in video.scenes for lang, _ in s.parts)
-        sp = spec.build(video, spans, cues, seconds, size=size, audio='mix.wav', ai_voice=ai)
+        sp = spec.build(video, spans, cues, seconds, size=size, audio='mix.wav', ai_voice=ai, warnings=warnings, spoken=spoken)
         mp4 = out / f'{video.slug}.mp4'
         studio.render(sp, tmp, mp4)
     srt = out / f'{video.slug}.srt'

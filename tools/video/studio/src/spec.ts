@@ -25,7 +25,7 @@ export const sceneSchema = z.discriminatedUnion('type', [
         to: z.string().optional(),
         lines: z.array(z.object({ text: z.string(), mark })).min(1),
     }),
-    z.object({ ...base, type: z.literal('dialog'), lines: z.array(z.object({ who: z.string(), text: z.string(), mark })).min(1) }),
+    z.object({ ...base, type: z.literal('dialog'), lines: z.array(z.object({ who: z.string(), text: z.string(), me: z.boolean().optional(), mark })).min(1) }),
     z.object({ ...base, type: z.literal('wrong-right'), wrong: z.string(), right: z.string(), note: z.string().optional() }),
     z.object({ ...base, type: z.literal('list'), title: z.string().optional(), items: z.array(z.string()).min(1) }),
     z.object({

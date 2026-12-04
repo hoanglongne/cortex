@@ -11,7 +11,7 @@ from pathlib import Path
 PACKAGE_FORMAT = 'lexica-video/1'
 WORDS_PER_SEC = 2.5
 TIME = re.compile(r'^\[\s*(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*s?\s*\]', re.I)
-FIELD = re.compile(r'^(NÓI|NOI|CHỮ|CHU|CẢNH|CANH)\s*:\s*(.*)$', re.I)
+FIELD = re.compile(r'^(NÓI|NOI|CHỮ|CHU|CẢNH|CANH|KIỂU|KIEU)\s*:\s*(.*)$', re.I)
 BRACES = re.compile(r'\{([^{}]*)\}')
 
 
@@ -23,6 +23,33 @@ class Scene:
     parts: list[tuple[str, str]]  # (lang 'vi'|'en', text)
     on_screen: str = ''
     shot: str = ''
+    kind: str = 'card'  # KIỂU:, see SCENE_KINDS
+    screen: list[str] = field(default_factory=list)  # each CHỮ line
+
+
+# Same as SCENE_KINDS in apps/dashboard/app/lib/script.ts
+SCENE_KINDS: dict[str, list[str]] = {
+    'card': ['thẻ', 'the', 'chữ', 'chu'],
+    'title': ['mở đầu', 'mo dau', 'tiêu đề', 'tieu de'],
+    'chat': ['tin nhắn', 'tin nhan', 'nhắn tin', 'nhan tin'],
+    'email': ['thư', 'thu', 'mail'],
+    'dialog': ['hội thoại', 'hoi thoai'],
+    'wrong-right': ['sai-đúng', 'sai đúng', 'sai-dung', 'sai dung'],
+    'list': ['danh sách', 'danh sach'],
+    'outro': ['kết', 'ket', 'kết thúc', 'ket thuc'],
+}
+
+
+def scene_kind(name: str) -> str:
+    """'Hội thoại' → 'dialog'. Unknown names are kept (lower case) so the tool can say what is wrong."""
+    import unicodedata
+
+    n = _space(unicodedata.normalize('NFC', name).lower())
+    if not n:
+        return 'card'
+    if n in SCENE_KINDS:
+        return n
+    return next((k for k, al in SCENE_KINDS.items() if n in al), n)
 
 
 @dataclass
@@ -95,6 +122,9 @@ def parse_script(script: str | None) -> list[Scene]:
             cur['say'].append(t)
             continue
         key = f.group(1).upper()
+        if key.startswith('K'):
+            cur['kind'] = f.group(2)
+            continue
         target = cur['say'] if key.startswith('N') else cur['scr'] if key.startswith('CH') else cur['shot']
         if f.group(2).strip():
             target.append(f.group(2).strip())
@@ -108,7 +138,7 @@ def parse_script(script: str | None) -> list[Scene]:
         end = r.get('end')
         if end is None or end <= start:
             end = start + _estimate(say or ' '.join(r['scr']))
-        scenes.append(Scene(start, end, say, parts, ' / '.join(r['scr']), ' / '.join(r['shot'])))
+        scenes.append(Scene(start, end, say, parts, ' / '.join(r['scr']), ' / '.join(r['shot']), scene_kind(r.get('kind', '')), list(r['scr'])))
         clock = end
     return [s for s in scenes if s.say or s.on_screen or s.shot]
 
@@ -138,6 +168,8 @@ def load(path: str | Path) -> Video:
                 [(x['lang'], x['text']) for x in s['parts']],
                 s.get('onScreen', ''),
                 s.get('shot', ''),
+                scene_kind(s.get('kind') or ''),
+                list(s['screen']) if 'screen' in s else [x.strip() for x in s.get('onScreen', '').split(' / ') if x.strip()],
             )
             for s in data['scenes']
         ]

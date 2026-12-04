@@ -16,8 +16,8 @@ export function useLayout() {
     const kind = height > width * 1.2 ? 'portrait' : width > height * 1.2 ? 'landscape' : 'square';
     const regions = {
         portrait: { tagTop: 170, stage: { top: 330, bottom: 1170, side: 80 }, captionsTop: 1230, labelTop: 1720 },
-        landscape: { tagTop: 60, stage: { top: 150, bottom: 760, side: 260 }, captionsTop: 820, labelTop: 1010 },
-        square: { tagTop: 50, stage: { top: 140, bottom: 720, side: 80 }, captionsTop: 770, labelTop: 1010 },
+        landscape: { tagTop: 50, stage: { top: 200, bottom: 770, side: 260 }, captionsTop: 815, labelTop: 1025 },
+        square: { tagTop: 50, stage: { top: 195, bottom: 730, side: 80 }, captionsTop: 775, labelTop: 1020 },
     }[kind];
     if (onVideo) regions.stage = kind === 'portrait' ? { top: 200, bottom: 720, side: 90 } : { top: 60, bottom: 480, side: 300 };
     const s = regions.stage;

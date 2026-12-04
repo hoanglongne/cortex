@@ -55,16 +55,19 @@ def auto_editor() -> str:
     return exe
 
 
-def cues_for(video: Video, spans: list[tuple[float, float]]) -> list[tuple[float, float, str, str, int]]:
-    """Subtitle cues (start, end, text, lang, scene) inside each scene's speech, shared by length."""
+def cues_for(video: Video, spans: list[tuple[float, float]], spoken: dict | None = None) -> list[tuple[float, float, str, str, int]]:
+    """Subtitle cues (start, end, text, lang, scene) inside each scene's speech, shared by length.
+    Fills spoken (scene → [(lang, text, start)]) when given."""
     out = []
-    spoken = [i for i, s in enumerate(video.scenes) if s.parts]
-    for si, (a, b) in zip(spoken, spans):
+    spoken = {} if spoken is None else spoken
+    talking = [i for i, s in enumerate(video.scenes) if s.parts]
+    for si, (a, b) in zip(talking, spans):
         parts = video.scenes[si].parts
         total = sum(len(t) for _, t in parts) or 1
         t = a
         for lang, text in parts:
             d = (b - a) * len(text) / total
+            spoken.setdefault(si, []).append((lang, text, t))
             out += [(x, y, z, lang, si) for x, y, z in subs.spread(t, t + d, text)]
             t += d
     return out
@@ -73,8 +76,8 @@ def cues_for(video: Video, spans: list[tuple[float, float]]) -> list[tuple[float
 def build(video: Video, clip: str | Path, out_dir: str | Path, cuts: list[float] | None = None, deep: bool = False, margin: float = 0.2, kdenlive: bool = True, size: str = '9:16') -> Result:
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    spoken = [s for s in video.scenes if s.parts]
-    if not spoken:
+    talking = [s for s in video.scenes if s.parts]
+    if not talking:
         raise ValueError('Kịch bản không có dòng NÓI nào.')
     exe = auto_editor()
 
@@ -89,11 +92,11 @@ def build(video: Video, clip: str | Path, out_dir: str | Path, cuts: list[float]
         # 2. Where scenes are, in the original: the longest pauses
         a = audio.load(clean_wav)
         if cuts is not None:
-            if len(cuts) != len(spoken) - 1:
-                raise audio.SplitError(f'--cuts có {len(cuts)} chỗ cắt, cần {len(spoken) - 1} (cho {len(spoken)} cảnh).')
+            if len(cuts) != len(talking) - 1:
+                raise audio.SplitError(f'--cuts có {len(cuts)} chỗ cắt, cần {len(talking) - 1} (cho {len(talking)} cảnh).')
             at, warnings = sorted(cuts), []
         else:
-            at, warnings = audio.boundaries(a, len(spoken), 'cảnh')
+            at, warnings = audio.boundaries(a, len(talking), 'cảnh')
         edges = [0.0, *at, len(a) / audio.SR]
         src_spans = []
         for s, e in zip(edges, edges[1:]):
@@ -115,13 +118,14 @@ def build(video: Video, clip: str | Path, out_dir: str | Path, cuts: list[float]
 
         # 4. Subtitles and on-screen text in edited time; each scene shows until the next starts
         spans = [(map_time(s, clips), map_time(e, clips)) for s, e in src_spans]
-        cues = cues_for(video, spans)
+        spoken: dict = {}
+        cues = cues_for(video, spans, spoken)
         spoken_idx = [i for i, s in enumerate(video.scenes) if s.parts]
         starts = [0.0, *(x for x, _ in spans[1:])]
         scene_spans = [(si, a, b) for si, a, b in zip(spoken_idx, starts, [*starts[1:], length])]
 
         # 5. Draw it over the cut clip
-        sp = spec.build(video, scene_spans, [c[:4] for c in cues], length, size=size, background='cut.mp4')
+        sp = spec.build(video, scene_spans, [c[:4] for c in cues], length, size=size, background='cut.mp4', warnings=warnings, spoken=spoken)
         mp4 = out / f'{video.slug}.mp4'
         studio.render(sp, tmp, mp4)
 

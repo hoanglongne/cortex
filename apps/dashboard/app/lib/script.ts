@@ -6,6 +6,9 @@
  *                                 the video tool reads with the app's model voice
  *   CHỮ: text on screen          (for editing)
  *   CẢNH: shot idea
+ *   KIỂU: chat                   (optional) the kind of scene the video tool draws; see SCENE_KINDS.
+ *                                 Each CHỮ line is one item: "✗ …"/"✓ …" marks wrong/right,
+ *                                 "Name: …" is who says it (chat, dialog)
  *
  * Blocks without a time get one from the length of what is said.
  */
@@ -24,7 +27,31 @@ export interface Scene {
     /** What is said, in order, split into Vietnamese (you record) and {English} (model voice) */
     parts: Part[];
     onScreen: string;
+    /** Each CHỮ line on its own */
+    screen: string[];
     shot: string;
+    /** Kind of scene for the video tool (KIỂU:); 'card' when not given */
+    kind: string;
+}
+
+/** Kinds of scene tools/video can draw, with the Vietnamese names you can write after KIỂU:. */
+export const SCENE_KINDS: Record<string, { label: string; aliases: string[] }> = {
+    card: { label: 'Thẻ chữ', aliases: ['thẻ', 'the', 'chữ', 'chu'] },
+    title: { label: 'Mở đầu', aliases: ['mở đầu', 'mo dau', 'tiêu đề', 'tieu de'] },
+    chat: { label: 'Tin nhắn', aliases: ['tin nhắn', 'tin nhan', 'nhắn tin', 'nhan tin'] },
+    email: { label: 'Email', aliases: ['thư', 'thu', 'mail'] },
+    dialog: { label: 'Hội thoại', aliases: ['hội thoại', 'hoi thoai'] },
+    'wrong-right': { label: 'Sai → đúng', aliases: ['sai-đúng', 'sai đúng', 'sai-dung', 'sai dung'] },
+    list: { label: 'Danh sách', aliases: ['danh sách', 'danh sach'] },
+    outro: { label: 'Kết', aliases: ['kết', 'ket', 'kết thúc', 'ket thuc'] },
+};
+
+/** "Hội thoại" → 'dialog'. Unknown names are kept (lower case) so the tool can say what is wrong. */
+export function sceneKind(name: string): string {
+    const n = space(name.normalize('NFC').toLowerCase());
+    if (!n) return 'card';
+    if (SCENE_KINDS[n]) return n;
+    return Object.entries(SCENE_KINDS).find(([, k]) => k.aliases.includes(n))?.[0] ?? n;
 }
 
 /** Speaking pace for estimates: about 2.5 words a second (Vietnamese mixed with English). */
@@ -32,7 +59,7 @@ const WORDS_PER_SEC = 2.5;
 const estimate = (text: string) => Math.max(1.5, text.split(/\s+/).filter(Boolean).length / WORDS_PER_SEC);
 
 const TIME = /^\[\s*(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*s?\s*\]/i;
-const FIELD = /^(NÓI|NOI|CHỮ|CHU|CẢNH|CANH)\s*:\s*(.*)$/i;
+const FIELD = /^(NÓI|NOI|CHỮ|CHU|CẢNH|CANH|KIỂU|KIEU)\s*:\s*(.*)$/i;
 const space = (t: string) => t.replace(/\s+/g, ' ').trim();
 
 /** Split "Vietnamese {English} Vietnamese" into parts. A lone brace is kept as text. */
@@ -57,7 +84,7 @@ export function splitParts(text: string): Part[] {
 
 export function parseScript(script: string | null | undefined): Scene[] {
     if (!script?.trim()) return [];
-    const raw: { start?: number; end?: number; say: string[]; onScreen: string[]; shot: string[] }[] = [];
+    const raw: { start?: number; end?: number; say: string[]; onScreen: string[]; shot: string[]; kind?: string }[] = [];
     let cur: (typeof raw)[number] | null = null;
     for (const line of script.split(/\r?\n/)) {
         const t = line.trim();
@@ -84,6 +111,10 @@ export function parseScript(script: string | null | undefined): Scene[] {
             continue;
         }
         const key = f[1].toUpperCase();
+        if (key.startsWith('K')) {
+            cur.kind = f[2];
+            continue;
+        }
         const target = key.startsWith('N') ? cur.say : key.startsWith('CH') ? cur.onScreen : cur.shot;
         if (f[2].trim()) target.push(f[2].trim());
     }
@@ -95,7 +126,7 @@ export function parseScript(script: string | null | undefined): Scene[] {
         const say = parts.map(p => p.text).join(' ');
         const start = r.start ?? clock;
         const end = r.end !== undefined && r.end > start ? r.end : start + estimate(say || r.onScreen.join(' '));
-        scenes.push({ start, end, say, parts, onScreen: r.onScreen.join(' / '), shot: r.shot.join(' / ') });
+        scenes.push({ start, end, say, parts, onScreen: r.onScreen.join(' / '), screen: r.onScreen, shot: r.shot.join(' / '), kind: sceneKind(r.kind ?? '') });
         clock = end;
     }
     return scenes.filter(s => s.say || s.onScreen || s.shot);
@@ -187,6 +218,6 @@ export function videoPackage(meta: { title: string; pillar?: string | null; hook
         pillar: meta.pillar ?? null,
         hook: meta.hook ?? null,
         record: recordPieces(scenes).length,
-        scenes: scenes.map(s => ({ start: s.start, end: s.end, say: s.say, parts: s.parts, onScreen: s.onScreen, shot: s.shot })),
+        scenes: scenes.map(s => ({ start: s.start, end: s.end, say: s.say, parts: s.parts, onScreen: s.onScreen, screen: s.screen, shot: s.shot, kind: s.kind })),
     };
 }

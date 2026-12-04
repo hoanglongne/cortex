@@ -46,6 +46,26 @@ python3 -m venv .venv
 
 Không muốn cài gì thì gửi gói dựng và file giọng cho Claude trong một phiên, Claude chạy giúp.
 
+## Kiểu cảnh (`KIỂU:`)
+
+Thêm dòng `KIỂU:` vào một đoạn kịch bản để máy vẽ cảnh đó theo kiểu khác thẻ chữ. Mỗi dòng `CHỮ:` là một ý:
+
+| KIỂU | Dòng CHỮ |
+|---|---|
+| (không ghi) | Thẻ chữ to, mỗi dòng một hàng |
+| `mở đầu` | Dòng 1 là tựa, dòng 2 là phụ đề nhỏ. Không có CHỮ thì lấy tên video |
+| `tin nhắn` | `Sếp: …` là tin người khác gửi; không có tên (hoặc `Tôi:`) là tin của bạn |
+| `thư` | `Tới: …`, `Tiêu đề: …`, còn lại là các dòng trong thư |
+| `hội thoại` | `Tên: …` mỗi lượt nói; `Bạn:` luôn ở bên phải |
+| `sai đúng` | `✗ câu sai`, `✓ câu đúng`, dòng còn lại là ghi chú |
+| `danh sách` | Dòng kết thúc bằng `:` là tiêu đề, còn lại là từng ý |
+| `kết` | Dòng 1 chữ to, dòng 2 chữ nhỏ |
+
+- `✗` ở đầu dòng: câu sai, bị gạch đi. `✓`: câu đúng, tô xanh.
+- Ý nào trùng câu `{tiếng Anh}` đang đọc thì hiện đúng lúc câu đó được đọc.
+- Viết sai `KIỂU` thì máy báo ⚠ và vẽ thành thẻ chữ.
+- Đoạn không có `NÓI:` (chỉ có chữ) vẫn hiện, theo số giây ghi trong kịch bản (từ 1,5 đến 6 giây); chế độ `cam` bỏ qua đoạn đó.
+
 ## Khi máy tách sai
 
 - **"Thu được 5 đoạn, kịch bản cần 6":** có hai đoạn bị dính nhau. Thu lại và nghỉ lâu hơn chút, hoặc tự chỉ chỗ cắt.

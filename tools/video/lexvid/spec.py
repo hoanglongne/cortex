@@ -21,12 +21,139 @@ def screen_text(on_screen: str) -> str:
     return '\n'.join(x.strip() for x in on_screen.split(' / ') if x.strip())
 
 
-def scene(s: Scene, start: float, end: float) -> dict | None:
-    """One script scene → one studio scene. Scenes with nothing to show give None (only captions then)."""
-    text = screen_text(s.on_screen)
+WRONG = ('✗', '✘', '❌')
+RIGHT = ('✓', '✔', '✅')
+ME = {'tôi', 'mình', 'bạn', 'me', 'i', 'em', 'anh', 'chị'}
+WHO = re.compile(r'^([^:{}]{1,24}?)\s*:\s+(.+)$')
+
+
+def item(line: str) -> tuple[str | None, str | None, str]:
+    """'✗ Minh: Hello' → ('wrong', 'Minh', 'Hello')."""
+    t = line.strip()
+    mark = None
+    if t.startswith(WRONG):
+        mark, t = 'wrong', t[1:].strip()
+    elif t.startswith(RIGHT):
+        mark, t = 'right', t[1:].strip()
+    m = WHO.match(t)
+    if m and len(m.group(1).split()) <= 3:
+        return mark, m.group(1).strip(), m.group(2).strip()
+    return mark, None, t
+
+
+def _marked(d: dict, mark: str | None) -> dict:
+    if mark:
+        d['mark'] = mark
+    return d
+
+
+def scene(s: Scene, start: float, end: float, title: str = '', warnings: list[str] | None = None) -> dict | None:
+    """One script scene → one studio scene, by its KIỂU. CHỮ lines become the content.
+    Scenes with nothing to show give None (only captions then)."""
+    warn = warnings if warnings is not None else []
+    lines = [y for x in (s.screen or [s.on_screen]) for y in screen_text(x).split('\n') if y]
+    base = {'start': round(start, 3), 'end': round(end, 3)}
+    kind = s.kind
+    where = f'cảnh {start:.1f}s'
+
+    if kind == 'title':
+        return {**base, 'type': 'title', 'title': lines[0] if lines else title, **({'subtitle': lines[1]} if len(lines) > 1 else {})}
+    if kind == 'outro':
+        if not lines:
+            return None
+        return {**base, 'type': 'outro', 'text': lines[0], **({'sub': ' '.join(lines[1:])} if len(lines) > 1 else {})}
+    if kind == 'list':
+        head = lines[0][:-1].strip() if lines and lines[0].endswith(':') else None
+        items = [item(x)[2] for x in (lines[1:] if head else lines)]
+        if items:
+            return {**base, 'type': 'list', 'items': items, **({'title': head} if head else {})}
+    if kind == 'chat' and lines:
+        msgs, header = [], None
+        for x in lines:
+            mark, who, text = item(x)
+            if who and who.lower() not in ME:
+                header = header or who
+                msgs.append(_marked({'text': text, 'from': who}, mark))
+            else:
+                msgs.append(_marked({'text': text, 'me': True}, mark))
+        return {**base, 'type': 'chat', 'messages': msgs, **({'header': header} if header else {})}
+    if kind == 'dialog' and lines:
+        out, last = [], 'Bạn'
+        for x in lines:
+            mark, who, text = item(x)
+            last = who or last
+            d = {'who': last, 'text': text}
+            if last.lower() in ME:
+                d['me'] = True
+            out.append(_marked(d, mark))
+        return {**base, 'type': 'dialog', 'lines': out}
+    if kind == 'email' and lines:
+        e: dict = {**base, 'type': 'email', 'lines': []}
+        for x in lines:
+            mark, who, text = item(x)
+            key = (who or '').lower()
+            if key in ('tới', 'to', 'gửi'):
+                e['to'] = text
+            elif key in ('tiêu đề', 'subject', 'chủ đề'):
+                e['subject'] = text
+            else:
+                e['lines'].append(_marked({'text': f'{who}: {text}' if who else text}, mark))
+        if e['lines']:
+            return e
+    if kind == 'wrong-right':
+        got = [item(x) for x in lines]
+        wrong = next((t for m, _w, t in got if m == 'wrong'), None)
+        right = next((t for m, _w, t in got if m == 'right'), None)
+        if wrong and right:
+            note = ' '.join(t for m, _w, t in got if not m)
+            return {**base, 'type': 'wrong-right', 'wrong': wrong, 'right': right, **({'note': note} if note else {})}
+        warn.append(f'{where}: KIỂU sai đúng cần một dòng "CHỮ: ✗ …" và một dòng "CHỮ: ✓ …"; vẽ thành thẻ chữ.')
+    elif kind not in ('card', 'title', 'outro', 'list', 'chat', 'dialog', 'email'):
+        warn.append(f'{where}: chưa có KIỂU "{kind}"; vẽ thành thẻ chữ.')
+    text = '\n'.join(lines)
     if not text:
         return None
-    return {'type': 'card', 'start': round(start, 3), 'end': round(end, 3), 'text': text}
+    return {**base, 'type': 'card', 'text': text}
+
+
+def _norm(t: str) -> str:
+    return re.sub(r'[^a-z0-9]+', ' ', t.lower()).strip()
+
+
+def beats(texts: list[str], start: float, end: float, spoken: list[tuple[str, str, float]]) -> list[float]:
+    """When each item appears: when its English sentence is said, if it is; the others spread between.
+    spoken: (lang, text, start) for the scene's parts."""
+    said = [(_norm(t), at) for lang, t, at in spoken if lang == 'en' and _norm(t)]
+    got: list[float | None] = []
+    for x in texts:
+        n = _norm(x)
+        hit = next((at for t, at in said if n and (n.startswith(t[:18]) or t.startswith(n[:18]))), None)
+        got.append(hit)
+    out: list[float] = []
+    last = start + 0.15
+    for i, g in enumerate(got):
+        if g is not None and g >= last - 0.01:
+            last = g
+        else:
+            nxt = next((x for x in got[i + 1 :] if x is not None and x > last), None)
+            room = (nxt if nxt is not None else end - 0.3) - last
+            step = 0 if not out else min(0.9, max(room, 0) / 2)
+            last = last + step
+        out.append(round(min(last, end - 0.2), 3))
+    return out
+
+
+def _items(x: dict) -> list[str] | None:
+    t = x['type']
+    if t == 'chat':
+        return [m['text'] for m in x['messages']]
+    if t in ('dialog', 'email'):
+        return [m['text'] for m in x['lines']]
+    if t == 'list':
+        return x['items']
+    if t == 'wrong-right':
+        return [x['wrong'], x['right'], x.get('note', '')]
+    return None
 
 
 def build(
@@ -40,14 +167,26 @@ def build(
     background: str | None = None,
     ai_voice: bool = False,
     tag: str = 'câu chêm',
+    warnings: list[str] | None = None,
+    spoken: dict[int, list[tuple[str, str, float]]] | None = None,
 ) -> dict:
-    """spans: (scene index, start, end) in video time. captions: (start, end, text, lang)."""
+    """spans: (scene index, start, end) in video time. captions: (start, end, text, lang).
+    spoken: per scene, when each part (lang, text) starts; items then appear as they are said."""
     if size not in SIZES:
         raise ValueError(f'Khung {size} không có; chọn một trong: {", ".join(SIZES)}.')
-    scenes = [x for si, a, b in spans if (x := scene(video.scenes[si], a, min(b, duration)))]
+    title = short_title(video.title)
+    scenes = []
+    for si, a, b in spans:
+        x = scene(video.scenes[si], a, min(b, duration), title, warnings)
+        if not x:
+            continue
+        texts = _items(x)
+        if texts and spoken and spoken.get(si):
+            x['beats'] = beats(texts, x['start'], x['end'], spoken[si])
+        scenes.append(x)
     out: dict = {
         'format': FORMAT,
-        'title': short_title(video.title),
+        'title': title,
         'size': size,
         'fps': 30,
         'duration': round(duration, 3),

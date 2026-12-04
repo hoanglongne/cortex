@@ -5,7 +5,7 @@ import { chunk, parseScript, recordPieces, scriptLength, slug, splitParts, toSrt
 
 // Same cases as the Python video tool (tools/video), so both read scripts alike
 const FIXTURES = JSON.parse(readFileSync(resolve(__dirname, '../../../../tools/video/fixtures/scripts.json'), 'utf8')) as {
-    cases: { name: string; script: string; scenes: { start: number; end: number; say: string; parts: [string, string][]; onScreen: string; shot: string }[] }[];
+    cases: { name: string; script: string; scenes: { start: number; end: number; say: string; parts: [string, string][]; onScreen: string; shot: string; kind?: string; screen?: string[] }[] }[];
 };
 
 describe('shared script fixtures', () => {
@@ -23,6 +23,8 @@ describe('shared script fixtures', () => {
                     onScreen: want.onScreen,
                     shot: want.shot,
                 });
+                expect(s.kind).toBe(want.kind ?? 'card');
+                if (want.screen) expect(s.screen).toEqual(want.screen);
             });
         });
     }
@@ -55,7 +57,9 @@ describe('parseScript', () => {
             say: 'Kẹt xe mà nhắn sếp cả đoạn là hơi thừa nha.',
             parts: [{ lang: 'vi', text: 'Kẹt xe mà nhắn sếp cả đoạn là hơi thừa nha.' }],
             onScreen: '"I\'m so sorry…" (dài quá)',
+            screen: ['"I\'m so sorry…" (dài quá)'],
             shot: 'Cầm điện thoại',
+            kind: 'card',
         });
         expect(s[1].start).toBe(4);
         expect(scriptLength(s)).toBe(12);
