@@ -1,4 +1,8 @@
-# Thử bản faceless cho 3 kịch bản (2026-12-03)
+# Thử bản faceless cho 3 kịch bản (2026-12-03, cập nhật 04/12)
+
+**04/12:** bạn nghe bản 1, thấy giọng Việt (vivos) "siêu không tự nhiên". Đã dựng lại bằng giọng **vais1000** (Piper, chất lượng trung bình, 22 kHz, 1 giọng nữ, giấy phép CC BY 4.0, dùng thương mại được nếu ghi nguồn). Lấy từ bản sao trên GitHub của sherpa-onnx, vì HuggingFace bị chặn trong phiên này. Bạn không muốn dùng key Gemini, nên chưa thử Gemini TTS. Giọng 25hours cũng có bản nghe mẫu, nhưng giấy phép không rõ, nên không dùng để đăng.
+
+Giới hạn còn lại: cả hai giọng đều dùng espeak-ng để đọc dấu tiếng Việt, nên thanh điệu vẫn có thể lệch. Các model tốt hơn (VieNeu-TTS, viXTTS, F5-TTS tiếng Việt) chỉ có trên HuggingFace; dùng được trong môi trường "cortex" của bạn, vì môi trường đó có mở HuggingFace.
 
 **Trạng thái:** đã dựng 3 video thử. **Chưa đăng ở đâu, chưa trả tiền, chưa tạo tài khoản.** Chờ bạn nghe và duyệt.
 **Bối cảnh:** đề xuất 2 trong `video-ai-2026-12.md`.
@@ -26,7 +30,11 @@
   - file → tài liệu.
 - Mỗi câu chuyển qua lại giữa hai giọng (một giọng Việt, một giọng Anh). Đây là điểm dễ nghe giả nhất.
 
-## ⚠️ Không đăng được bằng giọng Việt hiện tại
+## ⚠️ Giấy phép giọng Việt
+
+**Bản 2 (vais1000):** CC BY 4.0. Nếu đăng, ghi nguồn trong caption, ví dụ: "Giọng đọc AI: Piper vi_VN-vais1000 (VAIS-1000, CC BY 4.0)".
+
+**Bản 1 (vivos), bỏ:**
 
 Giọng `vi-vivos` được huấn luyện trên bộ dữ liệu VIVOS có giấy phép **CC BY-NC-SA 4.0 (phi thương mại)**. Video quảng bá Lexica là dùng cho mục đích thương mại. Do đó bản này **chỉ dùng để nghe thử xem kiểu video này có ổn không**. Độ tin: trung bình (chưa hỏi luật sư; mình đọc theo model card).
 
@@ -46,6 +54,7 @@ Nếu muốn đăng thật:
 
 Có ghi rõ giọng AI, đúng giọng thành thật:
 
+- Mỗi caption thêm dòng nguồn giọng (xem phần giấy phép).
 - **Video 1:** Nhắn sếp khi kẹt xe, gọn mà vẫn lịch sự. (giọng đọc AI)
 - **Video 3:** Một cụm, hai nghĩa ngược nhau. (giọng đọc AI)
 - **Video 6:** Lỗi email gặp hoài: look forward to. (giọng đọc AI)
@@ -56,12 +65,13 @@ Code nằm ở `scripts/faceless/render.py`, nội dung video ở `scripts/facel
 
 ```
 python3 -m venv venv && ./venv/bin/pip install piper-tts kokoro-onnx soundfile pillow numpy
-# model: github.com/rhasspy/piper/releases/download/v0.0.2/voice-vi-vivos-x-low.tar.gz
+# model Việt (bản 2): github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-vi_VN-vais1000-medium.tar.bz2
+# (bản 1, bỏ): github.com/rhasspy/piper/releases/download/v0.0.2/voice-vi-vivos-x-low.tar.gz
 #        github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/{kokoro-v1.0.int8.onnx,voices-v1.0.bin}
-./venv/bin/python scripts/faceless/render.py --vi vi-vivos-x-low.onnx --kokoro kokoro-v1.0.int8.onnx --voices voices-v1.0.bin --out out --speaker 0
+./venv/bin/python scripts/faceless/render.py --vi vi_VN-vais1000-medium.onnx --kokoro kokoro-v1.0.int8.onnx --voices voices-v1.0.bin --out out --speaker 0
 ```
 
-- `--speaker`: số của giọng Việt, từ 0 đến 64.
+- `--speaker`: chỉ dùng cho model nhiều giọng (vivos có 0–64; vais1000 chỉ có 1 giọng).
 - `--vi-pace 1.1`: đọc tiếng Việt chậm hơn.
 - `--en-voice`: đổi giọng Anh (mặc định `af_heart`).
 
