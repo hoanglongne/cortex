@@ -3,6 +3,7 @@
 Từ kịch bản trong dashboard và giọng bạn thu, ra video (mp4; 9:16, 16:9 hoặc 1:1) kèm phụ đề (.srt).
 Phần tiếng do Python lo; phần hình do Remotion vẽ (`studio/`, xem `studio/README.md`).
 
+- **Ảnh mẫu từng kiểu cảnh: `catalog/README.md`**
 - Plan: `.agents/cong-cu-video-plan-2026-12.md`
 - Issue tổng: hoanglongne/cortex#194, bộ máy hình: hoanglongne/cortex#201 (`.agents/bo-may-video-plan-2026-12.md`)
 

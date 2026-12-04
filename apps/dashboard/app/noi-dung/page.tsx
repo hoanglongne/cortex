@@ -132,8 +132,9 @@ function Guide() {
                         <b>Đang làm:</b> mở nội dung, tích từng bước (viết, quay, dựng, phụ đề…). Video có khung kịch bản mẫu.
                     </li>
                     <li>
-                        <b>Dựng video:</b> trong kịch bản, câu tiếng Anh để trong <code>{'{ }'}</code>. Thu tiếng Việt bằng Teleprompter → &quot;Thu tiếng Việt&quot; (nghỉ ~1 giây giữa các đoạn), hoặc quay cả kịch bản. Bấm &quot;Tải gói dựng&quot; rồi chạy công cụ{' '}
-                        <code>tools/video</code> (hoặc gửi cho Claude): ra mp4 9:16 + phụ đề. Hướng dẫn: <code>tools/video/README.md</code>.
+                        <b>Dựng video:</b> trong kịch bản, câu tiếng Anh để trong <code>{'{ }'}</code>; thêm <code>KIỂU:</code> (tin nhắn, thư, hội thoại, sai đúng, danh sách, hình…) để máy vẽ cảnh, xem ảnh mẫu ở{' '}
+                        <code>tools/video/catalog</code>. Thu tiếng Việt bằng Teleprompter → &quot;Thu tiếng Việt&quot; (nghỉ ~1 giây giữa các đoạn), hoặc quay cả kịch bản. Bấm &quot;Tải gói dựng&quot; rồi chạy công cụ{' '}
+                        <code>tools/video</code> (hoặc gửi cho Claude): ra mp4 9:16, 16:9 hoặc 1:1 + phụ đề. Slide giải thích viết bằng file <code>.md</code>; video giới thiệu tính năng quay thẳng từ app. Hướng dẫn: <code>tools/video/README.md</code>.
                     </li>
                     <li>
                         <b>Chờ duyệt:</b> đọc lại lần cuối, nhất là tiếng Anh. Bài Claude viết nháp luôn nằm ở đây.

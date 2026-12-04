@@ -20,7 +20,7 @@ const CHROMES = [process.env.REMOTION_CHROME, '/opt/pw-browsers/chromium_headles
 
 const bundles = new Map(); // one bundle per assets folder, reused within a process
 
-export async function render({ specPath, spec: given, out, assets, still, quiet = false }) {
+export async function render({ specPath, spec: given, out, assets, still, quiet = false, scale = 1 }) {
     const spec = given ?? JSON.parse(readFileSync(specPath, 'utf8'));
     const publicDir = resolve(assets ?? dirname(specPath));
     if (!bundles.has(publicDir)) bundles.set(publicDir, bundle({ entryPoint: resolve(here, 'src/index.ts'), publicDir }));
@@ -31,7 +31,7 @@ export async function render({ specPath, spec: given, out, assets, still, quiet 
     const composition = await selectComposition({ serveUrl, id: 'Video', inputProps, browserExecutable, logLevel });
     const t0 = Date.now();
     if (still !== undefined) {
-        await renderStill({ serveUrl, composition, inputProps, output: out, frame: Math.min(composition.durationInFrames - 1, Math.round(still * composition.fps)), browserExecutable, logLevel });
+        await renderStill({ serveUrl, composition, inputProps, output: out, frame: Math.min(composition.durationInFrames - 1, Math.round(still * composition.fps)), browserExecutable, logLevel, scale });
     } else {
         let last = -1;
         await renderMedia({

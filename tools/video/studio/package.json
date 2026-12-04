@@ -6,6 +6,8 @@
   "scripts": {
     "studio": "remotion studio src/index.ts --browser-executable=${REMOTION_CHROME:-/opt/pw-browsers/chromium}",
     "render": "node render.mjs",
+    "catalog": "node catalog.mjs",
+    "record": "node record.mjs",
     "test": "node --test test/*.test.*",
     "check-types": "tsc --noEmit"
   },

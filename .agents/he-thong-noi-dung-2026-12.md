@@ -33,6 +33,8 @@ Video có trường riêng: câu mở 3 giây, kịch bản (có khung mẫu cho
 3. Công cụ `tools/video` (hướng dẫn: `tools/video/README.md`, plan: `cong-cu-video-plan-2026-12.md`) có hai chế độ:
    - `faceless`: giọng bạn thu + câu Anh đọc bằng Kokoro, ra video chữ trên nền;
    - `cam`: video bạn quay, máy cắt khoảng lặng, gắn chữ và phụ đề.
+   - Hình do Remotion vẽ (`tools/video/studio`). Mỗi đoạn kịch bản chọn kiểu cảnh bằng `KIỂU:`: tin nhắn, thư, hội thoại, sai đúng, danh sách, hình, mở đầu, kết. Ảnh mẫu ở `tools/video/catalog/README.md`.
+   - Thêm 2 kiểu video: **slide giải thích** viết bằng file `.md`; **giới thiệu tính năng** quay thẳng từ app Lexica bằng Playwright (`tools/video/flows/README.md`, lệnh `demo`). Plan: `bo-may-video-plan-2026-12.md`.
 4. Giọng Việt AI đã thử và bỏ (`faceless-thu-2026-12.md`).
 
 ## Luật đăng dashboard tự kiểm (tab Lịch đăng)
