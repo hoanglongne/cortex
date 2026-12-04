@@ -6,6 +6,8 @@
   python tools/video/lexvid.py faceless goi.video.json giong.m4a        # you recorded the Vietnamese
   python tools/video/lexvid.py cam goi.video.json clip.mp4              # you filmed the whole script
   python tools/video/lexvid.py faceless slide.md [giong.m4a]            # explainer slides (Markdown)
+  node tools/video/studio/record.mjs tools/video/flows/bat-dau.ts       # record the app (dev server on :3001)
+  python tools/video/lexvid.py demo out/bat-dau.flow.json               # feature video from that recording
 """
 
 from __future__ import annotations
@@ -63,7 +65,27 @@ def main(argv=None) -> int:
     c.add_argument('--margin', type=float, default=0.2, help='giữ bao nhiêu giây quanh lời nói khi cắt khoảng lặng')
     c.add_argument('--no-kdenlive', action='store_true', help='không xuất project Kdenlive')
 
+    d = sub.add_parser('demo', help='video giới thiệu tính năng từ flow đã quay (studio/record.mjs)')
+    d.add_argument('flow', help='file <tên>.flow.json do record.mjs tạo (mp4 nằm cạnh)')
+    d.add_argument('-o', '--out', default='out', help='thư mục ra (mặc định: out)')
+    d.add_argument('--size', choices=['9:16', '16:9', '1:1'], default='9:16', help='khung (mặc định 9:16)')
+    d.add_argument('--title', help='tựa mở đầu (mặc định: title trong flow)')
+    d.add_argument('--sub', help='dòng nhỏ dưới tựa')
+    d.add_argument('--outro', help='chữ to ở cảnh cuối (mặc định: Lexica)')
+    d.add_argument('--outro-sub', help='chữ nhỏ ở cảnh cuối')
+    d.add_argument('--audio', help='tiếng đi kèm: lời bạn thu hoặc nhạc (có quyền dùng)')
+
     a = ap.parse_args(argv)
+    if a.cmd == 'demo':
+        from lexvid import demo
+
+        try:
+            r = demo.build(a.flow, a.out, size=a.size, title=a.title, sub=a.sub, outro=a.outro, outro_sub=a.outro_sub, audio=a.audio)
+        except (ValueError, RuntimeError) as e:
+            print(f'✗ {e}', file=sys.stderr)
+            return 2
+        print(f'✓ {r.mp4}  ({r.seconds:.1f} giây)')
+        return 0
     if a.cmd == 'setup':
         models.setup()
         return 0

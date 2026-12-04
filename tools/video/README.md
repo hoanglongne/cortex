@@ -76,6 +76,10 @@ CHỮ: ✓ …
 
 Thu phần tiếng Việt: mỗi dòng `NÓI` là một hoặc nhiều đoạn, đọc theo thứ tự, nghỉ khoảng 1 giây giữa các đoạn (phần trong `{ }` máy đọc). Slide không có `NÓI` hiện 1,5–6 giây tuỳ lượng chữ.
 
+## Video giới thiệu tính năng
+
+Quay app thật bằng Playwright rồi dựng thành video có khung điện thoại: xem `flows/README.md`.
+
 ## Kiểu cảnh (`KIỂU:`)
 
 Thêm dòng `KIỂU:` vào một đoạn kịch bản để máy vẽ cảnh đó theo kiểu khác thẻ chữ. Mỗi dòng `CHỮ:` là một ý:

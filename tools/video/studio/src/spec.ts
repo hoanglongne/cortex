@@ -33,6 +33,8 @@ export const sceneSchema = z.discriminatedUnion('type', [
         type: z.literal('phone'),
         video: z.string(),
         videoStart: z.number().min(0).optional(),
+        /** CSS size of the recorded screen, for the phone's shape */
+        screen: z.object({ width: z.number().positive(), height: z.number().positive() }).optional(),
         title: z.string().optional(),
         steps: z.array(z.object({ at: z.number(), label: z.string(), x: z.number().min(0).max(1).optional(), y: z.number().min(0).max(1).optional(), zoom: z.number().min(1).max(3).optional() })).default([]),
     }),

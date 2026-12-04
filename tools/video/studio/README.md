@@ -27,7 +27,7 @@ npm test                                                             # kiểm sp
 - `format: "lexica-video/2"`, `title`, `duration` (giây), `fps` (mặc định 30), `size`: `9:16` (mặc định), `16:9`, `1:1`.
 - `tag`, `label` (ví dụ "Giọng tiếng Anh: AI"), `audio` (file tiếng), `background` (clip quay mặt; khi có, cảnh được dồn lên phần trên khung).
 - `captions`: `[{start, end, text, lang}]`, phụ đề chạy chung mọi cảnh.
-- `scenes`: `title`, `card`, `chat`, `email`, `dialog`, `wrong-right`, `list`, `outro` (mẫu: `samples/canh.json`). `beats` (giây) cho biết lúc từng ý hiện ra; lexvid tự đặt theo lúc câu tiếng Anh được đọc.
+- `scenes`: `title`, `card`, `chat`, `email`, `dialog`, `wrong-right`, `list`, `phone` (video quay app, xem `../flows/README.md`), `outro` (mẫu: `samples/canh.json`). `beats` (giây) cho biết lúc từng ý hiện ra; lexvid tự đặt theo lúc câu tiếng Anh được đọc.
 - Nội dung quá dài thì cảnh tự thu nhỏ cho vừa khung. Schema đầy đủ ở `src/spec.ts`; spec sai sẽ báo lỗi bằng tiếng Việt, kèm vị trí.
 
 **Thêm kiểu cảnh mới:** một component trong `src/scenes/`, thêm schema vào `src/spec.ts`, đăng ký trong `src/scenes/index.tsx`, thêm một mẫu vào `samples/`.
