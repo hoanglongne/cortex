@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { chunk, parseScript, scriptLength, splitParts, toSrt } from './script';
+import { chunk, parseScript, recordPieces, scriptLength, slug, splitParts, toSrt, videoPackage } from './script';
 
 // Same cases as the Python video tool (tools/video), so both read scripts alike
 const FIXTURES = JSON.parse(readFileSync(resolve(__dirname, '../../../../tools/video/fixtures/scripts.json'), 'utf8')) as {
@@ -87,5 +87,25 @@ describe('subtitles', () => {
         expect(srt).toContain('Running late, be there in 15.');
         const last = srt.trim().split('\n\n').at(-1)!;
         expect(last).toContain('--> 00:00:12,000');
+    });
+});
+
+describe('video package', () => {
+    it('makes an ASCII slug from a Vietnamese title', () => {
+        expect(slug('"Push back" có hai nghĩa (video ngắn)')).toBe('push-back-co-hai-nghia-video-ngan');
+        expect(slug('Đường về đích')).toBe('duong-ve-dich');
+        expect(slug('!!!')).toBe('video');
+    });
+
+    it('lists the Vietnamese pieces to record and packs the scenes', () => {
+        const scenes = parseScript(FIXTURES.cases[0].script);
+        expect(recordPieces(scenes)).toEqual([
+            { scene: 0, text: 'Kẹt xe mà nhắn sếp cả đoạn' },
+            { scene: 0, text: 'là hơi thừa nha.' },
+            { scene: 1, text: 'Người ta nhắn gọn vầy thôi:' },
+        ]);
+        const pkg = videoPackage({ title: 'Running late (video ngắn)', pillar: 'Công việc' }, scenes);
+        expect(pkg).toMatchObject({ format: 'lexica-video/1', slug: 'running-late-video-ngan', record: 3, pillar: 'Công việc', hook: null });
+        expect(pkg.scenes[1].parts[1]).toEqual({ lang: 'en', text: 'Running late, be there in 15.' });
     });
 });

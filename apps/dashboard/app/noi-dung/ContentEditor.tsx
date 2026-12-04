@@ -1,11 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { Captions, Check, Copy, CopyPlus, ExternalLink, MonitorPlay, Plus, Trash2 } from 'lucide-react';
+import { Captions, Check, Copy, CopyPlus, ExternalLink, FileDown, MonitorPlay, Plus, Trash2 } from 'lucide-react';
 import { deleteRow, insertRow, insertRowId, updateRow } from '../lib/data';
 import { DURATION_HINT, SCRIPT_TEMPLATE, SRC, isVideo, newChecklist, progress } from '../lib/content';
 import { CONTENT_STATUS, FORMAT, PLATFORM } from '../lib/labels';
-import { parseScript, scriptLength, toSrt } from '../lib/script';
+import { parseScript, recordPieces, scriptLength, slug, toSrt, videoPackage } from '../lib/script';
 import { Teleprompter } from './Teleprompter';
 import { todayISO } from '../lib/today';
 import { shortDate } from '../lib/week';
@@ -68,14 +68,16 @@ export function ContentEditor({
     const video = isVideo(f.format);
     const scenes = video ? parseScript(f.script) : [];
 
-    const downloadSrt = () => {
-        const blob = new Blob([toSrt(scenes)], { type: 'application/x-subrip;charset=utf-8' });
+    const download = (text: string, type: string, ext: string) => {
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `${f.title.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase() || 'phu-de'}.srt`;
+        a.href = URL.createObjectURL(new Blob([text], { type }));
+        a.download = `${slug(f.title)}.${ext}`;
         a.click();
         URL.revokeObjectURL(a.href);
     };
+    const downloadSrt = () => download(toSrt(scenes), 'application/x-subrip;charset=utf-8', 'srt');
+    const downloadPackage = () => download(JSON.stringify(videoPackage({ title: f.title, pillar: f.pillar || null, hook: f.hook || null }, scenes), null, 2), 'application/json', 'video.json');
+    const pieces = recordPieces(scenes).length;
     const mine = posts.filter(p => p.content_id === content.id).sort((a, b) => a.posted_at.localeCompare(b.posted_at));
     const parent = content.parent_id ? all.find(c => c.id === content.parent_id) : undefined;
     const children = all.filter(c => c.parent_id === content.id);
@@ -246,8 +248,11 @@ export function ContentEditor({
                                     <Button size="sm" onClick={downloadSrt}>
                                         <Captions className="w-4 h-4" /> Tải phụ đề (.srt)
                                     </Button>
+                                    <Button size="sm" onClick={downloadPackage} title="File cho công cụ dựng video (tools/video)">
+                                        <FileDown className="w-4 h-4" /> Tải gói dựng
+                                    </Button>
                                     <span className="text-xs text-muted">
-                                        {scenes.length} đoạn · ~{scriptLength(scenes)} giây
+                                        {scenes.length} cảnh · ~{scriptLength(scenes)} giây · {pieces} đoạn tiếng Việt để thu
                                     </span>
                                 </div>
                                 <div className="overflow-x-auto -mx-3 px-3">

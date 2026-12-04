@@ -158,3 +158,35 @@ export function toSrt(scenes: Scene[]): string {
 }
 
 export const scriptLength = (scenes: Scene[]) => (scenes.length ? Math.round(scenes[scenes.length - 1].end) : 0);
+
+/** ASCII file name from a Vietnamese title: "Push back có hai nghĩa" → "push-back-co-hai-nghia". */
+export function slug(title: string): string {
+    return (
+        title
+            .normalize('NFD')
+            .replace(/[̀-ͯ]/g, '')
+            .replace(/[đĐ]/g, 'd')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 60) || 'video'
+    );
+}
+
+/** The Vietnamese pieces you record for a faceless video, in order (English is read by the model voice). */
+export const recordPieces = (scenes: Scene[]) => scenes.flatMap((s, scene) => s.parts.filter(p => p.lang === 'vi').map(p => ({ scene, text: p.text })));
+
+export const VIDEO_PACKAGE_FORMAT = 'lexica-video/1';
+
+/** What tools/video reads: the script already split into scenes and parts. */
+export function videoPackage(meta: { title: string; pillar?: string | null; hook?: string | null }, scenes: Scene[]) {
+    return {
+        format: VIDEO_PACKAGE_FORMAT,
+        title: meta.title,
+        slug: slug(meta.title),
+        pillar: meta.pillar ?? null,
+        hook: meta.hook ?? null,
+        record: recordPieces(scenes).length,
+        scenes: scenes.map(s => ({ start: s.start, end: s.end, say: s.say, parts: s.parts, onScreen: s.onScreen, shot: s.shot })),
+    };
+}
