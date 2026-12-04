@@ -61,7 +61,7 @@ Có ghi rõ giọng AI, đúng giọng thành thật:
 
 ## Dựng lại
 
-Code nằm ở `scripts/faceless/render.py`, nội dung video ở `scripts/faceless/videos.json`. File video và model không đưa vào repo.
+Bản thử này dùng `scripts/faceless/` (đã xoá ngày 04/12; thay bằng `tools/video`, xem `tools/video/README.md`). File video và model không đưa vào repo.
 
 ```
 python3 -m venv venv && ./venv/bin/pip install piper-tts kokoro-onnx soundfile pillow numpy

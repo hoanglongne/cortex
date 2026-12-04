@@ -57,7 +57,7 @@ clip.mp4 ─► lọc ồn ─► auto-editor (cắt lặng) ─► thời gian 
 | `align` | Căn phụ đề khớp từng chữ | WhisperX, tuỳ chọn | Cần HuggingFace: chạy ở môi trường "cortex" hoặc máy bạn. Mặc định: chia theo khoảng nghỉ giữa cảnh và số chữ |
 | `encode` | Xuất mp4 H.264 1080×1920 30fps, AAC, .srt | ffmpeg | |
 
-**Nơi đặt code:** `tools/video/`, thay cho `scripts/faceless/` (sẽ xoá). Có `README.md` theo kiểu `tools/voice-v0`.
+**Nơi đặt code:** `tools/video/`, thay cho `scripts/faceless/` (đã xoá). Có `README.md` theo kiểu `tools/voice-v0`.
 
 ---
 

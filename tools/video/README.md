@@ -1,0 +1,92 @@
+# Công cụ làm video (lexvid)
+
+Từ kịch bản trong dashboard và giọng bạn thu, ra video dọc 9:16 (mp4) kèm phụ đề (.srt).
+
+- Plan: `.agents/cong-cu-video-plan-2026-12.md`
+- Issue tổng: hoanglongne/cortex#194
+
+| Chế độ | Bạn làm | Máy làm |
+|---|---|---|
+| `faceless` | Thu **phần tiếng Việt** | Lọc ồn, tách đoạn, đọc câu `{tiếng Anh}` bằng Kokoro (cùng họ giọng với app), vẽ khung chữ, ghép, phụ đề |
+| `cam` | Quay **cả kịch bản** | Lọc ồn, cắt khoảng lặng (auto-editor), chèn chữ trên hình và phụ đề, cắt khung 9:16, xuất project Kdenlive |
+
+## Cài (một lần)
+
+```bash
+# Cần Python 3.10+ và ffmpeg (Mac: brew install ffmpeg · Windows: winget install ffmpeg)
+python3 -m venv .venv
+.venv/bin/pip install -r tools/video/requirements.txt
+.venv/bin/python tools/video/lexvid.py setup    # tải giọng Anh Kokoro (~120 MB) vào ~/.cache/lexvid
+.venv/bin/python tools/video/lexvid.py check
+```
+
+## Làm một video
+
+1. **Dashboard → Nội dung → mở video.** Trong kịch bản, câu tiếng Anh để trong `{ }`:
+   ```
+   [4-12s]
+   NÓI: Người ta nhắn gọn vầy thôi: {Running late, be there in 15.}
+   CHỮ: Running late, be there in 15.
+   ```
+   Bấm **Tải gói dựng** để tải file `<tên>.video.json`.
+2. **Thu hoặc quay:**
+   - **faceless:** Teleprompter → bật **Thu tiếng Việt**. Đọc các đoạn có số theo thứ tự, **nghỉ khoảng 1 giây giữa các đoạn**. Câu chữ mờ là máy đọc, bạn bỏ qua. Thu bằng app ghi âm của điện thoại (m4a là được).
+   - **cam:** Teleprompter như thường, quay dọc cả kịch bản, **nghỉ khoảng 1 giây giữa các cảnh**. Vấp thì cứ dừng rồi nói lại câu đó; máy cắt khoảng lặng, còn đoạn nói hỏng thì bạn cắt trong Kdenlive.
+3. **Chạy:**
+   ```bash
+   .venv/bin/python tools/video/lexvid.py faceless running-late.video.json giong.m4a
+   .venv/bin/python tools/video/lexvid.py cam running-late.video.json clip.mp4
+   ```
+   Kết quả nằm trong `out/`:
+   - `<tên>.mp4`
+   - `<tên>.srt`
+   - với `cam`, thêm `<tên>.kdenlive` và file gốc đã lọc ồn mà project đó dùng.
+
+Không muốn cài gì thì gửi gói dựng và file giọng cho Claude trong một phiên, Claude chạy giúp.
+
+## Khi máy tách sai
+
+- **"Thu được 5 đoạn, kịch bản cần 6":** có hai đoạn bị dính nhau. Thu lại và nghỉ lâu hơn chút, hoặc tự chỉ chỗ cắt.
+- **Tách lệch** (chữ hiện không khớp lời): lệnh in ra `Cắt đoạn ở giây: 2.99,4.85,…`. Mở file giọng trong một app có thời gian, sửa số rồi chạy lại:
+  ```bash
+  .venv/bin/python tools/video/lexvid.py faceless goi.video.json giong.m4a --cuts 3.1,4.9,7.2,9.6,12.0
+  ```
+- **Nhiều tiếng ồn:** thử `--denoise deep`. Cần `pip install deepfilternet` (kéo theo torch, nặng). **Chưa thử trên máy của Claude.**
+- **Cắt khoảng lặng gắt quá** (chế độ `cam`): tăng `--margin 0.3`.
+
+## Tuỳ chọn khác
+
+| Tuỳ chọn | Tác dụng |
+|---|---|
+| `-o thu-muc` | Đổi thư mục ra |
+| `--en-voice am_michael` | Đổi giọng tiếng Anh (danh sách giọng ở kokoro-onnx) |
+| `--no-kdenlive` | Không xuất project Kdenlive |
+| `LEXVID_HOME=…` | Đổi chỗ để model và cache giọng |
+
+## Cách tách đoạn
+
+Biết trước có N đoạn, máy lấy **N−1 khoảng lặng dài nhất** làm chỗ cắt. Không cần máy nghe chép, nên chạy nhanh và không cần mạng. Hỏng khi bạn nghỉ giữa câu lâu hơn nghỉ giữa đoạn; lúc đó lệnh báo ⚠ chỗ nghi ngờ.
+
+Phụ đề:
+- **faceless:** khớp chính xác, vì máy tự ghép từng đoạn.
+- **cam:** chia theo độ dài chữ trong từng cảnh; căn từng chữ bằng WhisperX là việc của issue hoanglongne/cortex#191.
+
+## Test
+
+```bash
+cd tools/video && ../../.venv/bin/python -m unittest discover -s tests -t .
+```
+
+Test chạy trọn vẹn được bỏ qua nếu chưa tải model hoặc chưa có auto-editor. Test `script` dùng chung `fixtures/scripts.json` với `apps/dashboard/app/lib/script.test.ts`, nên sửa luật kịch bản phải sửa cả hai.
+
+## Giấy phép
+
+| Thành phần | Giấy phép |
+|---|---|
+| Kokoro-82M | Apache 2.0 |
+| kokoro-onnx | MIT |
+| auto-editor | Unlicense (bản build có kèm thành phần giấy phép khác) |
+| ffmpeg | LGPL/GPL |
+| DeepFilterNet | MIT/Apache 2.0 |
+
+Không đưa video, giọng thu hay model vào repo (đã có `.gitignore`).
