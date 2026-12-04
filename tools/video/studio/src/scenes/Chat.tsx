@@ -1,4 +1,5 @@
-import { beatsFor, pop, useAppear } from '../anim';
+import { pop, useAppear } from '../anim';
+import { itemTimes } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
 import { C } from '../theme';
@@ -10,7 +11,7 @@ type Msg = SceneOf<'chat'>['messages'][number];
 /** Phone messages, one after another. Your messages on the right in lime; a wrong one gets crossed out. */
 export function Chat({ scene }: { scene: SceneOf<'chat'> }) {
     const { px, stage } = useLayout();
-    const at = beatsFor(scene.messages.length, scene.start + 0.25, scene.end, scene.beats);
+    const at = itemTimes(scene);
     const frame = useAppear(scene.start);
     return (
         <Stage>

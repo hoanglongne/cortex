@@ -210,6 +210,9 @@ def build(
         'scenes': scenes,
         'captions': [{'start': round(a, 3), 'end': round(min(b, duration), 3), 'text': t, 'lang': lang} for a, b, t, lang in captions if a < duration],
     }
+    # Cover: the 3-second hook grabs more than the working title, when it is short enough
+    hook = (video.hook or '').strip()
+    out['cover'] = {'title': hook if hook and len(hook) <= 60 else title}
     if ai_voice:
         out['label'] = AI_LABEL
     if audio:

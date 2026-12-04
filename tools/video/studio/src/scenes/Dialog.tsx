@@ -1,4 +1,5 @@
-import { beatsFor, pop, useAppear } from '../anim';
+import { pop, useAppear } from '../anim';
+import { itemTimes } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
 import { C } from '../theme';
@@ -11,7 +12,7 @@ const FACES = [C.sky, C.peach, C.pink];
 export function Dialog({ scene }: { scene: SceneOf<'dialog'> }) {
     const { px } = useLayout();
     const who = [...new Set(scene.lines.map(l => l.who))];
-    const at = beatsFor(scene.lines.length, scene.start + 0.2, scene.end, scene.beats);
+    const at = itemTimes(scene);
     return (
         <Stage style={{ gap: px(30), alignItems: 'stretch' }}>
             {scene.lines.map((l, i) => (

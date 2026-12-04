@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 from tests.util import ROOT, recording
-from lexvid import audio, models, script
+from lexvid import audio, models, script, studio
 
 FIX = json.loads((ROOT / 'fixtures' / 'scripts.json').read_text(encoding='utf-8'))['cases'][0]['script']
 
@@ -51,6 +51,9 @@ class Faceless(unittest.TestCase):
             r = faceless.build(v, None, Path(d) / 'out', voices.English())
             self.assertEqual(size(r.mp4), (1920, 1080))
             self.assertAlmostEqual(duration(r.mp4), r.seconds, delta=0.3)
+            cover = studio.cover_path(r.mp4)
+            self.assertTrue(cover.exists(), 'ảnh bìa')
+            self.assertEqual(size(cover), (1920, 1080))
             self.assertIn('Push back, delay.', r.srt.read_text(encoding='utf-8'))
 
     def test_wrong_number_of_pieces_is_an_error(self):

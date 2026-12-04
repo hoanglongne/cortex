@@ -7,6 +7,7 @@ import type { Spec } from './spec';
 import { C, FONT } from './theme';
 import { Captions } from './ui/Captions';
 import { Chrome } from './ui/Chrome';
+import { Progress, Sfx } from './ui/Extras';
 
 const FADE = 0.2;
 
@@ -33,7 +34,9 @@ export function Video({ spec }: { spec: Spec }) {
                         </AbsoluteFill>
                     );
                 })}
-                <Captions captions={spec.captions} onVideo={onVideo} />
+                <Captions captions={spec.captions} onVideo={onVideo} style={spec.captionStyle} />
+                {spec.sfx && <Sfx scenes={spec.scenes} />}
+                {spec.progress && <Progress duration={spec.duration} />}
             </AbsoluteFill>
         </OnVideo.Provider>
     );
