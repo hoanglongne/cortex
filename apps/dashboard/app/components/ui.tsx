@@ -106,7 +106,13 @@ export function Badge({ children, tone = 'neutral' }: { children: ReactNode; ton
 }
 
 export function Dot({ tone }: { tone: Tone }) {
-    const c = { neutral: 'bg-surface', ok: 'bg-lime', warn: 'bg-peach', bad: 'bg-rose', info: 'bg-sky' }[tone];
+    const c = {
+        neutral: 'bg-surface',
+        ok: 'bg-lime',
+        warn: 'bg-peach',
+        bad: 'bg-rose',
+        info: 'bg-sky',
+    }[tone];
     return <span className={`inline-block w-4 h-4 rounded-[5px] border-2 border-ink shrink-0 ${c}`} aria-hidden />;
 }
 
@@ -146,8 +152,7 @@ export function Button({
     );
 }
 
-export const inputCls =
-    'w-full h-11 px-3 rounded-xl bg-surface border-2 border-ink text-[15px] text-ink placeholder:text-subtle focus:outline-none focus:ring-4 focus:ring-lime';
+export const inputCls = 'w-full h-11 px-3 rounded-xl bg-surface border-2 border-ink text-[15px] text-ink placeholder:text-subtle focus:outline-none focus:ring-4 focus:ring-lime';
 
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
     return (
@@ -182,15 +187,16 @@ export function Chip({ active, onClick, children, count }: { active: boolean; on
             }`}
         >
             {children}
-            {count !== undefined && (
-                <span className={`tabular-nums text-xs px-1.5 rounded-full ${active ? 'bg-lime text-ink' : 'bg-surface-3'}`}>{count}</span>
-            )}
+            {count !== undefined && <span className={`tabular-nums text-xs px-1.5 rounded-full ${active ? 'bg-lime text-ink' : 'bg-surface-3'}`}>{count}</span>}
         </button>
     );
 }
 
-/** A panel that slides in from the right (full screen on phones). Esc closes it. */
-export function Drawer({ title, onClose, children }: { title: ReactNode; onClose: () => void; children: ReactNode }) {
+/**
+ * A panel that slides in from the right, or with size="page" a large dialog over almost
+ * the whole page. Full screen on phones. Esc closes it.
+ */
+export function Drawer({ title, onClose, children, size = 'side' }: { title: ReactNode; onClose: () => void; children: ReactNode; size?: 'side' | 'page' }) {
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
         window.addEventListener('keydown', onKey);
@@ -202,9 +208,13 @@ export function Drawer({ title, onClose, children }: { title: ReactNode; onClose
         };
     }, [onClose]);
     return (
-        <div className="fixed inset-0 z-40 flex justify-end" role="dialog" aria-modal="true">
+        <div className={`fixed inset-0 z-40 flex ${size === 'page' ? 'justify-center sm:p-4 lg:p-6' : 'justify-end'}`} role="dialog" aria-modal="true">
             <button className="absolute inset-0 bg-ink/40" onClick={onClose} aria-label="Đóng" />
-            <div className="relative w-full sm:max-w-xl h-full bg-bg sm:border-l-2 border-ink flex flex-col">
+            <div
+                className={`relative w-full h-full bg-bg border-ink flex flex-col ${
+                    size === 'page' ? 'max-w-[1400px] sm:border-2 sm:rounded-2xl overflow-hidden sm:shadow-[var(--shadow-block)]' : 'sm:max-w-xl sm:border-l-2'
+                }`}
+            >
                 <div className="flex items-center gap-3 px-4 sm:px-6 h-16 border-b-2 border-ink bg-lime shrink-0">
                     <div className="flex-1 min-w-0 font-extrabold text-xl truncate">{title}</div>
                     <button onClick={onClose} className="w-10 h-10 rounded-xl border-2 border-ink bg-surface flex items-center justify-center" aria-label="Đóng">

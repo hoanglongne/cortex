@@ -1,4 +1,5 @@
-import { beatsFor, pop, useAppear } from '../anim';
+import { pop, useAppear } from '../anim';
+import { itemTimes } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
 import { C } from '../theme';
@@ -11,7 +12,7 @@ const DOTS = [C.lime, C.sky, C.pink, C.peach];
 export function List({ scene }: { scene: SceneOf<'list'> }) {
     const { px, stage } = useLayout();
     const h = useAppear(scene.start);
-    const at = beatsFor(scene.items.length, scene.start + (scene.title ? 0.4 : 0.1), scene.end, scene.beats);
+    const at = itemTimes(scene);
     const big = scene.items.length <= 3;
     return (
         <Stage style={{ alignItems: 'stretch', gap: px(30) }}>

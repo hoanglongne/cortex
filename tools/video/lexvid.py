@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from lexvid import audio, models, script  # noqa: E402
+from lexvid import audio, models, script, studio  # noqa: E402
 
 
 def cuts_arg(v: str | None) -> list[float] | None:
@@ -33,6 +33,9 @@ def cuts_arg(v: str | None) -> list[float] | None:
 def report(r, video, what):
     print(f'\n✓ {r.mp4}  ({r.seconds:.1f} giây)')
     print(f'✓ {r.srt}')
+    cover = studio.cover_path(Path(r.mp4))
+    if cover.exists():
+        print(f'✓ {cover}  (ảnh bìa)')
     if getattr(r, 'kdenlive', None):
         print(f'✓ {r.kdenlive}  (mở bằng Kdenlive để chỉnh tay)')
     if r.cuts:
@@ -85,6 +88,7 @@ def main(argv=None) -> int:
             print(f'✗ {e}', file=sys.stderr)
             return 2
         print(f'✓ {r.mp4}  ({r.seconds:.1f} giây)')
+        print(f'✓ {studio.cover_path(Path(r.mp4))}  (ảnh bìa)')
         return 0
     if a.cmd == 'setup':
         models.setup()

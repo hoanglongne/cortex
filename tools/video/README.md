@@ -43,6 +43,7 @@ python3 -m venv .venv
    Kết quả nằm trong `out/`:
    - `<tên>.mp4`
    - `<tên>.srt`
+   - `<tên>.cover.png`: ảnh bìa. Chữ lấy từ câu mở (hook) nếu ngắn, không thì lấy tiêu đề.
    - với `cam`, thêm `<tên>.kdenlive` và file gốc đã lọc ồn mà project đó dùng.
 
 Không muốn cài gì thì gửi gói dựng và file giọng cho Claude trong một phiên, Claude chạy giúp.
@@ -112,6 +113,16 @@ Thêm dòng `KIỂU:` vào một đoạn kịch bản để máy vẽ cảnh đ�
 - **Nhiều tiếng ồn:** thử `--denoise deep`. Cần `pip install deepfilternet` (kéo theo torch, nặng). **Chưa thử trên máy của Claude.**
 - **Cắt khoảng lặng gắt quá** (chế độ `cam`): tăng `--margin 0.3`.
 
+## Phụ đề, tiếng động, thanh tiến độ
+
+Ba thứ này bật sẵn trong mọi video:
+
+- **Phụ đề sáng từng chữ.** Mỗi lần hiện vài chữ, chữ đang nói được tô lime. Giờ của từng chữ ước theo độ dài chữ trong câu, nên có thể lệch một chút. Muốn hiện cả câu như trước thì đặt `"captionStyle": "line"` trong spec.
+- **Tiếng động nhỏ.** Có tiếng khi đổi cảnh, khi mỗi ý hiện ra, khi chạm trong cảnh quay app, và tiếng riêng cho câu sai/đúng. Âm thanh lấy từ bộ Kenney *Interface Sounds* (CC0), nằm trong `studio/src/sfx/`. Muốn đổi tiếng thì thay file wav cùng tên. Tắt bằng `"sfx": false`.
+- **Thanh tiến độ** mảnh ở mép trên. Tắt bằng `"progress": false`.
+
+Ảnh bìa riêng: `node studio/render.mjs spec.json bia.png --cover`. Đổi chữ trên bìa bằng `"cover": {"title": "…", "sub": "…"}`.
+
 ## Tuỳ chọn khác
 
 | Tuỳ chọn | Tác dụng |
@@ -148,5 +159,6 @@ Test chạy trọn vẹn được bỏ qua nếu chưa tải model hoặc chưa 
 | auto-editor | Unlicense (bản build có kèm thành phần giấy phép khác) |
 | ffmpeg | LGPL/GPL |
 | DeepFilterNet | MIT/Apache 2.0 |
+| Tiếng động Kenney Interface Sounds | CC0 (`studio/src/sfx/LICENSE-kenney.txt`) |
 
 Không đưa video, giọng thu hay model vào repo (đã có `.gitignore`).

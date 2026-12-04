@@ -4,6 +4,7 @@
  *
  *   node render.mjs spec.json out.mp4 [--assets dir]
  *   node render.mjs spec.json frame.png --still 3.5 [--assets dir]
+ *   node render.mjs spec.json cover.png --cover [--assets dir]      (cover image)
  *
  * --assets: folder holding the files the spec names (audio, video); defaults to the
  * spec's folder. Chrome: $REMOTION_CHROME, else the Playwright headless shell if
@@ -20,7 +21,7 @@ const CHROMES = [process.env.REMOTION_CHROME, '/opt/pw-browsers/chromium_headles
 
 const bundles = new Map(); // one bundle per assets folder, reused within a process
 
-export async function render({ specPath, spec: given, out, assets, still, quiet = false, scale = 1 }) {
+export async function render({ specPath, spec: given, out, assets, still, cover = false, quiet = false, scale = 1 }) {
     const spec = given ?? JSON.parse(readFileSync(specPath, 'utf8'));
     const publicDir = resolve(assets ?? dirname(specPath));
     if (!bundles.has(publicDir)) bundles.set(publicDir, bundle({ entryPoint: resolve(here, 'src/index.ts'), publicDir }));
@@ -28,9 +29,11 @@ export async function render({ specPath, spec: given, out, assets, still, quiet 
     const browserExecutable = CHROMES.find(p => p && existsSync(p)) ?? null;
     const inputProps = { spec };
     const logLevel = 'error';
-    const composition = await selectComposition({ serveUrl, id: 'Video', inputProps, browserExecutable, logLevel });
+    const composition = await selectComposition({ serveUrl, id: cover ? 'Cover' : 'Video', inputProps, browserExecutable, logLevel });
     const t0 = Date.now();
-    if (still !== undefined) {
+    if (cover) {
+        await renderStill({ serveUrl, composition, inputProps, output: out, frame: 0, browserExecutable, logLevel, scale });
+    } else if (still !== undefined) {
         await renderStill({ serveUrl, composition, inputProps, output: out, frame: Math.min(composition.durationInFrames - 1, Math.round(still * composition.fps)), browserExecutable, logLevel, scale });
     } else {
         let last = -1;
@@ -66,12 +69,14 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     };
     const assets = opt('--assets');
     const still = opt('--still');
+    const cover = args.includes('--cover');
+    if (cover) args.splice(args.indexOf('--cover'), 1);
     const [specPath, out] = args;
     if (!specPath || !out) {
-        console.error('Cách dùng: node render.mjs spec.json out.mp4 [--assets thu-muc] [--still giây]');
+        console.error('Cách dùng: node render.mjs spec.json out.mp4 [--assets thu-muc] [--still giây | --cover]');
         process.exit(2);
     }
-    render({ specPath, out, assets, still: still === undefined ? undefined : Number(still) })
+    render({ specPath, out, assets, cover, still: still === undefined ? undefined : Number(still) })
         .then(r => console.log(`✓ ${out} (${r.width}×${r.height}, dựng ${r.seconds.toFixed(1)} giây)`))
         .catch(e => {
             console.error(`✗ ${e.message.split('\n').slice(0, 8).join('\n')}`);

@@ -1,4 +1,5 @@
-import { beatsFor, pop, useAppear } from '../anim';
+import { pop, useAppear } from '../anim';
+import { itemTimes } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
 import { C } from '../theme';
@@ -9,7 +10,7 @@ import { Stage, Struck } from '../ui/Stage';
 export function Email({ scene }: { scene: SceneOf<'email'> }) {
     const { px, stage } = useLayout();
     const p = useAppear(scene.start);
-    const at = beatsFor(scene.lines.length, scene.start + 0.35, scene.end, scene.beats);
+    const at = itemTimes(scene);
     const head = (k: string, v?: string) =>
         v && (
             <div style={{ display: 'flex', gap: px(16), fontSize: px(34), padding: `${px(14)}px ${px(32)}px`, borderBottom: `${px(3)}px solid ${C.line}` }}>

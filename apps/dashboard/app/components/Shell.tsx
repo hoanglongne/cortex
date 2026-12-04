@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { Session } from '@supabase/supabase-js';
-import { CalendarCheck, Compass, FileText, Gavel, Layers, LayoutDashboard, LogOut, Map as MapIcon, Users } from 'lucide-react';
+import { CalendarCheck, Compass, FileText, Gavel, Layers, LayoutDashboard, LogOut, Map as MapIcon, PanelLeftClose, PanelLeftOpen, Users } from 'lucide-react';
 import { getSupabase } from '../lib/supabase';
 import { DEFAULT_PRODUCT, PRODUCTS, productById } from '../lib/products';
 import { ProductContext } from '../lib/product-context';
@@ -25,6 +25,7 @@ const isActive = (href: string, pathname: string) => (href === '/' ? pathname ==
 type Access = 'checking' | 'admin' | 'denied' | 'error';
 
 const PRODUCT_KEY = 'dash-product';
+const SIDEBAR_KEY = 'dash-sidebar';
 
 function readProduct(): string {
     try {
@@ -44,7 +45,25 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     const [accessError, setAccessError] = useState('');
     const [productId, setProductId] = useState(DEFAULT_PRODUCT);
 
+    const [narrow, setNarrow] = useState(false); // sidebar folded to icons
+
     useEffect(() => setProductId(readProduct()), []);
+    useEffect(() => {
+        try {
+            setNarrow(localStorage.getItem(SIDEBAR_KEY) === 'narrow');
+        } catch {
+            // Storage blocked.
+        }
+    }, []);
+    const toggleSidebar = () =>
+        setNarrow(n => {
+            try {
+                localStorage.setItem(SIDEBAR_KEY, n ? 'wide' : 'narrow');
+            } catch {
+                // Ignore.
+            }
+            return !n;
+        });
 
     useEffect(() => {
         if (!supabase) return;
@@ -111,13 +130,23 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <ProductContext.Provider value={{ product, setProduct }}>
             <div className="min-h-screen lg:flex">
                 {/* Sidebar on wide screens */}
-                <aside className="hidden lg:flex lg:flex-col w-60 shrink-0 border-r-2 border-ink bg-bg h-screen sticky top-0">
-                    <div className="px-5 h-16 flex items-center font-extrabold text-lg">
-                        Cortex <span className="ml-1.5 px-2 rounded-lg border-2 border-ink bg-lime">Dash</span>
+                <aside className={`hidden lg:flex lg:flex-col ${narrow ? 'w-[72px]' : 'w-60'} shrink-0 border-r-2 border-ink bg-bg h-screen sticky top-0 transition-[width]`}>
+                    <div className={`h-16 flex items-center font-extrabold text-lg ${narrow ? 'justify-center' : 'px-5'}`}>
+                        {narrow ? (
+                            <span className="px-1.5 rounded-lg border-2 border-ink bg-lime" title="Cortex Dash">
+                                C
+                            </span>
+                        ) : (
+                            <>
+                                Cortex <span className="ml-1.5 px-2 rounded-lg border-2 border-ink bg-lime">Dash</span>
+                            </>
+                        )}
                     </div>
-                    <div className="px-3">
-                        <ProductPicker value={product.id} onChange={setProduct} />
-                    </div>
+                    {!narrow && (
+                        <div className="px-3">
+                            <ProductPicker value={product.id} onChange={setProduct} />
+                        </div>
+                    )}
                     <nav className="mt-4 px-3 flex flex-col gap-1">
                         {NAV.map(({ href, label, icon: Icon }) => {
                             const active = isActive(href, pathname);
@@ -125,22 +154,38 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                                 <Link
                                     key={href}
                                     href={href}
-                                    className={`flex items-center gap-3 px-3 h-11 rounded-xl text-[15px] font-bold border-2 transition-colors ${
+                                    title={narrow ? label : undefined}
+                                    aria-label={narrow ? label : undefined}
+                                    className={`flex items-center gap-3 h-11 rounded-xl text-[15px] font-bold border-2 transition-colors ${narrow ? 'justify-center' : 'px-3'} ${
                                         active ? 'bg-lime border-ink shadow-[var(--shadow-block-sm)]' : 'border-transparent text-ink-2 hover:bg-surface-2'
                                     }`}
                                 >
-                                    <Icon className="w-[18px] h-[18px]" />
-                                    {label}
+                                    <Icon className="w-[18px] h-[18px] shrink-0" />
+                                    {!narrow && label}
                                 </Link>
                             );
                         })}
                     </nav>
                     <div className="mt-auto p-3 border-t-2 border-ink">
-                        <div className="px-2 text-xs text-muted truncate" title={session.user.email ?? ''}>
-                            {session.user.email}
-                        </div>
-                        <button onClick={() => supabase.auth.signOut()} className="mt-1 w-full flex items-center gap-2 px-2 h-9 rounded-lg text-sm text-ink-2 hover:bg-surface-2">
-                            <LogOut className="w-4 h-4" /> Đăng xuất
+                        {!narrow && (
+                            <div className="px-2 text-xs text-muted truncate" title={session.user.email ?? ''}>
+                                {session.user.email}
+                            </div>
+                        )}
+                        <button
+                            onClick={() => supabase.auth.signOut()}
+                            title={narrow ? 'Đăng xuất' : undefined}
+                            className={`mt-1 w-full flex items-center gap-2 h-9 rounded-lg text-sm text-ink-2 hover:bg-surface-2 ${narrow ? 'justify-center' : 'px-2'}`}
+                        >
+                            <LogOut className="w-4 h-4" /> {!narrow && 'Đăng xuất'}
+                        </button>
+                        <button
+                            onClick={toggleSidebar}
+                            title={narrow ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+                            aria-label={narrow ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+                            className={`mt-1 w-full flex items-center gap-2 h-9 rounded-lg text-sm text-ink-2 hover:bg-surface-2 ${narrow ? 'justify-center' : 'px-2'}`}
+                        >
+                            {narrow ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />} {!narrow && 'Thu gọn'}
                         </button>
                     </div>
                 </aside>
@@ -170,9 +215,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                                     <Link
                                         key={href}
                                         href={href}
-                                        className={`px-3 h-9 flex items-center rounded-full text-sm font-bold whitespace-nowrap border-2 ${
-                                            active ? 'bg-lime border-ink' : 'border-transparent text-ink-2'
-                                        }`}
+                                        className={`px-3 h-9 flex items-center rounded-full text-sm font-bold whitespace-nowrap border-2 ${active ? 'bg-lime border-ink' : 'border-transparent text-ink-2'}`}
                                     >
                                         {label}
                                     </Link>
@@ -180,7 +223,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                             })}
                         </nav>
                     </header>
-                    <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">{children}</main>
+                    <main className={`flex-1 w-full ${narrow ? 'max-w-[1400px]' : 'max-w-6xl'} mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8`}>{children}</main>
                 </div>
             </div>
         </ProductContext.Provider>
@@ -265,7 +308,10 @@ function SignIn() {
         if (!supabase) return;
         setState('busy');
         setError('');
-        const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+        const { error } = await supabase.auth.signInWithPassword({
+            email: email.trim().toLowerCase(),
+            password,
+        });
         if (error) setError(authMessage(error.message));
         setState('idle');
     };
@@ -280,7 +326,10 @@ function SignIn() {
         setError('');
         const { error } = await supabase.auth.signInWithOtp({
             email: email.trim().toLowerCase(),
-            options: { emailRedirectTo: window.location.origin, shouldCreateUser: false },
+            options: {
+                emailRedirectTo: window.location.origin,
+                shouldCreateUser: false,
+            },
         });
         if (error) {
             setError(authMessage(error.message));
@@ -290,8 +339,7 @@ function SignIn() {
         }
     };
 
-    const field =
-        'h-12 rounded-xl bg-surface border-2 border-ink px-3.5 text-ink placeholder-subtle focus:ring-4 focus:ring-lime outline-none';
+    const field = 'h-12 rounded-xl bg-surface border-2 border-ink px-3.5 text-ink placeholder-subtle focus:ring-4 focus:ring-lime outline-none';
 
     return (
         <Centered title="Cortex Dashboard">
@@ -310,18 +358,10 @@ function SignIn() {
                         <input type="password" required autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} className={field} />
                     </label>
                     {error && <p className="text-danger">{error}</p>}
-                    <button
-                        disabled={state === 'busy'}
-                        className="h-12 rounded-xl border-2 border-ink bg-lime text-ink font-extrabold shadow-[var(--shadow-block-sm)] disabled:opacity-40"
-                    >
+                    <button disabled={state === 'busy'} className="h-12 rounded-xl border-2 border-ink bg-lime text-ink font-extrabold shadow-[var(--shadow-block-sm)] disabled:opacity-40">
                         {state === 'busy' ? 'Đang đăng nhập…' : 'Đăng nhập'}
                     </button>
-                    <button
-                        type="button"
-                        onClick={() => void sendLink()}
-                        disabled={state === 'busy'}
-                        className="text-sm text-muted hover:text-ink disabled:opacity-40"
-                    >
+                    <button type="button" onClick={() => void sendLink()} disabled={state === 'busy'} className="text-sm text-muted hover:text-ink disabled:opacity-40">
                         Chưa có mật khẩu? Gửi link đăng nhập qua email
                     </button>
                 </form>

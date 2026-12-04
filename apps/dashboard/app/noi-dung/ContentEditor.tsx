@@ -12,7 +12,7 @@ import { shortDate } from '../lib/week';
 import type { Channel, Content, ContentFormat, ContentStatus, Platform, Post } from '../lib/types';
 import { Badge, Button, ErrorLine, Field, inputCls } from '../components/ui';
 
-type Form = Pick<Content, 'title' | 'format' | 'status' | 'pillar' | 'hook' | 'body' | 'script' | 'cta' | 'assets' | 'card_refs' | 'due' | 'notes'> & { duration: string };
+type Form = Pick<Content, 'title' | 'format' | 'status' | 'pillar' | 'hook' | 'body' | 'script' | 'cta' | 'assets' | 'due' | 'notes'> & { duration: string };
 
 const toForm = (c: Content): Form => ({
     title: c.title,
@@ -24,7 +24,6 @@ const toForm = (c: Content): Form => ({
     script: c.script,
     cta: c.cta,
     assets: c.assets,
-    card_refs: c.card_refs,
     due: c.due,
     notes: c.notes,
     duration: c.duration_sec ? String(c.duration_sec) : '',
@@ -113,7 +112,6 @@ export function ContentEditor({
                 script: blank(f.script),
                 cta: blank(f.cta),
                 assets: blank(f.assets),
-                card_refs: blank(f.card_refs),
                 due: f.due || null,
                 notes: blank(f.notes),
                 duration_sec: f.duration.trim() ? Math.max(1, Math.round(Number(f.duration) || 0)) || null : null,
@@ -121,13 +119,20 @@ export function ContentEditor({
             // Changing format swaps in that format's steps, keeping the ones already ticked by name
             if (f.format !== content.format) {
                 const ticked = new Set(content.checklist.filter(i => i.done).map(i => i.label));
-                patch.checklist = newChecklist(f.format).map(i => ({ ...i, done: ticked.has(i.label) }));
+                patch.checklist = newChecklist(f.format).map(i => ({
+                    ...i,
+                    done: ticked.has(i.label),
+                }));
             }
             await updateRow('dash_content', content.id, patch);
         }, 'Đã lưu.');
 
     const toggleStep = (i: number) =>
-        run(() => updateRow('dash_content', content.id, { checklist: content.checklist.map((s, j) => (j === i ? { ...s, done: !s.done } : s)) }));
+        run(() =>
+            updateRow('dash_content', content.id, {
+                checklist: content.checklist.map((s, j) => (j === i ? { ...s, done: !s.done } : s)),
+            }),
+        );
 
     const copyText = async () => {
         const text = [f.hook && f.body?.startsWith(f.hook) ? '' : f.hook, f.body, f.cta].filter(Boolean).join('\n\n');
@@ -161,232 +166,281 @@ export function ContentEditor({
         });
 
     return (
-        <div className="space-y-5">
-            <div className="flex flex-wrap items-center gap-2">
-                <Badge tone="info">{FORMAT[content.format]}</Badge>
-                <Badge>{CONTENT_STATUS[content.status]}</Badge>
-                {p.total > 0 && (
-                    <span className="text-sm font-bold">
-                        {p.done}/{p.total} bước
-                    </span>
-                )}
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8 space-y-5 lg:space-y-0">
+            <div className="space-y-5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                    <Badge tone="info">{FORMAT[content.format]}</Badge>
+                    <Badge>{CONTENT_STATUS[content.status]}</Badge>
+                    {p.total > 0 && (
+                        <span className="text-sm font-bold">
+                            {p.done}/{p.total} bước
+                        </span>
+                    )}
+                </div>
+
+                {/* Main fields */}
+                <section className="space-y-3">
+                    <Field label="Tiêu đề (để bạn nhận ra, không đăng)">
+                        <input value={f.title} onChange={set('title')} className={inputCls} maxLength={200} />
+                    </Field>
+                    <div className="grid grid-cols-2 gap-3">
+                        <Field label="Định dạng">
+                            <select value={f.format} onChange={set('format')} className={inputCls}>
+                                {(Object.keys(FORMAT) as ContentFormat[]).map(k => (
+                                    <option key={k} value={k}>
+                                        {FORMAT[k]}
+                                    </option>
+                                ))}
+                            </select>
+                        </Field>
+                        <Field label="Trạng thái">
+                            <select value={f.status} onChange={set('status')} className={inputCls}>
+                                {(Object.keys(CONTENT_STATUS) as ContentStatus[]).map(k => (
+                                    <option key={k} value={k}>
+                                        {CONTENT_STATUS[k]}
+                                    </option>
+                                ))}
+                            </select>
+                        </Field>
+                        <Field label="Chủ đề">
+                            <input value={f.pillar ?? ''} onChange={set('pillar')} className={inputCls} list="pillars" placeholder="Công việc, Du lịch…" />
+                            <datalist id="pillars">
+                                {pillars.map(x => (
+                                    <option key={x} value={x} />
+                                ))}
+                            </datalist>
+                        </Field>
+                        <Field label="Hạn làm xong">
+                            <input type="date" value={f.due ?? ''} onChange={set('due')} className={inputCls} />
+                        </Field>
+                    </div>
+                    <Field label={video ? 'Câu mở (3 giây đầu)' : 'Câu mở (dòng đầu)'} hint="Câu quyết định người ta có đọc tiếp hay lướt qua.">
+                        <input value={f.hook ?? ''} onChange={set('hook')} className={inputCls} />
+                    </Field>
+
+                    {video && (
+                        <>
+                            <Field
+                                label="Kịch bản"
+                                hint="Mỗi đoạn: [0-3s] rồi các dòng NÓI: / CHỮ: / CẢNH:. Câu tiếng Anh để trong {ngoặc nhọn}. Thêm KIỂU: tin nhắn / thư / hội thoại / sai đúng / danh sách / mở đầu / kết để máy vẽ cảnh; mỗi dòng CHỮ là một ý, ✗/✓ ở đầu là câu sai/đúng, Tên: … là người nói."
+                            >
+                                <textarea value={f.script ?? ''} onChange={set('script')} rows={10} className={`${textarea} font-mono text-[13px]`} />
+                            </Field>
+                            {!f.script?.trim() && SCRIPT_TEMPLATE[f.format] && (
+                                <Button size="sm" onClick={() => setF(x => ({ ...x, script: SCRIPT_TEMPLATE[f.format]! }))}>
+                                    Dùng khung kịch bản mẫu
+                                </Button>
+                            )}
+                            {scenes.length > 0 && (
+                                <div className="rounded-2xl border-2 border-ink bg-surface p-3 space-y-3">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <Button size="sm" variant="primary" onClick={() => setPrompter(true)}>
+                                            <MonitorPlay className="w-4 h-4" /> Teleprompter
+                                        </Button>
+                                        <span className="text-xs text-muted">
+                                            {scenes.length} cảnh · ~{scriptLength(scenes)} giây · {pieces} đoạn tiếng Việt để thu
+                                        </span>
+                                    </div>
+                                    <div className="overflow-x-auto -mx-3 px-3">
+                                        <table className="w-full text-xs min-w-[560px]">
+                                            <thead className="text-muted text-left">
+                                                <tr>
+                                                    <th className="py-1 pr-2 font-normal">Giây</th>
+                                                    <th className="py-1 pr-2 font-normal">Kiểu</th>
+                                                    <th className="py-1 pr-2 font-normal">Nói</th>
+                                                    <th className="py-1 pr-2 font-normal">Chữ trên hình</th>
+                                                    <th className="py-1 font-normal">Cảnh</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {scenes.map((sc, i) => (
+                                                    <tr key={i} className="border-t border-line-soft align-top">
+                                                        <td className="py-1.5 pr-2 tabular-nums whitespace-nowrap">
+                                                            {Math.round(sc.start)}–{Math.round(sc.end)}
+                                                        </td>
+                                                        <td className="py-1.5 pr-2 whitespace-nowrap">
+                                                            {SCENE_KINDS[sc.kind] ? SCENE_KINDS[sc.kind].label : <span className="text-danger font-bold">Không rõ: {sc.kind}</span>}
+                                                        </td>
+                                                        <td className="py-1.5 pr-2">{sc.say}</td>
+                                                        <td className="py-1.5 pr-2 font-bold">
+                                                            {sc.screen.map((l, j) => (
+                                                                <div key={j}>{l}</div>
+                                                            ))}
+                                                        </td>
+                                                        <td className="py-1.5 text-muted">{sc.shot}</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <Exports name={slug(f.title)} pieces={pieces} onSrt={downloadSrt} onPackage={downloadPackage} />
+                                </div>
+                            )}
+                            <div className="grid grid-cols-2 gap-3">
+                                <Field label="Độ dài (giây)" hint={DURATION_HINT[f.format] ? `Gợi ý ${DURATION_HINT[f.format]}, chưa có số của mình` : undefined}>
+                                    <input inputMode="numeric" value={f.duration} onChange={set('duration')} className={inputCls} />
+                                </Field>
+                            </div>
+                        </>
+                    )}
+
+                    <Field label={BODY_LABEL[f.format]}>
+                        <textarea value={f.body ?? ''} onChange={set('body')} rows={video ? 4 : 9} className={textarea} />
+                    </Field>
+                    <Field label="Kêu gọi (tuỳ chọn)" hint="Giọng đã chốt: không link trong bài Facebook group; ai hỏi mới đưa link.">
+                        <input value={f.cta ?? ''} onChange={set('cta')} className={inputCls} />
+                    </Field>
+                    <Field label={video ? 'File, link (footage, bản dựng, ảnh bìa…)' : 'File, link (ảnh, Canva…)'} hint="Mỗi dòng một link. Dashboard không lưu file, chỉ giữ link.">
+                        <textarea value={f.assets ?? ''} onChange={set('assets')} rows={3} className={textarea} />
+                    </Field>
+                    <Field label="Ghi chú">
+                        <textarea value={f.notes ?? ''} onChange={set('notes')} rows={2} className={textarea} />
+                    </Field>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Button variant="primary" onClick={() => void save()}>
+                            Lưu
+                        </Button>
+                        <Button onClick={() => void copyText()}>
+                            {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copied ? 'Đã chép' : 'Chép nội dung để đăng'}
+                        </Button>
+                        <span className="text-sm font-bold">{saved}</span>
+                    </div>
+                    <ErrorLine text={error} />
+                </section>
             </div>
 
-            {/* Steps */}
-            {content.checklist.length > 0 && (
-                <section>
-                    <h3 className="font-extrabold mb-1">Các bước</h3>
-                    <ul className="grid sm:grid-cols-2 gap-x-4">
-                        {content.checklist.map((s, i) => (
-                            <li key={s.label}>
-                                <label className="flex items-center gap-2 py-1.5 cursor-pointer text-[15px]">
-                                    <input type="checkbox" checked={s.done} onChange={() => void toggleStep(i)} className="w-[18px] h-[18px]" />
-                                    <span className={s.done ? 'line-through text-muted' : ''}>{s.label}</span>
-                                </label>
-                            </li>
-                        ))}
-                    </ul>
-                </section>
-            )}
+            <aside className="space-y-5 lg:border-l-2 lg:border-ink lg:pl-8">
+                {/* Steps */}
+                {content.checklist.length > 0 && (
+                    <section className="rounded-2xl border-2 border-ink bg-surface p-4">
+                        <h3 className="font-extrabold mb-1">Các bước</h3>
+                        <ul>
+                            {content.checklist.map((s, i) => (
+                                <li key={s.label}>
+                                    <label className="flex items-center gap-2 py-1.5 cursor-pointer text-[15px]">
+                                        <input type="checkbox" checked={s.done} onChange={() => void toggleStep(i)} className="w-[18px] h-[18px]" />
+                                        <span className={s.done ? 'line-through text-muted' : ''}>{s.label}</span>
+                                    </label>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
 
-            {/* Main fields */}
-            <section className="space-y-3">
-                <Field label="Tiêu đề (để bạn nhận ra, không đăng)">
-                    <input value={f.title} onChange={set('title')} className={inputCls} maxLength={200} />
-                </Field>
-                <div className="grid grid-cols-2 gap-3">
-                    <Field label="Định dạng">
-                        <select value={f.format} onChange={set('format')} className={inputCls}>
+                {/* Publications */}
+                <section className="border-t-2 border-ink pt-4">
+                    <h3 className="font-extrabold">Đăng ở đâu, khi nào</h3>
+                    <p className="text-sm text-muted">Bạn tự đăng; ở đây chỉ ghi lại. Đăng xong 24–48 giờ thì ghi số.</p>
+                    <div className="mt-3 space-y-3">
+                        {mine.length === 0 && <p className="text-sm text-muted">Chưa lên lịch ở đâu.</p>}
+                        {mine.map(pub => (
+                            <Publication key={pub.id} post={pub} channels={channels} video={video} run={run} />
+                        ))}
+                    </div>
+                    <AddPublication content={content} channels={channels} run={run} />
+                </section>
+
+                {/* Remakes */}
+                <section className="border-t-2 border-ink pt-4">
+                    <h3 className="font-extrabold">Làm lại sang định dạng khác</h3>
+                    <p className="text-sm text-muted">Một ý dùng nhiều nơi: bài viết → video ngắn → gộp vài video ngắn thành video dài.</p>
+                    {parent && (
+                        <p className="mt-2 text-sm">
+                            Làm lại từ:{' '}
+                            <button className="font-bold underline decoration-lime decoration-2 underline-offset-4" onClick={() => onOpen(parent.id)}>
+                                {parent.title}
+                            </button>
+                        </p>
+                    )}
+                    {children.length > 0 && (
+                        <ul className="mt-2 text-sm space-y-1">
+                            {children.map(c => (
+                                <li key={c.id}>
+                                    <button className="font-bold underline decoration-lime decoration-2 underline-offset-4" onClick={() => onOpen(c.id)}>
+                                        {c.title}
+                                    </button>{' '}
+                                    <span className="text-muted">
+                                        · {FORMAT[c.format]} · {CONTENT_STATUS[c.status]}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                    <div className="mt-3 flex flex-col sm:flex-row gap-2">
+                        <select value={remake} onChange={e => setRemake(e.target.value as ContentFormat)} className={inputCls}>
                             {(Object.keys(FORMAT) as ContentFormat[]).map(k => (
                                 <option key={k} value={k}>
                                     {FORMAT[k]}
                                 </option>
                             ))}
                         </select>
-                    </Field>
-                    <Field label="Trạng thái">
-                        <select value={f.status} onChange={set('status')} className={inputCls}>
-                            {(Object.keys(CONTENT_STATUS) as ContentStatus[]).map(k => (
-                                <option key={k} value={k}>
-                                    {CONTENT_STATUS[k]}
-                                </option>
-                            ))}
-                        </select>
-                    </Field>
-                    <Field label="Chủ đề">
-                        <input value={f.pillar ?? ''} onChange={set('pillar')} className={inputCls} list="pillars" placeholder="Công việc, Du lịch…" />
-                        <datalist id="pillars">
-                            {pillars.map(x => (
-                                <option key={x} value={x} />
-                            ))}
-                        </datalist>
-                    </Field>
-                    <Field label="Hạn làm xong">
-                        <input type="date" value={f.due ?? ''} onChange={set('due')} className={inputCls} />
-                    </Field>
-                </div>
-                <Field label={video ? 'Câu mở (3 giây đầu)' : 'Câu mở (dòng đầu)'} hint="Câu quyết định người ta có đọc tiếp hay lướt qua.">
-                    <input value={f.hook ?? ''} onChange={set('hook')} className={inputCls} />
-                </Field>
+                        <Button onClick={() => void makeRemake()}>
+                            <CopyPlus className="w-4 h-4" /> Tạo bản mới
+                        </Button>
+                    </div>
+                </section>
 
-                {video && (
-                    <>
-                        <Field label="Kịch bản" hint="Mỗi đoạn: [0-3s] rồi các dòng NÓI: / CHỮ: / CẢNH:. Câu tiếng Anh để trong {ngoặc nhọn}. Thêm KIỂU: tin nhắn / thư / hội thoại / sai đúng / danh sách / mở đầu / kết để máy vẽ cảnh; mỗi dòng CHỮ là một ý, ✗/✓ ở đầu là câu sai/đúng, Tên: … là người nói.">
-                            <textarea value={f.script ?? ''} onChange={set('script')} rows={10} className={`${textarea} font-mono text-[13px]`} />
-                        </Field>
-                        {!f.script?.trim() && SCRIPT_TEMPLATE[f.format] && (
-                            <Button size="sm" onClick={() => setF(x => ({ ...x, script: SCRIPT_TEMPLATE[f.format]! }))}>
-                                Dùng khung kịch bản mẫu
-                            </Button>
-                        )}
-                        {scenes.length > 0 && (
-                            <div className="rounded-2xl border-2 border-ink bg-surface p-3 space-y-3">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <Button size="sm" variant="primary" onClick={() => setPrompter(true)}>
-                                        <MonitorPlay className="w-4 h-4" /> Teleprompter
-                                    </Button>
-                                    <Button size="sm" onClick={downloadSrt}>
-                                        <Captions className="w-4 h-4" /> Tải phụ đề (.srt)
-                                    </Button>
-                                    <Button size="sm" onClick={downloadPackage} title="File cho công cụ dựng video (tools/video)">
-                                        <FileDown className="w-4 h-4" /> Tải gói dựng
-                                    </Button>
-                                    <span className="text-xs text-muted">
-                                        {scenes.length} cảnh · ~{scriptLength(scenes)} giây · {pieces} đoạn tiếng Việt để thu
-                                    </span>
-                                </div>
-                                <div className="overflow-x-auto -mx-3 px-3">
-                                    <table className="w-full text-xs min-w-[560px]">
-                                        <thead className="text-muted text-left">
-                                            <tr>
-                                                <th className="py-1 pr-2 font-normal">Giây</th>
-                                                <th className="py-1 pr-2 font-normal">Kiểu</th>
-                                                <th className="py-1 pr-2 font-normal">Nói</th>
-                                                <th className="py-1 pr-2 font-normal">Chữ trên hình</th>
-                                                <th className="py-1 font-normal">Cảnh</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {scenes.map((sc, i) => (
-                                                <tr key={i} className="border-t border-line-soft align-top">
-                                                    <td className="py-1.5 pr-2 tabular-nums whitespace-nowrap">
-                                                        {Math.round(sc.start)}–{Math.round(sc.end)}
-                                                    </td>
-                                                    <td className="py-1.5 pr-2 whitespace-nowrap">
-                                                        {SCENE_KINDS[sc.kind] ? SCENE_KINDS[sc.kind].label : <span className="text-danger font-bold">Không rõ: {sc.kind}</span>}
-                                                    </td>
-                                                    <td className="py-1.5 pr-2">{sc.say}</td>
-                                                    <td className="py-1.5 pr-2 font-bold">
-                                                        {sc.screen.map((l, j) => (
-                                                            <div key={j}>{l}</div>
-                                                        ))}
-                                                    </td>
-                                                    <td className="py-1.5 text-muted">{sc.shot}</td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <p className="text-xs text-muted">Phụ đề lấy từ dòng NÓI, chia theo mốc giây. Quay xong thấy lệch thì sửa mốc, bấm Lưu rồi tải lại. Trong CapCut: Văn bản → Nhập phụ đề.</p>
-                            </div>
-                        )}
-                        <div className="grid grid-cols-2 gap-3">
-                            <Field label="Độ dài (giây)" hint={DURATION_HINT[f.format] ? `Gợi ý ${DURATION_HINT[f.format]}, chưa có số của mình` : undefined}>
-                                <input inputMode="numeric" value={f.duration} onChange={set('duration')} className={inputCls} />
-                            </Field>
-                        </div>
-                    </>
-                )}
+                {prompter && <Teleprompter title={f.title} scenes={scenes} onClose={() => setPrompter(false)} />}
 
-                <Field label={BODY_LABEL[f.format]}>
-                    <textarea value={f.body ?? ''} onChange={set('body')} rows={video ? 4 : 9} className={textarea} />
-                </Field>
-                <Field label="Kêu gọi (tuỳ chọn)" hint="Giọng đã chốt: không link trong bài Facebook group; ai hỏi mới đưa link.">
-                    <input value={f.cta ?? ''} onChange={set('cta')} className={inputCls} />
-                </Field>
-                <Field label={video ? 'File, link (footage, bản dựng, ảnh bìa…)' : 'File, link (ảnh, Canva…)'} hint="Mỗi dòng một link. Dashboard không lưu file, chỉ giữ link.">
-                    <textarea value={f.assets ?? ''} onChange={set('assets')} rows={3} className={textarea} />
-                </Field>
-                <div className="grid grid-cols-2 gap-3">
-                    <Field label="Thẻ Lexica dùng" hint="Ví dụ g002, g019">
-                        <input value={f.card_refs ?? ''} onChange={set('card_refs')} className={inputCls} />
-                    </Field>
-                </div>
-                <Field label="Ghi chú">
-                    <textarea value={f.notes ?? ''} onChange={set('notes')} rows={2} className={textarea} />
-                </Field>
-                <div className="flex flex-wrap items-center gap-2">
-                    <Button variant="primary" onClick={() => void save()}>
-                        Lưu
+                <section className="border-t-2 border-ink pt-4">
+                    <Button variant="danger" onClick={() => void remove()}>
+                        <Trash2 className="w-4 h-4" /> Xoá nội dung này
                     </Button>
-                    <Button onClick={() => void copyText()}>
-                        {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copied ? 'Đã chép' : 'Chép nội dung để đăng'}
-                    </Button>
-                    <span className="text-sm font-bold">{saved}</span>
-                </div>
-                <ErrorLine text={error} />
-            </section>
+                </section>
+            </aside>
+        </div>
+    );
+}
 
-            {/* Publications */}
-            <section className="border-t-2 border-ink pt-4">
-                <h3 className="font-extrabold">Đăng ở đâu, khi nào</h3>
-                <p className="text-sm text-muted">Bạn tự đăng; ở đây chỉ ghi lại. Đăng xong 24–48 giờ thì ghi số.</p>
-                <div className="mt-3 space-y-3">
-                    {mine.length === 0 && <p className="text-sm text-muted">Chưa lên lịch ở đâu.</p>}
-                    {mine.map(pub => (
-                        <Publication key={pub.id} post={pub} channels={channels} video={video} run={run} />
-                    ))}
-                </div>
-                <AddPublication content={content} channels={channels} run={run} />
-            </section>
-
-            {/* Remakes */}
-            <section className="border-t-2 border-ink pt-4">
-                <h3 className="font-extrabold">Làm lại sang định dạng khác</h3>
-                <p className="text-sm text-muted">Một ý dùng nhiều nơi: bài viết → video ngắn → gộp vài video ngắn thành video dài.</p>
-                {parent && (
-                    <p className="mt-2 text-sm">
-                        Làm lại từ:{' '}
-                        <button className="font-bold underline decoration-lime decoration-2 underline-offset-4" onClick={() => onOpen(parent.id)}>
-                            {parent.title}
-                        </button>
+/** The two files, each with what it is for and the next step, so nobody has to open them. */
+function Exports({ name, pieces, onSrt, onPackage }: { name: string; pieces: number; onSrt: () => void; onPackage: () => void }) {
+    const [copied, setCopied] = useState(false);
+    const cmd = `.venv/bin/python tools/video/lexvid.py faceless ${name}.video.json${pieces > 0 ? ' giong.m4a' : ''}`;
+    const copy = async () => {
+        await navigator.clipboard.writeText(cmd);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+    };
+    return (
+        <div className="border-t border-line-soft pt-3">
+            <h4 className="font-extrabold text-sm">Tải file về: chọn theo cách bạn dựng video</h4>
+            <p className="text-xs text-muted">Không cần mở hai file này ra đọc. Sửa kịch bản thì bấm Lưu rồi tải lại.</p>
+            <div className="mt-2 grid md:grid-cols-2 gap-3">
+                <div className="rounded-xl border-2 border-ink bg-bg p-3 text-sm space-y-2">
+                    <div className="font-extrabold">Tự dựng trong CapCut</div>
+                    <p className="text-xs text-ink-2">
+                        File <b>phụ đề</b> (.srt): chữ chạy dưới video, lấy từ các dòng NÓI, khớp theo mốc giây trong kịch bản.
                     </p>
-                )}
-                {children.length > 0 && (
-                    <ul className="mt-2 text-sm space-y-1">
-                        {children.map(c => (
-                            <li key={c.id}>
-                                <button className="font-bold underline decoration-lime decoration-2 underline-offset-4" onClick={() => onOpen(c.id)}>
-                                    {c.title}
-                                </button>{' '}
-                                <span className="text-muted">
-                                    · {FORMAT[c.format]} · {CONTENT_STATUS[c.status]}
-                                </span>
-                            </li>
-                        ))}
-                    </ul>
-                )}
-                <div className="mt-3 flex flex-col sm:flex-row gap-2">
-                    <select value={remake} onChange={e => setRemake(e.target.value as ContentFormat)} className={inputCls}>
-                        {(Object.keys(FORMAT) as ContentFormat[]).map(k => (
-                            <option key={k} value={k}>
-                                {FORMAT[k]}
-                            </option>
-                        ))}
-                    </select>
-                    <Button onClick={() => void makeRemake()}>
-                        <CopyPlus className="w-4 h-4" /> Tạo bản mới
+                    <ol className="text-xs text-ink-2 list-decimal pl-4 space-y-0.5">
+                        <li>Quay và ráp video như thường.</li>
+                        <li>CapCut → Văn bản → Nhập phụ đề → chọn file này.</li>
+                        <li>Chữ lệch tiếng thì kéo lại trong CapCut, hoặc sửa mốc giây ở đây rồi tải lại.</li>
+                    </ol>
+                    <Button size="sm" onClick={onSrt}>
+                        <Captions className="w-4 h-4" /> Tải phụ đề (.srt)
                     </Button>
                 </div>
-            </section>
-
-            {prompter && <Teleprompter title={f.title} scenes={scenes} onClose={() => setPrompter(false)} />}
-
-            <section className="border-t-2 border-ink pt-4">
-                <Button variant="danger" onClick={() => void remove()}>
-                    <Trash2 className="w-4 h-4" /> Xoá nội dung này
-                </Button>
-            </section>
+                <div className="rounded-xl border-2 border-ink bg-bg p-3 text-sm space-y-2">
+                    <div className="font-extrabold">Để máy dựng</div>
+                    <p className="text-xs text-ink-2">
+                        File <b>gói dựng</b> (.video.json): cả kịch bản ở dạng máy đọc. Máy tự vẽ cảnh, chèn chữ, đọc câu tiếng Anh và ra video có sẵn phụ đề và ảnh bìa.
+                    </p>
+                    <ol className="text-xs text-ink-2 list-decimal pl-4 space-y-0.5">
+                        {pieces > 0 && <li>Teleprompter → Thu tiếng Việt: đọc {pieces} đoạn có số, nghỉ 1 giây giữa các đoạn, lưu thành giong.m4a.</li>}
+                        <li>Để file tải về{pieces > 0 ? ' và giong.m4a' : ''} ở thư mục gốc repo cortex.</li>
+                        <li>
+                            Chạy lệnh dưới. Xong sẽ có {name}.mp4, {name}.srt và {name}
+                            .cover.png.
+                        </li>
+                    </ol>
+                    <button onClick={() => void copy()} className="w-full text-left rounded-lg bg-ink text-white font-mono text-[11px] px-2.5 py-2 break-all" title="Bấm để chép">
+                        {copied ? 'Đã chép lệnh' : cmd}
+                    </button>
+                    <Button size="sm" onClick={onPackage}>
+                        <FileDown className="w-4 h-4" /> Tải gói dựng (.video.json)
+                    </Button>
+                </div>
+            </div>
         </div>
     );
 }
@@ -440,12 +494,21 @@ export function Publication({ post, channels, video, run }: { post: Post; channe
                 </span>
             </div>
             {ch && ch.allows_link === false && <p className="mt-1 text-xs font-bold">Nhóm này cấm link.</p>}
-            <p className="mt-1 text-xs text-muted">
-                Link app cho nơi này: lexica.cortexlearn.app/?src={SRC[post.platform]}
-            </p>
+            <p className="mt-1 text-xs text-muted">Link app cho nơi này: lexica.cortexlearn.app/?src={SRC[post.platform]}</p>
             {scheduled ? (
                 <div className="mt-2 flex flex-wrap gap-2 items-end">
-                    <Button size="sm" variant="primary" onClick={() => void run(() => updateRow('dash_posts', post.id, { status: 'da_dang', posted_at: todayISO() }))}>
+                    <Button
+                        size="sm"
+                        variant="primary"
+                        onClick={() =>
+                            void run(() =>
+                                updateRow('dash_posts', post.id, {
+                                    status: 'da_dang',
+                                    posted_at: todayISO(),
+                                }),
+                            )
+                        }
+                    >
                         Đã đăng hôm nay
                     </Button>
                     <input
