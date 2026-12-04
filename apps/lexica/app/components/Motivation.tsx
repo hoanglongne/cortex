@@ -56,32 +56,15 @@ export default function Motivation({ variant }: { variant: 'strip' | 'column' })
         );
     }
 
+    // One quiet row: where the collection and the study friends are. Bụi, Hộp and the rival live on the Album page.
     return (
-        <aside data-testid="motivation-column" aria-label="Động lực" className="lx-soft hidden lg:flex flex-col gap-3 rounded-[18px] bg-surface-2 p-4 text-sm text-muted w-full">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">Sưu tầm và bạn học</p>
-            {wallet && (
-                <Link href="/album" className="flex items-center gap-2 hover:text-ink">
-                    <Sparkles className="w-4 h-4" /> {wallet.dust} Bụi · {wallet.boxes} Hộp
-                </Link>
-            )}
-            {nextSet && (
-                <Link href="/album" className="block hover:text-ink">
-                    <span className="flex items-center gap-2">
-                        <LayoutGrid className="w-4 h-4" /> Album: bộ {nextSet.label}
-                    </span>
-                    <span className="mt-1.5 block h-1 rounded-full bg-surface-3 overflow-hidden">
-                        <span className="block h-full bg-ink-2/60 rounded-full" style={{ width: `${Math.round((nextSet.owned / nextSet.total) * 100)}%` }} />
-                    </span>
-                    <span className="mt-1 block text-xs">{nextSet.owned}/{nextSet.total} thẻ</span>
-                </Link>
-            )}
-            {rival && (
-                <p className="flex items-center gap-2">
-                    <Ghost className="w-4 h-4" /> Bạn {rival.label}: {rival.run.score} điểm ôn
-                </p>
-            )}
-            <Link href="/buddy" className="flex items-center gap-2 hover:text-ink">
-                <Users className="w-4 h-4" /> Học cùng bạn
+        <aside data-testid="motivation-column" aria-label="Sưu tầm và bạn học" className="lx-soft hidden lg:flex items-center justify-between gap-3 rounded-[18px] bg-surface-2 px-4 py-3 text-sm text-muted w-full">
+            <Link href="/album" className="flex min-w-0 items-center gap-2 hover:text-ink">
+                <LayoutGrid className="w-4 h-4 shrink-0" />
+                <span className="truncate">{nextSet ? `Album ${nextSet.owned}/${nextSet.total}` : 'Album'}</span>
+            </Link>
+            <Link href="/buddy" className="flex shrink-0 items-center gap-2 hover:text-ink">
+                <Users className="w-4 h-4" /> Bạn học
             </Link>
         </aside>
     );

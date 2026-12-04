@@ -60,11 +60,14 @@ export default function TodayCard() {
                 </div>
             ) : (
                 <>
-                    <h2 className="mt-2 text-[34px] font-extrabold leading-[1.05] tracking-tight text-ink lg:text-5xl">
-                        <Headline review={reviewLeft} learn={learnLeft} />
-                    </h2>
-                    {next && <p className="mt-1.5 text-sm text-muted">Tiếp theo: {STAGE_TITLE[next].toLowerCase()}</p>}
-                    <WordFan cards={fan} className="mt-4" />
+                    {/* Desktop: the headline and the button come first; the fan is a small mark at the side, not a block before the button */}
+                    <div className="relative lg:min-h-[116px]">
+                        <h2 className="mt-2 text-[34px] font-extrabold leading-[1.05] tracking-tight text-ink lg:max-w-[calc(100%-210px)] lg:text-5xl">
+                            <Headline review={reviewLeft} learn={learnLeft} />
+                        </h2>
+                        {next && <p className="mt-1.5 text-sm text-muted">Tiếp theo: {STAGE_TITLE[next].toLowerCase()}</p>}
+                        <WordFan cards={fan} className="mt-4 lg:absolute lg:right-0 lg:top-0 lg:mt-0 lg:origin-top-right lg:scale-[0.58]" />
+                    </div>
                 </>
             )}
 
@@ -76,7 +79,7 @@ export default function TodayCard() {
                     </Link>
                 </div>
             ) : (
-                <Link href="/today" data-testid="today-start" className={buttonClass('primary', 'lg', 'mt-4 w-full justify-between')}>
+                <Link href="/today" data-testid="today-start" className={buttonClass('primary', 'lg', 'mt-4 w-full justify-between lg:mt-6')}>
                     <span>{started ? `Tiếp tục (${doneCount}/4)` : 'Mở phiên hôm nay'}</span>
                     <span className="flex items-center gap-1 font-mono text-sm font-medium">{plan.minutes}′ <ArrowRight className="h-5 w-5" /></span>
                 </Link>

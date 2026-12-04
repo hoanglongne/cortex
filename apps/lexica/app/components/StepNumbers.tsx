@@ -39,6 +39,34 @@ export default function StepNumbers({ counts, delta, href = '/path', compact = f
     );
 }
 
+/**
+ * The four numbers on one line (Home's side column): the same counts, without four big tiles
+ * competing with the day's one button. The tiles stay where the numbers are the point (Tôi, the recap).
+ */
+export function StepLine() {
+    const journeys = useLexicaStore((s) => s.journeys);
+    const c = countSteps(journeys);
+    return (
+        <div className="flex items-center gap-2 px-1">
+            <Link
+                href="/path"
+                data-testid="step-numbers"
+                aria-label={`${c.hieu} Hiểu, ${c.nho} Nhớ, ${c.gap} Gặp, ${c.dung} Dùng. Xem lộ trình`}
+                className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-xs text-muted hover:border-line-strong"
+            >
+                {STEPS.map((step) => (
+                    <span key={step} className="whitespace-nowrap" title={STEP_HINT[step]}>
+                        <b className="font-mono text-sm text-ink">{c[step]}</b> {STEP_LABEL[step]}
+                    </span>
+                ))}
+            </Link>
+            <Link href="/guide" aria-label="Bốn bước là gì?" title="Bốn bước là gì?" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-subtle hover:bg-surface-2 hover:text-ink">
+                ?
+            </Link>
+        </div>
+    );
+}
+
 /** Four dots for one word: filled up to its step. */
 export function StepDots({ journey }: { journey: WordJourney | undefined }) {
     const n = stepIndex(stepOf(journey));

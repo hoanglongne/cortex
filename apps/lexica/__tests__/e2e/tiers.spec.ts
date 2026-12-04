@@ -1,6 +1,6 @@
 /**
  * Feature tiers (app/lib/tiers.ts, docs/LEXICA_DECK_AND_TIERS_PLAN.md part B):
- * the phone's bar has 3 tabs at F0, adds Luyện at F1 and Album at F2; Tôi lets
+ * the phone's bar has 3 tabs at F0 and adds Luyện at F1 (Album and Bạn học are rows in Tôi from F2); Tôi lets
  * the learner open everything early; a new tier gets one quiet note on Home.
  */
 import { test, expect, type Page } from '@playwright/test';
@@ -26,8 +26,9 @@ test.describe('Feature tiers', () => {
     await expect(page.getByText('Lộ trình 30 ngày')).toHaveCount(0);
     await expect(page.getByTestId('tier-more')).toContainText('Luyện mở sau 3 ngày học nữa');
     await page.getByTestId('tier-unlock').click();
-    await expect(tabs(page)).toHaveText(['Hôm nay', 'Luyện', 'Từ của tôi', 'Album', 'Tôi']);
+    await expect(tabs(page)).toHaveText(['Hôm nay', 'Luyện', 'Từ của tôi', 'Tôi']);
     await expect(page.getByText('Lộ trình 30 ngày')).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Album/ })).toBeVisible();
     await expect(page.getByTestId('tier-more')).toHaveCount(0);
   });
 
@@ -44,11 +45,14 @@ test.describe('Feature tiers', () => {
     expect(seen).toBe(1);
   });
 
-  test('F2 after 7 days: all five tabs, no note for a learner who already had them', async ({ page }) => {
+  test('F2 after 7 days: Album and Bạn học in Tôi, no note for a learner who already had them', async ({ page }) => {
     await injectLexicaState(page, makeBypassState({ tierUnlocked: 0, tierSeen: -1, daysDone: days(7) }));
     await page.goto('/');
-    await expect(tabs(page)).toHaveText(['Hôm nay', 'Luyện', 'Từ của tôi', 'Album', 'Tôi'], { timeout: 10_000 });
+    await expect(tabs(page)).toHaveText(['Hôm nay', 'Luyện', 'Từ của tôi', 'Tôi'], { timeout: 10_000 });
     await expect(page.getByTestId('tier-note')).toHaveCount(0);
+    await page.goto('/me');
+    await expect(page.getByRole('link', { name: /^Album/ })).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByRole('link', { name: /^Bạn học/ })).toBeVisible();
   });
 
   test('a direct link to an F2 page still opens at F0', async ({ page }) => {

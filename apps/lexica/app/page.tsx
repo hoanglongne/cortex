@@ -12,7 +12,7 @@ import HomeHeader from './components/HomeHeader';
 import { LexicaLogo } from './components/LexicaLogo';
 import TodayCard from './components/TodayCard';
 import WelcomeBackCard from './components/WelcomeBackCard';
-import StepNumbers from './components/StepNumbers';
+import { StepLine } from './components/StepNumbers';
 import PaceCard from './components/PaceCard';
 import PaceNudge from './components/PaceNudge';
 import LevelHintCard from './components/LevelHintCard';
@@ -33,19 +33,6 @@ import { useSoundEffects } from './hooks/useSoundEffects';
 import { CORTEX_HUB_URL } from './lib/cortexConfig';
 import { analytics } from './lib/analytics';
 import OnboardingFlow from './components/OnboardingFlow';
-
-/** Home's "four numbers" with a heading, so a new learner knows what they count. */
-function WordSteps() {
-  return (
-    <section aria-label="Từ của bạn đi tới đâu" className="w-full">
-      <div className="mb-2 flex items-baseline justify-between gap-2 px-1">
-        <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">Từ của bạn đi tới đâu</p>
-        <Link href="/guide" className="text-xs text-subtle hover:text-ink">Bốn bước là gì?</Link>
-      </div>
-      <StepNumbers />
-    </section>
-  );
-}
 
 function greetingFor(hour: number): string {
   if (hour < 11) return 'Chào buổi sáng';
@@ -72,17 +59,6 @@ function HomeContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { buttonPress, click } = useSoundEffects();
-  const [showOnboarding, setShowOnboarding] = useState(false);
-
-  // Helper function to change level - ensures proper redirect to /level-select
-  const handleChangeLevel = () => {
-    // Set hasSeenWelcome to true to skip test welcome screen
-    const store = useLexicaStore.getState();
-    if (!store.hasSeenWelcome) {
-      store.skipToManual(); // This sets hasSeenWelcome: true
-    }
-    setSelectedLevel(null);
-  };
   const forceCortexReminder = searchParams.get('cortexReminder') === '1';
 
   // Session state - track if user has started learning session
@@ -480,22 +456,8 @@ function HomeContent() {
         )}
       </AnimatePresence>
 
-      {/* Onboarding re-trigger modal (? button) */}
-      {showOnboarding && (
-        <OnboardingModal onComplete={() => setShowOnboarding(false)} />
-      )}
-
-      {/* Desktop header: logo, level, streak and the places to go */}
-      <HomeHeader due={dueToday} onChangeLevel={() => { click(); handleChangeLevel(); }} />
-
-      {/* Help Button - Desktop Only */}
-      <button
-        onClick={() => { click(); setShowOnboarding(true); }}
-        className="hidden lg:flex fixed bottom-5 right-5 z-50 w-8 h-8 rounded-full bg-surface-2 border border-line-strong hover:border-ink hover:bg-surface-3 transition-colors items-center justify-center text-muted hover:text-accent text-sm font-bold"
-        aria-label="Hướng dẫn"
-      >
-        ?
-      </button>
+      {/* Desktop header: the logo, the four places to go, the account (the day, streak and level live in the page and in Tôi) */}
+      <HomeHeader due={dueToday} />
 
       {/* Main: learning first (Today, the four numbers, Luyện thêm); the game layer after it on mobile, in a narrow right column on desktop */}
       <main className={`flex-1 flex flex-col items-center gap-4 px-3 sm:px-4 pt-3 sm:pt-4 pb-24 max-w-6xl xl:max-w-7xl mx-auto w-full lg:grid lg:items-start lg:content-start lg:gap-8 lg:px-8 lg:pt-8 lg:pb-8 lg:overflow-y-auto ${sessionStarted ? 'justify-center overflow-hidden lg:grid-cols-1' : 'overflow-y-auto lg:grid-cols-[minmax(0,1fr)_340px] lg:max-w-6xl'}`}>
@@ -524,16 +486,24 @@ function HomeContent() {
                 <AccountChip />
               </span>
             </div>
-            <WelcomeBackCard />
-            <TierNote />
             <ErrorBoundary>
               <TodayCard />
             </ErrorBoundary>
-            <LevelHintCard />
-            <RetakeCard />
-            <GuideCard />
-            {tier >= 1 && <PledgeCard />}
-            <RecentWords />
+            {/* Home does one job: start today's session. Of the cards below, only the first that has
+                something to say shows (a card with nothing to say renders nothing, so the first child
+                in the DOM is the first that matters); putting one away shows the next. Order = priority. */}
+            <div data-testid="home-extra" className="flex flex-col gap-4 [&>*+*]:hidden">
+              <WelcomeBackCard />
+              {tier >= 1 && <PledgeCard />}
+              <PaceNudge />
+              <TierNote />
+              <GuideCard />
+              <LevelHintCard />
+              <RetakeCard />
+            </div>
+            <div className="lg:hidden">
+              <RecentWords />
+            </div>
           </div>
         )}
 
@@ -543,8 +513,7 @@ function HomeContent() {
         {!sessionStarted && (
           <div className="w-full max-w-xl mx-auto flex flex-col gap-4 lg:max-w-none lg:self-start">
             <PaceCard />
-            <PaceNudge />
-            <WordSteps />
+            <StepLine />
             {tier >= 2 && <Motivation variant="column" />}
           </div>
         )}
