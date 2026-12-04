@@ -102,7 +102,7 @@ export default function ContentPage() {
             {tab === 'huong-dan' && <Guide />}
 
             {open && (
-                <Drawer title={open.title} onClose={() => setOpenId(null)}>
+                <Drawer size="page" title={open.title} onClose={() => setOpenId(null)}>
                     <ContentEditor
                         key={open.id}
                         content={open}
