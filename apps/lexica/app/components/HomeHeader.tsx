@@ -32,10 +32,10 @@ export default function HomeHeader({ due }: { due: number }) {
 
 function NavLink({ href, icon, label, badge }: { href: string; icon: React.ReactNode; label: string; badge?: number }) {
     return (
-        <Link href={href} title={label} className="h-9 px-2.5 xl:px-3 shrink-0 whitespace-nowrap rounded-lg text-sm text-muted hover:text-ink hover:bg-surface flex items-center gap-2" aria-label={badge ? `${label}: ${badge} từ đến hạn` : label}>
+        <Link href={href} title={label} className="h-9 px-3 shrink-0 whitespace-nowrap rounded-lg text-sm text-muted hover:text-ink hover:bg-surface flex items-center gap-2" aria-label={badge ? `${label}: ${badge} từ đến hạn` : label}>
             {icon}
-            {/* Icons only on narrower desktops, so no label ever wraps */}
-            <span className="hidden xl:inline">{label}</span>
+            {/* Four places only, so the labels always fit on a desktop */}
+            <span>{label}</span>
             {badge !== undefined && <span className="min-w-5 h-5 px-1 rounded-full bg-warning text-bg text-[11px] font-bold leading-5 text-center">{badge > 99 ? '99+' : badge}</span>}
         </Link>
     );
