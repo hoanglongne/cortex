@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { Audio, Sequence, useVideoConfig } from 'remotion';
+import { Sequence, useVideoConfig } from 'remotion';
+import { Audio } from '@remotion/media';
 import { useTime } from '../anim';
 import { useLayout } from '../layout';
 import { SFX } from '../sfx';

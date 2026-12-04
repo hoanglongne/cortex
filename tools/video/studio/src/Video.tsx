@@ -1,4 +1,6 @@
-import { AbsoluteFill, Audio, interpolate, OffthreadVideo, staticFile } from 'remotion';
+import { AbsoluteFill, interpolate, OffthreadVideo } from 'remotion';
+import { Audio } from '@remotion/media';
+import { asset } from './asset';
 import './fonts';
 import { useTime } from './anim';
 import { OnVideo } from './layout';
@@ -19,8 +21,8 @@ export function Video({ spec }: { spec: Spec }) {
     return (
         <OnVideo.Provider value={onVideo}>
             <AbsoluteFill style={{ background: C.bg, fontFamily: FONT, color: C.ink }}>
-                {spec.background && <OffthreadVideo src={staticFile(spec.background.video)} muted={spec.background.muted} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
-                {spec.audio && <Audio src={staticFile(spec.audio)} />}
+                {spec.background && <OffthreadVideo src={asset(spec.background.video)} muted={spec.background.muted} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                {spec.audio && <Audio src={asset(spec.audio)} />}
                 <Chrome tag={spec.tag} title={titleOn ? undefined : spec.title} label={spec.label} onVideo={onVideo} />
                 {spec.scenes.map((scene, i) => {
                     // Each scene stays until the next one starts, then fades out

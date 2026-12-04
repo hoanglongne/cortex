@@ -6,6 +6,7 @@
   "scripts": {
     "studio": "remotion studio src/index.ts --browser-executable=${REMOTION_CHROME:-/opt/pw-browsers/chromium}",
     "render": "node render.mjs",
+    "build:web": "node web/build.mjs",
     "catalog": "node catalog.mjs",
     "record": "node record.mjs",
     "test": "node --test test/*.test.*",
@@ -16,7 +17,9 @@
     "@remotion/bundler": "4.0.545",
     "@remotion/captions": "4.0.545",
     "@remotion/cli": "4.0.545",
+    "@remotion/media": "4.0.545",
     "@remotion/renderer": "4.0.545",
+    "@remotion/web-renderer": "4.0.545",
     "react": "19.2.9",
     "react-dom": "19.2.9",
     "remotion": "4.0.545",
@@ -24,6 +27,7 @@
   },
   "devDependencies": {
     "@types/react": "19.2.2",
+    "esbuild": "0.25.10",
     "typescript": "5.9.2"
   }
 }
