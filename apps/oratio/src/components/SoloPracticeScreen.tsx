@@ -150,7 +150,8 @@ export default function SoloPracticeScreen({ onBack, onFindPartner, focus }: Sol
   useEffect(() => {
     if (!recording) return;
     const start = Date.now();
-    const t = setInterval(() => setRecordSeconds((Date.now() - start) / 1000), 250);
+    // Whole seconds: the clock shows nothing finer, and an unchanged value skips the render
+    const t = setInterval(() => setRecordSeconds(Math.floor((Date.now() - start) / 1000)), 250);
     return () => clearInterval(t);
   }, [recording]);
 
