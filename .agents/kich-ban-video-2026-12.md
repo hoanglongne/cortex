@@ -6,7 +6,7 @@
 **Câu tiếng Anh** lấy từ thẻ trong `apps/lexica/app/data/talkCards.ts`. Bạn đọc lại một lượt trước khi quay.
 
 **Cách viết kịch bản (để dashboard đọc được):** mỗi đoạn bắt đầu bằng mốc giây `[0-3s]`, rồi các dòng:
-- `NÓI:` lời bạn nói (teleprompter hiện dòng này, phụ đề lấy dòng này)
+- `NÓI:` lời bạn nói (teleprompter hiện dòng này, phụ đề lấy dòng này). **Câu tiếng Anh để trong `{ }`**: video faceless dùng giọng Anh của app cho đoạn này, bạn chỉ thu phần tiếng Việt (cập nhật 04/12, issue #185)
 - `CHỮ:` chữ hiện trên màn hình khi dựng
 - `CẢNH:` gợi ý cảnh quay
 
@@ -16,21 +16,21 @@
 
 ```
 [0-4s]
-NÓI: Kẹt xe mà nhắn sếp nước ngoài cả đoạn "I'm so sorry for the inconvenience" là hơi thừa nha.
+NÓI: Kẹt xe mà nhắn sếp nước ngoài cả đoạn {I'm so sorry for the inconvenience} là hơi thừa nha.
 CHỮ: "I'm so sorry for the inconvenience…" (dài quá)
 CẢNH: Cầm điện thoại, mặt hơi mệt
 
 [4-12s]
-NÓI: Người ta nhắn gọn vầy thôi: Running late, be there in 15.
+NÓI: Người ta nhắn gọn vầy thôi: {Running late, be there in 15.}
 CHỮ: Running late, be there in 15.
 CẢNH: Quay cận màn hình tin nhắn hoặc chèn chữ to
 
 [12-22s]
-NÓI: Còn biết trước mai nghỉ thì nhắn: Heads up, I'm off tomorrow. Heads up là báo trước cho người ta biết.
+NÓI: Còn biết trước mai nghỉ thì nhắn: {Heads up, I'm off tomorrow.} {Heads up} là báo trước cho người ta biết.
 CHỮ: Heads up, I'm off tomorrow. / heads up = báo trước
 
 [22-28s]
-NÓI: Running late, heads up. Hai cụm là đủ lịch sự rồi.
+NÓI: {Running late, heads up.} Hai cụm là đủ lịch sự rồi.
 CHỮ: running late · heads up
 ```
 **Caption:** Nhắn sếp khi kẹt xe, gọn mà vẫn lịch sự.
@@ -44,15 +44,15 @@ CHỮ: Khách seen 1 tuần…
 CẢNH: Nhìn màn hình laptop, thở dài
 
 [4-13s]
-NÓI: Just following up on the quote I sent last week. Chữ "just" làm câu nhẹ đi hẳn.
+NÓI: {Just following up on the quote I sent last week.} Chữ "just" làm câu nhẹ đi hẳn.
 CHỮ: Just following up on the quote I sent last week.
 
 [13-24s]
-NÓI: Còn khi mình bị hỏi mà chưa có số, đừng nói I'll reply soon chung chung. Hẹn ngày luôn: Let me get back to you by Friday.
+NÓI: Còn khi mình bị hỏi mà chưa có số, đừng nói {I'll reply soon} chung chung. Hẹn ngày luôn: {Let me get back to you by Friday.}
 CHỮ: Let me get back to you by Friday.
 
 [24-30s]
-NÓI: Follow up, get back to. Hai cụm dùng hoài trong mail.
+NÓI: {Follow up, get back to.} Hai cụm dùng hoài trong mail.
 CHỮ: follow up · get back to
 ```
 **Caption:** Nhắc khách mà không nghe như đòi nợ.
@@ -61,15 +61,15 @@ CHỮ: follow up · get back to
 
 ```
 [0-4s]
-NÓI: Họp với team nước ngoài, nghe "push back" thì hiểu sao?
+NÓI: Họp với team nước ngoài, nghe {push back} thì hiểu sao?
 CHỮ: push back = ?
 
 [4-12s]
-NÓI: Can we push back the meeting? Là xin dời lịch họp.
+NÓI: {Can we push back the meeting?} Là xin dời lịch họp.
 CHỮ: Can we push back the meeting? → dời lịch
 
 [12-21s]
-NÓI: Nhưng The team pushed back on the plan, là cả team phản đối cái plan đó.
+NÓI: Nhưng {The team pushed back on the plan,} là cả team phản đối cái plan đó.
 CHỮ: The team pushed back on the plan. → phản đối
 
 [21-28s]
@@ -87,11 +87,11 @@ CHỮ: Ở quầy lễ tân…
 CẢNH: Nếu được, quay ở sảnh khách sạn hoặc quán cà phê
 
 [4-12s]
-NÓI: Hi, I'd like to check in. I have a reservation.
+NÓI: {Hi, I'd like to check in. I have a reservation.}
 CHỮ: Hi, I'd like to check in. I have a reservation.
 
 [12-21s]
-NÓI: Họ đưa tờ giấy mà không chắc có phải điền không thì hỏi: Do I need to fill this out?
+NÓI: Họ đưa tờ giấy mà không chắc có phải điền không thì hỏi: {Do I need to fill this out?}
 CHỮ: Do I need to fill this out?
 
 [21-27s]
@@ -109,15 +109,15 @@ CHỮ: "I want to buy one coffee take away please" (dài quá)
 CẢNH: Cầm ly cà phê
 
 [4-11s]
-NÓI: Can I get an iced latte to go? Vậy là đủ.
+NÓI: {Can I get an iced latte to go?} Vậy là đủ.
 CHỮ: Can I get an iced latte to go?
 
 [11-21s]
-NÓI: Còn rủ bạn lâu không gặp đi cà phê, thì Let's grab a coffee and catch up. Nghe tự nhiên hơn Let's drink coffee nhiều.
+NÓI: Còn rủ bạn lâu không gặp đi cà phê, thì {Let's grab a coffee and catch up.} Nghe tự nhiên hơn {Let's drink coffee} nhiều.
 CHỮ: Let's grab a coffee and catch up.
 
 [21-26s]
-NÓI: To go, catch up. Lưu lại đi cà phê là dùng liền.
+NÓI: {To go, catch up.} Lưu lại đi cà phê là dùng liền.
 CHỮ: to go · catch up
 ```
 **Caption:** Gọi cà phê và rủ bạn đi cà phê, nói sao cho tự nhiên.
@@ -126,19 +126,19 @@ CHỮ: to go · catch up
 
 ```
 [0-4s]
-NÓI: Lỗi này gặp hoài trong email: I look forward to meet you.
+NÓI: Lỗi này gặp hoài trong email: {I look forward to meet you.}
 CHỮ: I look forward to meet you. (sai)
 
 [4-14s]
-NÓI: Đúng là I look forward to meeting you. Vì "to" ở đây là giới từ, nên sau nó là V-ing.
+NÓI: Đúng là {I look forward to meeting you.} Vì "to" ở đây là giới từ, nên sau nó là V-ing.
 CHỮ: I look forward to meeting you. / to + V-ing
 
 [14-23s]
-NÓI: Còn ai xin lỗi vì gửi file trễ, rep một câu cho nhẹ: No worries, send it when you can.
+NÓI: Còn ai xin lỗi vì gửi file trễ, rep một câu cho nhẹ: {No worries, send it when you can.}
 CHỮ: No worries, send it when you can.
 
 [23-28s]
-NÓI: Look forward to cộng V-ing. Nhớ là hết sai.
+NÓI: {Look forward to} cộng V-ing. Nhớ là hết sai.
 CHỮ: look forward to + V-ing
 ```
 **Caption:** Lỗi email gặp hoài: look forward to.

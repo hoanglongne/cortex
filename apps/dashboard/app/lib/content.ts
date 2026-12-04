@@ -24,12 +24,12 @@ export const DURATION_HINT: Partial<Record<ContentFormat, string>> = {
 /** A skeleton to start a script from. Written for the câu chêm format. */
 export const SCRIPT_TEMPLATE: Partial<Record<ContentFormat, string>> = {
     video_ngan: `[0-3s]
-NÓI: Tình huống + câu hay nói sai
+NÓI: Tình huống + câu hay nói sai: {câu tiếng Anh để trong ngoặc nhọn}
 CHỮ: Câu sai, chữ to
 CẢNH: 
 
 [3-12s]
-NÓI: Câu tự nhiên, nói chậm một lần
+NÓI: {Câu tự nhiên} rồi giải thích ngắn
 CHỮ: Câu tự nhiên
 
 [12-22s]

@@ -2,17 +2,27 @@
  * Video scripts in the dashboard's plain-text format:
  *
  *   [0-3s]
- *   NÓI: what you say            (teleprompter + subtitles)
+ *   NÓI: what you say            (teleprompter + subtitles); {English} marks a line
+ *                                 the video tool reads with the app's model voice
  *   CHỮ: text on screen          (for editing)
  *   CẢNH: shot idea
  *
  * Blocks without a time get one from the length of what is said.
  */
 
+export type Lang = 'vi' | 'en';
+export interface Part {
+    lang: Lang;
+    text: string;
+}
+
 export interface Scene {
     start: number;
     end: number;
+    /** What is said, without the {} marks */
     say: string;
+    /** What is said, in order, split into Vietnamese (you record) and {English} (model voice) */
+    parts: Part[];
     onScreen: string;
     shot: string;
 }
@@ -23,6 +33,27 @@ const estimate = (text: string) => Math.max(1.5, text.split(/\s+/).filter(Boolea
 
 const TIME = /^\[\s*(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*s?\s*\]/i;
 const FIELD = /^(NÓI|NOI|CHỮ|CHU|CẢNH|CANH)\s*:\s*(.*)$/i;
+const space = (t: string) => t.replace(/\s+/g, ' ').trim();
+
+/** Split "Vietnamese {English} Vietnamese" into parts. A lone brace is kept as text. */
+export function splitParts(text: string): Part[] {
+    const parts: Part[] = [];
+    const push = (lang: Lang, t: string) => {
+        const clean = space(t);
+        if (!clean) return;
+        const last = parts[parts.length - 1];
+        if (last?.lang === lang) last.text = `${last.text} ${clean}`;
+        else parts.push({ lang, text: clean });
+    };
+    let at = 0;
+    for (const m of text.matchAll(/\{([^{}]*)\}/g)) {
+        push('vi', text.slice(at, m.index));
+        push('en', m[1]);
+        at = m.index! + m[0].length;
+    }
+    push('vi', text.slice(at));
+    return parts;
+}
 
 export function parseScript(script: string | null | undefined): Scene[] {
     if (!script?.trim()) return [];
@@ -60,10 +91,11 @@ export function parseScript(script: string | null | undefined): Scene[] {
     const scenes: Scene[] = [];
     let clock = 0;
     for (const r of raw) {
-        const say = r.say.join(' ');
+        const parts = splitParts(r.say.join(' '));
+        const say = parts.map(p => p.text).join(' ');
         const start = r.start ?? clock;
         const end = r.end !== undefined && r.end > start ? r.end : start + estimate(say || r.onScreen.join(' '));
-        scenes.push({ start, end, say, onScreen: r.onScreen.join(' / '), shot: r.shot.join(' / ') });
+        scenes.push({ start, end, say, parts, onScreen: r.onScreen.join(' / '), shot: r.shot.join(' / ') });
         clock = end;
     }
     return scenes.filter(s => s.say || s.onScreen || s.shot);

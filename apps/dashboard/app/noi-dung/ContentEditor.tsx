@@ -229,7 +229,7 @@ export function ContentEditor({
 
                 {video && (
                     <>
-                        <Field label="Kịch bản" hint="Mỗi đoạn: [0-3s] rồi các dòng NÓI: / CHỮ: / CẢNH:">
+                        <Field label="Kịch bản" hint="Mỗi đoạn: [0-3s] rồi các dòng NÓI: / CHỮ: / CẢNH:. Câu tiếng Anh để trong {ngoặc nhọn}.">
                             <textarea value={f.script ?? ''} onChange={set('script')} rows={10} className={`${textarea} font-mono text-[13px]`} />
                         </Field>
                         {!f.script?.trim() && SCRIPT_TEMPLATE[f.format] && (
