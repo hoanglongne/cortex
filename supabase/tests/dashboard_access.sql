@@ -19,7 +19,7 @@ begin
   res := tests.run_as(null, 'select is_dash_admin()::text');
   perform tests.check('is_dash_admin is not callable signed out', res like 'error: %', res);
 
-  foreach t in array array['dash_weekly', 'dash_tasks', 'dash_people', 'dash_posts', 'dash_decisions', 'dash_channels', 'dash_content', 'dash_quotes'] loop
+  foreach t in array array['dash_weekly', 'dash_tasks', 'dash_people', 'dash_posts', 'dash_decisions', 'dash_channels', 'dash_content', 'dash_quotes', 'dash_video_jobs'] loop
     res := tests.run_as('dash_admin', format('select count(*)::text from %I', t));
     perform tests.check(t || ': admin can read', res like 'ok: %', res);
 
@@ -90,4 +90,21 @@ begin
   perform tests.check('dash_quotes: admin can save a quote', res = 'ok: comment', res);
   res := tests.attempt('dash_other', $q$insert into dash_quotes (text) values ('x') returning id::text$q$);
   perform tests.check('dash_quotes: another account cannot insert', res like 'error: %', res);
+  -- Video builds (0006): admin adds a job and its files; nobody else sees or adds them
+  res := tests.attempt('dash_admin', $q$insert into dash_video_jobs (title, size, recording) values ('Running late', '9:16', 'giong.m4a') returning status$q$);
+  perform tests.check('dash_video_jobs: a new build waits', res = 'ok: cho', res);
+  res := tests.attempt('dash_admin', $q$insert into dash_video_jobs (title, mode) values ('x', 'cam') returning id::text$q$);
+  perform tests.check('dash_video_jobs: only faceless for now', res like 'error: %', res);
+  res := tests.attempt('dash_other', $q$insert into dash_video_jobs (title) values ('x') returning id::text$q$);
+  perform tests.check('dash_video_jobs: another account cannot add a build', res like 'error: %', res);
+  res := tests.attempt('dash_admin', $q$insert into storage.objects (bucket_id, name) values ('dash-video', 'j1/giong.m4a') returning name$q$);
+  perform tests.check('dash-video: admin can upload', res = 'ok: j1/giong.m4a', res);
+  res := tests.run_as('dash_other', $q$select count(*)::text from storage.objects where bucket_id = 'dash-video'$q$);
+  perform tests.check('dash-video: another account sees no files', res = 'ok: 0', res);
+  res := tests.attempt('dash_other', $q$insert into storage.objects (bucket_id, name) values ('dash-video', 'j2/x.m4a') returning name$q$);
+  perform tests.check('dash-video: another account cannot upload', res like 'error: %', res);
+  res := tests.run_as(null, $q$select count(*)::text from storage.objects where bucket_id = 'dash-video'$q$);
+  perform tests.check('dash-video: signed out sees no files', res = 'ok: 0' or res like 'error: %', res);
+  res := tests.run_as('dash_admin', $q$select public::text from storage.buckets where id = 'dash-video'$q$);
+  perform tests.check('dash-video: the bucket is private', res = 'ok: false' or res like 'error: %', res);
 end $$;
