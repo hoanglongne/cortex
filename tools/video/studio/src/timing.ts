@@ -1,0 +1,67 @@
+import type { Scene } from './spec';
+
+/** When each item of a scene appears: given beats, or spread over the first 60% of the scene. */
+export function beatsFor(n: number, start: number, end: number, beats?: number[]) {
+    if (beats && beats.length >= n) return beats.slice(0, n);
+    const span = (end - start) * 0.6;
+    return Array.from({ length: n }, (_, i) => start + (n <= 1 ? 0 : (span * i) / (n - 1)));
+}
+
+/**
+ * When each item of a scene appears (seconds on the video timeline). The scenes and the
+ * sound effects both read this, so a "pop" always lands on its item.
+ */
+export function itemTimes(scene: Scene): number[] {
+    switch (scene.type) {
+        case 'chat':
+            return beatsFor(scene.messages.length, scene.start + 0.25, scene.end, scene.beats);
+        case 'dialog':
+            return beatsFor(scene.lines.length, scene.start + 0.2, scene.end, scene.beats);
+        case 'email':
+            return beatsFor(scene.lines.length, scene.start + 0.35, scene.end, scene.beats);
+        case 'list':
+            return beatsFor(scene.items.length, scene.start + (scene.title ? 0.4 : 0.1), scene.end, scene.beats);
+        case 'wrong-right':
+            return beatsFor(3, scene.start, scene.end, scene.beats);
+        default:
+            return [];
+    }
+}
+
+export type SfxKind = 'scene' | 'item' | 'tap' | 'right' | 'wrong';
+export type SfxEvent = { at: number; kind: SfxKind };
+
+const markOf = (m?: 'wrong' | 'right'): SfxKind => m ?? 'item';
+
+/** The sound effects for a whole video: a soft whoosh per scene, a pop per item, a click per tap. */
+export function sfxEvents(scenes: Scene[]): SfxEvent[] {
+    const out: SfxEvent[] = [];
+    scenes.forEach((s, i) => {
+        if (i > 0) out.push({ at: s.start, kind: 'scene' });
+        const at = itemTimes(s);
+        switch (s.type) {
+            case 'chat':
+                s.messages.forEach((m, j) => out.push({ at: at[j], kind: markOf(m.mark) }));
+                break;
+            case 'dialog':
+            case 'email':
+                s.lines.forEach((l, j) => out.push({ at: at[j], kind: markOf(l.mark) }));
+                break;
+            case 'list':
+                s.items.forEach((_, j) => out.push({ at: at[j], kind: 'item' }));
+                break;
+            case 'wrong-right':
+                out.push({ at: at[0], kind: 'wrong' }, { at: at[1], kind: 'right' });
+                if (s.note) out.push({ at: at[2], kind: 'item' });
+                break;
+            case 'phone':
+                s.steps.forEach(st => st.x !== undefined && out.push({ at: s.start + st.at, kind: 'tap' }));
+                break;
+        }
+    });
+    // Two sounds closer than 0.12 s blur into one: keep the first
+    return out
+        .filter(e => Number.isFinite(e.at))
+        .sort((a, b) => a.at - b.at)
+        .filter((e, i, all) => i === 0 || e.at - all[i - 1].at >= 0.12);
+}

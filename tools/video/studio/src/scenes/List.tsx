@@ -1,0 +1,54 @@
+import { pop, useAppear } from '../anim';
+import { itemTimes } from '../timing';
+import { useLayout } from '../layout';
+import type { SceneOf } from '../spec';
+import { C } from '../theme';
+import { Box } from '../ui/Box';
+import { Stage } from '../ui/Stage';
+
+const DOTS = [C.lime, C.sky, C.pink, C.peach];
+
+/** A heading and points that appear one at a time. Also the slide layout for explainers. */
+export function List({ scene }: { scene: SceneOf<'list'> }) {
+    const { px, stage } = useLayout();
+    const h = useAppear(scene.start);
+    const at = itemTimes(scene);
+    const big = scene.items.length <= 3;
+    return (
+        <Stage style={{ alignItems: 'stretch', gap: px(30) }}>
+            {scene.title && <div style={{ fontSize: px(70), fontWeight: 800, lineHeight: 1.1, letterSpacing: -px(1), ...pop(h) }}>{scene.title}</div>}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: px(big ? 26 : 18), width: Math.min(stage.width, px(1400)) }}>
+                {scene.items.map((t, i) => (
+                    <Item key={i} n={i} text={t} at={at[i]} big={big} />
+                ))}
+            </div>
+        </Stage>
+    );
+}
+
+function Item({ n, text, at, big }: { n: number; text: string; at: number; big: boolean }) {
+    const p = useAppear(at, 16);
+    const { px } = useLayout();
+    return (
+        <Box radius={28} line={5} shadow={6} style={{ display: 'flex', alignItems: 'center', gap: px(22), padding: `${px(big ? 24 : 16)}px ${px(28)}px`, ...pop(p) }}>
+            <span
+                style={{
+                    width: px(64),
+                    height: px(64),
+                    flexShrink: 0,
+                    borderRadius: px(32),
+                    border: `${px(4)}px solid ${C.line}`,
+                    background: DOTS[n % DOTS.length],
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: px(34),
+                    fontWeight: 800,
+                }}
+            >
+                {n + 1}
+            </span>
+            <span style={{ fontSize: px(big ? 52 : 44), lineHeight: 1.22, fontWeight: 600 }}>{text}</span>
+        </Box>
+    );
+}

@@ -1,0 +1,224 @@
+"""Write the spec the Remotion studio draws (format lexica-video/2, schema: studio/src/spec.ts)."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from .script import Scene, Video
+
+FORMAT = 'lexica-video/2'
+SIZES = ('9:16', '16:9', '1:1')
+AI_LABEL = 'Giọng tiếng Anh: AI'
+
+
+def short_title(title: str) -> str:
+    """'Nhắn sếp khi kẹt xe (video ngắn)' → 'Nhắn sếp khi kẹt xe'."""
+    return re.sub(r'\s*\([^)]*\)\s*$', '', title).strip() or title
+
+
+def screen_text(on_screen: str) -> str:
+    """CHỮ lines are joined with ' / ' by the parser: one line each on screen."""
+    return '\n'.join(x.strip() for x in on_screen.split(' / ') if x.strip())
+
+
+WRONG = ('✗', '✘', '❌')
+RIGHT = ('✓', '✔', '✅')
+ME = {'tôi', 'mình', 'bạn', 'me', 'i', 'em', 'anh', 'chị'}
+WHO = re.compile(r'^([^:{}]{1,24}?)\s*:\s+(.+)$')
+
+
+def item(line: str) -> tuple[str | None, str | None, str]:
+    """'✗ Minh: Hello' → ('wrong', 'Minh', 'Hello')."""
+    t = line.strip()
+    mark = None
+    if t.startswith(WRONG):
+        mark, t = 'wrong', t[1:].strip()
+    elif t.startswith(RIGHT):
+        mark, t = 'right', t[1:].strip()
+    m = WHO.match(t)
+    if m and len(m.group(1).split()) <= 3:
+        return mark, m.group(1).strip(), m.group(2).strip()
+    return mark, None, t
+
+
+def _marked(d: dict, mark: str | None) -> dict:
+    if mark:
+        d['mark'] = mark
+    return d
+
+
+def scene(s: Scene, start: float, end: float, title: str = '', warnings: list[str] | None = None) -> dict | None:
+    """One script scene → one studio scene, by its KIỂU. CHỮ lines become the content.
+    Scenes with nothing to show give None (only captions then)."""
+    warn = warnings if warnings is not None else []
+    lines = [y for x in (s.screen or [s.on_screen]) for y in screen_text(x).split('\n') if y]
+    base = {'start': round(start, 3), 'end': round(end, 3)}
+    kind = s.kind
+    where = f'cảnh {start:.1f}s'
+
+    if kind == 'illustration':
+        svg = next((x for x in lines if x.lower().endswith('.svg')), None)
+        if svg:
+            caption = ' '.join(x for x in lines if x is not svg)
+            return {**base, 'type': 'illustration', 'svg': svg, 'recolor': True, **({'caption': caption} if caption else {})}
+        warn.append(f'{where}: KIỂU hình cần một dòng "CHỮ: tên-file.svg"; vẽ thành thẻ chữ.')
+    if kind == 'title':
+        return {**base, 'type': 'title', 'title': lines[0] if lines else title, **({'subtitle': lines[1]} if len(lines) > 1 else {})}
+    if kind == 'outro':
+        if not lines:
+            return None
+        return {**base, 'type': 'outro', 'text': lines[0], **({'sub': ' '.join(lines[1:])} if len(lines) > 1 else {})}
+    if kind == 'list':
+        head = lines[0][:-1].strip() if lines and lines[0].endswith(':') else None
+        items = [item(x)[2] for x in (lines[1:] if head else lines)]
+        if items:
+            return {**base, 'type': 'list', 'items': items, **({'title': head} if head else {})}
+    if kind == 'chat' and lines:
+        msgs, header = [], None
+        for x in lines:
+            mark, who, text = item(x)
+            if who and who.lower() not in ME:
+                header = header or who
+                msgs.append(_marked({'text': text, 'from': who}, mark))
+            else:
+                msgs.append(_marked({'text': text, 'me': True}, mark))
+        return {**base, 'type': 'chat', 'messages': msgs, **({'header': header} if header else {})}
+    if kind == 'dialog' and lines:
+        out, last = [], 'Bạn'
+        for x in lines:
+            mark, who, text = item(x)
+            last = who or last
+            d = {'who': last, 'text': text}
+            if last.lower() in ME:
+                d['me'] = True
+            out.append(_marked(d, mark))
+        return {**base, 'type': 'dialog', 'lines': out}
+    if kind == 'email' and lines:
+        e: dict = {**base, 'type': 'email', 'lines': []}
+        for x in lines:
+            mark, who, text = item(x)
+            key = (who or '').lower()
+            if key in ('tới', 'to', 'gửi'):
+                e['to'] = text
+            elif key in ('tiêu đề', 'subject', 'chủ đề'):
+                e['subject'] = text
+            else:
+                e['lines'].append(_marked({'text': f'{who}: {text}' if who else text}, mark))
+        if e['lines']:
+            return e
+    if kind == 'wrong-right':
+        got = [item(x) for x in lines]
+        wrong = next((t for m, _w, t in got if m == 'wrong'), None)
+        right = next((t for m, _w, t in got if m == 'right'), None)
+        if wrong and right:
+            note = ' '.join(t for m, _w, t in got if not m)
+            return {**base, 'type': 'wrong-right', 'wrong': wrong, 'right': right, **({'note': note} if note else {})}
+        warn.append(f'{where}: KIỂU sai đúng cần một dòng "CHỮ: ✗ …" và một dòng "CHỮ: ✓ …"; vẽ thành thẻ chữ.')
+    elif kind not in ('card', 'title', 'outro', 'list', 'chat', 'dialog', 'email', 'illustration'):
+        warn.append(f'{where}: chưa có KIỂU "{kind}"; vẽ thành thẻ chữ.')
+    text = '\n'.join(lines)
+    if not text:
+        return None
+    return {**base, 'type': 'card', 'text': text}
+
+
+def _norm(t: str) -> str:
+    return re.sub(r'[^a-z0-9]+', ' ', t.lower()).strip()
+
+
+def beats(texts: list[str], start: float, end: float, spoken: list[tuple[str, str, float]]) -> list[float]:
+    """When each item appears: when its English sentence is said, if it is; the others spread between.
+    spoken: (lang, text, start) for the scene's parts."""
+    said = [(_norm(t), at) for lang, t, at in spoken if lang == 'en' and _norm(t)]
+    got: list[float | None] = []
+    for x in texts:
+        n = _norm(x)
+        hit = next((at for t, at in said if n and (n.startswith(t[:18]) or t.startswith(n[:18]))), None)
+        got.append(hit)
+    out: list[float] = []
+    last = start + 0.15
+    for i, g in enumerate(got):
+        if g is not None and g >= last - 0.01:
+            last = g
+        else:
+            nxt = next((x for x in got[i + 1 :] if x is not None and x > last), None)
+            room = (nxt if nxt is not None else end - 0.3) - last
+            step = 0 if not out else min(0.9, max(room, 0) / 2)
+            last = last + step
+        out.append(round(min(last, end - 0.2), 3))
+    return out
+
+
+def _items(x: dict) -> list[str] | None:
+    t = x['type']
+    if t == 'chat':
+        return [m['text'] for m in x['messages']]
+    if t in ('dialog', 'email'):
+        return [m['text'] for m in x['lines']]
+    if t == 'list':
+        return x['items']
+    if t == 'wrong-right':
+        return [x['wrong'], x['right'], x.get('note', '')]
+    return None
+
+
+def build(
+    video: Video,
+    spans: list[tuple[int, float, float]],
+    captions: list[tuple[float, float, str, str]],
+    duration: float,
+    *,
+    size: str = '9:16',
+    audio: str | None = None,
+    background: str | None = None,
+    ai_voice: bool = False,
+    tag: str = 'câu chêm',
+    warnings: list[str] | None = None,
+    spoken: dict[int, list[tuple[str, str, float]]] | None = None,
+) -> dict:
+    """spans: (scene index, start, end) in video time. captions: (start, end, text, lang).
+    spoken: per scene, when each part (lang, text) starts; items then appear as they are said."""
+    if size not in SIZES:
+        raise ValueError(f'Khung {size} không có; chọn một trong: {", ".join(SIZES)}.')
+    title = short_title(video.title)
+    scenes = []
+    files: dict[str, Path] = {}
+    for si, a, b in spans:
+        x = scene(video.scenes[si], a, min(b, duration), title, warnings)
+        if not x:
+            continue
+        if x['type'] == 'illustration':
+            # The file is copied next to the spec (studio.render); the spec names it by its file name
+            src = Path(video.extra.get('base', '.')) / x['svg']
+            if not src.exists():
+                raise ValueError(f'Không thấy file hình {x["svg"]} (tìm ở {src.parent}).')
+            name = f'hinh-{len(files)}-{src.name}'
+            files[name] = src
+            x['svg'] = name
+        texts = _items(x)
+        if texts and spoken and spoken.get(si):
+            x['beats'] = beats(texts, x['start'], x['end'], spoken[si])
+        scenes.append(x)
+    out: dict = {
+        'format': FORMAT,
+        'title': title,
+        'size': size,
+        'fps': 30,
+        'duration': round(duration, 3),
+        'tag': tag,
+        'scenes': scenes,
+        'captions': [{'start': round(a, 3), 'end': round(min(b, duration), 3), 'text': t, 'lang': lang} for a, b, t, lang in captions if a < duration],
+    }
+    # Cover: the 3-second hook grabs more than the working title, when it is short enough
+    hook = (video.hook or '').strip()
+    out['cover'] = {'title': hook if hook and len(hook) <= 60 else title}
+    if ai_voice:
+        out['label'] = AI_LABEL
+    if audio:
+        out['audio'] = audio
+    if background:
+        out['background'] = {'video': background, 'muted': False}
+    if files:
+        out['_files'] = files  # copied into the assets folder by studio.render, not written to the spec
+    return out

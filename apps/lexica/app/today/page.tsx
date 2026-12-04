@@ -146,7 +146,7 @@ export default function TodayPage() {
                         ) : (
                             <Skip text="Chưa có từ nào để nói." onDone={() => done('speak')} />
                         ))}
-                    {plan.complete && !frozen && <Recap lucky={lucky} />}
+                    {plan.complete && !frozen && <Recap lucky={lucky} firstDay={firstDay} />}
                 </div>
             </div>
         </div>
@@ -239,7 +239,7 @@ function Skip({ text, onDone }: { text: string; onDone: () => void }) {
 }
 
 /** End of the day: the four numbers and what moved, then the rewards. */
-function Recap({ lucky }: { lucky: LuckyReward[] }) {
+function Recap({ lucky, firstDay }: { lucky: LuckyReward[]; firstDay: boolean }) {
     const journeys = useLexicaStore((s) => s.journeys);
     const log = useLexicaStore((s) => s.todayLog);
     const streak = useLexicaStore((s) => s.currentStreak);
@@ -282,6 +282,13 @@ function Recap({ lucky }: { lucky: LuckyReward[] }) {
 
             {/* Asked once the learner has a habit (tier 1), not after the first session; it remembers a dismissal */}
             {tier >= 1 && <InstallCard />}
+
+            {firstDay && (
+                <Link href="/test" onClick={() => capture('test_invite_click', {})} className="block rounded-2xl p-4 text-ink hover:border-ink lx-soft bg-surface-2">
+                    <p className="font-semibold">Muốn độ khó vừa sức hơn? →</p>
+                    <p className="text-sm text-muted">Làm bài test khoảng 6 phút, Lexica chọn level cho bạn. Có thể bỏ qua, mai vẫn học bình thường.</p>
+                </Link>
+            )}
 
             <div className="lx-soft rounded-[18px] bg-surface p-4 space-y-2 text-sm">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">Phần thưởng</p>

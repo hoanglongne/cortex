@@ -88,20 +88,11 @@ test.describe('Onboarding Flow — lần đầu sử dụng', () => {
     // Đảm bảo option được chọn (có thể kiểm tra via aria-pressed hoặc visual state)
     await expect(techOption).toBeVisible();
 
-    // The persona is the last first-time step: its button leads to choosing a level
-    await page.getByRole('button', { name: /Chọn trình độ/ }).click();
-
-    // Sau khi hoàn thành onboarding:
-    // - completeOnboarding() sets hasSeenOnboarding = true
-    // - router.replace('/test') chuyển đến trang test
-    // => URL KHÔNG còn là /onboarding
-    await page.waitForURL((url) => !url.pathname.includes('/onboarding'), {
-      timeout: 10_000,
-    });
-
-    expect(page.url()).not.toContain('/onboarding');
-    // The branch picked here is waiting for the path setup after the level test.
-    expect(await page.evaluate(() => localStorage.getItem('lexica-branch-pick'))).toBe('talk');
+    // First run is 3 steps; the last one starts the first session, with no level test before it
+    await page.getByRole('button', { name: /bắt đầu hôm nay/i }).click();
+    await page.waitForURL('**/today', { timeout: 10_000 });
+    const path = await page.evaluate(() => JSON.parse(localStorage.getItem('lexica-storage') ?? '{}').state?.path);
+    expect(path).toMatchObject({ branch: 'talk', pace: 10, level: 'beginner' });
   });
 
   test('thử một thẻ trước: bấm "Biết rồi" thấy nghĩa rồi vào màn chào mừng', async ({ page }) => {

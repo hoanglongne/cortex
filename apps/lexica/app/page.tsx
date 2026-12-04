@@ -11,6 +11,7 @@ import SwipeDeck from './components/SwipeDeck';
 import HomeHeader from './components/HomeHeader';
 import { LexicaLogo } from './components/LexicaLogo';
 import TodayCard from './components/TodayCard';
+import WelcomeBackCard from './components/WelcomeBackCard';
 import { StepLine } from './components/StepNumbers';
 import PaceCard from './components/PaceCard';
 import PaceNudge from './components/PaceNudge';
@@ -492,6 +493,7 @@ function HomeContent() {
                 something to say shows (a card with nothing to say renders nothing, so the first child
                 in the DOM is the first that matters); putting one away shows the next. Order = priority. */}
             <div data-testid="home-extra" className="flex flex-col gap-4 [&>*+*]:hidden">
+              <WelcomeBackCard />
               {tier >= 1 && <PledgeCard />}
               <PaceNudge />
               <TierNote />

@@ -23,11 +23,11 @@ Chi phí gần như cố định. Người dùng tăng thì biên lợi nhuận 
 
 **Miễn phí, giữ người dùng ở lại:**
 - Lexica: học từ hằng ngày (Hiểu, Nhớ, Gặp, Dùng), Album, Bắt gặp, Đọc.
-- Luyện nói giới hạn, ví dụ 10 lần mỗi ngày.
+- Luyện nói: chấm phát âm chạy trên máy nên **không giới hạn** (không tốn chi phí). Chốt 2026-11-22.
 - Oratio: 2 buổi thi thử mỗi tuần.
 
 **Cortex Plus: 79.000–99.000đ/tháng, hoặc 599.000–799.000đ/năm:**
-- Luyện nói không giới hạn, chấm từng âm, bản đồ âm hay sai, bài luyện tự giao.
+- Phần tốn chi phí AI: nhận xét câu của bạn không giới hạn, bài đọc viết riêng nhiều hơn 1 lượt/ngày, báo cáo âm hay sai theo tuần (giả thuyết, chờ phỏng vấn; xem `.agents/paywalls-2026-11.md`).
 - Oratio không giới hạn, có phản hồi sau buổi thi.
 - Giọng đọc tốt cho câu tự do, pack Studio mở rộng.
 - Sao lưu tiến độ trên nhiều thiết bị.

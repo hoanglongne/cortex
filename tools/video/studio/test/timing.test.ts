@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { sfxEvents } from '../src/timing.ts';
+import { pagesOf, wordsOf } from '../src/words.ts';
+
+test('words share the line time by length, in order, end to end', () => {
+    const w = wordsOf({
+        start: 1,
+        end: 3,
+        text: 'Running late, be there',
+        lang: 'en',
+    });
+    assert.equal(w.length, 4);
+    assert.equal(w[0].startMs, 1000);
+    assert.equal(w[3].endMs, 3000);
+    assert.ok(w[0].endMs - w[0].startMs > w[2].endMs - w[2].startMs); // "Running" longer than "be"
+});
+
+test('pages stay inside one line and keep its language', () => {
+    const pages = pagesOf([
+        {
+            start: 0,
+            end: 4,
+            text: 'Kẹt xe mà nhắn sếp nước ngoài cả đoạn dài thì hơi thừa nha',
+            lang: 'vi',
+        },
+        { start: 4, end: 5.5, text: 'Running late, be there in 15.', lang: 'en' },
+    ]);
+    assert.ok(pages.length >= 3);
+    assert.ok(
+        pages.every(p => p.tokens.length >= 3),
+        'no stray one-word page',
+    );
+    const en = pages.filter(p => p.lang === 'en');
+    assert.equal(en.length, 1);
+    assert.equal(en[0].startMs, 4000);
+    const lastVi = pages.filter(p => p.lang === 'vi').at(-1)!;
+    assert.equal(lastVi.startMs + lastVi.durationMs, 4000);
+});
+
+test('sounds: one per item at its beat, marks get their own, none at the very start', () => {
+    const ev = sfxEvents([
+        { type: 'card', start: 0, end: 2, text: 'x' },
+        {
+            type: 'chat',
+            start: 2,
+            end: 6,
+            beats: [2.5, 4],
+            messages: [
+                { text: 'a', mark: 'wrong' },
+                { text: 'b', mark: 'right' },
+            ],
+        },
+        {
+            type: 'phone',
+            start: 6,
+            end: 9,
+            video: 'v.mp4',
+            steps: [
+                { at: 1, label: 'tap', x: 0.5, y: 0.5 },
+                { at: 2, label: 'read' },
+            ],
+        },
+    ]);
+    assert.deepEqual(
+        ev.map(e => `${e.kind}@${e.at}`),
+        ['scene@2', 'wrong@2.5', 'right@4', 'scene@6', 'tap@7'],
+    );
+});

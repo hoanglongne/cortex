@@ -1,0 +1,7 @@
+out/
+.venv/
+__pycache__/
+*.mp4
+*.m4a
+*.wav
+!studio/src/sfx/*.wav

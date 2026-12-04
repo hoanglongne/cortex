@@ -1,0 +1,164 @@
+# Công cụ làm video (lexvid)
+
+Từ kịch bản trong dashboard và giọng bạn thu, ra video (mp4; 9:16, 16:9 hoặc 1:1) kèm phụ đề (.srt).
+Phần tiếng do Python lo; phần hình do Remotion vẽ (`studio/`, xem `studio/README.md`).
+
+- **Ảnh mẫu từng kiểu cảnh: `catalog/README.md`**
+- Plan: `.agents/cong-cu-video-plan-2026-12.md`
+- Issue tổng: hoanglongne/cortex#194, bộ máy hình: hoanglongne/cortex#201 (`.agents/bo-may-video-plan-2026-12.md`)
+
+| Chế độ | Bạn làm | Máy làm |
+|---|---|---|
+| `faceless` | Thu **phần tiếng Việt** | Lọc ồn, tách đoạn, đọc câu `{tiếng Anh}` bằng Kokoro (cùng họ giọng với app), Remotion vẽ cảnh và phụ đề |
+| `cam` | Quay **cả kịch bản** | Lọc ồn, cắt khoảng lặng (auto-editor), Remotion vẽ chữ trên hình và phụ đề, cắt khung, xuất project Kdenlive |
+
+## Cài (một lần)
+
+```bash
+# Cần Python 3.10+, Node.js 20+ và ffmpeg (Mac: brew install ffmpeg node · Windows: winget install ffmpeg OpenJS.NodeJS)
+python3 -m venv .venv
+.venv/bin/pip install -r tools/video/requirements.txt
+.venv/bin/python tools/video/lexvid.py setup    # tải giọng Anh Kokoro (~120 MB) vào ~/.cache/lexvid
+(cd tools/video/studio && npm ci)                # phần vẽ hình (Remotion)
+.venv/bin/python tools/video/lexvid.py check
+```
+
+## Làm một video
+
+1. **Dashboard → Nội dung → mở video.** Trong kịch bản, câu tiếng Anh để trong `{ }`:
+   ```
+   [4-12s]
+   NÓI: Người ta nhắn gọn vầy thôi: {Running late, be there in 15.}
+   CHỮ: Running late, be there in 15.
+   ```
+   Bấm **Tải gói dựng** để tải file `<tên>.video.json`.
+2. **Thu hoặc quay:**
+   - **faceless:** Teleprompter → bật **Thu tiếng Việt**. Đọc các đoạn có số theo thứ tự, **nghỉ khoảng 1 giây giữa các đoạn**. Câu chữ mờ là máy đọc, bạn bỏ qua. Thu bằng app ghi âm của điện thoại (m4a là được).
+   - **cam:** Teleprompter như thường, quay dọc cả kịch bản, **nghỉ khoảng 1 giây giữa các cảnh**. Vấp thì cứ dừng rồi nói lại câu đó; máy cắt khoảng lặng, còn đoạn nói hỏng thì bạn cắt trong Kdenlive.
+3. **Chạy:**
+   ```bash
+   .venv/bin/python tools/video/lexvid.py faceless running-late.video.json giong.m4a
+   .venv/bin/python tools/video/lexvid.py cam running-late.video.json clip.mp4
+   ```
+   Kết quả nằm trong `out/`:
+   - `<tên>.mp4`
+   - `<tên>.srt`
+   - `<tên>.cover.png`: ảnh bìa. Chữ lấy từ câu mở (hook) nếu ngắn, không thì lấy tiêu đề.
+   - với `cam`, thêm `<tên>.kdenlive` và file gốc đã lọc ồn mà project đó dùng.
+
+Không muốn cài gì thì gửi gói dựng và file giọng cho Claude trong một phiên, Claude chạy giúp.
+
+## Slide giải thích (file `.md`)
+
+Viết slide bằng Markdown đơn giản, rồi chạy `faceless` với file đó. Xem mẫu `samples/push-back.md`.
+
+```
+# Tựa video                 ← slide mở đầu; dòng NÓI: ngay dưới là lời đọc của slide này
+KHUNG: 16:9                 ← tuỳ chọn: 9:16, 16:9 (mặc định), 1:1
+GIỌNG: en                   ← tuỳ chọn: mọi dòng NÓI là tiếng Anh, Kokoro đọc hết, không cần thu
+NHÃN: giải thích            ← tuỳ chọn: chữ trên nhãn ở đầu khung
+
+## Tiêu đề slide
+- ý 1                       ← có gạch đầu dòng: slide danh sách, từng ý hiện ra lần lượt
+- ý 2
+NÓI: lời đọc cho slide này, câu tiếng Anh trong {ngoặc nhọn}
+
+## Slide chỉ có tiêu đề      ← không gạch đầu dòng: slide tựa; dòng chữ thường bên dưới là phụ đề nhỏ
+
+## Slide kiểu khác
+KIỂU: sai đúng              ← mọi KIỂU và dòng CHỮ như kịch bản
+CHỮ: ✗ …
+CHỮ: ✓ …
+```
+
+```bash
+.venv/bin/python tools/video/lexvid.py faceless tools/video/samples/push-back.md            # toàn tiếng Anh: không cần thu
+.venv/bin/python tools/video/lexvid.py faceless slide.md giong.m4a                          # có lời tiếng Việt: thu như kịch bản
+```
+
+Thu phần tiếng Việt: mỗi dòng `NÓI` là một hoặc nhiều đoạn, đọc theo thứ tự, nghỉ khoảng 1 giây giữa các đoạn (phần trong `{ }` máy đọc). Slide không có `NÓI` hiện 1,5–6 giây tuỳ lượng chữ.
+
+## Video giới thiệu tính năng
+
+Quay app thật bằng Playwright rồi dựng thành video có khung điện thoại: xem `flows/README.md`.
+
+## Kiểu cảnh (`KIỂU:`)
+
+Thêm dòng `KIỂU:` vào một đoạn kịch bản để máy vẽ cảnh đó theo kiểu khác thẻ chữ. Mỗi dòng `CHỮ:` là một ý:
+
+| KIỂU | Dòng CHỮ |
+|---|---|
+| (không ghi) | Thẻ chữ to, mỗi dòng một hàng |
+| `mở đầu` | Dòng 1 là tựa, dòng 2 là phụ đề nhỏ. Không có CHỮ thì lấy tên video |
+| `tin nhắn` | `Sếp: …` là tin người khác gửi; không có tên (hoặc `Tôi:`) là tin của bạn |
+| `thư` | `Tới: …`, `Tiêu đề: …`, còn lại là các dòng trong thư |
+| `hội thoại` | `Tên: …` mỗi lượt nói; `Bạn:` luôn ở bên phải |
+| `sai đúng` | `✗ câu sai`, `✓ câu đúng`, dòng còn lại là ghi chú |
+| `danh sách` | Dòng kết thúc bằng `:` là tiêu đề, còn lại là từng ý |
+| `kết` | Dòng 1 chữ to, dòng 2 chữ nhỏ |
+| `hình` | Một dòng là tên file `.svg` (đặt cạnh gói dựng hoặc kịch bản), dòng còn lại là chú thích. Máy vẽ dần từng nét rồi tô màu, đổi màu sang bảng màu style C. SVG lấy từ Figma, bộ icon có giấy phép mở, hoặc ảnh đổi sang SVG (issue hoanglongne/cortex#202) |
+
+- `✗` ở đầu dòng: câu sai, bị gạch đi. `✓`: câu đúng, tô xanh.
+- Ý nào trùng câu `{tiếng Anh}` đang đọc thì hiện đúng lúc câu đó được đọc.
+- Viết sai `KIỂU` thì máy báo ⚠ và vẽ thành thẻ chữ.
+- Đoạn không có `NÓI:` (chỉ có chữ) vẫn hiện, theo số giây ghi trong kịch bản (từ 1,5 đến 6 giây); chế độ `cam` bỏ qua đoạn đó.
+
+## Khi máy tách sai
+
+- **"Thu được 5 đoạn, kịch bản cần 6":** có hai đoạn bị dính nhau. Thu lại và nghỉ lâu hơn chút, hoặc tự chỉ chỗ cắt.
+- **Tách lệch** (chữ hiện không khớp lời): lệnh in ra `Cắt đoạn ở giây: 2.99,4.85,…`. Mở file giọng trong một app có thời gian, sửa số rồi chạy lại:
+  ```bash
+  .venv/bin/python tools/video/lexvid.py faceless goi.video.json giong.m4a --cuts 3.1,4.9,7.2,9.6,12.0
+  ```
+- **Nhiều tiếng ồn:** thử `--denoise deep`. Cần `pip install deepfilternet` (kéo theo torch, nặng). **Chưa thử trên máy của Claude.**
+- **Cắt khoảng lặng gắt quá** (chế độ `cam`): tăng `--margin 0.3`.
+
+## Phụ đề, tiếng động, thanh tiến độ
+
+Ba thứ này bật sẵn trong mọi video:
+
+- **Phụ đề sáng từng chữ.** Mỗi lần hiện vài chữ, chữ đang nói được tô lime. Giờ của từng chữ ước theo độ dài chữ trong câu, nên có thể lệch một chút. Muốn hiện cả câu như trước thì đặt `"captionStyle": "line"` trong spec.
+- **Tiếng động nhỏ.** Có tiếng khi đổi cảnh, khi mỗi ý hiện ra, khi chạm trong cảnh quay app, và tiếng riêng cho câu sai/đúng. Âm thanh lấy từ bộ Kenney *Interface Sounds* (CC0), nằm trong `studio/src/sfx/`. Muốn đổi tiếng thì thay file wav cùng tên. Tắt bằng `"sfx": false`.
+- **Thanh tiến độ** mảnh ở mép trên. Tắt bằng `"progress": false`.
+
+Ảnh bìa riêng: `node studio/render.mjs spec.json bia.png --cover`. Đổi chữ trên bìa bằng `"cover": {"title": "…", "sub": "…"}`.
+
+## Tuỳ chọn khác
+
+| Tuỳ chọn | Tác dụng |
+|---|---|
+| `-o thu-muc` | Đổi thư mục ra |
+| `--size 16:9` | Khung YouTube; `1:1` cho bài vuông; mặc định `9:16` |
+| `--en-voice am_michael` | Đổi giọng tiếng Anh (danh sách giọng ở kokoro-onnx) |
+| `--no-kdenlive` | Không xuất project Kdenlive |
+| `LEXVID_HOME=…` | Đổi chỗ để model và cache giọng |
+
+## Cách tách đoạn
+
+Biết trước có N đoạn, máy lấy **N−1 khoảng lặng dài nhất** làm chỗ cắt. Không cần máy nghe chép, nên chạy nhanh và không cần mạng. Hỏng khi bạn nghỉ giữa câu lâu hơn nghỉ giữa đoạn; lúc đó lệnh báo ⚠ chỗ nghi ngờ.
+
+Phụ đề:
+- **faceless:** khớp chính xác, vì máy tự ghép từng đoạn.
+- **cam:** chia theo độ dài chữ trong từng cảnh; căn từng chữ bằng WhisperX là việc của issue hoanglongne/cortex#191.
+
+## Test
+
+```bash
+cd tools/video && ../../.venv/bin/python -m unittest discover -s tests -t .
+cd tools/video/studio && npm test
+```
+
+Test chạy trọn vẹn được bỏ qua nếu chưa tải model hoặc chưa có auto-editor. Test `script` dùng chung `fixtures/scripts.json` với `apps/dashboard/app/lib/script.test.ts`, nên sửa luật kịch bản phải sửa cả hai.
+
+## Giấy phép
+
+| Thành phần | Giấy phép |
+|---|---|
+| Kokoro-82M | Apache 2.0 |
+| kokoro-onnx | MIT |
+| auto-editor | Unlicense (bản build có kèm thành phần giấy phép khác) |
+| ffmpeg | LGPL/GPL |
+| DeepFilterNet | MIT/Apache 2.0 |
+| Tiếng động Kenney Interface Sounds | CC0 (`studio/src/sfx/LICENSE-kenney.txt`) |
+
+Không đưa video, giọng thu hay model vào repo (đã có `.gitignore`).

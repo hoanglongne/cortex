@@ -15,6 +15,7 @@ import { BRANCH_PROMISE } from '../../lib/journey/branchInfo';
 import PaceChooser from '../../components/PaceChooser';
 import { readBranchPick } from '../../lib/journey/branchPick';
 import type { DifficultyLevel } from '../../types/vocab';
+import { capture } from '../../lib/productAnalytics';
 
 /**
  * Start a 30-day path (docs/LEXICA_DIRECTION.md, "Ngày 0"): the branch, the
@@ -30,11 +31,15 @@ function SetupContent() {
     const hasWords = useLexicaStore((s) => Object.keys(s.journeys).length > 0);
     const levelUp = params.get('next') === '1' && old ? nextLevel(old.level) : null;
     const level: DifficultyLevel = levelUp ?? (selectedLevel && selectedLevel !== 'all' ? selectedLevel : 'beginner');
-    const [branch, setBranch] = useState<Branch>(() => old?.branch ?? readBranchPick() ?? 'cert');
+    // Branch already chosen in onboarding (or on an earlier path): do not ask again.
+    const [alreadyChosen, setAlreadyChosen] = useState(() => Boolean(old?.branch ?? readBranchPick()));
+    // Default is Giao tiếp, the lead audience for the first weeks (marketing plan, 2026-11).
+    const [branch, setBranch] = useState<Branch>(() => old?.branch ?? readBranchPick() ?? 'talk');
     const [pace, setPace] = useState<number>(old?.pace || 10);
 
     const start = () => {
         setPath({ branch, pace, level, startDate: localDate(), seen: [] });
+        capture('path_start', { branch, pace, level, branch_asked: !alreadyChosen, next_path: levelUp !== null });
         router.replace(hasWords ? '/' : '/today');
     };
 
@@ -51,6 +56,7 @@ function SetupContent() {
                     </p>
                 </div>
 
+                {!alreadyChosen && (
                 <fieldset>
                     <legend className="text-sm font-semibold text-ink mb-2">Bạn học tiếng Anh để làm gì?</legend>
                     <div className="grid gap-2 sm:grid-cols-2">
@@ -75,6 +81,13 @@ function SetupContent() {
                     </div>
                     <p data-testid="branch-promise" className="mt-2 text-xs text-muted">{BRANCH_PROMISE[branch]}</p>
                 </fieldset>
+                )}
+                {alreadyChosen && (
+                    <p data-testid="branch-promise" className="text-sm text-muted">
+                        Nhánh <span className="text-ink font-medium">{BRANCH_LABEL[branch]}</span>. {BRANCH_PROMISE[branch]}{' '}
+                        <button type="button" onClick={() => setAlreadyChosen(false)} className="text-accent underline">Đổi</button>
+                    </p>
+                )}
 
                 <fieldset>
                     <legend className="text-sm font-semibold text-ink mb-2">Nhịp mỗi ngày</legend>

@@ -1,0 +1,29 @@
+{
+  "format": "lexica-video/2",
+  "title": "Thư viện cảnh",
+  "duration": 25,
+  "tag": "câu chêm",
+  "label": "Giọng tiếng Anh: AI",
+  "scenes": [
+    { "type": "chat", "start": 0, "end": 5, "header": "Sếp Linh", "messages": [
+      { "text": "I'm so sorry for the inconvenience, I'm stuck in traffic and…", "me": true, "mark": "wrong" },
+      { "text": "Running late, be there in 15.", "me": true, "mark": "right" },
+      { "text": "Ok 👍", "from": "Sếp Linh" }
+    ] },
+    { "type": "email", "start": 5, "end": 10, "to": "anna@client.com", "subject": "Next week", "lines": [
+      { "text": "I look forward to meet you.", "mark": "wrong" },
+      { "text": "I look forward to meeting you.", "mark": "right" }
+    ] },
+    { "type": "dialog", "start": 10, "end": 15, "lines": [
+      { "who": "Minh", "text": "Can we push back the meeting?" },
+      { "who": "Anna", "text": "Sure, to Friday?" },
+      { "who": "Minh", "text": "Perfect, thanks!", "mark": "right" }
+    ] },
+    { "type": "wrong-right", "start": 15, "end": 20, "wrong": "I very like it.", "right": "I really like it.", "note": "very không đứng trước động từ" },
+    { "type": "list", "start": 20, "end": 25, "title": "3 cách báo trễ", "items": ["Running late", "Heads up", "Be there in 15"] }
+  ],
+  "captions": [
+    { "start": 0.3, "end": 4.6, "text": "Đừng nhắn cả đoạn, nhắn gọn thôi.", "lang": "vi" },
+    { "start": 20.3, "end": 24.6, "text": "Running late. Heads up. Be there in 15.", "lang": "en" }
+  ]
+}
