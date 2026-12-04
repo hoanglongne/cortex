@@ -153,7 +153,7 @@ def slug(title: str) -> str:
 
 
 def load(path: str | Path) -> Video:
-    """A package from the dashboard (.video.json) or a plain script (.txt)."""
+    """A package from the dashboard (.video.json), a plain script (.txt) or slides (.md, see slides.py)."""
     p = Path(path)
     text = p.read_text(encoding='utf-8')
     if p.suffix == '.json':
@@ -174,5 +174,9 @@ def load(path: str | Path) -> Video:
             for s in data['scenes']
         ]
         return Video(data['title'], data.get('slug') or slug(data['title']), scenes, data.get('pillar'), data.get('hook'))
+    if p.suffix.lower() == '.md':
+        from .slides import load as slides
+
+        return slides(p)
     title = p.stem
     return Video(title, slug(title), parse_script(text))

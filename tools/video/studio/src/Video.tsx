@@ -13,12 +13,14 @@ const FADE = 0.2;
 export function Video({ spec }: { spec: Spec }) {
     const t = useTime();
     const onVideo = !!spec.background;
+    // The small title under the tag would repeat a title scene's big one
+    const titleOn = spec.scenes.some((s, i) => s.type === 'title' && t >= s.start && t < Math.max(s.end, spec.scenes[i + 1]?.start ?? spec.duration));
     return (
         <OnVideo.Provider value={onVideo}>
             <AbsoluteFill style={{ background: C.bg, fontFamily: FONT, color: C.ink }}>
                 {spec.background && <OffthreadVideo src={staticFile(spec.background.video)} muted={spec.background.muted} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                 {spec.audio && <Audio src={staticFile(spec.audio)} />}
-                <Chrome tag={spec.tag} title={spec.title} label={spec.label} onVideo={onVideo} />
+                <Chrome tag={spec.tag} title={titleOn ? undefined : spec.title} label={spec.label} onVideo={onVideo} />
                 {spec.scenes.map((scene, i) => {
                     // Each scene stays until the next one starts, then fades out
                     const until = Math.max(scene.end, spec.scenes[i + 1]?.start ?? spec.duration);

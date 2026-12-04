@@ -43,6 +43,16 @@ class Faceless(unittest.TestCase):
             self.assertIn('Running late, be there in 15.', srt)
             self.assertLess(srt.index('Kẹt xe'), srt.index("I'm so sorry"))
 
+    def test_slides_read_by_kokoro(self):
+        from lexvid import faceless, voices
+
+        v = script.load(ROOT / 'samples' / 'push-back.md')
+        with tempfile.TemporaryDirectory() as d:
+            r = faceless.build(v, None, Path(d) / 'out', voices.English())
+            self.assertEqual(size(r.mp4), (1920, 1080))
+            self.assertAlmostEqual(duration(r.mp4), r.seconds, delta=0.3)
+            self.assertIn('Push back, delay.', r.srt.read_text(encoding='utf-8'))
+
     def test_wrong_number_of_pieces_is_an_error(self):
         from lexvid import faceless, voices
 

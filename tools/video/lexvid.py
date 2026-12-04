@@ -5,6 +5,7 @@
   python tools/video/lexvid.py check
   python tools/video/lexvid.py faceless goi.video.json giong.m4a        # you recorded the Vietnamese
   python tools/video/lexvid.py cam goi.video.json clip.mp4              # you filmed the whole script
+  python tools/video/lexvid.py faceless slide.md [giong.m4a]            # explainer slides (Markdown)
 """
 
 from __future__ import annotations
@@ -45,11 +46,11 @@ def main(argv=None) -> int:
     sub.add_parser('check', help='kiểm tra ffmpeg, thư viện, model')
 
     def common(p):
-        p.add_argument('script', help='gói dựng .video.json (nút "Tải gói dựng") hoặc kịch bản .txt')
+        p.add_argument('script', help='gói dựng .video.json (nút "Tải gói dựng"), kịch bản .txt hoặc slide .md')
         p.add_argument('-o', '--out', default='out', help='thư mục ra (mặc định: out)')
         p.add_argument('--cuts', type=cuts_arg, help='tự chỉ chỗ cắt (giây), khi máy tách sai')
         p.add_argument('--denoise', choices=['ffmpeg', 'deep'], default='ffmpeg', help='lọc ồn: ffmpeg (mặc định) hoặc DeepFilterNet')
-        p.add_argument('--size', choices=['9:16', '16:9', '1:1'], default='9:16', help='khung: 9:16 (Reels, TikTok, Shorts; mặc định), 16:9 (YouTube), 1:1')
+        p.add_argument('--size', choices=['9:16', '16:9', '1:1'], help='khung: 9:16 (Reels, TikTok, Shorts; mặc định), 16:9 (YouTube; mặc định cho slide .md), 1:1')
 
     f = sub.add_parser('faceless', help='bạn thu tiếng Việt, máy đọc câu tiếng Anh')
     common(f)

@@ -73,7 +73,7 @@ def cues_for(video: Video, spans: list[tuple[float, float]], spoken: dict | None
     return out
 
 
-def build(video: Video, clip: str | Path, out_dir: str | Path, cuts: list[float] | None = None, deep: bool = False, margin: float = 0.2, kdenlive: bool = True, size: str = '9:16') -> Result:
+def build(video: Video, clip: str | Path, out_dir: str | Path, cuts: list[float] | None = None, deep: bool = False, margin: float = 0.2, kdenlive: bool = True, size: str | None = None) -> Result:
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     talking = [s for s in video.scenes if s.parts]
@@ -125,7 +125,7 @@ def build(video: Video, clip: str | Path, out_dir: str | Path, cuts: list[float]
         scene_spans = [(si, a, b) for si, a, b in zip(spoken_idx, starts, [*starts[1:], length])]
 
         # 5. Draw it over the cut clip
-        sp = spec.build(video, scene_spans, [c[:4] for c in cues], length, size=size, background='cut.mp4', warnings=warnings, spoken=spoken)
+        sp = spec.build(video, scene_spans, [c[:4] for c in cues], length, size=size or video.extra.get('size', '9:16'), tag=video.extra.get('tag', 'câu chêm'), background='cut.mp4', warnings=warnings, spoken=spoken)
         mp4 = out / f'{video.slug}.mp4'
         studio.render(sp, tmp, mp4)
 

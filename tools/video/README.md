@@ -46,6 +46,36 @@ python3 -m venv .venv
 
 Không muốn cài gì thì gửi gói dựng và file giọng cho Claude trong một phiên, Claude chạy giúp.
 
+## Slide giải thích (file `.md`)
+
+Viết slide bằng Markdown đơn giản, rồi chạy `faceless` với file đó. Xem mẫu `samples/push-back.md`.
+
+```
+# Tựa video                 ← slide mở đầu; dòng NÓI: ngay dưới là lời đọc của slide này
+KHUNG: 16:9                 ← tuỳ chọn: 9:16, 16:9 (mặc định), 1:1
+GIỌNG: en                   ← tuỳ chọn: mọi dòng NÓI là tiếng Anh, Kokoro đọc hết, không cần thu
+NHÃN: giải thích            ← tuỳ chọn: chữ trên nhãn ở đầu khung
+
+## Tiêu đề slide
+- ý 1                       ← có gạch đầu dòng: slide danh sách, từng ý hiện ra lần lượt
+- ý 2
+NÓI: lời đọc cho slide này, câu tiếng Anh trong {ngoặc nhọn}
+
+## Slide chỉ có tiêu đề      ← không gạch đầu dòng: slide tựa; dòng chữ thường bên dưới là phụ đề nhỏ
+
+## Slide kiểu khác
+KIỂU: sai đúng              ← mọi KIỂU và dòng CHỮ như kịch bản
+CHỮ: ✗ …
+CHỮ: ✓ …
+```
+
+```bash
+.venv/bin/python tools/video/lexvid.py faceless tools/video/samples/push-back.md            # toàn tiếng Anh: không cần thu
+.venv/bin/python tools/video/lexvid.py faceless slide.md giong.m4a                          # có lời tiếng Việt: thu như kịch bản
+```
+
+Thu phần tiếng Việt: mỗi dòng `NÓI` là một hoặc nhiều đoạn, đọc theo thứ tự, nghỉ khoảng 1 giây giữa các đoạn (phần trong `{ }` máy đọc). Slide không có `NÓI` hiện 1,5–6 giây tuỳ lượng chữ.
+
 ## Kiểu cảnh (`KIỂU:`)
 
 Thêm dòng `KIỂU:` vào một đoạn kịch bản để máy vẽ cảnh đó theo kiểu khác thẻ chữ. Mỗi dòng `CHỮ:` là một ý:
