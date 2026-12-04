@@ -5,8 +5,9 @@ import { Captions, Check, Copy, CopyPlus, ExternalLink, MonitorPlay, Plus, Trash
 import { deleteRow, insertRow, insertRowId, updateRow } from '../lib/data';
 import { DURATION_HINT, SCRIPT_TEMPLATE, SRC, isVideo, newChecklist, progress } from '../lib/content';
 import { CONTENT_STATUS, FORMAT, PLATFORM } from '../lib/labels';
-import { parseScript, recordPieces, SCENE_KINDS, scriptLength, slug, toSrt, videoPackage } from '../lib/script';
+import { parseScript, recordPieces, type Scene, SCENE_KINDS, scriptLength, slug, toSrt, videoPackage } from '../lib/script';
 import { Teleprompter } from './Teleprompter';
+import { BrowserBuild } from './BrowserBuild';
 import { MachineBuild } from './VideoBuilds';
 import { todayISO } from '../lib/today';
 import { shortDate } from '../lib/week';
@@ -275,7 +276,7 @@ export function ContentEditor({
                                             </tbody>
                                         </table>
                                     </div>
-                                    <Exports name={slug(f.title)} pieces={pieces} onSrt={downloadSrt} onPackage={downloadPackage} build={{ contentId: content.id, product: content.product, title: f.title, packageText }} />
+                                    <Exports name={slug(f.title)} pieces={pieces} onSrt={downloadSrt} onPackage={downloadPackage} build={{ contentId: content.id, product: content.product, title: f.title, hook: f.hook || null, scenes, packageText }} />
                                 </div>
                             )}
                             <div className="grid grid-cols-2 gap-3">
@@ -406,7 +407,7 @@ function Exports({
     pieces: number;
     onSrt: () => void;
     onPackage: () => void;
-    build: { contentId: string; product: string; title: string; packageText: () => string };
+    build: { contentId: string; product: string; title: string; hook: string | null; scenes: Scene[]; packageText: () => string };
 }) {
     return (
         <div className="border-t border-line-soft pt-3">
@@ -430,6 +431,12 @@ function Exports({
                 <div className="rounded-xl border-2 border-ink bg-bg p-3 text-sm space-y-2">
                     <div className="font-extrabold">Để máy dựng</div>
                     <MachineBuild {...build} name={name} pieces={pieces} onPackage={onPackage} />
+                    <details className="text-xs border-t border-line-soft pt-2">
+                        <summary className="cursor-pointer font-bold">Hoặc dựng ngay trên máy này (thử nghiệm)</summary>
+                        <div className="mt-2">
+                            <BrowserBuild title={build.title} hook={build.hook} scenes={build.scenes} pieces={pieces} />
+                        </div>
+                    </details>
                 </div>
             </div>
         </div>

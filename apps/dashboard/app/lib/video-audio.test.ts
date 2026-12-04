@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { SR, SplitError, boundaries, mix, normalize, percentile, split, tighten, trim, wav } from './video-audio';
+
+/** Tone bursts [seconds of sound] separated by quiet, over a faint noise floor. */
+const speech = (bursts: number[], quiet: number[]) => {
+    const parts: number[] = [];
+    const push = (sec: number, loud: boolean) => {
+        for (let i = 0; i < sec * SR; i++) parts.push(loud ? 0.3 * Math.sin(i * 0.2) : 0.0005 * Math.sin(i * 1.3));
+    };
+    bursts.forEach((b, i) => {
+        push(b, true);
+        if (i < quiet.length) push(quiet[i], false);
+    });
+    return Float32Array.from(parts);
+};
+
+describe('video-audio', () => {
+    it('percentile matches numpy', () => {
+        expect(percentile([1, 2, 3, 4], 50)).toBe(2.5);
+        expect(percentile([10, 20, 30], 95)).toBeCloseTo(29, 5);
+    });
+    it('splits at the longest pauses', () => {
+        const a = speech([1, 1, 1], [0.8, 0.5]);
+        const { at } = boundaries(a, 3);
+        expect(at).toHaveLength(2);
+        expect(at[0]).toBeCloseTo(1.4, 1);
+        expect(at[1]).toBeCloseTo(3.05, 1);
+        expect(split(a, 3).pieces.map(p => p.length / SR).every(s => s > 0.9 && s < 1.3)).toBe(true);
+    });
+    it('says why when there are too few pauses', () => {
+        expect(() => boundaries(speech([2], []), 3)).toThrow(SplitError);
+    });
+    it('trims the edges and shortens long inner pauses', () => {
+        const a = speech([0.5, 0.5, 0.5], [0.4, 1.5]);
+        expect(trim(a).length).toBeLessThan(a.length + 1);
+        expect(tighten(speech([1, 1], [1.5])).length / SR).toBeLessThan(2.6);
+    });
+    it('normalizes to the target level without clipping', () => {
+        const n = normalize(speech([1], []));
+        expect(Math.max(...n.map(Math.abs))).toBeLessThanOrEqual(0.97 + 1e-6);
+    });
+    it('mixes parts at their times', () => {
+        const out = mix([Float32Array.of(1, 1), Float32Array.of(0.5)], [{ at: 1, part: 0 }, { at: 2, part: 1 }], 3);
+        expect(out[SR]).toBe(1);
+        expect(out[2 * SR]).toBe(0.5);
+        expect(out[0]).toBe(0);
+    });
+    it('writes a valid WAV header', () => {
+        const w = wav(Float32Array.of(0, 1, -1));
+        expect(String.fromCharCode(...w.slice(0, 4))).toBe('RIFF');
+        expect(w.length).toBe(44 + 6);
+        expect(new DataView(w.buffer).getInt16(46, true)).toBe(32767);
+    });
+});
