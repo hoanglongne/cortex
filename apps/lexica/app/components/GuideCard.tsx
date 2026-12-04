@@ -68,6 +68,8 @@ export default function GuideCard() {
     if (showChecklist(facts, checklistHidden)) {
         const items = checklist(facts);
         const done = items.filter((i) => i.done).length;
+        // Only the next two to do: the whole list is seven rows, which outweighs Home's one button
+        const next = items.filter((i) => !i.done).slice(0, 2);
         return (
             <section data-testid="week-one" aria-label="Tuần đầu với Lexica" className="lx-soft w-full rounded-[18px] bg-surface p-4">
                 <div className="flex items-start justify-between gap-3">
@@ -83,7 +85,7 @@ export default function GuideCard() {
                     <div className="h-full rounded-full bg-accent" style={{ width: `${(done / items.length) * 100}%` }} />
                 </div>
                 <ul className="mt-3 space-y-1">
-                    {items.map((i) => (
+                    {next.map((i) => (
                         <li key={i.id}>
                             <Link href={i.href} className="flex items-start gap-3 rounded-xl px-2 py-1.5 hover:bg-surface-2/60">
                                 <span className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${i.done ? 'bg-accent text-on-accent' : 'border border-line-strong'}`}>{i.done && <Check className="w-3.5 h-3.5" />}</span>
@@ -96,7 +98,7 @@ export default function GuideCard() {
                     ))}
                 </ul>
                 <Link href="/guide" className="mt-2 inline-block text-sm text-accent hover:underline">
-                    Xem Lexica có gì
+                    Xem tất cả và Lexica có gì
                 </Link>
             </section>
         );
