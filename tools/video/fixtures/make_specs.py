@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Write fixtures/specs.json: the spec lexvid makes for each script, with made-up part lengths.
+
+The dashboard's TypeScript port (apps/dashboard/app/lib/video-spec.ts) must give the same
+result (video-spec.test.ts); tests/test_spec.py checks this file is up to date.
+  python tools/video/fixtures/make_specs.py
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+
+import numpy as np  # noqa: E402
+
+from lexvid import audio, faceless, spec  # noqa: E402
+from lexvid.script import Video, parse_script  # noqa: E402
+
+# Every kind of scene, marks, names, a silent title, a scene without English
+ALL_KINDS = """[0-2s]
+KIỂU: mở đầu
+CHỮ: Kẹt xe, nhắn sếp sao?
+CHỮ: 2 câu là đủ
+
+[2-8s]
+KIỂU: tin nhắn
+NÓI: Nhắn sếp vầy nè: {Running late, be there in 15.} Sếp rep: {No worries.}
+CHỮ: Mình: Running late, be there in 15.
+CHỮ: Sếp: No worries.
+
+[8-14s]
+KIỂU: sai đúng
+NÓI: Đừng viết {I'm so sorry for the inconvenience.} Viết {Sorry for the delay.}
+CHỮ: ✗ I'm so sorry for the inconvenience.
+CHỮ: ✓ Sorry for the delay.
+CHỮ: ngắn, đủ ý
+
+[14-20s]
+KIỂU: thư
+NÓI: Mở thư thế này: {Hi Anna,} rồi {Quick update on the report.}
+CHỮ: Tới: Anna
+CHỮ: Tiêu đề: Report
+CHỮ: Hi Anna,
+CHỮ: Quick update on the report.
+
+[20-26s]
+KIỂU: hội thoại
+NÓI: Khách hỏi {Can we meet Friday?} Bạn đáp {Friday works.}
+CHỮ: Khách: Can we meet Friday?
+CHỮ: Tôi: Friday works.
+CHỮ: ✓ Great.
+
+[26-32s]
+KIỂU: danh sách
+NÓI: Ba câu nhớ nhanh.
+CHỮ: Nhớ nhanh:
+CHỮ: Running late
+CHỮ: Heads up
+CHỮ: No worries
+
+[32-35s]
+KIỂU: kết
+NÓI: Lưu lại nha.
+CHỮ: Lưu lại
+CHỮ: theo dõi để học tiếp
+"""
+
+
+def length(lang: str, text: str) -> float:
+    """A made-up but fixed length for a said part, a whole number of samples."""
+    d = (0.07 if lang == 'vi' else 0.06) * len(text) + 0.3
+    return int(d * audio.SR) / audio.SR
+
+
+class English:
+    def say(self, text: str) -> np.ndarray:
+        return np.zeros(int(length('en', text) * audio.SR), dtype='float32')
+
+
+def one(name: str, script: str, hook: str | None) -> dict:
+    scenes = parse_script(script)
+    video = Video(f'{name} (video ngắn)', 'x', scenes, None, hook, {})
+    parts = [(lang, text) for s in scenes for lang, text in s.parts]
+    pieces = [np.zeros(int(length('vi', t) * audio.SR), dtype='float32') for lang, t in parts if lang == 'vi']
+    _chunks, spans, cues, spoken = faceless.timeline(video, pieces, English())
+    seconds = spans[-1][2] if spans else faceless.LEAD
+    warnings: list[str] = []
+    sp = spec.build(video, spans, cues, seconds, size='9:16', audio='mix.wav', ai_voice=any(lang == 'en' for lang, _ in parts), warnings=warnings, spoken=spoken)
+    return {'name': name, 'title': video.title, 'hook': hook, 'script': script, 'durations': [length(lang, t) for lang, t in parts], 'spec': sp, 'warnings': warnings}
+
+
+def make() -> dict:
+    cases = json.loads((HERE / 'scripts.json').read_text(encoding='utf-8'))['cases']
+    out = [one(c['name'], c['script'], None) for c in cases if c['script'].strip()]
+    out.append(one('mọi kiểu cảnh', ALL_KINDS, 'Kẹt xe nhắn sếp 2 câu là đủ'))
+    return {'_note': 'Made by make_specs.py. lexvid (Python) and video-spec.ts (dashboard) must both give these specs.', 'cases': out}
+
+
+if __name__ == '__main__':
+    (HERE / 'specs.json').write_text(json.dumps(make(), ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    print('✓ fixtures/specs.json')

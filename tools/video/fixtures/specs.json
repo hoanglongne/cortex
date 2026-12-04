@@ -1,0 +1,556 @@
+{
+ "_note": "Made by make_specs.py. lexvid (Python) and video-spec.ts (dashboard) must both give these specs.",
+ "cases": [
+  {
+   "name": "timed scenes with English marked",
+   "title": "timed scenes with English marked (video ngắn)",
+   "hook": null,
+   "script": "[0-4s]\nNÓI: Kẹt xe mà nhắn sếp cả đoạn {I'm so sorry for the inconvenience} là hơi thừa nha.\nCHỮ: \"I'm so sorry…\" (dài quá)\nCẢNH: Cầm điện thoại\n\n[4-12s]\nNÓI: Người ta nhắn gọn vầy thôi: {Running late, be there in 15.}\nCHỮ: Running late, be there in 15.",
+   "durations": [
+    2.12,
+    2.34,
+    1.42,
+    2.19,
+    2.04
+   ],
+   "spec": {
+    "format": "lexica-video/2",
+    "title": "timed scenes with English marked",
+    "size": "9:16",
+    "fps": 30,
+    "duration": 12.01,
+    "tag": "câu chêm",
+    "scenes": [
+     {
+      "start": 0.0,
+      "end": 7.03,
+      "type": "card",
+      "text": "\"I'm so sorry…\" (dài quá)"
+     },
+     {
+      "start": 7.03,
+      "end": 12.01,
+      "type": "card",
+      "text": "Running late, be there in 15."
+     }
+    ],
+    "captions": [
+     {
+      "start": 0.25,
+      "end": 2.37,
+      "text": "Kẹt xe mà nhắn sếp cả đoạn",
+      "lang": "vi"
+     },
+     {
+      "start": 2.52,
+      "end": 4.86,
+      "text": "I'm so sorry for the inconvenience",
+      "lang": "en"
+     },
+     {
+      "start": 5.01,
+      "end": 6.43,
+      "text": "là hơi thừa nha.",
+      "lang": "vi"
+     },
+     {
+      "start": 7.03,
+      "end": 9.22,
+      "text": "Người ta nhắn gọn vầy thôi:",
+      "lang": "vi"
+     },
+     {
+      "start": 9.37,
+      "end": 11.41,
+      "text": "Running late, be there in 15.",
+      "lang": "en"
+     }
+    ],
+    "cover": {
+     "title": "timed scenes with English marked"
+    },
+    "label": "Giọng tiếng Anh: AI",
+    "audio": "mix.wav"
+   },
+   "warnings": []
+  },
+  {
+   "name": "en dash, text after the time, estimated times, lines joined",
+   "title": "en dash, text after the time, estimated times, lines joined (video ngắn)",
+   "hook": null,
+   "script": "[0–3s] Câu mở\nNÓI: một hai ba bốn năm\n\nNÓI: sáu bảy tám\nNÓI: chín mười",
+   "durations": [
+    2.05,
+    1.77
+   ],
+   "spec": {
+    "format": "lexica-video/2",
+    "title": "en dash, text after the time, estimated times, lines joined",
+    "size": "9:16",
+    "fps": 30,
+    "duration": 5.27,
+    "tag": "câu chêm",
+    "scenes": [],
+    "captions": [
+     {
+      "start": 0.25,
+      "end": 2.3,
+      "text": "Câu mở một hai ba bốn năm",
+      "lang": "vi"
+     },
+     {
+      "start": 2.9,
+      "end": 4.67,
+      "text": "sáu bảy tám chín mười",
+      "lang": "vi"
+     }
+    ],
+    "cover": {
+     "title": "en dash, text after the time, estimated times, lines joined"
+    },
+    "audio": "mix.wav"
+   },
+   "warnings": []
+  },
+  {
+   "name": "English only, back to back English, empty braces, lone brace, several CHỮ lines",
+   "title": "English only, back to back English, empty braces, lone brace, several CHỮ lines (video ngắn)",
+   "hook": null,
+   "script": "[0-5s]\nNÓI: {Heads up.} {I'm off tomorrow.} {} Nhớ {nha\nCHỮ: dòng một\nCHỮ: dòng hai",
+   "durations": [
+    1.92,
+    0.86
+   ],
+   "spec": {
+    "format": "lexica-video/2",
+    "title": "English only, back to back English, empty braces, lone brace, several CHỮ lines",
+    "size": "9:16",
+    "fps": 30,
+    "duration": 3.78,
+    "tag": "câu chêm",
+    "scenes": [
+     {
+      "start": 0.0,
+      "end": 3.78,
+      "type": "card",
+      "text": "dòng một\ndòng hai"
+     }
+    ],
+    "captions": [
+     {
+      "start": 0.25,
+      "end": 2.17,
+      "text": "Heads up. I'm off tomorrow.",
+      "lang": "en"
+     },
+     {
+      "start": 2.32,
+      "end": 3.18,
+      "text": "Nhớ {nha",
+      "lang": "vi"
+     }
+    ],
+    "cover": {
+     "title": "English only, back to back English, empty braces, lone brace, several CHỮ lines"
+    },
+    "label": "Giọng tiếng Anh: AI",
+    "audio": "mix.wav"
+   },
+   "warnings": []
+  },
+  {
+   "name": "untagged line is speech; minimum estimate 1.5s",
+   "title": "untagged line is speech; minimum estimate 1.5s (video ngắn)",
+   "hook": null,
+   "script": "Just say this.",
+   "durations": [
+    1.28
+   ],
+   "spec": {
+    "format": "lexica-video/2",
+    "title": "untagged line is speech; minimum estimate 1.5s",
+    "size": "9:16",
+    "fps": 30,
+    "duration": 2.13,
+    "tag": "câu chêm",
+    "scenes": [],
+    "captions": [
+     {
+      "start": 0.25,
+      "end": 1.53,
+      "text": "Just say this.",
+      "lang": "vi"
+     }
+    ],
+    "cover": {
+     "title": "untagged line is speech; minimum estimate 1.5s"
+    },
+    "audio": "mix.wav"
+   },
+   "warnings": []
+  },
+  {
+   "name": "KIỂU picks the kind of scene (Vietnamese names too); each CHỮ line kept; unknown kind kept",
+   "title": "KIỂU picks the kind of scene (Vietnamese names too); each CHỮ line kept; unknown kind kept (video ngắn)",
+   "hook": null,
+   "script": "[0-4s]\nKIỂU: chat\nNÓI: Nhắn vầy là thừa: {I'm so sorry for the inconvenience}\nCHỮ: ✗ I'm so sorry for the inconvenience\nCHỮ: Sếp: Ok\n\n[4-8s]\nkieu: Hội Thoại\nNÓI: Rồi nói lại.\nCHỮ: Minh: Can we push it back?\nCHỮ: Anna: Sure.\n\n[8-10s]\nKIỂU: sai đúng\nCHỮ: ✗ I very like it.\nCHỮ: ✓ I really like it.\n\n[10-12s]\nKIỂU: video 3D\nCHỮ: ?",
+   "durations": [
+    1.49,
+    2.34,
+    1.14
+   ],
+   "spec": {
+    "format": "lexica-video/2",
+    "title": "KIỂU picks the kind of scene (Vietnamese names too); each CHỮ line kept; unknown kind kept",
+    "size": "9:16",
+    "fps": 30,
+    "duration": 10.57,
+    "tag": "câu chêm",
+    "scenes": [
+     {
+      "start": 0.0,
+      "end": 4.83,
+      "type": "chat",
+      "messages": [
+       {
+        "text": "I'm so sorry for the inconvenience",
+        "me": true,
+        "mark": "wrong"
+       },
+       {
+        "text": "Ok",
+        "from": "Sếp"
+       }
+      ],
+      "header": "Sếp",
+      "beats": [
+       1.89,
+       2.79
+      ]
+     },
+     {
+      "start": 4.83,
+      "end": 6.57,
+      "type": "dialog",
+      "lines": [
+       {
+        "who": "Minh",
+        "text": "Can we push it back?"
+       },
+       {
+        "who": "Anna",
+        "text": "Sure."
+       }
+      ],
+      "beats": [
+       4.98,
+       5.625
+      ]
+     },
+     {
+      "start": 6.57,
+      "end": 8.57,
+      "type": "wrong-right",
+      "wrong": "I very like it.",
+      "right": "I really like it."
+     },
+     {
+      "start": 8.57,
+      "end": 10.57,
+      "type": "card",
+      "text": "?"
+     }
+    ],
+    "captions": [
+     {
+      "start": 0.25,
+      "end": 1.74,
+      "text": "Nhắn vầy là thừa:",
+      "lang": "vi"
+     },
+     {
+      "start": 1.89,
+      "end": 4.23,
+      "text": "I'm so sorry for the inconvenience",
+      "lang": "en"
+     },
+     {
+      "start": 4.83,
+      "end": 5.97,
+      "text": "Rồi nói lại.",
+      "lang": "vi"
+     }
+    ],
+    "cover": {
+     "title": "KIỂU picks the kind of scene (Vietnamese names too); each CHỮ line kept; unknown kind kept"
+    },
+    "label": "Giọng tiếng Anh: AI",
+    "audio": "mix.wav"
+   },
+   "warnings": [
+    "cảnh 8.6s: chưa có KIỂU \"video 3d\"; vẽ thành thẻ chữ."
+   ]
+  },
+  {
+   "name": "mọi kiểu cảnh",
+   "title": "mọi kiểu cảnh (video ngắn)",
+   "hook": "Kẹt xe nhắn sếp 2 câu là đủ",
+   "script": "[0-2s]\nKIỂU: mở đầu\nCHỮ: Kẹt xe, nhắn sếp sao?\nCHỮ: 2 câu là đủ\n\n[2-8s]\nKIỂU: tin nhắn\nNÓI: Nhắn sếp vầy nè: {Running late, be there in 15.} Sếp rep: {No worries.}\nCHỮ: Mình: Running late, be there in 15.\nCHỮ: Sếp: No worries.\n\n[8-14s]\nKIỂU: sai đúng\nNÓI: Đừng viết {I'm so sorry for the inconvenience.} Viết {Sorry for the delay.}\nCHỮ: ✗ I'm so sorry for the inconvenience.\nCHỮ: ✓ Sorry for the delay.\nCHỮ: ngắn, đủ ý\n\n[14-20s]\nKIỂU: thư\nNÓI: Mở thư thế này: {Hi Anna,} rồi {Quick update on the report.}\nCHỮ: Tới: Anna\nCHỮ: Tiêu đề: Report\nCHỮ: Hi Anna,\nCHỮ: Quick update on the report.\n\n[20-26s]\nKIỂU: hội thoại\nNÓI: Khách hỏi {Can we meet Friday?} Bạn đáp {Friday works.}\nCHỮ: Khách: Can we meet Friday?\nCHỮ: Tôi: Friday works.\nCHỮ: ✓ Great.\n\n[26-32s]\nKIỂU: danh sách\nNÓI: Ba câu nhớ nhanh.\nCHỮ: Nhớ nhanh:\nCHỮ: Running late\nCHỮ: Heads up\nCHỮ: No worries\n\n[32-35s]\nKIỂU: kết\nNÓI: Lưu lại nha.\nCHỮ: Lưu lại\nCHỮ: theo dõi để học tiếp\n",
+   "durations": [
+    1.42,
+    2.04,
+    0.86,
+    0.96,
+    0.93,
+    2.4,
+    0.58,
+    1.5,
+    1.35,
+    0.78,
+    0.51,
+    1.92,
+    0.93,
+    1.44,
+    0.79,
+    1.08,
+    1.49,
+    1.14
+   ],
+   "spec": {
+    "format": "lexica-video/2",
+    "title": "mọi kiểu cảnh",
+    "size": "9:16",
+    "fps": 30,
+    "duration": 29.77,
+    "tag": "câu chêm",
+    "scenes": [
+     {
+      "start": 0.0,
+      "end": 2.25,
+      "type": "title",
+      "title": "Kẹt xe, nhắn sếp sao?",
+      "subtitle": "2 câu là đủ"
+     },
+     {
+      "start": 2.25,
+      "end": 8.58,
+      "type": "chat",
+      "messages": [
+       {
+        "text": "Running late, be there in 15.",
+        "me": true
+       },
+       {
+        "text": "No worries.",
+        "from": "Sếp"
+       }
+      ],
+      "header": "Sếp",
+      "beats": [
+       3.82,
+       7.02
+      ]
+     },
+     {
+      "start": 8.58,
+      "end": 15.04,
+      "type": "wrong-right",
+      "wrong": "I'm so sorry for the inconvenience.",
+      "right": "Sorry for the delay.",
+      "note": "ngắn, đủ ý",
+      "beats": [
+       9.66,
+       12.94,
+       13.84
+      ]
+     },
+     {
+      "start": 15.04,
+      "end": 20.65,
+      "type": "email",
+      "lines": [
+       {
+        "text": "Hi Anna,"
+       },
+       {
+        "text": "Quick update on the report."
+       }
+      ],
+      "to": "Anna",
+      "subject": "Report",
+      "beats": [
+       16.54,
+       18.13
+      ]
+     },
+     {
+      "start": 20.65,
+      "end": 25.94,
+      "type": "dialog",
+      "lines": [
+       {
+        "who": "Khách",
+        "text": "Can we meet Friday?"
+       },
+       {
+        "who": "Tôi",
+        "text": "Friday works.",
+        "me": true
+       },
+       {
+        "who": "Tôi",
+        "text": "Great.",
+        "me": true,
+        "mark": "right"
+       }
+      ],
+      "beats": [
+       21.73,
+       24.26,
+       24.95
+      ]
+     },
+     {
+      "start": 25.94,
+      "end": 28.03,
+      "type": "list",
+      "items": [
+       "Running late",
+       "Heads up",
+       "No worries"
+      ],
+      "title": "Nhớ nhanh",
+      "beats": [
+       26.09,
+       26.91,
+       27.32
+      ]
+     },
+     {
+      "start": 28.03,
+      "end": 29.77,
+      "type": "outro",
+      "text": "Lưu lại",
+      "sub": "theo dõi để học tiếp"
+     }
+    ],
+    "captions": [
+     {
+      "start": 2.25,
+      "end": 3.67,
+      "text": "Nhắn sếp vầy nè:",
+      "lang": "vi"
+     },
+     {
+      "start": 3.82,
+      "end": 5.86,
+      "text": "Running late, be there in 15.",
+      "lang": "en"
+     },
+     {
+      "start": 6.01,
+      "end": 6.87,
+      "text": "Sếp rep:",
+      "lang": "vi"
+     },
+     {
+      "start": 7.02,
+      "end": 7.98,
+      "text": "No worries.",
+      "lang": "en"
+     },
+     {
+      "start": 8.58,
+      "end": 9.51,
+      "text": "Đừng viết",
+      "lang": "vi"
+     },
+     {
+      "start": 9.66,
+      "end": 12.06,
+      "text": "I'm so sorry for the inconvenience.",
+      "lang": "en"
+     },
+     {
+      "start": 12.21,
+      "end": 12.79,
+      "text": "Viết",
+      "lang": "vi"
+     },
+     {
+      "start": 12.94,
+      "end": 14.44,
+      "text": "Sorry for the delay.",
+      "lang": "en"
+     },
+     {
+      "start": 15.04,
+      "end": 16.39,
+      "text": "Mở thư thế này:",
+      "lang": "vi"
+     },
+     {
+      "start": 16.54,
+      "end": 17.32,
+      "text": "Hi Anna,",
+      "lang": "en"
+     },
+     {
+      "start": 17.47,
+      "end": 17.98,
+      "text": "rồi",
+      "lang": "vi"
+     },
+     {
+      "start": 18.13,
+      "end": 20.05,
+      "text": "Quick update on the report.",
+      "lang": "en"
+     },
+     {
+      "start": 20.65,
+      "end": 21.58,
+      "text": "Khách hỏi",
+      "lang": "vi"
+     },
+     {
+      "start": 21.73,
+      "end": 23.17,
+      "text": "Can we meet Friday?",
+      "lang": "en"
+     },
+     {
+      "start": 23.32,
+      "end": 24.11,
+      "text": "Bạn đáp",
+      "lang": "vi"
+     },
+     {
+      "start": 24.26,
+      "end": 25.34,
+      "text": "Friday works.",
+      "lang": "en"
+     },
+     {
+      "start": 25.94,
+      "end": 27.43,
+      "text": "Ba câu nhớ nhanh.",
+      "lang": "vi"
+     },
+     {
+      "start": 28.03,
+      "end": 29.17,
+      "text": "Lưu lại nha.",
+      "lang": "vi"
+     }
+    ],
+    "cover": {
+     "title": "Kẹt xe nhắn sếp 2 câu là đủ"
+    },
+    "label": "Giọng tiếng Anh: AI",
+    "audio": "mix.wav"
+   },
+   "warnings": []
+  }
+ ]
+}

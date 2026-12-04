@@ -86,3 +86,13 @@ class Scenes(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class SharedFixture(unittest.TestCase):
+    def test_specs_json_is_up_to_date(self):
+        """fixtures/specs.json is what the dashboard's TS port is checked against: regenerate with make_specs.py."""
+        from fixtures import make_specs
+
+        got = json.loads(json.dumps(make_specs.make(), ensure_ascii=False))
+        want = json.loads((ROOT / 'fixtures' / 'specs.json').read_text(encoding='utf-8'))
+        self.assertEqual(got, want, 'chạy: python tools/video/fixtures/make_specs.py')
