@@ -61,8 +61,9 @@ describe('teacherFunnel', () => {
 
 describe('contentFunnel', () => {
     it('sums comments and clicks, treating blanks as 0', () => {
-        const post = (over: Partial<Post>): Post => ({ id: '1', product: 'lexica', platform: 'facebook', posted_at: '2026-12-05', title: 't', url: null, views: null, clicks: null, comments: null, signups: null, notes: null, ...over });
+        const post = (over: Partial<Post>): Post => ({ id: '1', product: 'lexica', platform: 'facebook', posted_at: '2026-12-05', title: 't', url: null, views: null, clicks: null, comments: null, signups: null, notes: null, content_id: null, channel_id: null, status: 'da_dang', shares: null, saves: null, watch_pct: null, ...over });
         const f = contentFunnel([post({ comments: 3, clicks: 2 }), post({})], [person({ source: 'fb' }), person({})]);
         expect(f.map(s => s.count)).toEqual([2, 3, 2, 1]);
+        expect(contentFunnel([post({ status: 'len_lich', clicks: 5 })], [])[0].count).toBe(0);
     });
 });

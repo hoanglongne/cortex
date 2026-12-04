@@ -1,0 +1,28 @@
+{
+  "name": "lexica-video-studio",
+  "private": true,
+  "description": "Remotion scene library for Lexica videos. Plan: .agents/bo-may-video-plan-2026-12.md",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts --browser-executable=${REMOTION_CHROME:-/opt/pw-browsers/chromium}",
+    "render": "node render.mjs",
+    "catalog": "node catalog.mjs",
+    "record": "node record.mjs",
+    "test": "node --test test/*.test.*",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/inter": "5.3.0",
+    "@remotion/bundler": "4.0.545",
+    "@remotion/cli": "4.0.545",
+    "@remotion/renderer": "4.0.545",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "remotion": "4.0.545",
+    "zod": "3.23.8"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.2",
+    "typescript": "5.9.2"
+  }
+}

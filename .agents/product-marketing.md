@@ -145,6 +145,8 @@ Không áp dụng (docs nói không chạy quảng cáo, chưa có ngân sách).
 *Decisions and tested lessons. Newest first. Keep it to about 20 active entries.*
 | Date | Learning | Evidence | Applies to | Status |
 |------|----------|----------|------------|--------|
+| 2026-12-04 | Giọng Việt AI mã nguồn mở (Piper vivos, vais1000) nghe không tự nhiên; tự thu tiếng Việt, máy chỉ đọc câu Anh và dựng | Bạn nghe 2 bản thử | Việc 2, video | Decided |
+| 2026-12-03 | Video: tự quay mặt + AI hỗ trợ dựng (teleprompter, phụ đề .srt, CapCut); không avatar AI, không kênh faceless làm hàng loạt. Faceless chỉ thử nhỏ nếu quay mặt quá mệt | Nghiên cứu thị trường `video-ai-2026-12.md` (nguồn thứ cấp) + suy luận từ định vị "thành thật"; chưa có dữ liệu người học | Việc 2 | Watch |
 | 2026-12-03 | Giai đoạn 1 (30–50 người dùng đầu) kết thúc 15/01/2027; chỉ sang giai đoạn 2 (kiểm giá) khi đủ điều kiện ở pricing §7 | Quyết định của bạn | Lộ trình, dashboard | Decided |
 | 2026-12-03 | Giọng bài mạng xã hội: nói như nhắn cho bạn, ngắn, một ý; không giọng giáo viên (không "lưu ngay", không emoji đầu dòng, không "mẹo nhỏ"); không link trong bài | Bạn chê bản 1 "cringe, formal" | Việc 2, Brand Voice (Social) | Decided |
 | 2026-12-03 | Kênh nội dung đầu tiên: Facebook group (đăng như người chia sẻ, link `?src=fb` tuỳ chọn); 6 bài nháp ở `noi-dung-cau-chem-2026-12.md` | Quyết định của bạn, chưa có dữ liệu | Việc 2 | Decided, chờ số sau 15 bài |

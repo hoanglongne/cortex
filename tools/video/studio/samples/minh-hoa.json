@@ -1,0 +1,9 @@
+{
+  "format": "lexica-video/2",
+  "title": "Cảnh minh hoạ",
+  "duration": 4,
+  "tag": "câu chêm",
+  "scenes": [
+    { "type": "illustration", "start": 0, "end": 4, "svg": "minh-hoa.svg", "caption": "Kẹt xe, sắp trễ họp", "recolor": true }
+  ]
+}

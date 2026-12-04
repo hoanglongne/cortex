@@ -45,6 +45,12 @@ const post = (clicks: number): Post => ({
     comments: 0,
     signups: 0,
     notes: null,
+    content_id: null,
+    channel_id: null,
+    status: 'da_dang',
+    shares: null,
+    saves: null,
+    watch_pct: null,
 });
 
 describe('interviewRule', () => {

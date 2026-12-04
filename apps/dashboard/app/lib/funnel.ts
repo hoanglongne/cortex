@@ -33,12 +33,13 @@ export function teacherFunnel(people: Person[]): FunnelStep[] {
 
 const sum = (posts: Post[], k: 'comments' | 'clicks' | 'signups') => posts.reduce((n, p) => n + (p[k] ?? 0), 0);
 
-export function contentFunnel(posts: Post[], people: Person[]): FunnelStep[] {
+export function contentFunnel(all: Post[], people: Person[]): FunnelStep[] {
+    const posts = all.filter(p => p.status !== 'len_lich');
     return [
         { label: 'Bài đã đăng', count: posts.length },
         { label: 'Comment', count: sum(posts, 'comments') },
         { label: 'Bấm link', count: sum(posts, 'clicks') },
-        { label: 'Người tới từ nội dung', count: people.filter(p => p.source === 'fb' || p.source === 'tt' || p.source === 'th').length },
+        { label: 'Người tới từ nội dung', count: people.filter(p => ['fb', 'tt', 'th', 'yt', 'ig'].includes(p.source)).length },
     ];
 }
 

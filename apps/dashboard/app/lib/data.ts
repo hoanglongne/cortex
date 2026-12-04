@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { getSupabase } from './supabase';
 import type { LiveNumbers } from './types';
 
-export type Table = 'dash_weekly' | 'dash_tasks' | 'dash_people' | 'dash_posts' | 'dash_decisions';
+export type Table = 'dash_weekly' | 'dash_tasks' | 'dash_people' | 'dash_posts' | 'dash_decisions' | 'dash_channels' | 'dash_content' | 'dash_quotes';
 
 function db() {
     const s = getSupabase();
@@ -47,8 +47,15 @@ export async function insertRow(table: Table, row: Record<string, unknown>) {
     if (error) throw new Error(error.message);
 }
 
+/** Insert one row and return its id. */
+export async function insertRowId(table: Table, row: Record<string, unknown>): Promise<string> {
+    const { data, error } = await db().from(table).insert(row).select('id').single();
+    if (error) throw new Error(error.message);
+    return (data as { id: string }).id;
+}
+
 export async function updateRow(table: Table, id: string, patch: Record<string, unknown>) {
-    const extra = table === 'dash_people' ? { updated_at: new Date().toISOString() } : {};
+    const extra = table === 'dash_people' || table === 'dash_content' ? { updated_at: new Date().toISOString() } : {};
     const { error } = await db().from(table).update({ ...patch, ...extra }).eq('id', id);
     if (error) throw new Error(error.message);
 }

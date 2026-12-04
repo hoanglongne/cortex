@@ -1,0 +1,199 @@
+{
+  "_note": "Shared by apps/dashboard/app/lib/script.test.ts and tools/video/tests so the two parsers agree. Times are compared to 3 decimals.",
+  "cases": [
+    {
+      "name": "timed scenes with English marked",
+      "script": "[0-4s]\nNÓI: Kẹt xe mà nhắn sếp cả đoạn {I'm so sorry for the inconvenience} là hơi thừa nha.\nCHỮ: \"I'm so sorry…\" (dài quá)\nCẢNH: Cầm điện thoại\n\n[4-12s]\nNÓI: Người ta nhắn gọn vầy thôi: {Running late, be there in 15.}\nCHỮ: Running late, be there in 15.",
+      "scenes": [
+        {
+          "start": 0,
+          "end": 4,
+          "say": "Kẹt xe mà nhắn sếp cả đoạn I'm so sorry for the inconvenience là hơi thừa nha.",
+          "parts": [
+            [
+              "vi",
+              "Kẹt xe mà nhắn sếp cả đoạn"
+            ],
+            [
+              "en",
+              "I'm so sorry for the inconvenience"
+            ],
+            [
+              "vi",
+              "là hơi thừa nha."
+            ]
+          ],
+          "onScreen": "\"I'm so sorry…\" (dài quá)",
+          "shot": "Cầm điện thoại"
+        },
+        {
+          "start": 4,
+          "end": 12,
+          "say": "Người ta nhắn gọn vầy thôi: Running late, be there in 15.",
+          "parts": [
+            [
+              "vi",
+              "Người ta nhắn gọn vầy thôi:"
+            ],
+            [
+              "en",
+              "Running late, be there in 15."
+            ]
+          ],
+          "onScreen": "Running late, be there in 15.",
+          "shot": ""
+        }
+      ]
+    },
+    {
+      "name": "en dash, text after the time, estimated times, lines joined",
+      "script": "[0–3s] Câu mở\nNÓI: một hai ba bốn năm\n\nNÓI: sáu bảy tám\nNÓI: chín mười",
+      "scenes": [
+        {
+          "start": 0,
+          "end": 3,
+          "say": "Câu mở một hai ba bốn năm",
+          "parts": [
+            [
+              "vi",
+              "Câu mở một hai ba bốn năm"
+            ]
+          ],
+          "onScreen": "",
+          "shot": ""
+        },
+        {
+          "start": 3,
+          "end": 5,
+          "say": "sáu bảy tám chín mười",
+          "parts": [
+            [
+              "vi",
+              "sáu bảy tám chín mười"
+            ]
+          ],
+          "onScreen": "",
+          "shot": ""
+        }
+      ]
+    },
+    {
+      "name": "English only, back to back English, empty braces, lone brace, several CHỮ lines",
+      "script": "[0-5s]\nNÓI: {Heads up.} {I'm off tomorrow.} {} Nhớ {nha\nCHỮ: dòng một\nCHỮ: dòng hai",
+      "scenes": [
+        {
+          "start": 0,
+          "end": 5,
+          "say": "Heads up. I'm off tomorrow. Nhớ {nha",
+          "parts": [
+            [
+              "en",
+              "Heads up. I'm off tomorrow."
+            ],
+            [
+              "vi",
+              "Nhớ {nha"
+            ]
+          ],
+          "onScreen": "dòng một / dòng hai",
+          "shot": ""
+        }
+      ]
+    },
+    {
+      "name": "untagged line is speech; minimum estimate 1.5s",
+      "script": "Just say this.",
+      "scenes": [
+        {
+          "start": 0,
+          "end": 1.5,
+          "say": "Just say this.",
+          "parts": [
+            [
+              "vi",
+              "Just say this."
+            ]
+          ],
+          "onScreen": "",
+          "shot": ""
+        }
+      ]
+    },
+    {
+      "name": "empty script",
+      "script": "   ",
+      "scenes": []
+    },
+    {
+      "name": "KIỂU picks the kind of scene (Vietnamese names too); each CHỮ line kept; unknown kind kept",
+      "script": "[0-4s]\nKIỂU: chat\nNÓI: Nhắn vầy là thừa: {I'm so sorry for the inconvenience}\nCHỮ: ✗ I'm so sorry for the inconvenience\nCHỮ: Sếp: Ok\n\n[4-8s]\nkieu: Hội Thoại\nNÓI: Rồi nói lại.\nCHỮ: Minh: Can we push it back?\nCHỮ: Anna: Sure.\n\n[8-10s]\nKIỂU: sai đúng\nCHỮ: ✗ I very like it.\nCHỮ: ✓ I really like it.\n\n[10-12s]\nKIỂU: video 3D\nCHỮ: ?",
+      "scenes": [
+        {
+          "start": 0,
+          "end": 4,
+          "say": "Nhắn vầy là thừa: I'm so sorry for the inconvenience",
+          "parts": [
+            [
+              "vi",
+              "Nhắn vầy là thừa:"
+            ],
+            [
+              "en",
+              "I'm so sorry for the inconvenience"
+            ]
+          ],
+          "onScreen": "✗ I'm so sorry for the inconvenience / Sếp: Ok",
+          "screen": [
+            "✗ I'm so sorry for the inconvenience",
+            "Sếp: Ok"
+          ],
+          "shot": "",
+          "kind": "chat"
+        },
+        {
+          "start": 4,
+          "end": 8,
+          "say": "Rồi nói lại.",
+          "parts": [
+            [
+              "vi",
+              "Rồi nói lại."
+            ]
+          ],
+          "onScreen": "Minh: Can we push it back? / Anna: Sure.",
+          "screen": [
+            "Minh: Can we push it back?",
+            "Anna: Sure."
+          ],
+          "shot": "",
+          "kind": "dialog"
+        },
+        {
+          "start": 8,
+          "end": 10,
+          "say": "",
+          "parts": [],
+          "onScreen": "✗ I very like it. / ✓ I really like it.",
+          "screen": [
+            "✗ I very like it.",
+            "✓ I really like it."
+          ],
+          "shot": "",
+          "kind": "wrong-right"
+        },
+        {
+          "start": 10,
+          "end": 12,
+          "say": "",
+          "parts": [],
+          "onScreen": "?",
+          "screen": [
+            "?"
+          ],
+          "shot": "",
+          "kind": "video 3d"
+        }
+      ]
+    }
+  ]
+}

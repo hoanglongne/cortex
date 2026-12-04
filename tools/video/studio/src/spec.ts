@@ -1,0 +1,87 @@
+import { z } from 'zod';
+
+/**
+ * A video is a list of scenes on one timeline, plus captions and sound.
+ * tools/video/lexvid (Python) writes this file; times are seconds from the start.
+ */
+export const SPEC_FORMAT = 'lexica-video/2';
+
+const mark = z.enum(['wrong', 'right']).optional();
+const base = { start: z.number().min(0), end: z.number().positive(), beats: z.array(z.number()).optional() };
+
+export const sceneSchema = z.discriminatedUnion('type', [
+    z.object({ ...base, type: z.literal('card'), text: z.string() }),
+    z.object({ ...base, type: z.literal('title'), title: z.string(), subtitle: z.string().optional() }),
+    z.object({
+        ...base,
+        type: z.literal('chat'),
+        header: z.string().optional(),
+        messages: z.array(z.object({ text: z.string(), from: z.string().optional(), me: z.boolean().optional(), mark })).min(1),
+    }),
+    z.object({
+        ...base,
+        type: z.literal('email'),
+        subject: z.string().optional(),
+        to: z.string().optional(),
+        lines: z.array(z.object({ text: z.string(), mark })).min(1),
+    }),
+    z.object({ ...base, type: z.literal('dialog'), lines: z.array(z.object({ who: z.string(), text: z.string(), me: z.boolean().optional(), mark })).min(1) }),
+    z.object({ ...base, type: z.literal('wrong-right'), wrong: z.string(), right: z.string(), note: z.string().optional() }),
+    z.object({ ...base, type: z.literal('list'), title: z.string().optional(), items: z.array(z.string()).min(1) }),
+    z.object({
+        ...base,
+        type: z.literal('phone'),
+        video: z.string(),
+        videoStart: z.number().min(0).optional(),
+        /** CSS size of the recorded screen, for the phone's shape */
+        screen: z.object({ width: z.number().positive(), height: z.number().positive() }).optional(),
+        title: z.string().optional(),
+        steps: z.array(z.object({ at: z.number(), label: z.string(), x: z.number().min(0).max(1).optional(), y: z.number().min(0).max(1).optional(), zoom: z.number().min(1).max(3).optional() })).default([]),
+    }),
+    z.object({
+        ...base,
+        type: z.literal('illustration'),
+        /** SVG file in the assets folder */
+        svg: z.string(),
+        caption: z.string().optional(),
+        /** Draw the lines in, then fade the colours in */
+        draw: z.boolean().default(true),
+        /** Move every colour to the nearest style C colour */
+        recolor: z.boolean().default(false),
+    }),
+    z.object({ ...base, type: z.literal('outro'), text: z.string(), sub: z.string().optional() }),
+]);
+
+export const specSchema = z
+    .object({
+        format: z.literal(SPEC_FORMAT),
+        title: z.string(),
+        size: z.enum(['9:16', '16:9', '1:1']).default('9:16'),
+        fps: z.number().int().min(1).max(60).default(30),
+        duration: z.number().positive(),
+        /** File names inside the assets folder given to the renderer */
+        audio: z.string().optional(),
+        /** Filmed video under everything (cam mode) */
+        background: z.object({ video: z.string(), muted: z.boolean().default(true) }).optional(),
+        tag: z.string().optional(),
+        label: z.string().optional(),
+        scenes: z.array(sceneSchema),
+        captions: z.array(z.object({ start: z.number(), end: z.number(), text: z.string(), lang: z.enum(['vi', 'en']).default('vi') })).default([]),
+    })
+    .superRefine((s, ctx) => {
+        s.scenes.forEach((sc, i) => {
+            if (sc.end <= sc.start) ctx.addIssue({ code: 'custom', path: ['scenes', i, 'end'], message: `cảnh ${i + 1}: end phải sau start` });
+            if (sc.end > s.duration + 0.05) ctx.addIssue({ code: 'custom', path: ['scenes', i, 'end'], message: `cảnh ${i + 1} kết thúc sau khi video hết (${sc.end} > ${s.duration})` });
+        });
+    });
+
+export type Spec = z.infer<typeof specSchema>;
+export type Scene = z.infer<typeof sceneSchema>;
+export type SceneOf<T extends Scene['type']> = Extract<Scene, { type: T }>;
+
+/** Plain-language errors for a broken spec. */
+export function checkSpec(input: unknown): { ok: true; spec: Spec } | { ok: false; errors: string[] } {
+    const r = specSchema.safeParse(input);
+    if (r.success) return { ok: true, spec: r.data };
+    return { ok: false, errors: r.error.issues.map(i => `${i.path.join('.') || '(gốc)'}: ${i.message}`) };
+}

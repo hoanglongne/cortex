@@ -12,7 +12,8 @@ import { CURRENT_PHASE, WORKSTREAMS, conditionMet } from './lib/plan';
 import { planNumbers } from './lib/plan-data';
 import { contentFunnel, interviewFunnel, teacherFunnel } from './lib/funnel';
 import { daysBetween } from './lib/week';
-import type { Decision, Person, Post, Task, Weekly } from './lib/types';
+import type { Channel, Content, Decision, Person, Post, Task, Weekly } from './lib/types';
+import { calendarWarnings } from './lib/content';
 import { Badge, Card, Dot, ErrorLine, Kpi, Loading, PageHeader, Progress, boxCls, type Tone } from './components/ui';
 
 const RULE: Record<RuleResult['state'], { tone: Tone; text: string }> = {
@@ -31,9 +32,11 @@ export default function Overview() {
     const posts = useRows<Post>('dash_posts', product.id, { column: 'posted_at' });
     const decisions = useRows<Decision>('dash_decisions', product.id, { column: 'sort' });
     const weekly = useRows<Weekly>('dash_weekly', product.id, { column: 'week_start', ascending: false });
+    const content = useRows<Content>('dash_content', product.id, { column: 'updated_at', ascending: false });
+    const channels = useRows<Channel>('dash_channels', product.id, { column: 'created_at' });
 
-    const error = tasks.error || people.error || posts.error || decisions.error || weekly.error;
-    if (!tasks.rows || !people.rows || !posts.rows || !decisions.rows || !weekly.rows) {
+    const error = tasks.error || people.error || posts.error || decisions.error || weekly.error || content.error || channels.error;
+    if (!tasks.rows || !people.rows || !posts.rows || !decisions.rows || !weekly.rows || !content.rows || !channels.rows) {
         return error ? <ErrorLine text={error} /> : <Loading />;
     }
 
@@ -52,7 +55,15 @@ export default function Overview() {
     const doneCount = weekTasks.length - todo.length;
     const toMessage = ppl.map(p => ({ p, m: nextMessage(p, today) })).filter(x => x.m);
     const open = decisions.rows.filter(d => d.status === 'mo');
-    const nothingToDo = todo.length === 0 && toMessage.length === 0 && open.length === 0;
+    // Content: what to post today (or missed), numbers to log, drafts to review
+    const titleOf = (p: Post) => content.rows!.find(c => c.id === p.content_id)?.title ?? p.title;
+    const toPost = posts.rows.filter(p => p.status === 'len_lich' && p.posted_at <= today).map(p => ({ id: p.id, text: `Đăng: ${titleOf(p)}`, sub: p.posted_at < today ? 'Quá lịch' : 'Hôm nay' }));
+    const toLog = calendarWarnings(posts.rows, content.rows, channels.rows, today)
+        .filter(w => w.kind === 'chua_ghi_so')
+        .map(w => ({ id: w.postIds[0], text: `Ghi số: ${titleOf(posts.rows!.find(p => p.id === w.postIds[0])!)}`, sub: 'Đã đăng, chưa có số' }));
+    const review = content.rows.filter(c => c.status === 'cho_duyet').length;
+    const contentTodo = [...toPost, ...toLog, ...(review ? [{ id: 'review', text: `Duyệt ${review} bài nháp`, sub: 'Kế hoạch → Chờ duyệt' }] : [])];
+    const nothingToDo = todo.length === 0 && toMessage.length === 0 && open.length === 0 && contentTodo.length === 0;
 
     const month = today.slice(0, 7);
     const spent =
@@ -109,13 +120,13 @@ export default function Overview() {
             </Link>
 
             {/* 1. What to do now */}
-            <Card title={<>Cần làm {!nothingToDo && <Badge tone="info">{todo.length + toMessage.length + open.length} việc</Badge>}</>} desc={nothingToDo ? undefined : 'Làm từ trên xuống. Xong việc nào thì tích việc đó.'}>
+            <Card title={<>Cần làm {!nothingToDo && <Badge tone="info">{todo.length + toMessage.length + open.length + contentTodo.length} việc</Badge>}</>} desc={nothingToDo ? undefined : 'Làm từ trên xuống. Xong việc nào thì tích việc đó.'}>
                 {nothingToDo ? (
                     <p className="text-[15px] font-bold flex items-center gap-2">
                         <Check className="w-4 h-4" /> Không còn gì gấp. Thêm việc tuần sau ở tab Tuần.
                     </p>
                 ) : (
-                    <div className="grid lg:grid-cols-3 gap-5 lg:gap-6">
+                    <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-5 lg:gap-6">
                         <TodoGroup title="Việc tuần này" count={`${doneCount}/${weekTasks.length} xong`} href="/tuan" empty="Đã xong hết việc tuần này.">
                             {todo.map(t => (
                                 <label key={t.id} className="flex items-start gap-3 py-2 cursor-pointer">
@@ -136,6 +147,17 @@ export default function Overview() {
                                         <span className="block text-xs text-muted">
                                             Nghỉ {m!.idle} ngày · tin thứ {m!.slot}
                                         </span>
+                                    </span>
+                                </Link>
+                            ))}
+                        </TodoGroup>
+                        <TodoGroup title="Nội dung" count={contentTodo.length ? `${contentTodo.length} việc` : undefined} href="/noi-dung" empty="Không có bài cần đăng hay ghi số.">
+                            {contentTodo.map(x => (
+                                <Link key={x.id} href={x.id === 'review' ? '/noi-dung?xem=ke-hoach' : x.sub === 'Đã đăng, chưa có số' ? '/noi-dung?xem=so-lieu' : '/noi-dung?xem=lich'} className="flex items-center gap-3 py-2 hover:bg-surface-2 -mx-1 px-1 rounded-lg">
+                                    <Dot tone={x.sub === 'Quá lịch' ? 'bad' : 'ok'} />
+                                    <span className="flex-1 text-[15px]">
+                                        {x.text}
+                                        <span className="block text-xs text-muted">{x.sub}</span>
                                     </span>
                                 </Link>
                             ))}
