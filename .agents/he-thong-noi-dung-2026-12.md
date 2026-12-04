@@ -27,6 +27,14 @@
 
 Video có trường riêng: câu mở 3 giây, kịch bản (có khung mẫu cho câu chêm), độ dài, link file (Drive/Canva; dashboard không lưu file), và số đo riêng: chia sẻ, lưu, % xem trung bình.
 
+**Dựng video (cập nhật 04/12/2026):**
+1. Trong kịch bản, câu tiếng Anh để trong `{ }`.
+2. Editor có Teleprompter (chế độ "Thu tiếng Việt" chỉ hiện phần bạn đọc), "Tải phụ đề (.srt)" và "Tải gói dựng".
+3. Công cụ `tools/video` (hướng dẫn: `tools/video/README.md`, plan: `cong-cu-video-plan-2026-12.md`) có hai chế độ:
+   - `faceless`: giọng bạn thu + câu Anh đọc bằng Kokoro, ra video chữ trên nền;
+   - `cam`: video bạn quay, máy cắt khoảng lặng, gắn chữ và phụ đề.
+4. Giọng Việt AI đã thử và bỏ (`faceless-thu-2026-12.md`).
+
 ## Luật đăng dashboard tự kiểm (tab Lịch đăng)
 
 Lấy từ `noi-dung-cau-chem-2026-12.md`:

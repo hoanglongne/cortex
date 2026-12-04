@@ -203,11 +203,13 @@ export const WORKSTREAMS: WorkstreamPlan[] = [
             'Lên kế hoạch và lịch trong tab Nội dung; sau 24–48 giờ ghi số',
             'Chép nguyên văn comment đáng chú ý vào Lời người học',
             'Bài nào có tín hiệu thì làm lại thành video ngắn; video dài chỉ khi đã có vài video ngắn cùng chủ đề',
+            'Video: bạn thu tiếng Việt hoặc quay mặt, công cụ tools/video dựng ra mp4 + phụ đề (câu tiếng Anh đọc bằng giọng của app)',
         ],
         stopRule: 'Sau 15 bài mà gần như không ai bấm link hay nhắn hỏi: đổi nền tảng hoặc định dạng, không tăng giờ làm.',
         docs: [
             { file: 'noi-dung-cau-chem-2026-12.md', what: '6 bài mẫu và giọng viết' },
             { file: 'he-thong-noi-dung-2026-12.md', what: 'Cách dùng tab Nội dung, video ngắn và video dài' },
+            { file: 'tools/video/README.md', what: 'Công cụ dựng video từ kịch bản + giọng bạn thu' },
             { file: 'apps/lexica/app/data/talkCards.ts', what: 'Nguồn câu chêm' },
         ],
     },
