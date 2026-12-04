@@ -1,0 +1,20 @@
+{
+  "format": "lexica-video/2",
+  "title": "Nhắn sếp khi kẹt xe",
+  "size": "9:16",
+  "fps": 30,
+  "duration": 9,
+  "tag": "câu chêm",
+  "label": "Giọng tiếng Anh: AI",
+  "scenes": [
+    { "type": "title", "start": 0, "end": 2.5, "title": "Kẹt xe, nhắn sếp sao?", "subtitle": "2 câu là đủ" },
+    { "type": "card", "start": 2.5, "end": 6.5, "text": "Running late,\nbe there in 15." },
+    { "type": "outro", "start": 6.5, "end": 9, "text": "running late · heads up", "sub": "Lưu lại, dùng liền" }
+  ],
+  "captions": [
+    { "start": 0.2, "end": 2.4, "text": "Kẹt xe mà nhắn sếp nước ngoài thì sao?", "lang": "vi" },
+    { "start": 2.6, "end": 4.2, "text": "Người ta nhắn gọn vầy thôi:", "lang": "vi" },
+    { "start": 4.2, "end": 6.3, "text": "Running late, be there in 15.", "lang": "en" },
+    { "start": 6.6, "end": 8.8, "text": "Hai cụm là đủ lịch sự rồi.", "lang": "vi" }
+  ]
+}

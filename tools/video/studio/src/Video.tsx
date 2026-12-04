@@ -1,0 +1,42 @@
+import { AbsoluteFill, Audio, interpolate, OffthreadVideo, staticFile } from 'remotion';
+import './fonts';
+import { useTime } from './anim';
+import { OnVideo } from './layout';
+import { SCENES } from './scenes';
+import type { Spec } from './spec';
+import { C, FONT } from './theme';
+import { Captions } from './ui/Captions';
+import { Chrome } from './ui/Chrome';
+
+const FADE = 0.2;
+
+export function Video({ spec }: { spec: Spec }) {
+    const t = useTime();
+    const onVideo = !!spec.background;
+    return (
+        <OnVideo.Provider value={onVideo}>
+            <AbsoluteFill style={{ background: C.bg, fontFamily: FONT, color: C.ink }}>
+                {spec.background && <OffthreadVideo src={staticFile(spec.background.video)} muted={spec.background.muted} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                {spec.audio && <Audio src={staticFile(spec.audio)} />}
+                <Chrome tag={spec.tag} title={spec.title} label={spec.label} onVideo={onVideo} />
+                {spec.scenes.map((scene, i) => {
+                    // Each scene stays until the next one starts, then fades out
+                    const until = Math.max(scene.end, spec.scenes[i + 1]?.start ?? spec.duration);
+                    if (t < scene.start || t >= until + FADE) return null;
+                    const Comp = SCENES[scene.type];
+                    const out = interpolate(t, [until, until + FADE], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+                    return (
+                        <AbsoluteFill key={i} style={{ opacity: out }}>
+                            {Comp ? <Comp scene={scene} /> : <Missing type={scene.type} />}
+                        </AbsoluteFill>
+                    );
+                })}
+                <Captions captions={spec.captions} onVideo={onVideo} />
+            </AbsoluteFill>
+        </OnVideo.Provider>
+    );
+}
+
+function Missing({ type }: { type: string }) {
+    return <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', fontSize: 60, color: C.danger }}>Chưa có cảnh kiểu &quot;{type}&quot;</AbsoluteFill>;
+}
