@@ -24,6 +24,21 @@ describe('isHard', () => {
     });
 });
 
+describe('a hard word that is now known', () => {
+    it('stops being hard after three right answers in a row', () => {
+        expect(isHard({ ...p('a', 4, 6), streak: 2 })).toBe(true);
+        expect(isHard({ ...p('a', 4, 6), streak: 3 })).toBe(false);
+    });
+    it('comes back after a miss, and leaves via updateCardProgress after three rights', () => {
+        let w: UserCardProgress | undefined = { ...p('a', 3, 0), streak: 0 };
+        expect(isHard(w)).toBe(true);
+        for (let i = 0; i < 3; i++) w = updateCardProgress(w, 'a', 'right');
+        expect(isHard(w)).toBe(false);
+        w = updateCardProgress(w, 'a', 'left');
+        expect(isHard(w)).toBe(true);
+    });
+});
+
 describe('hardWords', () => {
     it('lists the most-missed first', () => {
         const list = hardWords({ a: p('a', 3, 3), b: p('b', 5, 1), c: p('c', 1, 4) });
@@ -38,7 +53,7 @@ describe('scheduling', () => {
     });
 
     it('a hard word recalled comes back sooner than a normal one', () => {
-        const settled = { ease: 2.5, intervalDays: 10, streak: 3 };
+        const settled = { ease: 2.5, intervalDays: 10, streak: 1 };
         const normal = updateCardProgress({ ...p('a', 0, 1, 'sprout'), ...settled }, 'a', 'right');
         const hard = updateCardProgress({ ...p('b', 3, 1, 'sprout'), ...settled }, 'b', 'right');
         expect(normal.state).toBe('gold');

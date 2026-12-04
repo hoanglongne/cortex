@@ -7,9 +7,13 @@ import type { VocabCardData } from '../../types/vocab';
  * and beating one is called out. Pure, unit tested.
  */
 
-/** Missed at least 3 times, or missed more often than recalled (2+ misses). */
+/** Right this many times in a row and the word is no longer hard, whatever its history. */
+export const HARD_CLEARED_STREAK = 3;
+
+/** Missed at least 3 times, or missed more often than recalled (2+ misses), unless it has been right lately. */
 export function isHard(p: UserCardProgress | undefined): boolean {
     if (!p || p.state === 'mastered') return false;
+    if ((p.streak ?? 0) >= HARD_CLEARED_STREAK) return false;
     return p.wrongCount >= 3 || (p.wrongCount >= 2 && p.wrongCount > p.reviewCount);
 }
 
