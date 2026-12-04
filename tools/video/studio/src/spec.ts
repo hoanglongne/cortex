@@ -38,6 +38,17 @@ export const sceneSchema = z.discriminatedUnion('type', [
         title: z.string().optional(),
         steps: z.array(z.object({ at: z.number(), label: z.string(), x: z.number().min(0).max(1).optional(), y: z.number().min(0).max(1).optional(), zoom: z.number().min(1).max(3).optional() })).default([]),
     }),
+    z.object({
+        ...base,
+        type: z.literal('illustration'),
+        /** SVG file in the assets folder */
+        svg: z.string(),
+        caption: z.string().optional(),
+        /** Draw the lines in, then fade the colours in */
+        draw: z.boolean().default(true),
+        /** Move every colour to the nearest style C colour */
+        recolor: z.boolean().default(false),
+    }),
     z.object({ ...base, type: z.literal('outro'), text: z.string(), sub: z.string().optional() }),
 ]);
 

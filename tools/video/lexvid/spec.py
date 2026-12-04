@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 from .script import Scene, Video
 
@@ -56,6 +57,12 @@ def scene(s: Scene, start: float, end: float, title: str = '', warnings: list[st
     kind = s.kind
     where = f'cảnh {start:.1f}s'
 
+    if kind == 'illustration':
+        svg = next((x for x in lines if x.lower().endswith('.svg')), None)
+        if svg:
+            caption = ' '.join(x for x in lines if x is not svg)
+            return {**base, 'type': 'illustration', 'svg': svg, 'recolor': True, **({'caption': caption} if caption else {})}
+        warn.append(f'{where}: KIỂU hình cần một dòng "CHỮ: tên-file.svg"; vẽ thành thẻ chữ.')
     if kind == 'title':
         return {**base, 'type': 'title', 'title': lines[0] if lines else title, **({'subtitle': lines[1]} if len(lines) > 1 else {})}
     if kind == 'outro':
@@ -108,7 +115,7 @@ def scene(s: Scene, start: float, end: float, title: str = '', warnings: list[st
             note = ' '.join(t for m, _w, t in got if not m)
             return {**base, 'type': 'wrong-right', 'wrong': wrong, 'right': right, **({'note': note} if note else {})}
         warn.append(f'{where}: KIỂU sai đúng cần một dòng "CHỮ: ✗ …" và một dòng "CHỮ: ✓ …"; vẽ thành thẻ chữ.')
-    elif kind not in ('card', 'title', 'outro', 'list', 'chat', 'dialog', 'email'):
+    elif kind not in ('card', 'title', 'outro', 'list', 'chat', 'dialog', 'email', 'illustration'):
         warn.append(f'{where}: chưa có KIỂU "{kind}"; vẽ thành thẻ chữ.')
     text = '\n'.join(lines)
     if not text:
@@ -176,10 +183,19 @@ def build(
         raise ValueError(f'Khung {size} không có; chọn một trong: {", ".join(SIZES)}.')
     title = short_title(video.title)
     scenes = []
+    files: dict[str, Path] = {}
     for si, a, b in spans:
         x = scene(video.scenes[si], a, min(b, duration), title, warnings)
         if not x:
             continue
+        if x['type'] == 'illustration':
+            # The file is copied next to the spec (studio.render); the spec names it by its file name
+            src = Path(video.extra.get('base', '.')) / x['svg']
+            if not src.exists():
+                raise ValueError(f'Không thấy file hình {x["svg"]} (tìm ở {src.parent}).')
+            name = f'hinh-{len(files)}-{src.name}'
+            files[name] = src
+            x['svg'] = name
         texts = _items(x)
         if texts and spoken and spoken.get(si):
             x['beats'] = beats(texts, x['start'], x['end'], spoken[si])
@@ -200,4 +216,6 @@ def build(
         out['audio'] = audio
     if background:
         out['background'] = {'video': background, 'muted': False}
+    if files:
+        out['_files'] = files  # copied into the assets folder by studio.render, not written to the spec
     return out

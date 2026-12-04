@@ -94,6 +94,7 @@ Thêm dòng `KIỂU:` vào một đoạn kịch bản để máy vẽ cảnh đ�
 | `sai đúng` | `✗ câu sai`, `✓ câu đúng`, dòng còn lại là ghi chú |
 | `danh sách` | Dòng kết thúc bằng `:` là tiêu đề, còn lại là từng ý |
 | `kết` | Dòng 1 chữ to, dòng 2 chữ nhỏ |
+| `hình` | Một dòng là tên file `.svg` (đặt cạnh gói dựng hoặc kịch bản), dòng còn lại là chú thích. Máy vẽ dần từng nét rồi tô màu, đổi màu sang bảng màu style C. SVG lấy từ Figma, bộ icon có giấy phép mở, hoặc ảnh đổi sang SVG (issue hoanglongne/cortex#202) |
 
 - `✗` ở đầu dòng: câu sai, bị gạch đi. `✓`: câu đúng, tô xanh.
 - Ý nào trùng câu `{tiếng Anh}` đang đọc thì hiện đúng lúc câu đó được đọc.

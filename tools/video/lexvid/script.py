@@ -36,6 +36,7 @@ SCENE_KINDS: dict[str, list[str]] = {
     'dialog': ['hội thoại', 'hoi thoai'],
     'wrong-right': ['sai-đúng', 'sai đúng', 'sai-dung', 'sai dung'],
     'list': ['danh sách', 'danh sach'],
+    'illustration': ['hình', 'hinh', 'minh hoạ', 'minh họa', 'minh hoa'],
     'outro': ['kết', 'ket', 'kết thúc', 'ket thuc'],
 }
 
@@ -173,10 +174,12 @@ def load(path: str | Path) -> Video:
             )
             for s in data['scenes']
         ]
-        return Video(data['title'], data.get('slug') or slug(data['title']), scenes, data.get('pillar'), data.get('hook'))
+        return Video(data['title'], data.get('slug') or slug(data['title']), scenes, data.get('pillar'), data.get('hook'), {'base': str(p.parent.resolve())})
     if p.suffix.lower() == '.md':
         from .slides import load as slides
 
-        return slides(p)
-    title = p.stem
-    return Video(title, slug(title), parse_script(text))
+        v = slides(p)
+    else:
+        v = Video(p.stem, slug(p.stem), parse_script(text))
+    v.extra['base'] = str(p.parent.resolve())
+    return v

@@ -12,7 +12,7 @@ class Slides(unittest.TestCase):
     def test_sample(self):
         v = script.load(ROOT / 'samples' / 'push-back.md')
         self.assertEqual(v.title, 'Push back: two meanings')
-        self.assertEqual(v.extra, {'size': '16:9', 'english': True, 'tag': 'giải thích'})
+        self.assertEqual({k: v.extra[k] for k in ('size', 'english', 'tag')}, {'size': '16:9', 'english': True, 'tag': 'giải thích'})
         self.assertEqual([s.kind for s in v.scenes], ['title', 'list', 'list', 'wrong-right', 'outro'])
         self.assertEqual(v.vi_pieces, [])  # GIỌNG: en → nothing to record
         self.assertEqual(v.scenes[1].screen, ['1. Delay something:', 'Can we push back the meeting?', "Let's push it back to Friday."])

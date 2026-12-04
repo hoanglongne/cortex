@@ -26,6 +26,8 @@ def render(spec: dict, assets: Path, mp4: Path, quiet: bool = True) -> None:
     p = problems()
     if p:
         raise RuntimeError(' '.join(p))
+    for name, src in spec.pop('_files', {}).items():
+        shutil.copy(src, assets / name)
     spec_path = assets / 'spec.json'
     spec_path.write_text(json.dumps(spec, ensure_ascii=False, indent=1), encoding='utf-8')
     raw = assets / 'remotion.mp4'

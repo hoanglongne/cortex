@@ -56,6 +56,22 @@ class Scenes(unittest.TestCase):
         self.assertGreater(b[2], b[1])
         self.assertEqual(b, sorted(b))
 
+    def test_illustration(self):
+        import tempfile
+        from pathlib import Path
+
+        s = script.parse_script('KIỂU: hình\nCHỮ: ket-xe.svg\nCHỮ: Kẹt xe rồi')[0]
+        self.assertEqual(spec.scene(s, 0, 3), {'start': 0, 'end': 3, 'type': 'illustration', 'svg': 'ket-xe.svg', 'recolor': True, 'caption': 'Kẹt xe rồi'})
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / 'ket-xe.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg"/>', encoding='utf-8')
+            v = script.Video('x', 'x', [s], extra={'base': d})
+            out = spec.build(v, [(0, 0, 3)], [], 3)
+            self.assertEqual(out['scenes'][0]['svg'], 'hinh-0-ket-xe.svg')
+            self.assertEqual(list(out['_files']), ['hinh-0-ket-xe.svg'])
+            v.extra['base'] = str(Path(d) / 'khac')
+            with self.assertRaises(ValueError):
+                spec.build(v, [(0, 0, 3)], [], 3)
+
     def test_plain_card_and_empty(self):
         self.assertEqual(one('NÓI: a\nCHỮ: x\nCHỮ: y')['text'], 'x\ny')
         self.assertIsNone(one('NÓI: chỉ nói'))

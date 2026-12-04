@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <!-- Vẽ tay cho mẫu: điện thoại có hai tin nhắn và đồng hồ (kẹt xe, nhắn báo trễ). Tự do dùng. -->
+  <rect x="110" y="40" width="180" height="320" rx="28" fill="#2b2b2b"/>
+  <rect x="124" y="70" width="152" height="262" rx="12" fill="#fff5e6"/>
+  <rect x="136" y="96" width="104" height="38" rx="16" fill="#ffffff"/>
+  <rect x="160" y="148" width="104" height="52" rx="16" fill="#c9f53a"/>
+  <path d="M150 115 h74 M174 166 h76 M174 182 h50" stroke="#222" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <circle cx="300" cy="300" r="62" fill="#ffb370"/>
+  <path d="M300 262 v40 l26 18" stroke="#141414" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle cx="200" cy="346" r="7" fill="#555"/>
+</svg>

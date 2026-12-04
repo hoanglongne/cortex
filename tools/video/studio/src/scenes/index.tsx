@@ -4,6 +4,7 @@ import { Card } from './Card';
 import { Chat } from './Chat';
 import { Dialog } from './Dialog';
 import { Email } from './Email';
+import { Illustration } from './Illustration';
 import { List } from './List';
 import { Outro } from './Outro';
 import { Phone } from './Phone';
@@ -24,5 +25,6 @@ export const SCENES: Partial<Record<Scene['type'], ComponentType<{ scene: any }>
     'wrong-right': WrongRight,
     list: List,
     phone: Phone,
+    illustration: Illustration,
     outro: Outro,
 };

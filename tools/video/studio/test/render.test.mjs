@@ -25,6 +25,15 @@ for (const size of ['9:16', '16:9', '1:1']) {
     });
 }
 
+test('an SVG illustration is drawn in, recoloured', { timeout: 120_000 }, async () => {
+    const spec = JSON.parse(readFileSync(new URL('../samples/minh-hoa.json', import.meta.url), 'utf8'));
+    const samples = new URL('../samples', import.meta.url).pathname;
+    const out = join(dir, 'minh-hoa.png');
+    await render({ spec, out, assets: samples, still: 3, quiet: true });
+    assert.ok(png(out).bytes > 20_000);
+    await assert.rejects(render({ spec: { ...spec, scenes: [{ ...spec.scenes[0], svg: 'khong-co.svg' }] }, out, assets: samples, still: 1, quiet: true }));
+});
+
 test('a broken spec stops with the reason', { timeout: 120_000 }, async () => {
     await assert.rejects(render({ spec: { ...sample, duration: 1 }, out: join(dir, 'x.png'), assets: dir, still: 0, quiet: true }), /kết thúc sau khi video hết/);
 });
