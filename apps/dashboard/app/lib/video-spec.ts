@@ -1,0 +1,231 @@
+/**
+ * Script → the spec the Remotion studio draws (lexica-video/2), for building a video in the
+ * browser. A port of tools/video/lexvid/spec.py and the timeline in faceless.py; both are
+ * checked against tools/video/fixtures/specs.json so they stay the same.
+ */
+import { chunk, type Scene } from './script';
+
+export const SPEC_FORMAT = 'lexica-video/2';
+export const AI_LABEL = 'Giọng tiếng Anh: AI';
+export type Size = '9:16' | '16:9' | '1:1';
+
+export const LEAD = 0.25; // quiet before the first word
+export const GAP = 0.15; // between parts of a scene
+export const SCENE_GAP = 0.45; // after each scene
+
+type Mark = 'wrong' | 'right';
+export type SpecScene = { type: string; start: number; end: number; beats?: number[] } & Record<string, unknown>;
+export type Cue = { start: number; end: number; text: string; lang: 'vi' | 'en' };
+export type Spoken = Record<number, { lang: 'vi' | 'en'; text: string; at: number }[]>;
+
+const r3 = (x: number) => Math.round(x * 1000) / 1000;
+
+export function shortTitle(title: string): string {
+    return title.replace(/\s*\([^)]*\)\s*$/, '').trim() || title;
+}
+
+const WRONG = ['✗', '✘', '❌'];
+const RIGHT = ['✓', '✔', '✅'];
+const ME = new Set(['tôi', 'mình', 'bạn', 'me', 'i', 'em', 'anh', 'chị']);
+const WHO = /^([^:{}]{1,24}?)\s*:\s+(.+)$/;
+
+/** '✗ Minh: Hello' → { mark: 'wrong', who: 'Minh', text: 'Hello' }. */
+export function item(line: string): { mark?: Mark; who?: string; text: string } {
+    let t = line.trim();
+    let mark: Mark | undefined;
+    const first = [...t][0] ?? '';
+    if (WRONG.includes(first)) [mark, t] = ['wrong', t.slice(first.length).trim()];
+    else if (RIGHT.includes(first)) [mark, t] = ['right', t.slice(first.length).trim()];
+    const m = WHO.exec(t);
+    if (m && m[1].split(/\s+/).filter(Boolean).length <= 3) return { mark, who: m[1].trim(), text: m[2].trim() };
+    return { mark, text: t };
+}
+
+const marked = <T extends Record<string, unknown>>(d: T, mark?: Mark) => (mark ? { ...d, mark } : d);
+
+/** One script scene → one studio scene, by its KIỂU. Null when there is nothing to show. */
+export function sceneOf(s: Scene, start: number, end: number, title: string, warn: string[]): SpecScene | null {
+    const src = s.screen.length ? s.screen : [s.onScreen];
+    const lines = src.flatMap(x => x.split(' / ').map(y => y.trim()).filter(Boolean));
+    const base = { start: r3(start), end: r3(end) };
+    const where = `cảnh ${start.toFixed(1)}s`;
+    const kind = s.kind;
+
+    if (kind === 'illustration') warn.push(`${where}: cảnh hình (SVG) chỉ dựng được bằng công cụ trên máy; vẽ thành thẻ chữ.`);
+    if (kind === 'title') return { ...base, type: 'title', title: lines[0] ?? title, ...(lines.length > 1 ? { subtitle: lines[1] } : {}) };
+    if (kind === 'outro') {
+        if (!lines.length) return null;
+        return { ...base, type: 'outro', text: lines[0], ...(lines.length > 1 ? { sub: lines.slice(1).join(' ') } : {}) };
+    }
+    if (kind === 'list') {
+        const head = lines.length && lines[0].endsWith(':') ? lines[0].slice(0, -1).trim() : null;
+        const items = (head ? lines.slice(1) : lines).map(x => item(x).text);
+        if (items.length) return { ...base, type: 'list', items, ...(head ? { title: head } : {}) };
+    }
+    if (kind === 'chat' && lines.length) {
+        let header: string | undefined;
+        const messages = lines.map(x => {
+            const { mark, who, text } = item(x);
+            if (who && !ME.has(who.toLowerCase())) {
+                header ??= who;
+                return marked({ text, from: who }, mark);
+            }
+            return marked({ text, me: true }, mark);
+        });
+        return { ...base, type: 'chat', messages, ...(header ? { header } : {}) };
+    }
+    if (kind === 'dialog' && lines.length) {
+        let last = 'Bạn';
+        const out = lines.map(x => {
+            const { mark, who, text } = item(x);
+            last = who ?? last;
+            return marked({ who: last, text, ...(ME.has(last.toLowerCase()) ? { me: true } : {}) }, mark);
+        });
+        return { ...base, type: 'dialog', lines: out };
+    }
+    if (kind === 'email' && lines.length) {
+        const e: SpecScene & { lines: Record<string, unknown>[] } = { ...base, type: 'email', lines: [] };
+        for (const x of lines) {
+            const { mark, who, text } = item(x);
+            const key = (who ?? '').toLowerCase();
+            if (['tới', 'to', 'gửi'].includes(key)) e.to = text;
+            else if (['tiêu đề', 'subject', 'chủ đề'].includes(key)) e.subject = text;
+            else e.lines.push(marked({ text: who ? `${who}: ${text}` : text }, mark));
+        }
+        if (e.lines.length) return e;
+    }
+    if (kind === 'wrong-right') {
+        const got = lines.map(item);
+        const wrong = got.find(g => g.mark === 'wrong')?.text;
+        const right = got.find(g => g.mark === 'right')?.text;
+        if (wrong && right) {
+            const note = got
+                .filter(g => !g.mark)
+                .map(g => g.text)
+                .join(' ');
+            return { ...base, type: 'wrong-right', wrong, right, ...(note ? { note } : {}) };
+        }
+        warn.push(`${where}: KIỂU sai đúng cần một dòng "CHỮ: ✗ …" và một dòng "CHỮ: ✓ …"; vẽ thành thẻ chữ.`);
+    } else if (!['card', 'title', 'outro', 'list', 'chat', 'dialog', 'email', 'illustration'].includes(kind)) {
+        warn.push(`${where}: chưa có KIỂU "${kind}"; vẽ thành thẻ chữ.`);
+    }
+    const text = lines.join('\n');
+    return text ? { ...base, type: 'card', text } : null;
+}
+
+const norm = (t: string) =>
+    t
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+
+/** When each item appears: when its English sentence is said, if it is; the others spread between. */
+export function beats(texts: string[], start: number, end: number, spoken: Spoken[number]): number[] {
+    const said = spoken.filter(p => p.lang === 'en' && norm(p.text)).map(p => [norm(p.text), p.at] as const);
+    const got = texts.map(x => {
+        const n = norm(x);
+        return said.find(([t]) => n && (n.startsWith(t.slice(0, 18)) || t.startsWith(n.slice(0, 18))))?.[1] ?? null;
+    });
+    const out: number[] = [];
+    let last = start + 0.15;
+    got.forEach((g, i) => {
+        if (g !== null && g >= last - 0.01) last = g;
+        else {
+            const next = got.slice(i + 1).find(x => x !== null && x > last) ?? null;
+            const room = (next ?? end - 0.3) - last;
+            const step = out.length === 0 ? 0 : Math.min(0.9, Math.max(room, 0) / 2);
+            last += step;
+        }
+        out.push(r3(Math.min(last, end - 0.2)));
+    });
+    return out;
+}
+
+function itemsOf(x: SpecScene): string[] | null {
+    const msgs = (k: string) => (x[k] as { text: string }[]).map(m => m.text);
+    if (x.type === 'chat') return msgs('messages');
+    if (x.type === 'dialog' || x.type === 'email') return msgs('lines');
+    if (x.type === 'list') return x.items as string[];
+    if (x.type === 'wrong-right') return [x.wrong as string, x.right as string, (x.note as string) ?? ''];
+    return null;
+}
+
+/** Cues for one stretch of speech, time shared by length (subs.spread). */
+export function spread(start: number, end: number, text: string): { start: number; end: number; text: string }[] {
+    const pieces = chunk(text);
+    const total = pieces.reduce((a, p) => a + p.length, 0) || 1;
+    let t = start;
+    return pieces.map(p => {
+        const d = ((end - start) * p.length) / total;
+        const c = { start: t, end: t + d, text: p };
+        t += d;
+        return c;
+    });
+}
+
+/**
+ * Order the sound. durations: seconds of each said part, in script order (your Vietnamese
+ * pieces and the English read by the model). Returns where each part goes in the mix too.
+ */
+export function timeline(scenes: Scene[], durations: number[]) {
+    const spans: [number, number, number][] = [];
+    const cues: Cue[] = [];
+    const spoken: Spoken = {};
+    const place: { at: number; part: number }[] = [];
+    let t = LEAD;
+    let k = 0;
+    scenes.forEach((scene, si) => {
+        const s0 = t;
+        if (!scene.parts.length) {
+            if (scene.screen.length || scene.onScreen) {
+                t += Math.min(Math.max(scene.end - scene.start, 1.5), 6.0);
+                spans.push([si, spans.length ? s0 : 0, t]);
+            }
+            return;
+        }
+        for (const p of scene.parts) {
+            const dur = durations[k];
+            if (dur === undefined) throw new Error('Thiếu độ dài của một đoạn nói');
+            place.push({ at: t, part: k++ });
+            (spoken[si] ??= []).push({ lang: p.lang, text: p.text, at: t });
+            cues.push(...spread(t, t + dur, p.text).map(c => ({ ...c, lang: p.lang })));
+            t += dur + GAP;
+        }
+        t += SCENE_GAP;
+        spans.push([si, spans.length ? s0 : 0, t]);
+    });
+    return { spans, cues, spoken, place, duration: spans.length ? spans[spans.length - 1][2] : LEAD };
+}
+
+/** The whole spec (spec.build). */
+export function buildSpec(
+    meta: { title: string; hook?: string | null },
+    scenes: Scene[],
+    t: ReturnType<typeof timeline>,
+    opts: { size?: Size; audio?: string; aiVoice?: boolean; tag?: string; warnings?: string[] } = {},
+) {
+    const title = shortTitle(meta.title);
+    const warn = opts.warnings ?? [];
+    const out: SpecScene[] = [];
+    for (const [si, a, b] of t.spans) {
+        const x = sceneOf(scenes[si], a, Math.min(b, t.duration), title, warn);
+        if (!x) continue;
+        const texts = itemsOf(x);
+        if (texts && t.spoken[si]?.length) x.beats = beats(texts, x.start, x.end, t.spoken[si]);
+        out.push(x);
+    }
+    const hook = (meta.hook ?? '').trim();
+    return {
+        format: SPEC_FORMAT,
+        title,
+        size: opts.size ?? '9:16',
+        fps: 30,
+        duration: r3(t.duration),
+        tag: opts.tag ?? 'câu chêm',
+        scenes: out,
+        captions: t.cues.filter(c => c.start < t.duration).map(c => ({ start: r3(c.start), end: r3(Math.min(c.end, t.duration)), text: c.text, lang: c.lang })),
+        cover: { title: hook && [...hook].length <= 60 ? hook : title },
+        ...(opts.aiVoice ? { label: AI_LABEL } : {}),
+        ...(opts.audio ? { audio: opts.audio } : {}),
+    };
+}

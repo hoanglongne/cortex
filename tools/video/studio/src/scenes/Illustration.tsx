@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { cancelRender, continueRender, delayRender, interpolate, staticFile } from 'remotion';
+import { cancelRender, continueRender, delayRender, interpolate } from 'remotion';
+import { asset } from '../asset';
 import { pop, useAppear, useTime } from '../anim';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
@@ -65,7 +66,7 @@ export function Illustration({ scene }: { scene: SceneOf<'illustration'> }) {
     const [raw, setRaw] = useState<string | null>(null);
     const [handle] = useState(() => delayRender(`svg ${scene.svg}`));
     useEffect(() => {
-        fetch(staticFile(scene.svg))
+        fetch(asset(scene.svg))
             .then(r => (r.ok ? r.text() : Promise.reject(new Error(`Không mở được ${scene.svg}`))))
             .then(text => {
                 setRaw(text);

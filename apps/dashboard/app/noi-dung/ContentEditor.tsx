@@ -1,12 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { Captions, Check, Copy, CopyPlus, ExternalLink, FileDown, MonitorPlay, Plus, Trash2 } from 'lucide-react';
+import { Captions, Check, Copy, CopyPlus, ExternalLink, MonitorPlay, Plus, Trash2 } from 'lucide-react';
 import { deleteRow, insertRow, insertRowId, updateRow } from '../lib/data';
 import { DURATION_HINT, SCRIPT_TEMPLATE, SRC, isVideo, newChecklist, progress } from '../lib/content';
 import { CONTENT_STATUS, FORMAT, PLATFORM } from '../lib/labels';
-import { parseScript, recordPieces, SCENE_KINDS, scriptLength, slug, toSrt, videoPackage } from '../lib/script';
+import { parseScript, recordPieces, type Scene, SCENE_KINDS, scriptLength, slug, toSrt, videoPackage } from '../lib/script';
 import { Teleprompter } from './Teleprompter';
+import { BrowserBuild } from './BrowserBuild';
+import { MachineBuild } from './VideoBuilds';
 import { todayISO } from '../lib/today';
 import { shortDate } from '../lib/week';
 import type { Channel, Content, ContentFormat, ContentStatus, Platform, Post } from '../lib/types';
@@ -75,7 +77,8 @@ export function ContentEditor({
         URL.revokeObjectURL(a.href);
     };
     const downloadSrt = () => download(toSrt(scenes), 'application/x-subrip;charset=utf-8', 'srt');
-    const downloadPackage = () => download(JSON.stringify(videoPackage({ title: f.title, pillar: f.pillar || null, hook: f.hook || null }, scenes), null, 2), 'application/json', 'video.json');
+    const packageText = () => JSON.stringify(videoPackage({ title: f.title, pillar: f.pillar || null, hook: f.hook || null }, scenes), null, 2);
+    const downloadPackage = () => download(packageText(), 'application/json', 'video.json');
     const pieces = recordPieces(scenes).length;
     const mine = posts.filter(p => p.content_id === content.id).sort((a, b) => a.posted_at.localeCompare(b.posted_at));
     const parent = content.parent_id ? all.find(c => c.id === content.parent_id) : undefined;
@@ -273,7 +276,7 @@ export function ContentEditor({
                                             </tbody>
                                         </table>
                                     </div>
-                                    <Exports name={slug(f.title)} pieces={pieces} onSrt={downloadSrt} onPackage={downloadPackage} />
+                                    <Exports name={slug(f.title)} pieces={pieces} onSrt={downloadSrt} onPackage={downloadPackage} build={{ contentId: content.id, product: content.product, title: f.title, hook: f.hook || null, scenes, packageText }} />
                                 </div>
                             )}
                             <div className="grid grid-cols-2 gap-3">
@@ -393,18 +396,23 @@ export function ContentEditor({
 }
 
 /** The two files, each with what it is for and the next step, so nobody has to open them. */
-function Exports({ name, pieces, onSrt, onPackage }: { name: string; pieces: number; onSrt: () => void; onPackage: () => void }) {
-    const [copied, setCopied] = useState(false);
-    const cmd = `.venv/bin/python tools/video/lexvid.py faceless ${name}.video.json${pieces > 0 ? ' giong.m4a' : ''}`;
-    const copy = async () => {
-        await navigator.clipboard.writeText(cmd);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1500);
-    };
+function Exports({
+    name,
+    pieces,
+    onSrt,
+    onPackage,
+    build,
+}: {
+    name: string;
+    pieces: number;
+    onSrt: () => void;
+    onPackage: () => void;
+    build: { contentId: string; product: string; title: string; hook: string | null; scenes: Scene[]; packageText: () => string };
+}) {
     return (
         <div className="border-t border-line-soft pt-3">
-            <h4 className="font-extrabold text-sm">Tải file về: chọn theo cách bạn dựng video</h4>
-            <p className="text-xs text-muted">Không cần mở hai file này ra đọc. Sửa kịch bản thì bấm Lưu rồi tải lại.</p>
+            <h4 className="font-extrabold text-sm">Làm video: chọn cách bạn dựng</h4>
+            <p className="text-xs text-muted">Không cần mở các file tải về ra đọc. Sửa kịch bản thì bấm Lưu trước khi tải hoặc dựng.</p>
             <div className="mt-2 grid md:grid-cols-2 gap-3">
                 <div className="rounded-xl border-2 border-ink bg-bg p-3 text-sm space-y-2">
                     <div className="font-extrabold">Tự dựng trong CapCut</div>
@@ -422,23 +430,13 @@ function Exports({ name, pieces, onSrt, onPackage }: { name: string; pieces: num
                 </div>
                 <div className="rounded-xl border-2 border-ink bg-bg p-3 text-sm space-y-2">
                     <div className="font-extrabold">Để máy dựng</div>
-                    <p className="text-xs text-ink-2">
-                        File <b>gói dựng</b> (.video.json): cả kịch bản ở dạng máy đọc. Máy tự vẽ cảnh, chèn chữ, đọc câu tiếng Anh và ra video có sẵn phụ đề và ảnh bìa.
-                    </p>
-                    <ol className="text-xs text-ink-2 list-decimal pl-4 space-y-0.5">
-                        {pieces > 0 && <li>Teleprompter → Thu tiếng Việt: đọc {pieces} đoạn có số, nghỉ 1 giây giữa các đoạn, lưu thành giong.m4a.</li>}
-                        <li>Để file tải về{pieces > 0 ? ' và giong.m4a' : ''} ở thư mục gốc repo cortex.</li>
-                        <li>
-                            Chạy lệnh dưới. Xong sẽ có {name}.mp4, {name}.srt và {name}
-                            .cover.png.
-                        </li>
-                    </ol>
-                    <button onClick={() => void copy()} className="w-full text-left rounded-lg bg-ink text-white font-mono text-[11px] px-2.5 py-2 break-all" title="Bấm để chép">
-                        {copied ? 'Đã chép lệnh' : cmd}
-                    </button>
-                    <Button size="sm" onClick={onPackage}>
-                        <FileDown className="w-4 h-4" /> Tải gói dựng (.video.json)
-                    </Button>
+                    <MachineBuild {...build} name={name} pieces={pieces} onPackage={onPackage} />
+                    <details className="text-xs border-t border-line-soft pt-2">
+                        <summary className="cursor-pointer font-bold">Hoặc dựng ngay trên máy này (thử nghiệm)</summary>
+                        <div className="mt-2">
+                            <BrowserBuild title={build.title} hook={build.hook} scenes={build.scenes} pieces={pieces} />
+                        </div>
+                    </details>
                 </div>
             </div>
         </div>

@@ -1,4 +1,5 @@
-import { interpolate, OffthreadVideo, Sequence, staticFile, useVideoConfig } from 'remotion';
+import { interpolate, OffthreadVideo, Sequence, useVideoConfig } from 'remotion';
+import { asset } from '../asset';
 import { pop, useAppear, useTime } from '../anim';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
@@ -65,7 +66,7 @@ export function Phone({ scene }: { scene: SceneOf<'phone'> }) {
                 <div style={{ position: 'absolute', inset: 0, borderRadius: px(46), overflow: 'hidden' }}>
                     <div style={{ position: 'absolute', inset: 0, transform: `scale(${zoom})`, transformOrigin: `${ox * 100}% ${oy * 100}%` }}>
                         <Sequence from={Math.round(scene.start * fps)} layout="none">
-                            <OffthreadVideo src={staticFile(scene.video)} startFrom={Math.round((scene.videoStart ?? 0) * fps)} muted style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                            <OffthreadVideo src={asset(scene.video)} startFrom={Math.round((scene.videoStart ?? 0) * fps)} muted style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                         </Sequence>
                         {current && current.x !== undefined && current.y !== undefined && <Ring at={current.at} t={t} x={current.x} y={current.y} />}
                     </div>

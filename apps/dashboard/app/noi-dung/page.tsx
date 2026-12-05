@@ -133,8 +133,8 @@ function Guide() {
                     </li>
                     <li>
                         <b>Dựng video:</b> trong kịch bản, câu tiếng Anh để trong <code>{'{ }'}</code>; thêm <code>KIỂU:</code> (tin nhắn, thư, hội thoại, sai đúng, danh sách, hình…) để máy vẽ cảnh, xem ảnh mẫu ở{' '}
-                        <code>tools/video/catalog</code>. Thu tiếng Việt bằng Teleprompter → &quot;Thu tiếng Việt&quot; (nghỉ ~1 giây giữa các đoạn), hoặc quay cả kịch bản. Bấm &quot;Tải gói dựng&quot; rồi chạy công cụ{' '}
-                        <code>tools/video</code> (hoặc gửi cho Claude): ra mp4 9:16, 16:9 hoặc 1:1 + phụ đề. Slide giải thích viết bằng file <code>.md</code>; video giới thiệu tính năng quay thẳng từ app. Hướng dẫn: <code>tools/video/README.md</code>.
+                        <code>tools/video/catalog</code>. Thu tiếng Việt bằng Teleprompter → &quot;Thu tiếng Việt&quot; (nghỉ ~1 giây giữa các đoạn), chọn file, bấm &quot;Dựng video&quot;: GitHub dựng giúp, vài phút sau tải mp4 + phụ đề + ảnh bìa. Video quay mặt thì chạy công cụ{' '}
+                        <code>tools/video</code> trên máy (hoặc gửi cho Claude). Slide giải thích viết bằng file <code>.md</code>; video giới thiệu tính năng quay thẳng từ app. Hướng dẫn: <code>tools/video/README.md</code>.
                     </li>
                     <li>
                         <b>Chờ duyệt:</b> đọc lại lần cuối, nhất là tiếng Anh. Bài Claude viết nháp luôn nằm ở đây.
@@ -152,6 +152,24 @@ function Guide() {
                 <p className="mt-3 text-sm">
                     Mảng nội dung có <b>3–4 giờ/tuần</b>. Một video dài tốn cả tuần đó, nên chỉ làm khi bài viết, video ngắn cùng chủ đề đã có tín hiệu.
                 </p>
+            </Card>
+
+            <Card title="Cài đặt một lần để dựng video trên web">
+                <ol className="text-sm space-y-1 list-decimal pl-5">
+                    <li>
+                        Supabase → SQL Editor: dán file <code>supabase/migrations/0006_dashboard_video_jobs.sql</code> rồi Run.
+                    </li>
+                    <li>
+                        GitHub → Settings → Developer settings → Fine-grained tokens → Generate: chỉ chọn repo <b>cortex</b>, quyền <b>Actions: Read and write</b>. Chép token.
+                    </li>
+                    <li>
+                        Vercel → project dashboard → Settings → Environment Variables: thêm <code>GITHUB_DISPATCH_TOKEN</code> = token vừa chép, rồi Redeploy.
+                    </li>
+                    <li>
+                        Repo đã có secret <code>SUPABASE_URL</code> và <code>SUPABASE_SERVICE_ROLE_KEY</code> (dùng cho Lexica voices), nên không cần thêm gì ở GitHub.
+                    </li>
+                </ol>
+                <p className="mt-2 text-sm text-muted">Mỗi video tốn vài phút chạy của GitHub Actions. File nằm trong bucket riêng tư dash-video; xoá lần dựng cũ để đỡ tốn chỗ.</p>
             </Card>
 
             <div className="grid lg:grid-cols-2 gap-5">

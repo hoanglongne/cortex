@@ -1,0 +1,78 @@
+name: Video
+
+# Builds one video asked for from the dashboard (tab Nội dung → "Dựng video").
+# The dashboard starts it through the API (apps/dashboard/app/api/video/route.ts);
+# tools/video/job.py reads the job from Supabase and writes the result back.
+# Plan: .agents/dung-video-tren-web-2026-12.md
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "dash_video_jobs.id"
+        required: true
+
+run-name: Dựng video ${{ inputs.job_id }}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: video-${{ inputs.job_id }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      JOB_ID: ${{ inputs.job_id }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - name: Check the job id
+        run: |
+          if ! [[ "$JOB_ID" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]]; then
+            echo "job_id is not a uuid" >&2; exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: tools/video/requirements.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      # node_modules holds Remotion's own Chrome too, so caching it skips that download
+      - uses: actions/cache@v4
+        id: studio
+        with:
+          path: tools/video/studio/node_modules
+          key: video-studio-${{ runner.os }}-${{ hashFiles('tools/video/studio/package-lock.json') }}
+
+      - if: steps.studio.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
+        working-directory: tools/video/studio
+
+      # Kokoro (English voice) model, ~120 MB
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/lexvid
+          key: lexvid-models-v1.0
+
+      - run: pip install -q numpy soundfile kokoro-onnx
+
+      - run: python tools/video/lexvid.py setup
+
+      - name: Build
+        run: python tools/video/job.py "$JOB_ID"
+
+      - name: Tell the dashboard it failed
+        if: failure() || cancelled()
+        run: python tools/video/job.py "$JOB_ID" --fail "Lần chạy trên GitHub bị dừng hoặc lỗi trước khi xong. Xem log ở link GitHub."

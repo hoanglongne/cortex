@@ -31,17 +31,18 @@ export function Stage({ children, style }: { children: ReactNode; style?: CSSPro
 export function Struck({ children, at, on = true }: { children: ReactNode; at: number; on?: boolean }) {
     const t = useTime();
     const { px } = useLayout();
-    const w = on ? interpolate(t, [at, at + 0.4], [0, 100], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 0;
+    // line-through (not a drawn gradient): it follows wrapped lines and the browser renderer draws it too
+    const p = on ? interpolate(t, [at, at + 0.4], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 0;
+    const alpha = Math.round(p * 255)
+        .toString(16)
+        .padStart(2, '0');
     return (
         <span
             style={{
-                color: w > 0 ? C.muted : undefined,
-                backgroundImage: `linear-gradient(${C.danger}, ${C.danger})`,
-                backgroundRepeat: 'no-repeat',
-                backgroundPosition: '0 56%',
-                backgroundSize: `${w}% ${px(7)}px`,
-                boxDecorationBreak: 'clone',
-                WebkitBoxDecorationBreak: 'clone',
+                color: p > 0 ? C.muted : undefined,
+                textDecorationLine: p > 0 ? 'line-through' : 'none',
+                textDecorationColor: `${C.danger}${alpha}`,
+                textDecorationThickness: px(7),
             }}
         >
             {children}
