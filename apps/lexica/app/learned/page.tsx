@@ -3,7 +3,7 @@
 import KnowUseLexica from '../components/KnowUseLexica';
 import LearnerFacets from '../components/LearnerFacets';
 import Link from 'next/link';
-import { BookOpen, Trophy, Save, Sparkles, Swords } from 'lucide-react';
+import { BookOpen, Trophy, Save, Sparkles, Swords, ChevronDown } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
 import LearnedWordsList from '../components/LearnedWordsList';
 import KnownWordsList from '../components/KnownWordsList';
@@ -12,9 +12,11 @@ import { useState, useMemo } from 'react';
 import { useSoundEffects } from '../hooks/useSoundEffects';
 import { getCard } from '../lib/content/repository';
 import { hardWords } from '../lib/engagement/hard';
+import { learnedFocus } from '../lib/engagement/learnedFocus';
 
 export default function LearnedPage() {
     const [showHelp, setShowHelp] = useState(false);
+    const [showStats, setShowStats] = useState(false);
     const { buttonPress, click } = useSoundEffects();
     const learnedCount = useLexicaStore(state => state.learnedWords.size);
     const masteredCount = useLexicaStore(state => state.getMasteredWordsCount());
@@ -24,6 +26,8 @@ export default function LearnedPage() {
     // Words due now or within two days: the ones about to slip.
     const [now] = useState(() => Date.now());
     const fading = useMemo(() => Object.values(cardProgress).filter((p) => p.state !== 'mastered' && p.nextReviewAt <= now + 2 * 86_400_000).length, [cardProgress, now]);
+
+    const focus = learnedFocus(hard.length, fading);
 
     return (
         <div className="min-h-screen bg-bg px-3 sm:px-4 py-6 sm:py-8 pb-20">
@@ -51,44 +55,17 @@ export default function LearnedPage() {
                     <span>Quay lại trang chính</span>
                 </Link>
 
-                <div className="text-center mb-6 sm:mb-8">
-                    <div className="flex items-center justify-center gap-2.5 sm:gap-3 mb-3 sm:mb-4">
-                        <BookOpen className="w-7 sm:w-8 h-7 sm:h-8 text-accent" />
-                        <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-ink">
-                            Từ đã học
-                        </h1>
+                <div className="text-center mb-4 sm:mb-6">
+                    <div className="flex items-center justify-center gap-2.5 mb-2">
+                        <BookOpen className="w-6 sm:w-7 h-6 sm:h-7 text-accent" />
+                        <h1 className="text-2xl sm:text-3xl font-bold text-ink">Từ của tôi</h1>
                     </div>
-                    <div className="flex items-center justify-center gap-6 sm:gap-8 text-base flex-wrap">
-                        <div className="flex flex-col items-center">
-                            <span className="text-muted text-[10px] sm:text-xs uppercase font-mono mb-1">Tổng số</span>
-                            <span className="text-ink font-bold text-xl sm:text-2xl tracking-tight">{learnedCount}</span>
-                        </div>
-                        <div className="w-px h-8 sm:h-10 bg-surface"></div>
-                        <div className="flex flex-col items-center">
-                            <span className="text-muted text-[10px] sm:text-xs uppercase font-mono mb-1">Thành thạo</span>
-                            <span className="text-warning font-bold text-xl sm:text-2xl tracking-tight flex items-center gap-1.5">
-                                {masteredCount}
-                                <Trophy className="w-4 h-4" />
-                            </span>
-                        </div>
-                    </div>
+                    <p className="text-sm text-muted">
+                        <span className="text-ink font-bold">{learnedCount}</span> từ đã học ·{' '}
+                        <span className="text-warning font-bold inline-flex items-center gap-1">{masteredCount}<Trophy className="w-3.5 h-3.5" /></span> thành thạo
+                        {learnedCount > 0 && <span className="text-accent font-mono"> ({Math.round((masteredCount / learnedCount) * 100)}%)</span>}
+                    </p>
                 </div>
-
-                {/* Progress Bar */}
-                {learnedCount > 0 && (
-                    <div className="lx-soft mb-6 px-3 sm:px-4 py-2.5 sm:py-3 bg-surface/40 rounded-xl sm:rounded-2xl">
-                        <div className="flex items-center justify-between text-[11px] font-medium uppercase font-mono text-muted mb-2">
-                            <span>Tiến độ thành thạo</span>
-                            <span className="text-accent">{Math.round((masteredCount / learnedCount) * 100)}%</span>
-                        </div>
-                        <div className="h-1.5 bg-bg rounded-full overflow-hidden">
-                            <div
-                                className="h-full bg-accent transition-all duration-700 ease-out shadow-[0_0_12px_rgba(6,182,212,0.4)]"
-                                style={{ width: `${(masteredCount / learnedCount) * 100}%` }}
-                            ></div>
-                        </div>
-                    </div>
-                )}
             </div>
 
             {/* Từ khó của bạn: words this learner keeps missing */}
@@ -119,8 +96,20 @@ export default function LearnedPage() {
                 </div>
             )}
 
-            <KnowUseLexica />
-            <LearnerFacets />
+            {focus === 'fading' && (
+                <Link
+                    href="/review"
+                    onClick={() => buttonPress()}
+                    data-testid="fading-words"
+                    className="max-w-5xl mx-auto mb-6 sm:mb-8 flex items-center justify-between gap-3 rounded-xl border border-accent/40 bg-accent/5 p-4"
+                >
+                    <div>
+                        <p className="text-ink font-semibold text-sm">{fading} từ sắp quên</p>
+                        <p className="text-muted text-xs">Ôn trong 2 ngày tới để giữ chúng lại</p>
+                    </div>
+                    <span className="text-accent text-sm font-semibold">Ôn ngay →</span>
+                </Link>
+            )}
 
             {/* Vocabulary Warehouse Section */}
             <div id="vocabulary-section" className="max-w-5xl mx-auto mb-6 sm:mb-8">
@@ -129,25 +118,28 @@ export default function LearnedPage() {
                     Kho từ vựng
                 </h2>
 
-                {/* Instead of a review calendar: how many words are about to slip */}
-                {fading > 0 && (
-                    <Link
-                        href="/review"
-                        onClick={() => buttonPress()}
-                        data-testid="fading-words"
-                        className="lx-soft mb-4 sm:mb-6 flex items-center justify-between gap-3 rounded-xl bg-surface/40 p-4 hover:border-line-strong"
-                    >
-                        <div>
-                            <p className="text-ink font-semibold text-sm">{fading} từ sắp quên</p>
-                            <p className="text-muted text-xs">Ôn trong 2 ngày tới để giữ chúng lại</p>
-                        </div>
-                        <span className="text-accent text-sm font-semibold">Ôn ngay →</span>
-                    </Link>
-                )}
-
                 {/* Learned Words List */}
                 <LearnedWordsList />
                 <KnownWordsList />
+            </div>
+
+            {/* Detailed stats: kept, but folded away from the first screen */}
+            <div className="max-w-5xl mx-auto mb-6 sm:mb-8">
+                <button
+                    onClick={() => setShowStats((o) => !o)}
+                    aria-expanded={showStats}
+                    data-testid="stats-toggle"
+                    className="lx-soft w-full h-12 px-4 rounded-xl bg-surface flex items-center justify-between text-sm font-medium text-ink"
+                >
+                    Thống kê chi tiết (Biết – Dùng, bốn tầng của từ)
+                    <ChevronDown className={`w-4 h-4 text-muted transition-transform ${showStats ? 'rotate-180' : ''}`} />
+                </button>
+                {showStats && (
+                    <div className="mt-4">
+                        <KnowUseLexica />
+                        <LearnerFacets />
+                    </div>
+                )}
             </div>
 
             {/* Footer Info */}
