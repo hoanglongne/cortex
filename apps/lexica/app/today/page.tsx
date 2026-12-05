@@ -301,12 +301,12 @@ function Recap({ lucky, firstDay }: { lucky: LuckyReward[]; firstDay: boolean })
                     </p>
                 )}
                 {tier >= 2 && readyToMint > 0 && (
-                    <Link href="/album" className="flex items-center gap-2 text-ink hover:text-accent">
+                    <Link href="/learned?view=album" className="flex items-center gap-2 text-ink hover:text-accent">
                         <Hammer className="w-4 h-4 text-accent" /> {readyToMint} thẻ sẵn sàng đúc
                     </Link>
                 )}
                 {tier >= 2 && nearest && (
-                    <Link href="/album" className="flex items-center gap-2 text-ink-2 hover:text-ink">
+                    <Link href="/learned?view=album" className="flex items-center gap-2 text-ink-2 hover:text-ink">
                         <LayoutGrid className="w-4 h-4 text-muted" /> Còn {nearest.missing} từ là đủ bộ {nearest.label}
                     </Link>
                 )}

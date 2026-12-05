@@ -53,7 +53,7 @@ export default function MePage() {
                     {tier >= 1 && <Row href="/path" icon={<Route className="w-4 h-4" />} title="Lộ trình 30 ngày" color="var(--color-game-mint)" />}
                     {tier >= 1 && <Row href="/score" icon={<Gauge className="w-4 h-4" />} title="Điểm từ vựng" color="var(--color-game-sky)" hint={lastScore ? String(lastScore) : 'Chưa thi'} />}
                     {(tier >= 2 || inClass) && <Row href="/class" icon={<School className="w-4 h-4" />} title="Lớp học" color="var(--color-game-violet)" />}
-                    {tier >= 2 && <Row href="/album" icon={<LayoutGrid className="w-4 h-4" />} title="Album" color="var(--color-game-sky)" hint="Bộ sưu tập thẻ" />}
+                    {tier >= 2 && <Row href="/learned?view=album" icon={<LayoutGrid className="w-4 h-4" />} title="Album" color="var(--color-game-sky)" hint="Bộ sưu tập thẻ" />}
                     {tier >= 2 && <Row href="/buddy" icon={<Users className="w-4 h-4" />} title="Bạn học" color="var(--color-game-coral)" />}
                     {tier >= 1 && hardCount > 0 && <Row href="/review?hard=1" icon={<Swords className="w-4 h-4" />} title="Từ khó của bạn" color="var(--color-game-coral)" hint={`${hardCount} từ`} />}
                     <Row href="/guide" icon={<Compass className="w-4 h-4" />} title="Lexica có gì" />

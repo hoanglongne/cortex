@@ -8,13 +8,26 @@ import { useLexicaStore } from '../store/lexicaStore';
 import LearnedWordsList from '../components/LearnedWordsList';
 import KnownWordsList from '../components/KnownWordsList';
 import OnboardingModal from '../components/OnboardingModal';
-import { useState, useMemo } from 'react';
+import { Suspense, useState, useMemo } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import AlbumView from '../components/AlbumView';
 import { useSoundEffects } from '../hooks/useSoundEffects';
 import { getCard } from '../lib/content/repository';
 import { hardWords } from '../lib/engagement/hard';
 import { learnedFocus } from '../lib/engagement/learnedFocus';
 
 export default function LearnedPage() {
+    return (
+        <Suspense fallback={null}>
+            <LearnedContent />
+        </Suspense>
+    );
+}
+
+function LearnedContent() {
+    const router = useRouter();
+    const view: 'words' | 'album' = useSearchParams().get('view') === 'album' ? 'album' : 'words';
+    const setView = (v: 'words' | 'album') => router.replace(v === 'album' ? '/learned?view=album' : '/learned', { scroll: false });
     const [showHelp, setShowHelp] = useState(false);
     const [showStats, setShowStats] = useState(false);
     const { buttonPress, click } = useSoundEffects();
@@ -68,6 +81,23 @@ export default function LearnedPage() {
                 </div>
             </div>
 
+            <div role="tablist" aria-label="Chế độ xem" className="max-w-5xl mx-auto mb-6 grid grid-cols-2 gap-1 rounded-xl bg-surface p-1">
+                {([['words', 'Từ đã học'], ['album', 'Bộ sưu tập']] as const).map(([id, label]) => (
+                    <button
+                        key={id}
+                        role="tab"
+                        aria-selected={view === id}
+                        data-testid={`view-${id}`}
+                        onClick={() => { click(); setView(id); }}
+                        className={`h-11 rounded-lg text-sm font-semibold transition-colors ${view === id ? 'bg-bg text-ink' : 'text-muted hover:text-ink'}`}
+                    >
+                        {label}
+                    </button>
+                ))}
+            </div>
+
+            {view === 'album' ? <AlbumView /> : (
+            <>
             {/* Từ khó của bạn: words this learner keeps missing */}
             {hard.length > 0 && (
                 <div className="max-w-5xl mx-auto mb-6 sm:mb-8 rounded-xl border border-warning/40 bg-warning/5 p-4">
@@ -141,6 +171,9 @@ export default function LearnedPage() {
                     </div>
                 )}
             </div>
+
+            </>
+            )}
 
             {/* Footer Info */}
             <div className="max-w-5xl mx-auto mt-12 text-center space-y-2">

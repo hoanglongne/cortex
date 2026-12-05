@@ -7,7 +7,7 @@ import { injectLexicaState, makeBypassState } from './helpers';
  * Descriptions meant to wrap carry data-prose. Slow (about 2 minutes), so it runs only with UI_SCAN=1:
  *   UI_SCAN=1 pnpm exec playwright test ui-wrap
  */
-const PAGES = ['/', '/practice', '/play', '/learned', '/album', '/me', '/settings', '/blend', '/speak', '/read', '/stats', '/path', '/review', '/buddy', '/class', '/guide', '/score', '/journal', '/write'];
+const PAGES = ['/', '/practice', '/play', '/learned', '/me', '/settings', '/blend', '/speak', '/read', '/stats', '/path', '/review', '/buddy', '/class', '/guide', '/score', '/journal', '/write'];
 const WIDTHS = [360, 390, 768, 1024, 1280, 1440];
 
 test.skip(!process.env.UI_SCAN, 'set UI_SCAN=1 to run the wrap scan');
