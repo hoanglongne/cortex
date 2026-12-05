@@ -25,7 +25,7 @@ export function tabOf(path: string): TabId | null {
     if (path === '/') return 'home';
     if (['/practice', '/play', '/read', '/journal', '/spot', '/speak'].includes(path)) return 'practice';
     if (path === '/learned') return 'words';
-    if (['/me', '/album', '/stats', '/settings', '/path', '/class', '/buddy', '/guide', '/feedback', '/privacy', '/terms', '/score'].includes(path)) return 'me';
+    if (['/me', '/stats', '/settings', '/path', '/class', '/buddy', '/guide', '/feedback', '/privacy', '/terms', '/score'].includes(path)) return 'me';
     return null;
 }
 

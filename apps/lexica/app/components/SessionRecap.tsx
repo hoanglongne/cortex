@@ -133,7 +133,7 @@ export default function SessionRecap({
                                 </p>
                             )}
                             {readyToMint > 0 && (
-                                <Link href="/album" className="flex items-center gap-2 text-ink hover:text-accent">
+                                <Link href="/learned?view=album" className="flex items-center gap-2 text-ink hover:text-accent">
                                     <Hammer className="w-4 h-4 text-accent" />
                                     {readyToMint} thẻ sẵn sàng đúc
                                 </Link>
@@ -173,7 +173,7 @@ export default function SessionRecap({
                         {continueLabel ?? 'Thêm 10 thẻ nữa'} <ArrowRight className="w-4 h-4" />
                     </button>
                     {!continueLabel && (
-                        <Link href="/album" className="block text-center font-mono text-[11px] text-muted hover:text-ink py-1">
+                        <Link href="/learned?view=album" className="block text-center font-mono text-[11px] text-muted hover:text-ink py-1">
                             Xem Album
                         </Link>
                     )}

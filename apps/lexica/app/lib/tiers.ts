@@ -32,7 +32,7 @@ export function featureTier(input: { days: number; words: number; unlocked?: num
 /** What a tier opens, for the one-time note on Home. */
 export const TIER_NOTE: Record<1 | 2, { title: string; body: string; href: string }> = {
     1: { title: 'Đã mở Luyện', body: '16 trò chơi, đọc, nói và viết với từ của bạn.', href: '/practice' },
-    2: { title: 'Đã mở Album và Bạn học', body: 'Sưu tập thẻ, học cùng bạn và thách đấu.', href: '/album' },
+    2: { title: 'Đã mở Album và Bạn học', body: 'Sưu tập thẻ, học cùng bạn và thách đấu.', href: '/learned?view=album' },
 };
 
 /** What the learner still waits for, in words (Tôi). */

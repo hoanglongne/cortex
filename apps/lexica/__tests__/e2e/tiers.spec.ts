@@ -57,8 +57,8 @@ test.describe('Feature tiers', () => {
 
   test('a direct link to an F2 page still opens at F0', async ({ page }) => {
     await injectLexicaState(page, makeBypassState({ tierUnlocked: 0, tierSeen: -1 }));
-    await page.goto('/album');
+    await page.goto('/learned?view=album');
     await expect(page.locator('main, body').first()).not.toContainText('404');
-    await expect(page).toHaveURL(/\/album/);
+    await expect(page).toHaveURL(/view=album/);
   });
 });
