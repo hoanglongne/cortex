@@ -84,7 +84,17 @@ Kiểm hình: viết một script Playwright mở một trang HTML tĩnh nạp `
 | V | Biến thể và cú pháp kịch bản cho phong cách | T, M, K |
 | Q | Thư viện xem phong cách, kiểm hình tự động | S, T |
 
-Thứ tự làm đề xuất (mỗi dòng là một PR): S0 → S1 → S2 → P1 → P2 → M1 → T1 → T2 → T3 → C1 → K1… Các việc trong cùng giai đoạn phần lớn làm độc lập được.
+Thứ tự làm (mỗi bước là một PR), đã chốt theo quyết định ở mục 4:
+1. S0 → S1 → S2 (nền móng)
+2. T1 (ba theme Tối, Tối giản, Sổ tay) + T2 phần nền `ke-dong` cho Sổ tay + Q1 đợt đầu + **Q0** (nút đổi nhanh) — đây là đợt người dùng thấy đầu tiên
+3. P1 → P2 (phụ đề)
+4. M1 → M2 (chuyển cảnh, chuyển động)
+5. T3, T4, T5, phần còn lại của T2, T1b
+6. C1 → C3 (logo chữ/ảnh) → C2 → C4 → C5
+7. K1…K13 (mỗi kiểu cảnh một PR, thứ tự tuỳ ý)
+8. D1 → D2 → D4 → D5 → D3, P3, P4
+9. M3, M4, M5, V1 → V2 → V3, Q2, Q3, Q4
+Các việc trong cùng bước phần lớn làm độc lập được.
 
 Mỗi tuỳ chọn mới phải có mặc định = vẻ hiện tại (để video cũ không đổi), trừ khi ghi "đổi mặc định".
 
@@ -115,6 +125,7 @@ Mỗi tuỳ chọn mới phải có mặc định = vẻ hiện tại (để vid
 ## T. Theme, nền, font, hình khối
 
 ### T1. Tuỳ chọn `theme` (bộ phối màu dựng sẵn)
+- Đợt đầu chỉ làm `kem` (giữ nguyên), `toi`, `toi-gian`, `so-tay`. `pastel` và `tuong-phan` là việc T1b, làm sau.
 - Giá trị (id → tên hiện trên dashboard):
   - `kem` "Giấy kem" (mặc định = hiện tại)
   - `toi` "Tối": nền `#141414`, bề mặt `#1F1F1F`, chữ `#F5F1E8`, viền `#F5F1E8`, nhấn giữ theo `accent`
@@ -260,8 +271,16 @@ Mỗi mục là một PR nhỏ, không đổi lược đồ (trừ khi ghi), ch�
 ### C2. Số thứ tự mục (`counter`)
 - Bật thì video kiểu "5 câu…" hiện huy hiệu "2/5" ở góc trên trái mỗi cảnh có nội dung (bỏ `title`, `outro`). Đếm theo cảnh có lời đọc. Mặc định tắt.
 
-### C3. Logo/thương hiệu góc (`watermark`)
-- Chữ "Lexica" nhỏ (hoặc chữ người dùng gõ, ≤ 20 ký tự) có chấm màu nhấn, ở góc dưới trái hoặc trên phải, mờ 70%. Mặc định tắt. Không dùng logo ảnh để tránh việc tải tệp.
+### C3. Logo/thương hiệu góc (`watermark`): chữ hoặc ảnh
+- Tuỳ chọn `watermark`: `khong` (mặc định), `chu` (chữ), `anh` (logo ảnh). Kèm `watermarkText` (≤ 20 ký tự, mặc định "Lexica"), `watermarkPos` (`duoi-trai` mặc định, `tren-phai`, `tren-trai`, `duoi-phai`; chú ý vùng an toàn 0.5), `watermarkOpacity` 0,4–1 (mặc định 0,8).
+- **Chữ:** chữ đậm 700 cỡ 34 có chấm tròn màu nhấn phía trước, màu theo theme.
+- **Ảnh:** người dùng chọn file PNG/SVG/WebP ≤ 200 KB trong bảng "Tuỳ chỉnh dựng". Dashboard đọc file thành data URL (`FileReader.readAsDataURL`) và lưu vào tuỳ chọn `watermarkImage` (chuỗi bắt đầu `data:image/png;base64,` / `data:image/svg+xml;base64,` / `data:image/webp;base64,`). Vì nằm trong options nên nó tự đi theo gói dựng (cả GitHub lẫn trình duyệt) và theo Mẫu dựng trong Supabase, không cần bucket mới. Ảnh vẽ cao 72 px, rộng theo tỉ lệ, tối đa 260 px.
+  - `normalize()` (Python) và `normalizeOptions()` (TS): chỉ nhận chuỗi đúng 3 tiền tố trên và độ dài ≤ 280 000 ký tự (≈ 200 KB sau base64); sai thì bỏ (về rỗng) và nếu `watermark` = `anh` mà không có ảnh thì coi như `chu`.
+  - SVG có thể chứa script: bộ vẽ chỉ dùng nó trong `<img src>` (trình duyệt không chạy script trong `<img>`), **không** chèn SVG thô vào DOM.
+  - localStorage (`dash-video-options`) có giới hạn ~5 MB: 200 KB là ổn, nhưng bọc ghi trong try/catch (đã có).
+  - Bảng `dash_video_presets.options` là jsonb, không giới hạn cỡ: thêm vào migration mới một `check (pg_column_size(options) < 400000)` để tránh lưu nhầm file lớn (migration 0011, idempotent, kèm test SQL như các bảng khác trong `supabase/tests/dashboard_access.sql`, và tăng số migration mong đợi trong `supabase/tests/run.sh`).
+- Dashboard: nút "Chọn logo…", ảnh thu nhỏ đã chọn, nút "Bỏ logo"; báo lỗi rõ khi file quá 200 KB hoặc sai định dạng.
+- Cảnh `title` và ảnh bìa: logo vẫn hiện (nhỏ) để nhận diện, trừ khi `watermark` = `khong`.
 
 ### C4. Ảnh bìa theo theme
 - `Cover.tsx` dùng theme (S2), font (T3), nền (T2). Thêm 3 bố cục bìa: `khoi` (hiện tại, hai khối màu nghiêng), `chu-lon` (chữ khổng lồ chiếm 70% khung, một từ được nhấn màu: từ trong `*…*` của tiêu đề hoặc từ dài nhất), `khung-hinh` (lấy một khung đẹp của video: cảnh có nhiều mục nhất, ở thời điểm mục cuối hiện, thu nhỏ 80% đặt nghiêng trên nền màu nhấn + tiêu đề phía trên). Tuỳ chọn `coverLayout`.
@@ -288,8 +307,14 @@ Mỗi mục là một PR nhỏ, không đổi lược đồ (trừ khi ghi), ch�
 
 ## Q. Công cụ chọn và kiểm phong cách
 
+### Q0. Nút đổi phong cách nhanh trên UI (bắt buộc, theo quyết định 2)
+- Ngay trên khối "Làm video: chọn cách bạn dựng" trong `ContentEditor.tsx` (hàm `Exports`), **ngoài** phần gập "Tuỳ chỉnh dựng", thêm hàng **"Phong cách:"** gồm các nút lớn, mỗi nút có ô màu minh hoạ nhỏ: "Mặc định" và các mẫu có sẵn của Q1 đã làm xong (lúc đầu chỉ "Mặc định", "Tối", "Tối giản", "Sổ tay"). Bấm một nút = áp mẫu ngay, bản xem trước cập nhật ngay.
+- Nút đang dùng được tô đậm. Nếu người dùng đã chỉnh tay khác mẫu, hiện nhãn "Đã chỉnh tay" và nút "Về mặc định" luôn thấy được (không phải mở phần gập).
+- Đi cùng phần gập "Tuỳ chỉnh dựng" để chỉnh chi tiết; "Mẫu dựng" (#246) vẫn ở trong đó.
+- Mỗi lần thêm một theme/mẫu có sẵn mới thì thêm nút ở đây (danh sách lấy từ `BUILT_IN_PRESETS`, không viết cứng hai nơi).
+
 ### Q1. Mẫu dựng có sẵn (preset hệ thống)
-- Ngoài mẫu người dùng tự lưu (#246, bảng `dash_video_presets`), thêm 5 mẫu cố định trong code (`video-options.ts`, `BUILT_IN_PRESETS`): "Mặc định", "Sạch sẽ" (toi-gian + font be-vietnam + captionLook toi-gian), "TikTok sôi động" (vui + vien-chu + decor nhieu + transition truot + drift), "Đêm" (toi + accent tím + karaoke), "Sổ tay" (so-tay + font nunito + ke-dong). Hiện đầu danh sách "Mẫu dựng" với nhãn "(có sẵn)", không xoá/cập nhật được.
+- Ngoài mẫu người dùng tự lưu (#246, bảng `dash_video_presets`), thêm các mẫu cố định (đợt đầu: "Mặc định", "Tối", "Tối giản", "Sổ tay"; làm thêm khi xong các việc liên quan) trong code (`video-options.ts`, `BUILT_IN_PRESETS`): "Mặc định", "Sạch sẽ" (toi-gian + font be-vietnam + captionLook toi-gian), "TikTok sôi động" (vui + vien-chu + decor nhieu + transition truot + drift), "Đêm" (toi + accent tím + karaoke), "Sổ tay" (so-tay + font nunito + ke-dong). Hiện đầu danh sách "Mẫu dựng" với nhãn "(có sẵn)", không xoá/cập nhật được.
 
 ### Q2. Trang "Xem các phong cách"
 - Trong `BuildOptions.tsx`, nút "Xem thử các phong cách" mở một lưới 2×N bản xem trước nhỏ (`mountPreview`) của cùng kịch bản đang mở, mỗi ô một mẫu có sẵn, dừng ở cùng một thời điểm (chọn cảnh có nhiều mục nhất). Bấm một ô = áp mẫu đó. Chỉ tạo Player khi mở (tốn bộ nhớ).
@@ -318,7 +343,10 @@ Mỗi mục là một PR nhỏ, không đổi lược đồ (trừ khi ghi), ch�
 5. `npm run build:web` đã chạy và bundle mới được commit (`apps/dashboard/public/lexvid-web/`).
 6. PR mô tả bằng tiếng Việt: làm gì, kiểm gì (kèm ảnh), chưa kiểm gì.
 
-## 4. Câu hỏi mở cho chủ dự án
-1. Phong cách nào ưu tiên nhất trong T1? (đề xuất làm trước `toi`, `toi-gian`, `so-tay`)
-2. Có muốn đổi **mặc định** sau khi làm xong (ví dụ mặc định `transition: truot`, `motion: vui`) không, hay giữ vẻ hiện tại làm mặc định?
-3. Logo Lexica (C3) dùng chữ hay có file logo chính thức?
+## 4. Issue trên GitHub
+Mỗi đợt ở mục 1 là một issue (có danh sách việc con): #262 (1/9 nền móng), #263 (2/9 ba theme + nút đổi nhanh), #264 (3/9 phụ đề), #265 (4/9 chuyển động), #266 (5/9 font, hình khối, màu, nền), #267 (6/9 khung, logo, bìa), #268 (7/9 từng kiểu cảnh), #269 (8/9 trang trí, nhấn chữ), #270 (9/9 biến thể, DÁNG:, công cụ kiểm). Làm xong một ô thì đánh dấu ô đó trong issue; PR ghi "Phần của #26x".
+
+## 5. Quyết định của chủ dự án (2026-12-06)
+1. **T1 làm cả ba theme trước:** `toi` (Tối), `toi-gian` (Tối giản), `so-tay` (Sổ tay). `pastel`, `tuong-phan` làm sau (việc T1b).
+2. **Giữ mặc định như hiện tại**, nhưng phải có **nút trên UI để đổi phong cách dễ dàng**: xem Q0 (bắt buộc, làm cùng đợt với T1).
+3. **Logo góc: khi thì chữ, khi thì logo ảnh**: C3 làm cả hai chế độ (xem C3 đã sửa).
