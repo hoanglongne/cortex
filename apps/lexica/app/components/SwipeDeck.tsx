@@ -5,6 +5,7 @@ import { flushSync } from 'react-dom';
 import { trackCardEvent } from '../lib/content/events';
 import { AudioService } from '../lib/audio/AudioService';
 import { motion, AnimatePresence } from 'framer-motion';
+import { DUR, EASE, SPRING } from '../lib/motion';
 import { PartyPopper, Check, X, Flame, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import VocabCard from './VocabCard';
@@ -307,6 +308,7 @@ export default function SwipeDeck({
                 <motion.div
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
+                    transition={SPRING.pop}
                     className="mb-4"
                 >
                     <PartyPopper className="w-20 h-20 text-muted mx-auto" />
@@ -351,6 +353,7 @@ export default function SwipeDeck({
                         initial={{ opacity: 0, scale: 0.8 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.8 }}
+                        transition={SPRING.pop}
                         className="absolute z-50 flex flex-col items-center gap-2 font-mono text-lg pointer-events-none"
                     >
                         {lastSwipeDirection === 'right' ? (
@@ -363,6 +366,7 @@ export default function SwipeDeck({
                                     <motion.span
                                         initial={{ scale: 0.6 }}
                                         animate={{ scale: isComboMilestone(lastCombo) ? [1.4, 1] : 1 }}
+                                        transition={{ duration: DUR.base, ease: EASE.out }}
                                         className={`mt-1 flex items-center gap-1 font-bold ${isComboMilestone(lastCombo) ? 'text-3xl text-accent' : 'text-xl text-ink'}`}
                                     >
                                         <Flame className="w-5 h-5 text-accent" />×{lastCombo}
@@ -388,6 +392,7 @@ export default function SwipeDeck({
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -10 }}
+                        transition={{ duration: DUR.quick, ease: EASE.out }}
                         className="absolute z-50 top-[calc(50%-277px)] lx-soft rounded-2xl bg-surface px-4 py-2 text-center pointer-events-none max-w-[90%]"
                     >
                         <p className="flex items-center justify-center gap-2 font-mono text-sm text-accent">
@@ -410,6 +415,7 @@ export default function SwipeDeck({
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -10 }}
+                        transition={{ duration: DUR.quick, ease: EASE.out }}
                         className="absolute z-50 top-[calc(50%-277px)] lx-soft rounded-2xl bg-surface px-4 py-2 text-center text-sm text-ink-2 pointer-events-none max-w-[90%]"
                     >
                         {notice}

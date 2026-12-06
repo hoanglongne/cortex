@@ -8,6 +8,7 @@ import { vibrate } from '../lib/engagement/haptics';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
+import { ANSWER, answerAnim, popIn, riseIn, slideIn, SPRING } from '../lib/motion';
 import { Check, X, Trophy, RotateCcw, BookOpen, Zap, Flame, Lock, Ghost, Shield, Swords, Package, Volume2 } from 'lucide-react';
 import { AudioService } from '../lib/audio/AudioService';
 import { useLexicaStore } from '../store/lexicaStore';
@@ -186,8 +187,7 @@ function RevealPanel({ question, picked, onContinue }: { question: Question; pic
 
     return (
         <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
+            {...riseIn()}
             data-testid="review-reveal"
             className="rounded-xl border border-ink/20 bg-ink/[0.03] p-4"
         >
@@ -324,10 +324,7 @@ function QuestionCard({
 
     return (
         <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -40 }}
-            transition={{ duration: 0.22 }}
+            {...slideIn}
             className="w-full max-w-2xl mx-auto"
         >
             {/* The only bar: question progress. The timer is the ring around the number. */}
@@ -347,6 +344,7 @@ function QuestionCard({
                             initial={{ scale: 0, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0, opacity: 0 }}
+                            transition={SPRING.pop}
                             className="lx-sticker flex items-center gap-1 bg-[var(--topic-money)] px-2 py-0.5 text-[var(--on-block)] text-xs font-extrabold shrink-0 whitespace-nowrap"
                         >
                             <Flame className="w-3 h-3" /> x{streak} liền
@@ -379,8 +377,7 @@ function QuestionCard({
 
                 {answered && (
                     <motion.div
-                        initial={{ opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
+                        {...popIn}
                         className={`mt-3 flex items-center gap-1.5 text-sm font-medium ${isCorrect ? 'text-accent' : close ? 'text-warning' : 'text-muted'}`}
                     >
                         {isCorrect || close ? <Check className="w-4 h-4" /> : <X className="w-4 h-4" />}
@@ -410,10 +407,12 @@ function QuestionCard({
 
                         const isLong = question.type === 'context-pick';
                         return (
-                            <button
+                            <motion.button
                                 key={i}
                                 onClick={() => handleSelect(option)}
                                 disabled={answered}
+                                animate={answerAnim(answered && isCorrectOpt ? 'right' : answered && isSelected ? 'wrong' : null)}
+                                transition={ANSWER.transition}
                                 className={`w-full px-4 py-3 rounded-2xl text-sm font-semibold text-left transition-all flex items-start gap-3 ${cls}`}
                             >
                                 <span className="w-5 h-5 rounded-full border border-current flex items-center justify-center shrink-0 text-xs font-bold mt-0.5">
@@ -432,7 +431,7 @@ function QuestionCard({
                                             ))
                                             : option}
                                 </span>
-                            </button>
+                            </motion.button>
                         );
                     })}
                 </div>
@@ -705,8 +704,7 @@ function ResultScreen({
 
     return (
         <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            {...riseIn()}
             className="w-full max-w-2xl mx-auto"
         >
             {/* Score */}

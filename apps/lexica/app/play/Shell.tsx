@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { CountUp } from '../components/Motion';
+import { DUR, riseIn, SPRING } from '../lib/motion';
 import { ArrowLeft, RotateCcw, Trophy } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { capture } from '../lib/productAnalytics';
@@ -25,14 +26,14 @@ export function Bar({ game, title, score, progress, right }: { game: GameId; tit
                 </p>
                 <p className="flex min-w-10 items-center justify-end gap-2 rounded-full px-3 py-1 font-mono text-sm text-ink" style={{ background: tint(c, 16) }}>
                     {right}
-                    <motion.span key={score} initial={{ scale: 1.35 }} animate={{ scale: 1 }} className="tabular-nums" style={{ color: c }}>
+                    <motion.span key={score} initial={{ scale: 1.35 }} animate={{ scale: 1 }} transition={SPRING.pop} className="tabular-nums" style={{ color: c }}>
                         {score}
                     </motion.span>
                 </p>
             </div>
             {progress !== undefined && (
                 <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-3" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
-                    <motion.div className="h-full rounded-full" style={{ background: c }} initial={false} animate={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%` }} transition={{ ease: 'linear', duration: 0.4 }} />
+                    <motion.div className="h-full rounded-full" style={{ background: c }} initial={false} animate={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%` }} transition={{ ease: 'linear', duration: DUR.base }} />
                 </div>
             )}
         </div>
@@ -57,15 +58,14 @@ export function Over({ game, score, answers, onAgain, line }: { game: GameId; sc
     return (
         <motion.div
             data-testid="game-over"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
+            {...riseIn()}
             className="relative overflow-hidden rounded-3xl border p-6 text-center"
             style={{ background: tint(c, 12), borderColor: edge(c, 40) }}
         >
             <span aria-hidden className="pointer-events-none absolute -left-8 -top-10 h-36 w-36 rounded-full" style={{ background: edge(c, 14) }} />
             <span aria-hidden className="pointer-events-none absolute -right-6 bottom-10 h-24 w-24 rounded-full" style={{ background: edge(c, 10) }} />
             <div className="relative space-y-4">
-                <motion.span initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 14 }} className="mx-auto flex h-16 w-16 items-center justify-center rounded-full text-on-status" style={{ background: c }}>
+                <motion.span initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={SPRING.pop} className="mx-auto flex h-16 w-16 items-center justify-center rounded-full text-on-status" style={{ background: c }}>
                     <Trophy className="h-8 w-8" />
                 </motion.span>
                 <div>

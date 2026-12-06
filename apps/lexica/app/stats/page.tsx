@@ -2,7 +2,8 @@
 
 import { FanCards, LockedBadge, StreakBadge, WordBadge } from '../components/brand/Art';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { capture } from '../lib/productAnalytics';
 import { ArrowDown, ArrowUp, ChevronRight, Flame, Mic, Swords } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { getCard, useContentVersion } from '../lib/content/repository';
@@ -63,6 +64,21 @@ export default function StatsPage() {
         streak: currentStreak,
         longest: longestStreak,
         learned,
+    });
+
+    // Issue #215: does anyone open Thống kê, and do they scroll down to the badges?
+    const sent = useRef(false);
+    useEffect(() => {
+        if (sent.current) return;
+        sent.current = true;
+        capture('stats_view', {
+            empty,
+            tone: story.tone,
+            reached: story.reached ? `${story.reached.kind}_${story.reached.n}` : null,
+            badges: shelfCount(longestStreak, learned),
+            streak: currentStreak,
+            learned,
+        });
     });
 
     return (
@@ -266,14 +282,33 @@ const SHELF_DAYS = [3, 7, 14, 30, 100];
 const SHELF_WORDS = [10, 50, 100, 500, 1000];
 
 /** Kệ huy hiệu: every streak and word milestone, earned ones in colour, the rest locked with how far they are. */
+/** How many shelf badges are earned (also sent with `stats_view`). */
+function shelfCount(longest: number, learned: number): number {
+    return SHELF_DAYS.filter((n) => longest >= n).length + SHELF_WORDS.filter((n) => learned >= n).length;
+}
+
 function Shelf({ longest, learned }: { longest: number; learned: number }) {
+    const ref = useRef<HTMLElement>(null);
+    useEffect(() => {
+        const el = ref.current;
+        if (!el || typeof IntersectionObserver === 'undefined') return;
+        const io = new IntersectionObserver((entries) => {
+            if (!entries.some((e) => e.isIntersecting)) return;
+            capture('stats_shelf_seen', { badges: shelfCount(longest, learned) });
+            io.disconnect();
+        }, { threshold: 0.5 });
+        io.observe(el);
+        return () => io.disconnect();
+        // Once per visit: later store changes should not send it again.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
     const items = [
         ...SHELF_DAYS.map((n) => ({ key: `d${n}`, got: longest >= n, art: <StreakBadge days={n} className="h-full w-full" />, hint: `còn ${n - longest} ngày`, label: `Chuỗi ${n} ngày` })),
         ...SHELF_WORDS.map((n) => ({ key: `w${n}`, got: learned >= n, art: <WordBadge words={n} className="h-full w-full" />, hint: `còn ${n - learned} từ`, label: `${n} từ` })),
     ];
-    const got = items.filter((i) => i.got).length;
+    const got = shelfCount(longest, learned);
     return (
-        <section data-testid="badge-shelf" className="lx-soft rounded-[18px] bg-surface p-4">
+        <section ref={ref} data-testid="badge-shelf" className="lx-soft rounded-[18px] bg-surface p-4">
             <div className="flex items-baseline justify-between gap-2">
                 <h2 className="font-semibold text-ink">Kệ huy hiệu</h2>
                 <span className="text-sm text-muted">
