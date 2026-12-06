@@ -6,15 +6,30 @@ import { Button, ErrorLine, inputCls } from '../components/ui';
 import { slug, type Scene } from '../lib/script';
 import { SR, decode, mix, normalize, split, trim, wav } from '../lib/video-audio';
 import { loadStudio } from '../lib/lexvid-web';
-import { loadTts } from '../lib/kokoro-web';
 import type { VideoOptions } from '../lib/video-options';
 import { buildSpec, timeline, type Size } from '../lib/video-spec';
+
+const KOKORO = 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm';
+const VOICE = 'af_heart';
+
+type Tts = { generate: (text: string, o: { voice: string; speed: number }) => Promise<{ audio: Float32Array; sampling_rate: number }> };
 
 const SIZES: [Size, string][] = [
     ['9:16', 'Dọc 9:16 (TikTok, Reels)'],
     ['1:1', 'Vuông 1:1'],
     ['16:9', 'Ngang 16:9'],
 ];
+
+let tts: Promise<Tts> | null = null;
+function loadTts(onStatus: (s: string) => void): Promise<Tts> {
+    tts ??= (async () => {
+        onStatus('Đang tải giọng đọc tiếng Anh (~90 MB lần đầu, sau đó có sẵn)…');
+        const { KokoroTTS } = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ KOKORO);
+        return (await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: 'q8', device: 'wasm' })) as Tts;
+    })();
+    tts.catch(() => (tts = null));
+    return tts;
+}
 
 const srtTime = (s: number) => {
     const ms = Math.round(s * 1000);
