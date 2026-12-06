@@ -55,7 +55,7 @@ echo "Migrations on an empty project (up --fresh)…"
 "${PSQL[@]}" -d postgres -c "drop database if exists ${DB}_fresh" -c "create database ${DB}_fresh"
 "${PSQL[@]}" -d "${DB}_fresh" -f supabase/tests/supabase_shim.sql 2> >(grep -v -E 'NOTICE|wal_level|HINT:  Set wal_level' >&2)
 PGDATABASE=${DB}_fresh bash supabase/migrate.sh up --fresh --no-backup
-[ "$(PGDATABASE=${DB}_fresh bash supabase/migrate.sh status | grep -c '^  00')" = "15" ] || { echo "fresh project: expected 0000 to 0014 applied" >&2; exit 1; }
+[ "$(PGDATABASE=${DB}_fresh bash supabase/migrate.sh status | grep -c '^  00')" = "16" ] || { echo "fresh project: expected 0000 to 0015 applied" >&2; exit 1; }
 "${PSQL[@]}" -d postgres -c "drop database ${DB}_fresh"
 
 echo "Running the tests…"

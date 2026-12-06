@@ -2,6 +2,7 @@
 
 import { ReviewDone } from './brand/Art';
 import SendRace from './SendRace';
+import ExplainNote from './ExplainNote';
 import { raceFromLog, saveLastRace, type LoggedAnswer } from '../lib/race';
 import { aroundBlank, optionDiff } from '../lib/optionDiff';
 import { feelFor } from '../lib/engagement/answerFeel';
@@ -207,6 +208,7 @@ function RevealPanel({ question, picked, onContinue }: { question: Question; pic
             </div>
             <p className="text-accent text-sm mb-2">{question.meaning}</p>
             {question.aid && <p className="text-warning text-xs font-mono leading-relaxed mb-2 line-clamp-2">Mẹo nhớ: {question.aid}</p>}
+            <ExplainNote cardId={question.cardId} />
             <p className="text-muted text-sm italic leading-relaxed border-t border-line/60 pt-2 line-clamp-2">
                 &ldquo;{highlightWord(question.scenario, question.word)}&rdquo;
             </p>

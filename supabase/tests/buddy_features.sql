@@ -202,4 +202,79 @@ begin
   perform tests.check('anon: the idle pair is ended', (select count(*) from lexica_anon_pairs where end_reason = 'idle') = 1, 'not ended');
   res := tests.run_as('ivy', 'select anon_status()->>''state''');
   perform tests.check('anon: the other side waits again too', res = 'ok: waiting', res);
+
+  -- #281 explain to a buddy
+  res := tests.run_as(null, $q$select lexica_text_problem('hello')$q$);
+  perform tests.check('explain: the text filter is not callable', res like 'error: %', res);
+  perform tests.check('text filter: a clean sentence passes', lexica_text_problem('It means more than you need, like too much food.') is null, 'rejected');
+  perform tests.check('text filter: links', lexica_text_problem('see https://x.io for it') = 'no links' and lexica_text_problem('mail me a@b.c') = 'no links' and lexica_text_problem('call 090 123 4567 now') = 'no links', 'links passed');
+  perform tests.check('text filter: bad words', lexica_text_problem('this is shit') = 'bad words' and lexica_text_problem('đm từ này') = 'bad words', 'bad words passed');
+  perform tests.check('text filter: not fooled by ordinary words', lexica_text_problem('a cuckoo is a bird and a dictionary lists words') is null, 'false positive');
+  perform tests.check('text filter: repetition', lexica_text_problem('aaaaaaaa') = 'too repetitive' and lexica_text_problem('go go go go go') = 'too repetitive', 'repetition passed');
+
+  perform tests.run_as('ben', $q$select buddy_hard_set('["abundant","cognitive"]'::jsonb)::text$q$);
+  res := tests.run_as('ann', format($q$select buddy_hard_get(%L)::text$q$, tests.id('ben')));
+  perform tests.check('explain: a buddy reads the hard list', res = 'ok: ["abundant", "cognitive"]', res);
+  res := tests.run_as('cat', format($q$select buddy_hard_get(%L)::text$q$, tests.id('ben')));
+  perform tests.check('explain: a stranger cannot read it', res like 'error:%not buddies%', res);
+  res := tests.run_as('ben', $q$select buddy_hard_set(to_jsonb(array(select 'w' || g from generate_series(1, 21) g)))::text$q$);
+  perform tests.check('explain: at most 20 hard ids', res like 'error:%bad words%', res);
+  perform tests.run_as('ben', $q$select buddy_due_set('["w1"]'::jsonb)::text$q$);
+  res := tests.run_as('ann', format($q$select buddy_due_get(%L)::text$q$, tests.id('ben')));
+  perform tests.check('explain: publishing hard words keeps the due list', res = 'ok: ["w1"]', res);
+
+  res := tests.run_as('ann', format($q$select explain_send(%L, 'abundant', 'Abundant means a lot of something, like abundant rain.')::text$q$, tests.id('ben')));
+  perform tests.check('explain: a buddy can explain a word they keep missing', res like 'ok: %', res);
+  perform tests.set_fx('explain', (select id::text from lexica_explains limit 1));
+  res := tests.run_as('ann', format($q$select explain_send(%L, 'abundant', 'Another way to say it: plenty of it, more than enough.')::text$q$, tests.id('ben')));
+  perform tests.check('explain: one per word per week', res like 'error:%explained already%', res);
+  res := tests.run_as('ann', format($q$select explain_send(%L, 'tiny', 'Tiny means very small, smaller than small.')::text$q$, tests.id('ben')));
+  perform tests.check('explain: only for words they keep missing', res like 'error:%not hard for them%', res);
+  res := tests.run_as('ann', format($q$select explain_send(%L, 'cognitive', 'short')::text$q$, tests.id('ben')));
+  perform tests.check('explain: too short', res like 'error:%explain length%', res);
+  res := tests.run_as('ann', format($q$select explain_send(%L, 'cognitive', %L)::text$q$, tests.id('ben'), repeat('long ', 40)));
+  perform tests.check('explain: too long', res like 'error:%explain length%', res);
+  res := tests.run_as('ann', format($q$select explain_send(%L, 'cognitive', 'Cognitive is about thinking, see www.example.com')::text$q$, tests.id('ben')));
+  perform tests.check('explain: no links', res like 'error:%no links%', res);
+  res := tests.run_as('ann', format($q$select explain_send(%L, 'cognitive', 'Cognitive is about thinking, you shit')::text$q$, tests.id('ben')));
+  perform tests.check('explain: no bad words', res like 'error:%bad words%', res);
+  res := tests.run_as('cat', format($q$select explain_send(%L, 'cognitive', 'Cognitive is about the mind and thinking.')::text$q$, tests.id('ben')));
+  perform tests.check('explain: a stranger cannot', res like 'error:%not buddies%', res);
+  res := tests.run_as(null, format($q$select explain_send(%L, 'cognitive', 'Cognitive is about the mind and thinking.')::text$q$, tests.id('ben')));
+  perform tests.check('explain: signed out cannot', res like 'error: %', res);
+
+  res := tests.run_as('ben', 'select explain_inbox()::text');
+  perform tests.check('explain: the receiver sees it with the sender name', res like '%Abundant means a lot%' and res like '%"received"%', res);
+  res := tests.run_as('ann', 'select explain_inbox()::text');
+  perform tests.check('explain: the sender sees it as sent, without the text', res like '%"sent": [{%' and res not like '%"body"%', res);
+  res := tests.run_as('cat', 'select explain_inbox()::text');
+  perform tests.check('explain: a stranger sees nothing', res like '%"received": []%' and res like '%"sent": []%', res);
+  res := tests.run_as('ann', tests.fill($q$select explain_rate('{explain}', true)::text$q$));
+  perform tests.check('explain: only the receiver can rate', res like 'error:%no such explain%', res);
+  res := tests.run_as('ben', tests.fill($q$select explain_rate('{explain}', true)::text$q$));
+  perform tests.check('explain: the receiver says it helped', res like 'ok: %', res);
+  res := tests.run_as('ann', 'select explain_inbox()::text');
+  perform tests.check('explain: the sender learns it helped', res like '%"helpful": true%', res);
+  res := tests.run_as('ann', tests.fill($q$select explain_report('{explain}')::text$q$));
+  perform tests.check('explain: only the receiver can report', res like 'error:%no such explain%', res);
+  res := tests.run_as('ben', tests.fill($q$select explain_report('{explain}')::text$q$));
+  perform tests.check('explain: the receiver reports it', res like 'ok: %', res);
+  res := tests.run_as('ben', 'select explain_inbox()::text');
+  perform tests.check('explain: a reported one is hidden from the receiver', res like '%"received": []%', res);
+
+  -- three reports pause the sender
+  perform tests.run_as('ben', $q$select buddy_hard_set('["w1","w2","w3","w4"]'::jsonb)::text$q$);
+  for i in 1..3 loop
+    insert into lexica_explains (from_user, to_user, card_id, body, reported_at) values (tests.id('ann'), tests.id('ben'), 'old' || i, 'something reported', now());
+  end loop;
+  res := tests.run_as('ann', format($q$select explain_send(%L, 'w1', 'This word means something quite different.')::text$q$, tests.id('ben')));
+  perform tests.check('explain: three reports pause the sender', res like 'error:%explain paused%', res);
+  delete from lexica_explains;
+  for i in 1..5 loop
+    insert into lexica_explains (from_user, to_user, card_id, body) values (tests.id('ann'), tests.id('ben'), 'x' || i, 'fine explanation');
+  end loop;
+  res := tests.run_as('ann', format($q$select explain_send(%L, 'w2', 'This word means something quite different.')::text$q$, tests.id('ben')));
+  perform tests.check('explain: at most 5 a day', res like 'error:%too many explains%', res);
+  res := tests.run_as('ann', 'select count(*)::text from lexica_explains');
+  perform tests.check('explain: the table is not readable directly', res like 'error: %' or res = 'ok: 0', res);
 end $$;

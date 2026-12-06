@@ -6,6 +6,8 @@ import { useLexicaStore } from '../store/lexicaStore';
 import { upsertDailyActivity } from '../lib/buddy';
 import { buddyDueSet, buddyWordsSet } from '../lib/buddySocial';
 import { dueSoon, sameIds } from '../lib/buddyDue';
+import { buddyHardSet } from '../lib/explain';
+import { hardWords } from '../lib/engagement/hard';
 import { syncSynapsePhrases } from '../lib/synapseSync';
 import { localDate } from '../lib/engagement/ghost';
 
@@ -27,6 +29,7 @@ export function useActivitySync() {
     const queueCards = useLexicaStore(s => s.queueCards);
     const cardProgress = useLexicaStore(s => s.cardProgress);
     const sentDue = useRef<string[]>([]);
+    const sentHard = useRef<string[]>([]);
 
     // The words due in the next 2 days, for a buddy who sets a quiz (#278). Sent when the list changes, at most once a minute.
     useEffect(() => {
@@ -37,7 +40,17 @@ export function useActivitySync() {
             sentDue.current = ids;
             void buddyDueSet(ids).catch(() => { sentDue.current = []; });
         }, 60_000);
-        return () => clearTimeout(t);
+        const t2 = setTimeout(() => {
+            // The words I keep missing, for a buddy who could explain them (#281)
+            const hard = hardWords(cardProgress).map((p) => p.cardId).slice(0, 20);
+            if (sameIds(hard, sentHard.current)) return;
+            sentHard.current = hard;
+            void buddyHardSet(hard).catch(() => { sentHard.current = []; });
+        }, 61_000);
+        return () => {
+            clearTimeout(t);
+            clearTimeout(t2);
+        };
     }, [user, cardProgress]);
 
     // Phrases unlocked in Synapse join the Today queue, once a day
