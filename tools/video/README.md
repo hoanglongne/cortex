@@ -82,6 +82,14 @@ Thu phần tiếng Việt: mỗi dòng `NÓI` là một hoặc nhiều đoạn, 
 
 Quay app thật bằng Playwright rồi dựng thành video có khung điện thoại: xem `flows/README.md`.
 
+## Kiểm kịch bản trước khi dựng
+
+```bash
+python tools/video/lexvid.py lint kich-ban.txt
+```
+
+Không cần cài thư viện âm thanh. Báo tiếng Anh nằm ngoài `{ }`, KIỂU lạ, cảnh thiếu dòng. Cùng luật với phần kiểm lỗi trong dashboard. Người viết kịch bản bằng AI: xem `tools/video/AUTHORING.md`.
+
 ## Kiểu cảnh (`KIỂU:`)
 
 Thêm dòng `KIỂU:` vào một đoạn kịch bản để máy vẽ cảnh đó theo kiểu khác thẻ chữ. Mỗi dòng `CHỮ:` là một ý:

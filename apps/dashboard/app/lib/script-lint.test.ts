@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseScript } from './script';
 import { addScene, lintScript, looksEnglish, SCENE_TEMPLATES } from './script-lint';
@@ -32,4 +34,14 @@ describe('scene templates', () => {
         const base = '[0-5s]\nNÓI: {Hi.}\nCHỮ: Hi';
         expect(addScene(base, parseScript(base), 'quote')).toContain('[5-11s]');
     });
+});
+
+const FIXTURE = JSON.parse(readFileSync(resolve(__dirname, '../../../../tools/video/fixtures/lint.json'), 'utf8')) as { cases: { name: string; script: string; issues: unknown[] }[] };
+
+describe('same issues as lexvid lint (Python)', () => {
+    for (const c of FIXTURE.cases) {
+        it(c.name, () => {
+            expect(lintScript(parseScript(c.script), 'x')).toEqual(c.issues);
+        });
+    }
 });

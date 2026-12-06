@@ -143,6 +143,22 @@ def make() -> dict:
     return {'_note': 'Made by make_specs.py. lexvid (Python) and video-spec.ts (dashboard) must both give these specs.', 'cases': out}
 
 
+LINT_SCRIPTS = {
+    'tiếng Anh ngoài ngoặc': '[0-5s]\nNÓI: Number one. Your boss asks where you are.\nKIỂU: tin nhắn\nCHỮ: Sếp: Where?',
+    'tiếng Việt và tiếng Anh trong ngoặc': '[0-5s]\nNÓI: Kẹt xe mà nhắn sếp cả đoạn dài là hơi thừa nha. {Running late.}\nCHỮ: Running late.',
+    'so sánh thiếu hàng, KIỂU lạ, cảnh trống': '[0-5s]\nKIỂU: so sánh\nCHỮ: chỉ một dòng\n\n[5-9s]\nKIỂU: bay lượn\nCHỮ: x\n\n[9-12s]\nCẢNH: chỉ có gợi ý quay',
+    'sai đúng thiếu ✓, hỏi đáp thiếu lựa chọn': '[0-5s]\nKIỂU: sai đúng\nCHỮ: ✗ x\n\n[5-9s]\nKIỂU: hỏi đáp\nCHỮ: Chỉ có câu hỏi',
+    'mọi kiểu cảnh (cảnh so sánh cuối cố ý thiếu hàng)': ALL_KINDS,
+}
+
+
+def lint_cases() -> list[dict]:
+    from lexvid import lint
+
+    return [{'name': n, 'script': sc, 'issues': lint.issues(Video(n, 'x', parse_script(sc), None, None, {}))} for n, sc in LINT_SCRIPTS.items()]
+
+
 if __name__ == '__main__':
+    (HERE / 'lint.json').write_text(json.dumps({'_note': 'Made by make_specs.py. lexvid.lint and script-lint.ts must give these issues.', 'cases': lint_cases()}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     (HERE / 'specs.json').write_text(json.dumps(make(), ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     print('✓ fixtures/specs.json')
