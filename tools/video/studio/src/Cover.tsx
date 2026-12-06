@@ -2,14 +2,14 @@ import { AbsoluteFill } from 'remotion';
 import './fonts';
 import { useLayout } from './layout';
 import type { Spec } from './spec';
-import { applyAccent, C, FONT } from './theme';
+import { FONT, makeTheme } from './theme';
 
 /**
  * The cover image (thumbnail): the tag, a big title and an optional line under it.
  * Rendered as one still by render.mjs --cover. Text from spec.cover, else the title.
  */
 export function Cover({ spec }: { spec: Spec }) {
-    applyAccent(spec.accent);
+    const C = makeTheme(spec);
     const { px, kind, width } = useLayout();
     const title = spec.cover?.title ?? spec.title;
     const sub = spec.cover?.sub;

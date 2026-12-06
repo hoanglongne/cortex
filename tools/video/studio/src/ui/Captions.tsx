@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { C } from '../theme';
+import { useTheme } from '../theme';
 import { useLayout } from '../layout';
 import { useTime } from '../anim';
 import type { Spec } from '../spec';
@@ -11,6 +11,7 @@ import { pagesOf } from '../words';
  * English lines sit on lime, like the dashboard's teleprompter.
  */
 export function Captions({ captions, onVideo, style = 'word' }: { captions: Spec['captions']; onVideo: boolean; style?: 'word' | 'line' }) {
+    const C = useTheme();
     const t = useTime();
     const { px, captionsTop, width, kind } = useLayout();
     const pages = useMemo(() => (style === 'word' ? pagesOf(captions) : []), [captions, style]);

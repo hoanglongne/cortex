@@ -5,7 +5,7 @@ import { useTime } from '../anim';
 import { useLayout } from '../layout';
 import { SFX } from '../sfx';
 import type { Spec } from '../spec';
-import { C } from '../theme';
+import { useTheme } from '../theme';
 import { sfxEvents } from '../timing';
 
 /** One short sound per scene change, item and tap. */
@@ -25,6 +25,7 @@ export function Sfx({ scenes }: { scenes: Spec['scenes'] }) {
 
 /** A thin bar along the top edge: how far into the video we are. */
 export function Progress({ duration }: { duration: number }) {
+    const C = useTheme();
     const t = useTime();
     const { px, width } = useLayout();
     const h = px(12);

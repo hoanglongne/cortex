@@ -1,8 +1,9 @@
-import { C } from '../theme';
+import { useTheme } from '../theme';
 import { useLayout } from '../layout';
 
 /** Tag pill and title at the top, small honest label at the bottom. */
 export function Chrome({ tag, title, label, onVideo }: { tag?: string; title?: string; label?: string; onVideo: boolean }) {
+    const C = useTheme();
     const { px, tagTop, labelTop, width } = useLayout();
     return (
         <>
@@ -25,7 +26,18 @@ export function Chrome({ tag, title, label, onVideo }: { tag?: string; title?: s
                 </div>
             )}
             {label && (
-                <div style={{ position: 'absolute', top: labelTop, width, textAlign: 'center', fontSize: px(32), fontWeight: 500, color: onVideo ? C.surface : C.subtle, textShadow: onVideo ? '0 1px 4px rgba(0,0,0,.6)' : 'none' }}>
+                <div
+                    style={{
+                        position: 'absolute',
+                        top: labelTop,
+                        width,
+                        textAlign: 'center',
+                        fontSize: px(32),
+                        fontWeight: 500,
+                        color: onVideo ? C.surface : C.subtle,
+                        textShadow: onVideo ? '0 1px 4px rgba(0,0,0,.6)' : 'none',
+                    }}
+                >
                     {label}
                 </div>
             )}

@@ -1,12 +1,13 @@
 import { pop, useAppear } from '../anim';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
-import { C } from '../theme';
+import { useTheme } from '../theme';
 import { Box } from '../ui/Box';
 import { Stage } from '../ui/Stage';
 
 /** One big figure on the accent colour, a label under it, a smaller line under that. */
 export function NumberScene({ scene }: { scene: SceneOf<'number'> }) {
+    const C = useTheme();
     const { px, stage } = useLayout();
     const a = useAppear(scene.start + 0.1, 11);
     const b = useAppear(scene.start + 0.5);
@@ -15,7 +16,22 @@ export function NumberScene({ scene }: { scene: SceneOf<'number'> }) {
     const size = chars <= 3 ? 330 : chars <= 5 ? 250 : chars <= 8 ? 170 : 120;
     return (
         <Stage style={{ gap: px(36) }}>
-            <Box fill={C.lime} style={{ padding: `${px(24)}px ${px(56)}px`, maxWidth: stage.width, fontSize: px(size), fontWeight: 900, letterSpacing: -px(6), lineHeight: 1.05, textAlign: 'center', ...pop(a), transform: `${pop(a).transform} rotate(-2deg)` }}>{scene.value}</Box>
+            <Box
+                fill={C.lime}
+                style={{
+                    padding: `${px(24)}px ${px(56)}px`,
+                    maxWidth: stage.width,
+                    fontSize: px(size),
+                    fontWeight: 900,
+                    letterSpacing: -px(6),
+                    lineHeight: 1.05,
+                    textAlign: 'center',
+                    ...pop(a),
+                    transform: `${pop(a).transform} rotate(-2deg)`,
+                }}
+            >
+                {scene.value}
+            </Box>
             {scene.label && <div style={{ fontSize: px(62), fontWeight: 800, lineHeight: 1.15, textAlign: 'center', maxWidth: px(900), ...pop(b) }}>{scene.label}</div>}
             {scene.sub && <div style={{ fontSize: px(44), fontWeight: 500, color: C.muted, textAlign: 'center', maxWidth: px(900), ...pop(c) }}>{scene.sub}</div>}
         </Stage>

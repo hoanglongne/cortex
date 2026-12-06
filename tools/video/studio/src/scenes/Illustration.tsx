@@ -4,17 +4,17 @@ import { asset } from '../asset';
 import { pop, useAppear, useTime } from '../anim';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
-import { C } from '../theme';
+import { type Theme, useTheme } from '../theme';
 import { Box } from '../ui/Box';
 import { Stage } from '../ui/Stage';
 
 const SHAPES = 'path, line, polyline, polygon, circle, rect, ellipse';
-const PALETTE = [C.ink, C.surface, C.bg, C.lime, C.sky, C.pink, C.peach, C.rose, C.muted];
+const paletteOf = (C: Theme) => [C.ink, C.surface, C.bg, C.lime, C.sky, C.pink, C.peach, C.rose, C.muted];
 const DRAW = 1.2; // seconds to draw the lines
 const FILL = 0.5; // then the colours fade in
 
 const rgb = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-function nearest(color: string): string | null {
+function nearest(color: string, PALETTE: string[]): string | null {
     const m = color.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
     if (!m) return null;
     const hex = m[1].length === 3 ? `#${[...m[1]].map(c => c + c).join('')}` : `#${m[1]}`;
@@ -30,7 +30,8 @@ function nearest(color: string): string | null {
 }
 
 /** Prepare an SVG: every shape gets a length of 1 (for drawing), an ink outline if it has none, and optionally style C colours. */
-function prepare(svg: string, recolor: boolean): string {
+function prepare(svg: string, recolor: boolean, C: Theme): string {
+    const PALETTE = paletteOf(C);
     const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
     const root = doc.documentElement;
     if (root.nodeName !== 'svg') throw new Error('File minh hoạ không phải SVG.');
@@ -49,7 +50,7 @@ function prepare(svg: string, recolor: boolean): string {
         if (recolor) {
             for (const a of ['fill', 'stroke']) {
                 const v = el.getAttribute(a);
-                const n = v && nearest(v);
+                const n = v && nearest(v, PALETTE);
                 if (n) el.setAttribute(a, n);
             }
         }
@@ -59,6 +60,7 @@ function prepare(svg: string, recolor: boolean): string {
 
 /** An SVG drawing (made by hand, from an icon set, or traced from a picture), drawn line by line. */
 export function Illustration({ scene }: { scene: SceneOf<'illustration'> }) {
+    const C = useTheme();
     const { px, stage } = useLayout();
     const t = useTime() - scene.start;
     const p = useAppear(scene.start);
@@ -74,7 +76,7 @@ export function Illustration({ scene }: { scene: SceneOf<'illustration'> }) {
             })
             .catch(e => cancelRender(e));
     }, [scene.svg, handle]);
-    const html = useMemo(() => (raw ? prepare(raw, scene.recolor) : ''), [raw, scene.recolor]);
+    const html = useMemo(() => (raw ? prepare(raw, scene.recolor, C) : ''), [raw, scene.recolor, C]);
 
     const drawn = scene.draw ? interpolate(t, [0, DRAW], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 0;
     const fill = scene.draw ? interpolate(t, [DRAW * 0.7, DRAW + FILL], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 1;

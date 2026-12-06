@@ -1,9 +1,25 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { C } from '../theme';
+import { useTheme } from '../theme';
 import { useLayout } from '../layout';
 
 /** The dashboard's outlined block: 2px ink line, small hard shadow, rounded. Scaled for video. */
-export function Box({ children, fill = C.surface, style, radius = 36, line = 6, shadow = 8 }: { children: ReactNode; fill?: string; style?: CSSProperties; radius?: number; line?: number; shadow?: number }) {
+export function Box({
+    children,
+    fill: fillIn,
+    style,
+    radius = 36,
+    line = 6,
+    shadow = 8,
+}: {
+    children: ReactNode;
+    fill?: string;
+    style?: CSSProperties;
+    radius?: number;
+    line?: number;
+    shadow?: number;
+}) {
+    const C = useTheme();
+    const fill = fillIn ?? C.surface;
     const { px } = useLayout();
     return (
         <div
@@ -22,6 +38,7 @@ export function Box({ children, fill = C.surface, style, radius = 36, line = 6, 
 
 /** ✗ / ✓ chip for wrong and right lines. */
 export function Mark({ mark }: { mark?: 'wrong' | 'right' }) {
+    const C = useTheme();
     const { px } = useLayout();
     if (!mark) return null;
     const wrong = mark === 'wrong';
