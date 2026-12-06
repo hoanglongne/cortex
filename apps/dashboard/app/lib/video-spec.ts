@@ -60,6 +60,27 @@ export function sceneOf(s: Scene, start: number, end: number, title: string, war
         const items = (head ? lines.slice(1) : lines).map(x => item(x).text);
         if (items.length) return { ...base, type: 'list', items, ...(head ? { title: head } : {}) };
     }
+    if (kind === 'compare') {
+        // Everything after the first '|' is the right cell
+        const pairs = lines.filter(x => x.includes('|')).map(x => [x.slice(0, x.indexOf('|')).trim(), x.slice(x.indexOf('|') + 1).trim()] as [string, string]);
+        if (pairs.length >= 2 && pairs.every(([a, b]) => a && b)) return { ...base, type: 'compare', headers: pairs[0], rows: pairs.slice(1).map(([left, right]) => ({ left, right })) };
+        warn.push(`${where}: KIỂU so sánh cần dòng đầu là hai tiêu đề "CHỮ: Trước | Sau" rồi mỗi dòng "CHỮ: trái | phải"; vẽ thành thẻ chữ.`);
+    }
+    if (kind === 'steps') {
+        const head = lines.length && lines[0].endsWith(':') ? lines[0].slice(0, -1).trim() : null;
+        const steps = (head ? lines.slice(1) : lines).map(x => item(x).text);
+        if (steps.length) return { ...base, type: 'steps', steps, ...(head ? { title: head } : {}) };
+    }
+    if (kind === 'quiz') {
+        const got = lines.map(item);
+        if (got.length >= 2) return { ...base, type: 'quiz', question: got[0].text, options: got.slice(1).map(g => marked({ text: g.text }, g.mark)) };
+        warn.push(`${where}: KIỂU hỏi đáp cần dòng đầu là câu hỏi, các dòng sau là lựa chọn (đánh ✓ ở đáp án đúng); vẽ thành thẻ chữ.`);
+    }
+    if (kind === 'number' && lines.length) return { ...base, type: 'number', value: lines[0], ...(lines.length > 1 ? { label: lines[1] } : {}), ...(lines.length > 2 ? { sub: lines.slice(2).join(' ') } : {}) };
+    if (kind === 'quote' && lines.length) {
+        const by = lines.length > 1 ? lines[1].replace(/^[—–\- ]+/, '').trim() : '';
+        return { ...base, type: 'quote', text: lines[0], ...(by ? { by } : {}) };
+    }
     if (kind === 'chat' && lines.length) {
         let header: string | undefined;
         const messages = lines.map(x => {
@@ -104,7 +125,7 @@ export function sceneOf(s: Scene, start: number, end: number, title: string, war
             return { ...base, type: 'wrong-right', wrong, right, ...(note ? { note } : {}) };
         }
         warn.push(`${where}: KIỂU sai đúng cần một dòng "CHỮ: ✗ …" và một dòng "CHỮ: ✓ …"; vẽ thành thẻ chữ.`);
-    } else if (!['card', 'title', 'outro', 'list', 'chat', 'dialog', 'email', 'illustration'].includes(kind)) {
+    } else if (!['card', 'title', 'outro', 'list', 'chat', 'dialog', 'email', 'illustration', 'compare', 'steps', 'quiz', 'number', 'quote'].includes(kind)) {
         warn.push(`${where}: chưa có KIỂU "${kind}"; vẽ thành thẻ chữ.`);
     }
     const text = lines.join('\n');
@@ -144,6 +165,9 @@ function itemsOf(x: SpecScene): string[] | null {
     if (x.type === 'chat') return msgs('messages');
     if (x.type === 'dialog' || x.type === 'email') return msgs('lines');
     if (x.type === 'list') return x.items as string[];
+    if (x.type === 'steps') return x.steps as string[];
+    if (x.type === 'compare') return (x.rows as { right: string }[]).map(r => r.right);
+    if (x.type === 'quiz') return msgs('options');
     if (x.type === 'wrong-right') return [x.wrong as string, x.right as string, (x.note as string) ?? ''];
     return null;
 }

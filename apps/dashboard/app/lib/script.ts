@@ -43,6 +43,11 @@ export const SCENE_KINDS: Record<string, { label: string; aliases: string[] }> =
     dialog: { label: 'Hội thoại', aliases: ['hội thoại', 'hoi thoai'] },
     'wrong-right': { label: 'Sai → đúng', aliases: ['sai-đúng', 'sai đúng', 'sai-dung', 'sai dung'] },
     list: { label: 'Danh sách', aliases: ['danh sách', 'danh sach'] },
+    compare: { label: 'So sánh', aliases: ['so sánh', 'so sanh', 'trước sau', 'truoc sau'] },
+    steps: { label: 'Từng bước', aliases: ['các bước', 'cac buoc', 'từng bước', 'tung buoc', 'bước', 'buoc'] },
+    quiz: { label: 'Hỏi đáp', aliases: ['hỏi đáp', 'hoi dap', 'câu hỏi', 'cau hoi'] },
+    number: { label: 'Số lớn', aliases: ['số', 'so', 'con số', 'con so', 'số lớn', 'so lon'] },
+    quote: { label: 'Trích dẫn', aliases: ['trích dẫn', 'trich dan', 'câu nói', 'cau noi'] },
     illustration: { label: 'Hình minh hoạ', aliases: ['hình', 'hinh', 'minh hoạ', 'minh họa', 'minh hoa'] },
     outro: { label: 'Kết', aliases: ['kết', 'ket', 'kết thúc', 'ket thuc'] },
 };

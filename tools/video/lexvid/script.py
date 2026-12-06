@@ -36,6 +36,11 @@ SCENE_KINDS: dict[str, list[str]] = {
     'dialog': ['hội thoại', 'hoi thoai'],
     'wrong-right': ['sai-đúng', 'sai đúng', 'sai-dung', 'sai dung'],
     'list': ['danh sách', 'danh sach'],
+    'compare': ['so sánh', 'so sanh', 'trước sau', 'truoc sau'],
+    'steps': ['các bước', 'cac buoc', 'từng bước', 'tung buoc', 'bước', 'buoc'],
+    'quiz': ['hỏi đáp', 'hoi dap', 'câu hỏi', 'cau hoi'],
+    'number': ['số', 'so', 'con số', 'con so', 'số lớn', 'so lon'],
+    'quote': ['trích dẫn', 'trich dan', 'câu nói', 'cau noi'],
     'illustration': ['hình', 'hinh', 'minh hoạ', 'minh họa', 'minh hoa'],
     'outro': ['kết', 'ket', 'kết thúc', 'ket thuc'],
 }

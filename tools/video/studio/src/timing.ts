@@ -23,9 +23,21 @@ export function itemTimes(scene: Scene): number[] {
             return beatsFor(scene.items.length, scene.start + (scene.title ? 0.4 : 0.1), scene.end, scene.beats);
         case 'wrong-right':
             return beatsFor(3, scene.start, scene.end, scene.beats);
+        case 'compare':
+            return beatsFor(scene.rows.length, scene.start + 0.35, scene.end, scene.beats);
+        case 'steps':
+            return beatsFor(scene.steps.length, scene.start + (scene.title ? 0.4 : 0.15), scene.end, scene.beats);
+        case 'quiz':
+            return beatsFor(scene.options.length, scene.start + 0.5, scene.end, scene.beats);
         default:
             return [];
     }
+}
+
+/** When the right option of a quiz is lit: a moment after the last option, never past the end. */
+export function revealAt(scene: Scene & { type: 'quiz' }): number {
+    const at = itemTimes(scene);
+    return Math.min(scene.end - 0.3, (at[at.length - 1] ?? scene.start) + 1.2);
 }
 
 export type SfxKind = 'scene' | 'item' | 'tap' | 'right' | 'wrong';
@@ -49,6 +61,20 @@ export function sfxEvents(scenes: Scene[]): SfxEvent[] {
                 break;
             case 'list':
                 s.items.forEach((_, j) => out.push({ at: at[j], kind: 'item' }));
+                break;
+            case 'steps':
+                s.steps.forEach((_, j) => out.push({ at: at[j], kind: 'item' }));
+                break;
+            case 'compare':
+                s.rows.forEach((_, j) => out.push({ at: at[j], kind: 'item' }));
+                break;
+            case 'quiz':
+                s.options.forEach((_, j) => out.push({ at: at[j], kind: 'item' }));
+                if (s.options.some(o => o.mark === 'right')) out.push({ at: revealAt(s), kind: 'right' });
+                break;
+            case 'number':
+            case 'quote':
+                out.push({ at: s.start + 0.25, kind: 'item' });
                 break;
             case 'wrong-right':
                 out.push({ at: at[0], kind: 'wrong' }, { at: at[1], kind: 'right' });

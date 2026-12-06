@@ -67,6 +67,44 @@ KIỂU: kết
 NÓI: Lưu lại nha.
 CHỮ: Lưu lại
 CHỮ: theo dõi để học tiếp
+
+[35-41s]
+KIỂU: so sánh
+NÓI: Trước thì {I will discuss about it.} Sau thì {I will discuss it.}
+CHỮ: Trước | Sau
+CHỮ: discuss about it | discuss it
+CHỮ: I will discuss about it. | I will discuss it.
+
+[41-47s]
+KIỂU: các bước
+NÓI: Ba bước. {Say hi.} {Ask clearly.} {Say thanks.}
+CHỮ: Viết thư trong 3 bước:
+CHỮ: Say hi.
+CHỮ: Ask clearly.
+CHỮ: Say thanks.
+
+[47-53s]
+KIỂU: hỏi đáp
+NÓI: Chọn câu đúng. {Running late.} {I am sorry for everything.}
+CHỮ: Câu nào tự nhiên hơn?
+CHỮ: ✓ Running late.
+CHỮ: I am sorry for everything.
+
+[53-58s]
+KIỂU: số
+CHỮ: 87%
+CHỮ: người đi làm dùng câu ngắn
+CHỮ: theo khảo sát tự bịa để thử
+
+[58-63s]
+KIỂU: trích dẫn
+NÓI: {Short sentences sound confident.}
+CHỮ: Short sentences sound confident.
+CHỮ: — Lexica
+
+[63-66s]
+KIỂU: so sánh
+CHỮ: chỉ một dòng
 """
 
 

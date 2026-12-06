@@ -295,7 +295,7 @@
    "name": "mọi kiểu cảnh",
    "title": "mọi kiểu cảnh (video ngắn)",
    "hook": "Kẹt xe nhắn sếp 2 câu là đủ",
-   "script": "[0-2s]\nKIỂU: mở đầu\nCHỮ: Kẹt xe, nhắn sếp sao?\nCHỮ: 2 câu là đủ\n\n[2-8s]\nKIỂU: tin nhắn\nNÓI: Nhắn sếp vầy nè: {Running late, be there in 15.} Sếp rep: {No worries.}\nCHỮ: Mình: Running late, be there in 15.\nCHỮ: Sếp: No worries.\n\n[8-14s]\nKIỂU: sai đúng\nNÓI: Đừng viết {I'm so sorry for the inconvenience.} Viết {Sorry for the delay.}\nCHỮ: ✗ I'm so sorry for the inconvenience.\nCHỮ: ✓ Sorry for the delay.\nCHỮ: ngắn, đủ ý\n\n[14-20s]\nKIỂU: thư\nNÓI: Mở thư thế này: {Hi Anna,} rồi {Quick update on the report.}\nCHỮ: Tới: Anna\nCHỮ: Tiêu đề: Report\nCHỮ: Hi Anna,\nCHỮ: Quick update on the report.\n\n[20-26s]\nKIỂU: hội thoại\nNÓI: Khách hỏi {Can we meet Friday?} Bạn đáp {Friday works.}\nCHỮ: Khách: Can we meet Friday?\nCHỮ: Tôi: Friday works.\nCHỮ: ✓ Great.\n\n[26-32s]\nKIỂU: danh sách\nNÓI: Ba câu nhớ nhanh.\nCHỮ: Nhớ nhanh:\nCHỮ: Running late\nCHỮ: Heads up\nCHỮ: No worries\n\n[32-35s]\nKIỂU: kết\nNÓI: Lưu lại nha.\nCHỮ: Lưu lại\nCHỮ: theo dõi để học tiếp\n",
+   "script": "[0-2s]\nKIỂU: mở đầu\nCHỮ: Kẹt xe, nhắn sếp sao?\nCHỮ: 2 câu là đủ\n\n[2-8s]\nKIỂU: tin nhắn\nNÓI: Nhắn sếp vầy nè: {Running late, be there in 15.} Sếp rep: {No worries.}\nCHỮ: Mình: Running late, be there in 15.\nCHỮ: Sếp: No worries.\n\n[8-14s]\nKIỂU: sai đúng\nNÓI: Đừng viết {I'm so sorry for the inconvenience.} Viết {Sorry for the delay.}\nCHỮ: ✗ I'm so sorry for the inconvenience.\nCHỮ: ✓ Sorry for the delay.\nCHỮ: ngắn, đủ ý\n\n[14-20s]\nKIỂU: thư\nNÓI: Mở thư thế này: {Hi Anna,} rồi {Quick update on the report.}\nCHỮ: Tới: Anna\nCHỮ: Tiêu đề: Report\nCHỮ: Hi Anna,\nCHỮ: Quick update on the report.\n\n[20-26s]\nKIỂU: hội thoại\nNÓI: Khách hỏi {Can we meet Friday?} Bạn đáp {Friday works.}\nCHỮ: Khách: Can we meet Friday?\nCHỮ: Tôi: Friday works.\nCHỮ: ✓ Great.\n\n[26-32s]\nKIỂU: danh sách\nNÓI: Ba câu nhớ nhanh.\nCHỮ: Nhớ nhanh:\nCHỮ: Running late\nCHỮ: Heads up\nCHỮ: No worries\n\n[32-35s]\nKIỂU: kết\nNÓI: Lưu lại nha.\nCHỮ: Lưu lại\nCHỮ: theo dõi để học tiếp\n\n[35-41s]\nKIỂU: so sánh\nNÓI: Trước thì {I will discuss about it.} Sau thì {I will discuss it.}\nCHỮ: Trước | Sau\nCHỮ: discuss about it | discuss it\nCHỮ: I will discuss about it. | I will discuss it.\n\n[41-47s]\nKIỂU: các bước\nNÓI: Ba bước. {Say hi.} {Ask clearly.} {Say thanks.}\nCHỮ: Viết thư trong 3 bước:\nCHỮ: Say hi.\nCHỮ: Ask clearly.\nCHỮ: Say thanks.\n\n[47-53s]\nKIỂU: hỏi đáp\nNÓI: Chọn câu đúng. {Running late.} {I am sorry for everything.}\nCHỮ: Câu nào tự nhiên hơn?\nCHỮ: ✓ Running late.\nCHỮ: I am sorry for everything.\n\n[53-58s]\nKIỂU: số\nCHỮ: 87%\nCHỮ: người đi làm dùng câu ngắn\nCHỮ: theo khảo sát tự bịa để thử\n\n[58-63s]\nKIỂU: trích dẫn\nNÓI: {Short sentences sound confident.}\nCHỮ: Short sentences sound confident.\nCHỮ: — Lexica\n\n[63-66s]\nKIỂU: so sánh\nCHỮ: chỉ một dòng\n",
    "durations": [
     1.42,
     2.04,
@@ -314,14 +314,23 @@
     0.79,
     1.08,
     1.49,
-    1.14
+    1.14,
+    0.93,
+    1.74,
+    0.79,
+    1.38,
+    0.86,
+    2.2199583333333335,
+    1.28,
+    2.6999583333333335,
+    2.2199583333333335
    ],
    "spec": {
     "format": "lexica-video/2",
     "title": "mọi kiểu cảnh",
     "size": "9:16",
     "fps": 30,
-    "duration": 29.77,
+    "duration": 55.04,
     "tag": "câu chêm",
     "scenes": [
      {
@@ -432,6 +441,85 @@
       "type": "outro",
       "text": "Lưu lại",
       "sub": "theo dõi để học tiếp"
+     },
+     {
+      "start": 29.77,
+      "end": 35.66,
+      "type": "compare",
+      "headers": [
+       "Trước",
+       "Sau"
+      ],
+      "rows": [
+       {
+        "left": "discuss about it",
+        "right": "discuss it"
+       },
+       {
+        "left": "I will discuss about it.",
+        "right": "I will discuss it."
+       }
+      ],
+      "beats": [
+       29.92,
+       33.68
+      ]
+     },
+     {
+      "start": 35.66,
+      "end": 39.49,
+      "type": "steps",
+      "steps": [
+       "Say hi.",
+       "Ask clearly.",
+       "Say thanks."
+      ],
+      "title": "Viết thư trong 3 bước",
+      "beats": [
+       36.67,
+       37.57,
+       38.38
+      ]
+     },
+     {
+      "start": 39.49,
+      "end": 44.22,
+      "type": "quiz",
+      "question": "Câu nào tự nhiên hơn?",
+      "options": [
+       {
+        "text": "Running late.",
+        "mark": "right"
+       },
+       {
+        "text": "I am sorry for everything."
+       }
+      ],
+      "beats": [
+       40.92,
+       41.82
+      ]
+     },
+     {
+      "start": 44.22,
+      "end": 49.22,
+      "type": "number",
+      "value": "87%",
+      "label": "người đi làm dùng câu ngắn",
+      "sub": "theo khảo sát tự bịa để thử"
+     },
+     {
+      "start": 49.22,
+      "end": 52.04,
+      "type": "quote",
+      "text": "Short sentences sound confident.",
+      "by": "Lexica"
+     },
+     {
+      "start": 52.04,
+      "end": 55.04,
+      "type": "card",
+      "text": "chỉ một dòng"
      }
     ],
     "captions": [
@@ -542,6 +630,60 @@
       "end": 29.17,
       "text": "Lưu lại nha.",
       "lang": "vi"
+     },
+     {
+      "start": 29.77,
+      "end": 30.7,
+      "text": "Trước thì",
+      "lang": "vi"
+     },
+     {
+      "start": 30.85,
+      "end": 32.59,
+      "text": "I will discuss about it.",
+      "lang": "en"
+     },
+     {
+      "start": 32.74,
+      "end": 33.53,
+      "text": "Sau thì",
+      "lang": "vi"
+     },
+     {
+      "start": 33.68,
+      "end": 35.06,
+      "text": "I will discuss it.",
+      "lang": "en"
+     },
+     {
+      "start": 35.66,
+      "end": 36.52,
+      "text": "Ba bước.",
+      "lang": "vi"
+     },
+     {
+      "start": 36.67,
+      "end": 38.89,
+      "text": "Say hi. Ask clearly. Say thanks.",
+      "lang": "en"
+     },
+     {
+      "start": 39.49,
+      "end": 40.77,
+      "text": "Chọn câu đúng.",
+      "lang": "vi"
+     },
+     {
+      "start": 40.92,
+      "end": 43.62,
+      "text": "Running late. I am sorry for everything.",
+      "lang": "en"
+     },
+     {
+      "start": 49.22,
+      "end": 51.44,
+      "text": "Short sentences sound confident.",
+      "lang": "en"
      }
     ],
     "cover": {
@@ -550,7 +692,9 @@
     "label": "Giọng tiếng Anh: AI",
     "audio": "mix.wav"
    },
-   "warnings": []
+   "warnings": [
+    "cảnh 52.0s: KIỂU so sánh cần dòng đầu là hai tiêu đề \"CHỮ: Trước | Sau\" rồi mỗi dòng \"CHỮ: trái | phải\"; vẽ thành thẻ chữ."
+   ]
   },
   {
    "name": "mọi kiểu cảnh, tuỳ chỉnh",
@@ -568,7 +712,7 @@
    },
    "title": "mọi kiểu cảnh, tuỳ chỉnh (video ngắn)",
    "hook": null,
-   "script": "[0-2s]\nKIỂU: mở đầu\nCHỮ: Kẹt xe, nhắn sếp sao?\nCHỮ: 2 câu là đủ\n\n[2-8s]\nKIỂU: tin nhắn\nNÓI: Nhắn sếp vầy nè: {Running late, be there in 15.} Sếp rep: {No worries.}\nCHỮ: Mình: Running late, be there in 15.\nCHỮ: Sếp: No worries.\n\n[8-14s]\nKIỂU: sai đúng\nNÓI: Đừng viết {I'm so sorry for the inconvenience.} Viết {Sorry for the delay.}\nCHỮ: ✗ I'm so sorry for the inconvenience.\nCHỮ: ✓ Sorry for the delay.\nCHỮ: ngắn, đủ ý\n\n[14-20s]\nKIỂU: thư\nNÓI: Mở thư thế này: {Hi Anna,} rồi {Quick update on the report.}\nCHỮ: Tới: Anna\nCHỮ: Tiêu đề: Report\nCHỮ: Hi Anna,\nCHỮ: Quick update on the report.\n\n[20-26s]\nKIỂU: hội thoại\nNÓI: Khách hỏi {Can we meet Friday?} Bạn đáp {Friday works.}\nCHỮ: Khách: Can we meet Friday?\nCHỮ: Tôi: Friday works.\nCHỮ: ✓ Great.\n\n[26-32s]\nKIỂU: danh sách\nNÓI: Ba câu nhớ nhanh.\nCHỮ: Nhớ nhanh:\nCHỮ: Running late\nCHỮ: Heads up\nCHỮ: No worries\n\n[32-35s]\nKIỂU: kết\nNÓI: Lưu lại nha.\nCHỮ: Lưu lại\nCHỮ: theo dõi để học tiếp\n",
+   "script": "[0-2s]\nKIỂU: mở đầu\nCHỮ: Kẹt xe, nhắn sếp sao?\nCHỮ: 2 câu là đủ\n\n[2-8s]\nKIỂU: tin nhắn\nNÓI: Nhắn sếp vầy nè: {Running late, be there in 15.} Sếp rep: {No worries.}\nCHỮ: Mình: Running late, be there in 15.\nCHỮ: Sếp: No worries.\n\n[8-14s]\nKIỂU: sai đúng\nNÓI: Đừng viết {I'm so sorry for the inconvenience.} Viết {Sorry for the delay.}\nCHỮ: ✗ I'm so sorry for the inconvenience.\nCHỮ: ✓ Sorry for the delay.\nCHỮ: ngắn, đủ ý\n\n[14-20s]\nKIỂU: thư\nNÓI: Mở thư thế này: {Hi Anna,} rồi {Quick update on the report.}\nCHỮ: Tới: Anna\nCHỮ: Tiêu đề: Report\nCHỮ: Hi Anna,\nCHỮ: Quick update on the report.\n\n[20-26s]\nKIỂU: hội thoại\nNÓI: Khách hỏi {Can we meet Friday?} Bạn đáp {Friday works.}\nCHỮ: Khách: Can we meet Friday?\nCHỮ: Tôi: Friday works.\nCHỮ: ✓ Great.\n\n[26-32s]\nKIỂU: danh sách\nNÓI: Ba câu nhớ nhanh.\nCHỮ: Nhớ nhanh:\nCHỮ: Running late\nCHỮ: Heads up\nCHỮ: No worries\n\n[32-35s]\nKIỂU: kết\nNÓI: Lưu lại nha.\nCHỮ: Lưu lại\nCHỮ: theo dõi để học tiếp\n\n[35-41s]\nKIỂU: so sánh\nNÓI: Trước thì {I will discuss about it.} Sau thì {I will discuss it.}\nCHỮ: Trước | Sau\nCHỮ: discuss about it | discuss it\nCHỮ: I will discuss about it. | I will discuss it.\n\n[41-47s]\nKIỂU: các bước\nNÓI: Ba bước. {Say hi.} {Ask clearly.} {Say thanks.}\nCHỮ: Viết thư trong 3 bước:\nCHỮ: Say hi.\nCHỮ: Ask clearly.\nCHỮ: Say thanks.\n\n[47-53s]\nKIỂU: hỏi đáp\nNÓI: Chọn câu đúng. {Running late.} {I am sorry for everything.}\nCHỮ: Câu nào tự nhiên hơn?\nCHỮ: ✓ Running late.\nCHỮ: I am sorry for everything.\n\n[53-58s]\nKIỂU: số\nCHỮ: 87%\nCHỮ: người đi làm dùng câu ngắn\nCHỮ: theo khảo sát tự bịa để thử\n\n[58-63s]\nKIỂU: trích dẫn\nNÓI: {Short sentences sound confident.}\nCHỮ: Short sentences sound confident.\nCHỮ: — Lexica\n\n[63-66s]\nKIỂU: so sánh\nCHỮ: chỉ một dòng\n",
    "durations": [
     1.42,
     2.04,
@@ -587,14 +731,23 @@
     0.79,
     1.08,
     1.49,
-    1.14
+    1.14,
+    0.93,
+    1.74,
+    0.79,
+    1.38,
+    0.86,
+    2.2199583333333335,
+    1.28,
+    2.6999583333333335,
+    2.2199583333333335
    ],
    "spec": {
     "format": "lexica-video/2",
     "title": "mọi kiểu cảnh, tuỳ chỉnh",
     "size": "9:16",
     "fps": 30,
-    "duration": 34.82,
+    "duration": 62.84,
     "tag": "mẹo tiếng Anh",
     "scenes": [
      {
@@ -705,6 +858,85 @@
       "type": "outro",
       "text": "Lưu lại",
       "sub": "theo dõi để học tiếp"
+     },
+     {
+      "start": 34.82,
+      "end": 41.66,
+      "type": "compare",
+      "headers": [
+       "Trước",
+       "Sau"
+      ],
+      "rows": [
+       {
+        "left": "discuss about it",
+        "right": "discuss it"
+       },
+       {
+        "left": "I will discuss about it.",
+        "right": "I will discuss it."
+       }
+      ],
+      "beats": [
+       34.97,
+       39.18
+      ]
+     },
+     {
+      "start": 41.66,
+      "end": 46.14,
+      "type": "steps",
+      "steps": [
+       "Say hi.",
+       "Ask clearly.",
+       "Say thanks."
+      ],
+      "title": "Viết thư trong 3 bước",
+      "beats": [
+       42.82,
+       43.72,
+       44.62
+      ]
+     },
+     {
+      "start": 46.14,
+      "end": 51.52,
+      "type": "quiz",
+      "question": "Câu nào tự nhiên hơn?",
+      "options": [
+       {
+        "text": "Running late.",
+        "mark": "right"
+       },
+       {
+        "text": "I am sorry for everything."
+       }
+      ],
+      "beats": [
+       47.72,
+       48.62
+      ]
+     },
+     {
+      "start": 51.52,
+      "end": 56.52,
+      "type": "number",
+      "value": "87%",
+      "label": "người đi làm dùng câu ngắn",
+      "sub": "theo khảo sát tự bịa để thử"
+     },
+     {
+      "start": 56.52,
+      "end": 59.84,
+      "type": "quote",
+      "text": "Short sentences sound confident.",
+      "by": "Lexica"
+     },
+     {
+      "start": 59.84,
+      "end": 62.84,
+      "type": "card",
+      "text": "chỉ một dòng"
      }
     ],
     "captions": [
@@ -815,6 +1047,60 @@
       "end": 33.72,
       "text": "Lưu lại nha.",
       "lang": "vi"
+     },
+     {
+      "start": 34.82,
+      "end": 35.75,
+      "text": "Trước thì",
+      "lang": "vi"
+     },
+     {
+      "start": 36.05,
+      "end": 37.79,
+      "text": "I will discuss about it.",
+      "lang": "en"
+     },
+     {
+      "start": 38.09,
+      "end": 38.88,
+      "text": "Sau thì",
+      "lang": "vi"
+     },
+     {
+      "start": 39.18,
+      "end": 40.56,
+      "text": "I will discuss it.",
+      "lang": "en"
+     },
+     {
+      "start": 41.66,
+      "end": 42.52,
+      "text": "Ba bước.",
+      "lang": "vi"
+     },
+     {
+      "start": 42.82,
+      "end": 45.04,
+      "text": "Say hi. Ask clearly. Say thanks.",
+      "lang": "en"
+     },
+     {
+      "start": 46.14,
+      "end": 47.42,
+      "text": "Chọn câu đúng.",
+      "lang": "vi"
+     },
+     {
+      "start": 47.72,
+      "end": 50.42,
+      "text": "Running late. I am sorry for everything.",
+      "lang": "en"
+     },
+     {
+      "start": 56.52,
+      "end": 58.74,
+      "text": "Short sentences sound confident.",
+      "lang": "en"
      }
     ],
     "cover": {
@@ -826,7 +1112,9 @@
     "accent": "sky",
     "audio": "mix.wav"
    },
-   "warnings": []
+   "warnings": [
+    "cảnh 59.8s: KIỂU so sánh cần dòng đầu là hai tiêu đề \"CHỮ: Trước | Sau\" rồi mỗi dòng \"CHỮ: trái | phải\"; vẽ thành thẻ chữ."
+   ]
   }
  ]
 }

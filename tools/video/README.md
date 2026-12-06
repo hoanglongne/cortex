@@ -95,6 +95,11 @@ Thêm dòng `KIỂU:` vào một đoạn kịch bản để máy vẽ cảnh đ�
 | `hội thoại` | `Tên: …` mỗi lượt nói; `Bạn:` luôn ở bên phải |
 | `sai đúng` | `✗ câu sai`, `✓ câu đúng`, dòng còn lại là ghi chú |
 | `danh sách` | Dòng kết thúc bằng `:` là tiêu đề, còn lại là từng ý |
+| `so sánh` | Dòng đầu là hai tiêu đề `Trước | Sau`, mỗi dòng sau là một hàng `trái | phải` (hiện từng hàng theo lời đọc) |
+| `các bước` | Dòng kết thúc bằng `:` là tiêu đề, còn lại là từng bước, nối bằng một đường |
+| `hỏi đáp` | Dòng đầu là câu hỏi, các dòng sau là lựa chọn; đánh `✓` ở đáp án đúng, nó sẽ sáng lên sau lựa chọn cuối |
+| `số` | Dòng 1 là con số lớn (`87%`), dòng 2 là nhãn, dòng 3 trở đi là chú thích nhỏ |
+| `trích dẫn` | Dòng 1 là câu trích, dòng 2 là người nói (có thể bắt đầu bằng `—`) |
 | `kết` | Dòng 1 chữ to, dòng 2 chữ nhỏ |
 | `hình` | Một dòng là tên file `.svg` (đặt cạnh gói dựng hoặc kịch bản), dòng còn lại là chú thích. Máy vẽ dần từng nét rồi tô màu, đổi màu sang bảng màu style C. SVG lấy từ Figma, bộ icon có giấy phép mở, hoặc ảnh đổi sang SVG (issue hoanglongne/cortex#202) |
 

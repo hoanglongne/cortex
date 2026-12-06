@@ -1,0 +1,23 @@
+import { pop, useAppear } from '../anim';
+import { useLayout } from '../layout';
+import type { SceneOf } from '../spec';
+import { C } from '../theme';
+import { Box } from '../ui/Box';
+import { Stage } from '../ui/Stage';
+
+/** A line worth remembering, in a quote block, with who said it. */
+export function Quote({ scene }: { scene: SceneOf<'quote'> }) {
+    const { px, stage } = useLayout();
+    const a = useAppear(scene.start + 0.1);
+    const b = useAppear(scene.start + 0.7);
+    const size = scene.text.length > 90 ? 50 : scene.text.length > 50 ? 58 : 68;
+    return (
+        <Stage style={{ gap: px(30) }}>
+            <Box fill={C.surface} style={{ position: 'relative', padding: `${px(70)}px ${px(48)}px ${px(44)}px`, width: Math.min(stage.width, px(960)), ...pop(a) }}>
+                <span style={{ position: 'absolute', top: -px(34), left: px(30), width: px(92), height: px(92), borderRadius: px(46), border: `${px(5)}px solid ${C.line}`, background: C.lime, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: px(96), fontWeight: 900, lineHeight: 1, paddingTop: px(22) }}>“</span>
+                <div style={{ fontSize: px(size), lineHeight: 1.25, fontWeight: 700, textAlign: 'center' }}>{scene.text}</div>
+            </Box>
+            {scene.by && <div style={{ fontSize: px(42), fontWeight: 600, color: C.muted, ...pop(b) }}>— {scene.by}</div>}
+        </Stage>
+    );
+}
