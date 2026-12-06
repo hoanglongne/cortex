@@ -20,7 +20,6 @@ beforeEach(() => {
 });
 
 // Import store SAU khi đã chuẩn bị môi trường
-// eslint-disable-next-line import/first
 import { useLexicaStore } from '../../app/store/lexicaStore';
 
 // ---------------------------------------------------------------------------

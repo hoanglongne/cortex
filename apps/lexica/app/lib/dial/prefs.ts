@@ -34,7 +34,8 @@ export const MODES: DialMode[] = ['replace', 'highlight', 'both'];
  * the default for learners under 50 words, but with it a new user saw almost
  * nothing change and thought Blend did not work. It stays one tap away.
  */
-export function defaultMode(_learnedWords?: number): DialMode {
+export function defaultMode(learnedWords?: number): DialMode {
+    void learnedWords; // kept for callers; the mode no longer depends on it
     return 'replace';
 }
 

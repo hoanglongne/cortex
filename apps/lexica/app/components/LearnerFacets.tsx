@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Layers } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { FACETS, facetRecall, type Facet } from '../lib/learner/model';
@@ -14,8 +14,8 @@ const LABEL: Record<Facet, string> = { recog: 'Nhận ra', recall: 'Nhớ lại'
  */
 export default function LearnerFacets() {
     const learner = useLexicaStore((s) => s.learner);
+    const [now] = useState(() => Date.now());
     const { counts, rows } = useMemo(() => {
-        const now = Date.now();
         const counts: Record<Facet, number> = { recog: 0, recall: 0, produce: 0, wild: 0 };
         const rows: { id: string; word: string; r: Partial<Record<Facet, number>> }[] = [];
         for (const id of Object.keys(learner?.memories ?? {})) {
@@ -27,7 +27,7 @@ export default function LearnerFacets() {
         // Words with the most facets first, then the weakest recognition.
         rows.sort((a, b) => Object.keys(b.r).length - Object.keys(a.r).length || (a.r.recog ?? 1) - (b.r.recog ?? 1));
         return { counts, rows: rows.slice(0, 12) };
-    }, [learner]);
+    }, [learner, now]);
 
     if (rows.length === 0) return null;
     return (

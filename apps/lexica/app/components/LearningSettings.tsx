@@ -27,7 +27,11 @@ export default function LearningSettings() {
 
     const [theme, setTheme] = useState<ThemePref>('dark');
     useEffect(() => {
-        try { setTheme(parseThemePref(localStorage.getItem(THEME_KEY))); } catch { /* private mode */ }
+        // After mount (the server cannot read localStorage), one tick later
+        const t = setTimeout(() => {
+            try { setTheme(parseThemePref(localStorage.getItem(THEME_KEY))); } catch { /* private mode */ }
+        }, 0);
+        return () => clearTimeout(t);
     }, []);
 
     const changeLevel = () => {

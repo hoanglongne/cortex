@@ -67,11 +67,13 @@ export default function DialReader() {
     useEffect(() => {
         const q = new URLSearchParams(location.search);
         const shared = q.get('url') || q.get('text') || '';
-        if (shared) {
+        if (!shared) return;
+        history.replaceState(null, '', '/blend');
+        const t = setTimeout(() => {
             setInput(shared);
             void open(shared);
-            history.replaceState(null, '', '/blend');
-        }
+        }, 0);
+        return () => clearTimeout(t);
     }, [open]);
 
     const paras = useMemo(() => article?.paragraphs ?? [], [article]);

@@ -53,6 +53,11 @@ export function classroomApi(getClient: () => SupabaseClient | null) {
         newStudentCode: (id: string) => rpc<{ claim_code: string }>('classroom_student_new_code', { p_student: id }),
         /** Deletes the student with their attendance, parent links and reports. */
         deleteStudent: (id: string) => rpc<{ ok: boolean }>('classroom_student_delete', { p_student: id }),
+        /** The forecasts shown to the teacher, for tuning the thresholds (migration 0007). */
+        logForecasts: (classId: string, items: { user_id: string; kind: string; urgency: string; detail: unknown }[]) => rpc<{ logged: number }>('classroom_forecast_log', { p_class: classId, p_items: items }),
+        /** What the teacher did with a forecast: marked it done, or said it was wrong. */
+        resolveForecast: (classId: string, userId: string, kind: string, resolution: 'done' | 'wrong') =>
+            rpc<{ ok: boolean }>('classroom_forecast_resolve', { p_class: classId, p_user: userId, p_kind: kind, p_resolution: resolution }),
         board: (classId: string) => rpc<Board>('classroom_class_board', { p_class: classId }),
         assign: (classId: string, a: { app: AppId; kind: string; title: string; payload: unknown; due: string | null }) =>
             rpc<{ id: string; payload: unknown }>('classroom_assign', { p_class: classId, p_app: a.app, p_kind: a.kind, p_title: a.title, p_payload: a.payload, p_due: a.due }),
