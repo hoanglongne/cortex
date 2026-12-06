@@ -13,6 +13,7 @@ import { AiAssist } from './AiAssist';
 import { Preview } from './Preview';
 import { BuildOptionsPanel, useBuildOptions } from './BuildOptions';
 import type { Revision } from '../lib/ai-brief';
+import { pushVersion, versionSummary } from '../lib/script-versions';
 import type { VideoOptions } from '../lib/video-options';
 import { MachineBuild } from './VideoBuilds';
 import { todayISO } from '../lib/today';
@@ -135,6 +136,9 @@ export function ContentEditor({
             // Only sent when changed: saving works even before migration 0008 (brief, revisions) is run
             if (f.brief !== (content.brief ?? '')) patch.brief = blank(f.brief);
             if (JSON.stringify(f.revisions) !== JSON.stringify(content.revisions ?? [])) patch.revisions = f.revisions;
+            // The script about to be replaced is kept (last 5); only sent when it changes, so saving works before migration 0009
+            const versions = pushVersion(content.versions ?? [], content.script, patch.script as string | null, new Date().toISOString());
+            if (versions !== (content.versions ?? [])) patch.versions = versions;
             // Changing format swaps in that format's steps, keeping the ones already ticked by name
             if (f.format !== content.format) {
                 const ticked = new Set(content.checklist.filter(i => i.done).map(i => i.label));
@@ -277,6 +281,32 @@ export function ContentEditor({
                             >
                                 <textarea value={f.script ?? ''} onChange={set('script')} rows={10} className={`${textarea} font-mono text-[13px]`} />
                             </Field>
+                            {(content.versions ?? []).length > 0 && (
+                                <details className="rounded-2xl border-2 border-ink bg-surface p-3">
+                                    <summary className="cursor-pointer font-extrabold text-sm">Phiên bản cũ ({(content.versions ?? []).length})</summary>
+                                    <div className="mt-2 space-y-1.5">
+                                        <p className="text-xs text-ink/70">
+                                            Mỗi lần lưu mà kịch bản đổi, bản trước được giữ lại (tối đa 5). Khôi phục chỉ điền vào ô Kịch bản; bấm Lưu thì bản hiện tại cũng được giữ.
+                                        </p>
+                                        {(content.versions ?? []).map(v => (
+                                            <div key={v.at} className="flex items-center justify-between gap-2 text-xs">
+                                                <span>
+                                                    {new Date(v.at).toLocaleString('vi-VN')} · {versionSummary(v)}
+                                                </span>
+                                                <Button
+                                                    size="sm"
+                                                    onClick={() => {
+                                                        setSaved('');
+                                                        setF(x => ({ ...x, script: v.script }));
+                                                    }}
+                                                >
+                                                    Khôi phục
+                                                </Button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </details>
+                            )}
                             <details className="rounded-2xl border-2 border-ink bg-surface p-3" open={!f.script?.trim()}>
                                 <summary className="cursor-pointer font-extrabold text-sm">
                                     Nhờ AI viết kịch bản{f.revisions.some(r => !r.done) ? ` · ${f.revisions.filter(r => !r.done).length} yêu cầu chỉnh sửa` : ''}

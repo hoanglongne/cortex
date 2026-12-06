@@ -12,16 +12,22 @@ import { Chrome } from './ui/Chrome';
 import { Progress, Sfx } from './ui/Extras';
 
 const FADE = 0.2;
+// Soft backgrounds, one per scene in turn, so a run of scenes does not look like one long slide
+const TINTS = ['#FFF8EE', '#EEF5FF', '#F3FBE4', '#FFF0F5', '#FFF1DC'];
 
 export function Video({ spec }: { spec: Spec }) {
     applyAccent(spec.accent);
     const t = useTime();
     const onVideo = !!spec.background;
     // The small title under the tag would repeat a title scene's big one
+    const current = Math.max(
+        0,
+        spec.scenes.findIndex((s, i) => t >= s.start && t < Math.max(s.end, spec.scenes[i + 1]?.start ?? spec.duration)),
+    );
     const titleOn = spec.scenes.some((s, i) => s.type === 'title' && t >= s.start && t < Math.max(s.end, spec.scenes[i + 1]?.start ?? spec.duration));
     return (
         <OnVideo.Provider value={onVideo}>
-            <AbsoluteFill style={{ background: C.bg, fontFamily: FONT, color: C.ink }}>
+            <AbsoluteFill style={{ background: onVideo ? C.bg : TINTS[current % TINTS.length], fontFamily: FONT, color: C.ink }}>
                 {spec.background && <OffthreadVideo src={asset(spec.background.video)} muted={spec.background.muted} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                 {spec.audio && <Audio src={asset(spec.audio)} />}
                 <Chrome tag={spec.tag} title={titleOn ? undefined : spec.title} label={spec.label} onVideo={onVideo} />

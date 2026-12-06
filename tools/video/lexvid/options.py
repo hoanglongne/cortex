@@ -18,7 +18,7 @@ DEFAULTS: dict = {
     'sfx': True,
     'progress': True,
     'aiLabel': True,
-    'tag': 'câu chêm',
+    'tag': '',
     'accent': 'lime',
 }
 LIMITS = {'speed': (0.6, 1.3), 'gap': (0.0, 1.5), 'sceneGap': (0.0, 2.0), 'lead': (0.0, 2.0)}
