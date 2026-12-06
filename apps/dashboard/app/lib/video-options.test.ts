@@ -49,7 +49,12 @@ describe('video options', () => {
     });
     it('cleans the caption options', () => {
         expect(normalizeOptions({ captionLook: 'neon', captionPos: 'x', captionSize: 'huge', captionWords: 'a' })).toEqual(DEFAULT_OPTIONS);
-        expect(normalizeOptions({ captionLook: 'karaoke', captionPos: 'tren', captionSize: 'lon', captionWords: 4.4 })).toMatchObject({ captionLook: 'karaoke', captionPos: 'tren', captionSize: 'lon', captionWords: 4 });
+        expect(normalizeOptions({ captionLook: 'karaoke', captionPos: 'tren', captionSize: 'lon', captionWords: 4.4 })).toMatchObject({
+            captionLook: 'karaoke',
+            captionPos: 'tren',
+            captionSize: 'lon',
+            captionWords: 4,
+        });
         expect(normalizeOptions({ captionWords: 2 }).captionWords).toBe(0);
         expect(normalizeOptions({ captionWords: 99 }).captionWords).toBe(8);
     });
