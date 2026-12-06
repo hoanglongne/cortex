@@ -72,3 +72,19 @@ Lý do: kiểm tra cài đặt, báo lỗi sớm và dựng lại giảm bỏ d�
 2. Remotion free-license: bạn xác nhận đủ điều kiện (≤3 người). Giữ `licenseKey: 'free-license'`.
 3. Ưu tiên của bạn: **kiểu cảnh → xem trước → giọng**. Thứ tự làm đổi thành: 4.1 → 2.2 (kiểm lỗi kịch bản đi cùng kiểu cảnh) → 2.1 → 2.4, xen các việc tin cậy nhỏ (1.1, 1.4, 1.5).
 4. Preset lưu vào Supabase (migration 0007): ổn.
+
+## Đổi hướng (06/12, theo yêu cầu): kịch bản do AI viết, người chỉ đưa yêu cầu gốc, duyệt và yêu cầu chỉnh sửa
+Quy trình đích: **yêu cầu gốc → AI hỏi vài câu → AI viết kịch bản → AI tự kiểm → người xem preview → yêu cầu chỉnh sửa → AI sửa → dựng**.
+
+Hệ quả:
+| # | Việc | Tiêu chí xong |
+|---|---|---|
+| A1 | **Bộ hướng dẫn cho AI tác giả** (`tools/video/AUTHORING.md` + skill `video-script`): câu hỏi làm rõ, cú pháp, chất lượng, quy tắc chống bịa, tự kiểm, định dạng trả lời, cách sửa | Một AI chưa biết dự án đọc xong viết ra kịch bản qua được lệnh kiểm ngay lần đầu (thử với ít nhất 3 đề khác nhau) |
+| A2 | **Lệnh kiểm** `lexvid.py lint <file>`: cùng luật với phần kiểm lỗi trong dashboard (fixture chung), trả mã lỗi | AI chạy được, thấy lỗi có số cảnh và cách sửa |
+| A3 | **Dashboard nối với AI**: ô "Yêu cầu gốc" (lưu theo bài), danh sách "Yêu cầu chỉnh sửa", nút **Chép brief cho AI** (hướng dẫn + yêu cầu + kịch bản + lỗi hiện có), chỗ **dán kịch bản AI trả về** kiểm lỗi ngay | Đi trọn vòng yêu cầu → brief → dán → preview không cần mở file |
+| A4 | **Xem trước (#244) lên đầu**: là nơi duyệt chính | Đổi kịch bản là thấy hình trong vài giây |
+| A5 | Ghi nhận phiên bản kịch bản (có thể quay lại bản trước khi AI sửa hỏng) | Xem được 5 bản gần nhất, khôi phục một bản |
+
+Chưa làm lúc này (cần bạn quyết): nút gọi AI **ngay trong dashboard** (cần khoá API, tốn tiền, nội dung gửi ra dịch vụ ngoài). Bắt đầu bằng "chép brief, dán kết quả": không gửi gì ra ngoài, dùng được với bất kỳ AI nào.
+
+Thứ tự mới: A1 → A2 → A4 (xem trước) → A3 → A5 → phần còn lại theo bảng trên.
