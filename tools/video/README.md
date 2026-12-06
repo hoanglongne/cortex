@@ -211,3 +211,9 @@ Tuỳ chọn trong gói dựng (`options`): `captionLook` (`khung` mặc định
 ## Nhạc nền của bạn (#249, mục 3.3)
 
 `python tools/video/lexvid.py faceless goi.video.json giong.m4a --music nhac.mp3`, hoặc chọn file ở ô "Nhạc nền" trong dashboard (lưu cạnh file giọng với tên `nhac.<đuôi>`; `job.py` tự tìm tên đó, không cần cột mới). Nhạc tự lặp cho đủ độ dài, nhỏ đi khi có lời (side-chain compression), rồi cân âm tổng `loudnorm` -14 LUFS. Độ to: tuỳ chọn `musicLevel` (`nho`, `vua` mặc định, `to`). Không đóng gói nhạc sẵn; chỉ dùng nhạc bạn có quyền dùng. Chỉ có ở bản dựng trên GitHub và CLI; bản dựng trong trình duyệt chưa trộn nhạc. Cân âm tổng (loudnorm) đã có từ trước. Chưa làm: 3.1 (phụ đề theo mốc từ: Kokoro ONNX không trả mốc từ trong bản đang dùng, chưa kiểm cách khác), 3.2 (lọc ồn cho bản trình duyệt; bản GitHub đã lọc), 3.4 (khung dọc).
+
+## Độ bền (#251)
+
+- CI có job **Video tool** (`.github/workflows/ci.yml`): test Python (options, spec, lint, script, audio, job) và test của studio (không gồm `render.test.mjs`, cần Chrome nên chạy trên máy). Test `test_every_option_is_in_the_shared_fixture` báo ngay nếu thêm tuỳ chọn mà quên đưa vào `fixtures/make_specs.py`.
+- Dọn bucket (5.4): workflow **Video cleanup** (chạy tay, mặc định chỉ liệt kê). `python tools/video/job.py --cleanup 30 [--apply]` xoá lần dựng xong/lỗi cũ hơn N ngày cùng file của chúng; lần đang chờ hoặc đang chạy không bao giờ bị đụng.
+- Chưa làm: 5.1 (chạy thử cả đường Actions với Supabase local; `test_job` đã thử job.py với Supabase giả), 5.3 (ghi thời gian dựng thật vào dashboard; số giây của từng lần dựng đã hiện ở hàng lần dựng).

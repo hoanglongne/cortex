@@ -27,6 +27,17 @@ class Options(unittest.TestCase):
         self.assertEqual((got['shape'], got['backdrop'], got['font'], got['accent']), ('mem', 'hat', 'nunito', 'do'))
         self.assertEqual(options.normalize({'shape': 'x', 'backdrop': 'y', 'font': 'z'}), options.normalize({}))
 
+    def test_every_option_is_in_the_shared_fixture(self):
+        # A new option must be added to fixtures/make_specs.py (OPTIONS) so Python and the dashboard are compared on it
+        import sys
+        from pathlib import Path
+
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'fixtures'))
+        import make_specs
+
+        # watermarkImage is a picture, checked on its own
+        self.assertEqual(sorted(set(options.DEFAULTS) - set(make_specs.OPTIONS) - {'watermarkImage'}), [])
+
     def test_quality(self):
         self.assertEqual(options.normalize({}).get('quality'), 'cao')
         self.assertEqual(options.normalize({'quality': 'nhe'})['quality'], 'nhe')

@@ -16,6 +16,11 @@ class FakeSupabase(job.Supabase):
 
     def _req(self, method, path, body=None, headers=None):
         p = urllib.parse.unquote(path)
+        if p.startswith('/rest/v1/dash_video_jobs?status=in.'):
+            return json.dumps(getattr(self, 'old', [])).encode()
+        if method == 'DELETE' and p.startswith('/rest/'):
+            self.deleted = getattr(self, 'deleted', []) + [p.split('id=eq.')[1]]
+            return b''
         if p.startswith('/rest/v1/dash_video_jobs'):
             if method == 'GET':
                 return json.dumps([self.row] if f'id=eq.{self.row["id"]}' in p else []).encode()
@@ -25,7 +30,11 @@ class FakeSupabase(job.Supabase):
             return b''
         if p.startswith(f'/storage/v1/object/list/{job.BUCKET}'):
             prefix = json.loads(body)['prefix']
-            return json.dumps([{'name': n.split('/', 1)[1]} for n in self.files if n.startswith(prefix + '/') and '/' not in n[len(prefix) + 1 :]]).encode()
+            return json.dumps([{'name': n[len(prefix) + 1 :], 'id': 'f'} for n in self.files if n.startswith(prefix + '/') and '/' not in n[len(prefix) + 1 :]]).encode()
+        if method == 'DELETE' and p.startswith('/storage/'):
+            for n in json.loads(body)['prefixes']:
+                self.files.pop(n, None)
+            return b'[]'
         name = p.split(f'/storage/v1/object/{job.BUCKET}/', 1)[1]
         if method == 'GET':
             if name not in self.files:
@@ -74,6 +83,17 @@ class TestJob(unittest.TestCase):
 
         self.assertTrue(job.run(db, 'j6', build))
         self.assertEqual(seen['music'], ('nhac.mp3', b'tune'))
+
+    def test_cleanup_lists_then_deletes_old_builds(self):
+        db = FakeSupabase({'id': 'x', 'status': 'xong'}, {'old1/input.video.json': b'a', 'old1/giong.m4a': b'b', 'old1/out/v.mp4': b'c', 'new/input.video.json': b'd'})
+        db.old = [{'id': 'old1', 'title': 'Cũ', 'created_at': '2026-01-02T00:00:00+00:00'}]
+        found = job.cleanup(db, 30)
+        self.assertEqual(len(found), 1)
+        self.assertIn('3 file', found[0])
+        self.assertEqual(len(db.files), 4)  # looking changes nothing
+        job.cleanup(db, 30, apply=True)
+        self.assertEqual(list(db.files), ['new/input.video.json'])
+        self.assertEqual(db.deleted, ['old1'])
 
     def test_a_failure_reaches_the_dashboard(self):
         db = FakeSupabase({'id': 'j2', 'status': 'cho', 'size': '9:16', 'recording': 'giong.m4a'}, {'j2/input.video.json': PKG})

@@ -97,6 +97,36 @@ jobs:
           PGUSER: postgres
           PGPASSWORD: postgres
 
+  # The video tool (tools/video): the Python side (script, options, spec, audio, job queue)
+  # and the studio's own tests. The picture-drawing tests (render.test.mjs) need Chrome and
+  # run on a developer machine.
+  video:
+    name: Video tool
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install -q numpy soundfile
+      - name: Python tests
+        working-directory: tools/video
+        run: python -m unittest tests.test_options tests.test_spec tests.test_lint tests.test_script tests.test_audio tests.test_job
+      - name: Studio tests
+        working-directory: tools/video/studio
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "1"
+          REMOTION_SKIP_BROWSER_DOWNLOAD: "1"
+        run: |
+          npm ci --no-audit --no-fund
+          npx tsc --noEmit
+          node --test $(ls test/*.test.* | grep -v '^test/render\.')
+
   # Deploys to Vercel only from here: one finished build per changed app, after
   # everything above passed. Vercel's own Git builds are switched off (docs/DEPLOY.md),
   # so a push or a merge no longer starts a build in every project.
