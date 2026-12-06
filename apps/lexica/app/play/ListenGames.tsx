@@ -7,6 +7,7 @@ import { AudioService } from '../lib/audio/AudioService';
 import { checkDictation, dictationPoints, fillOk, gotWord, PACE_LABEL, PACES, paceRate, type Checked, type DictationRound, type FillRound, type LinkedRound, type Pace } from '../lib/games/listen';
 import type { GameAnswer } from '../lib/games/rounds';
 import { Bar, Over } from './Shell';
+import { useSpeaker, type SpeakState } from './useSpeaker';
 import { ANSWER_LETTER, ANSWER_TILE, edge, GAME_COLOR, tint, type GameId } from './theme';
 
 /** The honest line under every listening game. */
@@ -22,13 +23,25 @@ const useStopOnLeave = () =>
         [],
     );
 
-function PlayBar({ game, onPlay, plays, label = 'Nghe' }: { game: GameId; onPlay: () => void; plays: number; label?: string }) {
+function PlayBar({ game, onPlay, plays, label = 'Nghe', speak = 'idle', onSkip }: { game: GameId; onPlay: () => void; plays: number; label?: string; speak?: SpeakState; onSkip?: () => void }) {
     const c = GAME_COLOR[game];
     return (
-        <button onClick={onPlay} className="flex h-16 w-full items-center justify-center gap-3 rounded-2xl text-lg font-bold text-on-status" style={{ background: c }}>
-            <Volume2 className="h-6 w-6" /> {plays === 0 ? label : 'Nghe lại'}
-            {plays > 0 && <span className="font-mono text-xs opacity-75">lần {plays}</span>}
-        </button>
+        <div className="space-y-2">
+            <button onClick={onPlay} disabled={speak === 'loading'} aria-busy={speak === 'loading'} className="flex h-16 w-full items-center justify-center gap-3 rounded-2xl text-lg font-bold text-on-status disabled:opacity-80" style={{ background: c }}>
+                <Volume2 className={`h-6 w-6 ${speak === 'loading' ? 'animate-pulse' : ''}`} /> {speak === 'loading' ? 'Đang tải giọng…' : plays === 0 ? label : 'Nghe lại'}
+                {plays > 0 && speak !== 'loading' && <span className="font-mono text-xs opacity-75">lần {plays}</span>}
+            </button>
+            {speak === 'failed' && (
+                <p role="alert" data-testid="speak-failed" className="rounded-xl bg-surface-2 p-3 text-center text-sm text-ink-2">
+                    Máy chưa đọc được câu này. Kiểm tra âm lượng và chế độ im lặng, rồi bấm nghe lại.
+                    {onSkip && (
+                        <button onClick={onSkip} className="mt-2 block w-full text-accent underline">
+                            Bỏ qua câu này
+                        </button>
+                    )}
+                </p>
+            )}
+        </div>
     );
 }
 
@@ -49,6 +62,7 @@ export function DictateGame({ rounds, onAgain }: { rounds: DictationRound[]; onA
     const [gain, setGain] = useState(0);
     const [answers, setAnswers] = useState<GameAnswer[]>([]);
     const input = useRef<HTMLTextAreaElement>(null);
+    const { state: speak, say } = useSpeaker();
     const q = rounds[i];
     useStopOnLeave();
 
@@ -63,7 +77,7 @@ export function DictateGame({ rounds, onAgain }: { rounds: DictationRound[]; onA
     const play = (p: Pace = pace) => {
         setPace(p);
         setPlays((n) => n + 1);
-        void AudioService.playText(q.sentence, 'en', paceRate(p));
+        void say(q.sentence, paceRate(p));
         input.current?.focus();
     };
     const check = () => {
@@ -82,6 +96,11 @@ export function DictateGame({ rounds, onAgain }: { rounds: DictationRound[]; onA
         setPlays(0);
         setChecked(null);
     };
+    // No voice could read it: the learner goes on without points for this one (and the word is not marked as missed)
+    const skip = () => {
+        AudioService.stop();
+        next();
+    };
 
     return (
         <div className="space-y-4">
@@ -92,7 +111,7 @@ export function DictateGame({ rounds, onAgain }: { rounds: DictationRound[]; onA
             <div className="space-y-3 rounded-3xl border p-5" style={{ background: tint(c, 8), borderColor: edge(c, 30) }}>
                 {!checked ? (
                     <>
-                        <PlayBar game="dictate" onPlay={() => play()} plays={plays} />
+                        <PlayBar game="dictate" onPlay={() => play()} plays={plays} speak={speak} onSkip={skip} />
                         <div className="flex items-center justify-center gap-1.5" role="group" aria-label="Tốc độ">
                             <Turtle aria-hidden className="h-4 w-4 text-subtle" />
                             {PACES.map((p) => (
@@ -133,7 +152,7 @@ export function DictateGame({ rounds, onAgain }: { rounds: DictationRound[]; onA
                         Đúng {Math.round(checked.accuracy * 100)}% · <span className="font-semibold" style={{ color: c }}>+{gain} điểm</span>
                         {checked.extra.length > 0 && <span className="text-muted"> · bạn gõ thừa: {checked.extra.slice(0, 4).join(', ')}</span>}
                     </p>
-                    <button onClick={() => void AudioService.playText(q.sentence, 'en', paceRate(1))} className="flex items-center gap-1.5 text-xs text-muted hover:text-ink">
+                    <button onClick={() => void say(q.sentence, paceRate(1))} className="flex items-center gap-1.5 text-xs text-muted hover:text-ink">
                         <Headphones className="h-3.5 w-3.5" /> Nghe lại câu đúng
                     </button>
                     <button onClick={next} className="h-12 w-full rounded-2xl font-bold text-on-status" style={{ background: c }}>
@@ -162,6 +181,7 @@ export function FillGame({ rounds, onAgain }: { rounds: FillRound[]; onAgain: ()
     const [done, setDone] = useState(false);
     const [score, setScore] = useState(0);
     const [answers, setAnswers] = useState<GameAnswer[]>([]);
+    const { state: speak, say } = useSpeaker();
     const q = rounds[i];
     useStopOnLeave();
 
@@ -177,7 +197,7 @@ export function FillGame({ rounds, onAgain }: { rounds: FillRound[]; onAgain: ()
     const play = (s = slow) => {
         setSlow(s);
         setPlays((n) => n + 1);
-        void AudioService.playText(spoken, 'en', s ? 0.7 : undefined);
+        void say(spoken, s ? 0.7 : undefined);
     };
     const right = q.answers.map((a, k) => fillOk(vals[k] ?? '', a));
     const submit = () => {
@@ -202,7 +222,7 @@ export function FillGame({ rounds, onAgain }: { rounds: FillRound[]; onAgain: ()
                 Bài {i + 1}/{rounds.length}
             </p>
             <div className="space-y-2 rounded-3xl border p-5" style={{ background: tint(c, 8), borderColor: edge(c, 30) }}>
-                <PlayBar game="fill" onPlay={() => play()} plays={plays} label="Nghe cả bài" />
+                <PlayBar game="fill" onPlay={() => play()} plays={plays} label="Nghe cả bài" speak={speak} />
                 <div className="flex justify-center">
                     <button onClick={() => play(!slow)} aria-pressed={slow} className={`flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs ${slow ? 'border-transparent text-on-status' : 'border-line text-ink-2'}`} style={slow ? { background: c } : undefined}>
                         <Turtle className="h-3.5 w-3.5" /> {slow ? 'Đang nghe chậm' : 'Nghe chậm'}
@@ -262,6 +282,7 @@ export function LinkedGame({ rounds, onAgain }: { rounds: LinkedRound[]; onAgain
     const [right, setRight] = useState(0);
     const q = rounds[i];
     const played = useRef(false);
+    const { state: speak, say } = useSpeaker();
     useStopOnLeave();
     const answers = useMemo<GameAnswer[]>(() => [], []);
 
@@ -279,7 +300,7 @@ export function LinkedGame({ rounds, onAgain }: { rounds: LinkedRound[]; onAgain
     const play = (slow = false) => {
         played.current = true;
         setPlays((n) => n + 1);
-        void AudioService.playText(q.said, 'en', slow ? 0.7 : undefined);
+        void say(q.said, slow ? 0.7 : undefined);
     };
     const choose = (n: number) => {
         if (picked !== null) return;
@@ -301,7 +322,7 @@ export function LinkedGame({ rounds, onAgain }: { rounds: LinkedRound[]; onAgain
                 Câu {i + 1}/{rounds.length}
             </p>
             <div className="space-y-3 rounded-3xl border p-5" style={{ background: tint(c, 8), borderColor: edge(c, 30) }}>
-                <PlayBar game="linked" onPlay={() => play()} plays={plays} />
+                <PlayBar game="linked" onPlay={() => play()} plays={plays} speak={speak} />
                 <div className="flex justify-center">
                     <button onClick={() => play(true)} className="flex h-8 items-center gap-1.5 lx-soft rounded-lg px-3 text-xs text-ink-2">
                         <Turtle className="h-3.5 w-3.5" /> Nghe chậm

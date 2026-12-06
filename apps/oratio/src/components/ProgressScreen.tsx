@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Check } from "lucide-react";
-import { listMyAnswers, type MyAnswer } from "@/actions/answers";
-import { getReviewStatus, type ReviewStatus } from "@/actions/reviews";
+import type { MyAnswer } from "@/actions/answers";
+import type { ReviewStatus } from "@/actions/reviews";
+import { loadProgress, type ProgressData } from "@/actions/progress";
 import { lexicaUsed, milestones, weeklyPoints, type WeekPoint } from "@/lib/answer-trends";
-import { getBandHistory, getMyFeedbackSummary, type BandPoint } from "@/actions/stats";
+import type { BandPoint, FeedbackSummary } from "@/actions/stats";
 import type { Profile } from "@/lib/types/database";
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState, Label, Notice, Pill, Stat } from "@/components/ui/card";
@@ -18,6 +19,9 @@ import { cn } from "@/lib/utils";
 import KnowUseCard from "@/components/KnowUseCard";
 import type { SoloFocus } from "@/components/SoloPracticeScreen";
 
+/** The last load, so coming back to Progress shows numbers at once while it refreshes. */
+let cached: ProgressData | null = null;
+
 interface ProgressScreenProps {
   profile: Profile | null;
   onTab: (tab: Tab) => void;
@@ -25,8 +29,6 @@ interface ProgressScreenProps {
   onPracticeWith?: (focus: SoloFocus) => void;
   onOpenLeaderboard: () => void;
 }
-
-type FeedbackSummary = NonNullable<Awaited<ReturnType<typeof getMyFeedbackSummary>>["summary"]>;
 
 type Series = "overall" | Criterion;
 
@@ -183,52 +185,29 @@ function WeakestTip({ averages, enabled }: { averages: Record<Criterion, number>
 }
 
 export default function ProgressScreen({ profile, onTab, onPracticeWith, onOpenLeaderboard }: ProgressScreenProps) {
-  const [summary, setSummary] = useState<FeedbackSummary | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [summary, setSummary] = useState<FeedbackSummary | null>(cached?.summary ?? null);
+  const [loading, setLoading] = useState(!cached);
   const [failed, setFailed] = useState(false);
-  const [history, setHistory] = useState<BandPoint[]>([]);
+  const [history, setHistory] = useState<BandPoint[]>(cached?.history ?? []);
+  const [learned, setLearned] = useState<string[] | undefined>(cached?.learnedWords);
   const [series, setSeries] = useState<Series>("overall");
-  const [answers, setAnswers] = useState<MyAnswer[]>([]);
-  const [reviewer, setReviewer] = useState<ReviewStatus | null>(null);
+  const [answers, setAnswers] = useState<MyAnswer[]>(cached?.answers ?? []);
+  const [reviewer, setReviewer] = useState<ReviewStatus | null>(cached?.reviewer ?? null);
   const { enabled: characterOn } = useCharacterEnabled();
 
   useEffect(() => {
     let cancelled = false;
-    // Demo mode and signed-out users get empty results, never a throw
-    listMyAnswers({ limit: 200 })
-      .then((res) => {
-        if (!cancelled) setAnswers(res.answers);
-      })
-      .catch(() => {});
-    getReviewStatus()
-      .then((res) => {
-        if (!cancelled) setReviewer(res.status);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    getBandHistory()
-      .then((rows) => {
-        if (!cancelled) setHistory(rows);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    getMyFeedbackSummary()
-      .then((res) => {
+    // One call for the whole screen; the last result shows at once on a return visit
+    loadProgress()
+      .then((d) => {
+        cached = d;
         if (cancelled) return;
-        if (res.error) setFailed(true);
-        setSummary(res.summary);
+        setSummary(d.summary);
+        setFailed(d.failed);
+        setHistory(d.history);
+        setAnswers(d.answers);
+        setReviewer(d.reviewer);
+        setLearned(d.learnedWords);
       })
       .catch(() => {
         if (!cancelled) setFailed(true);
@@ -347,7 +326,7 @@ export default function ProgressScreen({ profile, onTab, onPracticeWith, onOpenL
           </>
         )}
         <div className="mt-3">
-          <KnowUseCard answers={answers} onTab={onTab} onPracticeWith={onPracticeWith} />
+          <KnowUseCard answers={answers} learned={learned} onTab={onTab} onPracticeWith={onPracticeWith} />
         </div>
         <div className="mt-3">
           <Card>

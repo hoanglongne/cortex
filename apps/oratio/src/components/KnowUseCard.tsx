@@ -14,11 +14,13 @@ import type { Tab } from "@/components/ui/shell";
  * Khoảng cách Biết – Dùng (issue #137): Lexica words learned vs said in
  * recorded answers. Counts only; no speech leaves the device.
  */
-export default function KnowUseCard({ answers, onTab, onPracticeWith }: { answers: MyAnswer[]; onTab: (tab: Tab) => void; onPracticeWith?: (f: SoloFocus) => void }) {
-  const [learnedWords, setLearnedWords] = useState<string[] | null>(null);
+export default function KnowUseCard({ answers, learned, onTab, onPracticeWith }: { answers: MyAnswer[]; learned?: string[]; onTab: (tab: Tab) => void; onPracticeWith?: (f: SoloFocus) => void }) {
+  const [fetched, setLearnedWords] = useState<string[] | null>(null);
+  const learnedWords = learned ?? fetched;
   useEffect(() => {
+    if (learned) return;
     getLexicaWords().then((w) => setLearnedWords(w.all), () => setLearnedWords([]));
-  }, []);
+  }, [learned]);
 
   const data = useMemo(() => (learnedWords ? knowUse(learnedWords, answers) : null), [learnedWords, answers]);
   const said = useMemo(() => new Set(answers.flatMap((a) => a.lexicaWords.map((w) => w.trim().toLowerCase()))), [answers]);
