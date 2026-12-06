@@ -200,7 +200,7 @@ def build(
     audio: str | None = None,
     background: str | None = None,
     ai_voice: bool = False,
-    tag: str = 'câu chêm',
+    tag: str = '',
     warnings: list[str] | None = None,
     spoken: dict[int, list[tuple[str, str, float]]] | None = None,
     options: dict | None = None,

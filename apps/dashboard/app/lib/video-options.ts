@@ -57,7 +57,7 @@ export type VideoOptions = {
     accent: Accent;
 };
 
-export const DEFAULT_OPTIONS: VideoOptions = { voice: 'af_heart', speed: 0.92, gap: 0.15, sceneGap: 0.45, lead: 0.25, captions: 'word', sfx: true, progress: true, aiLabel: true, tag: 'câu chêm', accent: 'lime' };
+export const DEFAULT_OPTIONS: VideoOptions = { voice: 'af_heart', speed: 0.92, gap: 0.15, sceneGap: 0.45, lead: 0.25, captions: 'word', sfx: true, progress: true, aiLabel: true, tag: '', accent: 'lime' };
 
 export const LIMITS = { speed: [0.6, 1.3], gap: [0, 1.5], sceneGap: [0, 2], lead: [0, 2] } as const;
 

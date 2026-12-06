@@ -145,7 +145,7 @@ export function BuildOptionsPanel({ options, onChange }: { options: VideoOptions
                 </div>
                 <label className={row}>
                     <span className={label}>Nhãn góc trên</span>
-                    <input value={options.tag} maxLength={24} onChange={e => onChange({ tag: e.target.value })} onBlur={() => !options.tag.trim() && onChange({ tag: DEFAULT_OPTIONS.tag })} className="flex-1 min-w-24 h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm" />
+                    <input value={options.tag} maxLength={24} onChange={e => onChange({ tag: e.target.value })} placeholder="Để trống = không hiện" className="flex-1 min-w-24 h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm" />
                 </label>
                 <div className="flex gap-4 flex-wrap pt-0.5">
                     {toggle('sfx', 'Tiếng động')}

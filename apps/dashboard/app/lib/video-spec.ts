@@ -245,7 +245,7 @@ export function buildSpec(
         size: opts.size ?? '9:16',
         fps: 30,
         duration: r3(t.duration),
-        tag: opts.options?.tag?.trim() ? o.tag : (opts.tag ?? 'câu chêm'),
+        tag: opts.options?.tag?.trim() ? o.tag : (opts.tag ?? ''),
         scenes: out,
         captions: t.cues.filter(c => c.start < t.duration).map(c => ({ start: r3(c.start), end: r3(Math.min(c.end, t.duration)), text: c.text, lang: c.lang })),
         cover: { title: hook && [...hook].length <= 60 ? hook : title },

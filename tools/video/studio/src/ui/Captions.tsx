@@ -33,13 +33,12 @@ export function Captions({ captions, onVideo, style = 'word' }: { captions: Spec
                     <span
                         style={{
                             display: 'inline-block',
-                            padding: `0 ${px(8)}px`,
-                            margin: `0 -${px(8)}px`,
-                            borderRadius: px(12),
+                            // The box stays clear of the neighbouring words: the space between them is wider than its padding
+                            padding: `0 ${px(7)}px`,
+                            borderRadius: px(10),
                             background: on ? (en ? C.ink : C.lime) : 'transparent',
                             color: on && en ? C.lime : C.ink,
                             opacity: said || en ? 1 : 0.55,
-                            transform: on ? 'scale(1.06)' : 'none',
                         }}
                     >
                         {tok.text.trim()}
@@ -68,12 +67,12 @@ export function Captions({ captions, onVideo, style = 'word' }: { captions: Spec
         >
             <div
                 style={{
-                    maxWidth: px(kind === 'landscape' ? 1500 : 920),
-                    padding: boxed ? `${px(16)}px ${px(28)}px` : 0,
+                    maxWidth: px(kind === 'landscape' ? 1400 : 860),
+                    padding: boxed ? `${px(14)}px ${px(26)}px` : 0,
                     background: en ? C.lime : boxed ? C.surface : 'transparent',
                     border: boxed ? `${px(5)}px solid ${C.line}` : 'none',
                     borderRadius: px(26),
-                    fontSize: px(kind === 'portrait' ? 58 : 52),
+                    fontSize: px(kind === 'portrait' ? 46 : 44),
                     lineHeight: 1.3,
                     fontWeight: 700,
                     textAlign: 'center',
