@@ -11,7 +11,7 @@ import { Teleprompter } from './Teleprompter';
 import { BrowserBuild } from './BrowserBuild';
 import { AiAssist } from './AiAssist';
 import { Preview } from './Preview';
-import { BuildOptionsPanel, useBuildOptions } from './BuildOptions';
+import { BuildOptionsPanel, PresetBar, useBuildOptions } from './BuildOptions';
 import type { Revision } from '../lib/ai-brief';
 import { pushVersion, versionSummary } from '../lib/script-versions';
 import type { VideoOptions } from '../lib/video-options';
@@ -419,6 +419,8 @@ export function ContentEditor({
                                         onPackage={downloadPackage}
                                         options={options}
                                         setOptions={setOptions}
+                                        presetId={content.preset_id ?? null}
+                                        onLink={id => updateRow('dash_content', content.id, { preset_id: id })}
                                         build={{ contentId: content.id, product: content.product, title: f.title, hook: f.hook || null, scenes, packageText }}
                                     />
                                 </div>
@@ -547,6 +549,8 @@ function Exports({
     onPackage,
     options,
     setOptions,
+    presetId,
+    onLink,
     build,
 }: {
     name: string;
@@ -555,6 +559,8 @@ function Exports({
     onPackage: (o: VideoOptions) => void;
     options: VideoOptions;
     setOptions: (patch: Partial<VideoOptions>) => void;
+    presetId: string | null;
+    onLink: (id: string | null) => Promise<void>;
     build: { contentId: string; product: string; title: string; hook: string | null; scenes: Scene[]; packageText: (o: VideoOptions) => string };
 }) {
     return (
@@ -562,8 +568,9 @@ function Exports({
             <h4 className="font-extrabold text-sm">Làm video: chọn cách bạn dựng</h4>
             <p className="text-xs text-muted">Không cần mở các file tải về ra đọc. Sửa kịch bản thì bấm Lưu trước khi tải hoặc dựng.</p>
             <details className="mt-2 rounded-xl border-2 border-ink bg-bg p-3 text-sm">
-                <summary className="cursor-pointer font-extrabold">Tuỳ chỉnh dựng: nhịp, phụ đề, màu, tiếng động</summary>
-                <div className="mt-2">
+                <summary className="cursor-pointer font-extrabold">Tuỳ chỉnh dựng: mẫu, nhịp, phụ đề, màu, tiếng động</summary>
+                <div className="mt-2 space-y-3">
+                    <PresetBar product={build.product} presetId={presetId} options={options} onApply={setOptions} onLink={onLink} />
                     <BuildOptionsPanel options={options} onChange={setOptions} />
                 </div>
             </details>

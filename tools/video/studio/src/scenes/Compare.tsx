@@ -2,12 +2,13 @@ import { pop, useAppear } from '../anim';
 import { itemTimes } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
-import { C } from '../theme';
+import { useTheme } from '../theme';
 import { Box } from '../ui/Box';
 import { Stage } from '../ui/Stage';
 
 /** Two columns with a heading each; the rows appear one at a time, the right side on the accent colour. */
 export function Compare({ scene }: { scene: SceneOf<'compare'> }) {
+    const C = useTheme();
     const { px, stage, kind } = useLayout();
     const at = itemTimes(scene);
     const h = useAppear(scene.start);
@@ -17,7 +18,14 @@ export function Compare({ scene }: { scene: SceneOf<'compare'> }) {
         <Stage style={{ gap: px(22) }}>
             <div style={{ display: 'flex', gap: px(22), width, ...pop(h) }}>
                 {scene.headers.map((t, i) => (
-                    <Box key={i} fill={i === 0 ? C.pink : C.lime} radius={26} line={5} shadow={5} style={{ flex: 1, padding: `${px(14)}px ${px(18)}px`, textAlign: 'center', fontSize: px(40), fontWeight: 800 }}>
+                    <Box
+                        key={i}
+                        fill={i === 0 ? C.pink : C.lime}
+                        radius={26}
+                        line={5}
+                        shadow={5}
+                        style={{ flex: 1, padding: `${px(14)}px ${px(18)}px`, textAlign: 'center', fontSize: px(40), fontWeight: 800 }}
+                    >
                         {t}
                     </Box>
                 ))}
@@ -30,9 +38,20 @@ export function Compare({ scene }: { scene: SceneOf<'compare'> }) {
 }
 
 function Row({ left, right, at, width, size }: { left: string; right: string; at: number; width: number; size: number }) {
+    const C = useTheme();
     const p = useAppear(at, 16);
     const { px } = useLayout();
-    const cell = { flex: 1, padding: `${px(18)}px ${px(20)}px`, fontSize: px(size), lineHeight: 1.2, fontWeight: 600, textAlign: 'center' as const, display: 'flex', alignItems: 'center', justifyContent: 'center' };
+    const cell = {
+        flex: 1,
+        padding: `${px(18)}px ${px(20)}px`,
+        fontSize: px(size),
+        lineHeight: 1.2,
+        fontWeight: 600,
+        textAlign: 'center' as const,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+    };
     return (
         <div style={{ display: 'flex', gap: px(22), width, ...pop(p) }}>
             <Box radius={24} line={5} shadow={5} style={{ ...cell, color: C.muted }}>

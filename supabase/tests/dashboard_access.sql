@@ -104,6 +104,17 @@ begin
   perform tests.check('dash_content: at most 5 script versions', res like 'error: %', res);
   res := tests.attempt('dash_other', $q$insert into dash_content (title, versions) values ('x', '[]') returning id::text$q$);
   perform tests.check('dash_content: another account cannot add versions', res like 'error: %', res);
+  -- Build presets (0010)
+  res := tests.attempt('dash_admin', $q$insert into dash_video_presets (name, options) values ('Chậm rãi', '{"speed":0.8}') returning options->>'speed'$q$);
+  perform tests.check('dash_video_presets: admin can save a preset', res = 'ok: 0.8', res);
+  res := tests.attempt('dash_admin', $q$insert into dash_video_presets (name) values ('Chậm rãi'), ('Chậm rãi') returning id::text$q$);
+  perform tests.check('dash_video_presets: a name is used once per product', res like 'error: %', res);
+  res := tests.attempt('dash_admin', $q$insert into dash_video_presets (name, options) values ('x', '[1]') returning id::text$q$);
+  perform tests.check('dash_video_presets: options must be an object', res like 'error: %', res);
+  res := tests.attempt('dash_other', $q$insert into dash_video_presets (name) values ('y') returning id::text$q$);
+  perform tests.check('dash_video_presets: another account cannot add one', res like 'error: %', res);
+  res := tests.attempt('dash_admin', $q$with p as (insert into dash_video_presets (name) values ('Tạm') returning id), c as (insert into dash_content (title, preset_id) select 'Dùng mẫu', id from p returning id, preset_id), d as (delete from dash_video_presets where id = (select id from p) returning id) select (select count(*) from c)::text$q$);
+  perform tests.check('dash_content: can point at a preset', res = 'ok: 1', res);
   -- Video builds (0006): admin adds a job and its files; nobody else sees or adds them
   res := tests.attempt('dash_admin', $q$insert into dash_video_jobs (title, size, recording) values ('Running late', '9:16', 'giong.m4a') returning status$q$);
   perform tests.check('dash_video_jobs: a new build waits', res = 'ok: cho', res);

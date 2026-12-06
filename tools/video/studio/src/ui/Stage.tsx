@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode }
 import { interpolate } from 'remotion';
 import { useTime } from '../anim';
 import { useLayout } from '../layout';
-import { C } from '../theme';
+import { useTheme } from '../theme';
 
 /** The scene area between the title and the captions, content centred. Content that is too tall shrinks to fit. */
 export function Stage({ children, style }: { children: ReactNode; style?: CSSProperties }) {
@@ -29,6 +29,7 @@ export function Stage({ children, style }: { children: ReactNode; style?: CSSPro
 
 /** Text that gets crossed out from a moment on (a wrong line). Works across wrapped lines. */
 export function Struck({ children, at, on = true }: { children: ReactNode; at: number; on?: boolean }) {
+    const C = useTheme();
     const t = useTime();
     const { px } = useLayout();
     // line-through (not a drawn gradient): it follows wrapped lines and the browser renderer draws it too

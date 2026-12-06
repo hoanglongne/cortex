@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Loader2, RotateCcw, Square, Volume2 } from 'lucide-react';
+import { deleteRow, insertRowId, updateRow, useRows } from '../lib/data';
 import { playSample, stopSample } from '../lib/kokoro-web';
+import { matchesPreset, presetNameError, type Preset } from '../lib/video-presets';
 import { ACCENTS, CAPTIONS, DEFAULT_OPTIONS, LIMITS, normalizeOptions, PACES, VOICES, type Accent, type VideoOptions } from '../lib/video-options';
 
 const KEY = 'dash-video-options';
@@ -37,6 +39,133 @@ export function useBuildOptions() {
 const row = 'flex items-center gap-2 flex-wrap';
 const label = 'w-28 shrink-0 font-bold';
 
+const btn = 'rounded-full border-2 border-ink bg-surface px-2.5 py-0.5 font-bold disabled:opacity-50';
+
+/** Named option sets kept in Supabase: pick one, save the current choices as one, and the content item remembers its pick. */
+export function PresetBar({
+    product,
+    presetId,
+    options,
+    onApply,
+    onLink,
+}: {
+    product: string;
+    presetId: string | null;
+    options: VideoOptions;
+    onApply: (o: VideoOptions) => void;
+    onLink: (id: string | null) => Promise<void>;
+}) {
+    const { rows, error: loadError, reload } = useRows<Preset>('dash_video_presets', product, { column: 'name' });
+    const [picked, setPicked] = useState<string | null>(presetId);
+    const [name, setName] = useState('');
+    const [adding, setAdding] = useState(false);
+    const [error, setError] = useState('');
+    const applied = useRef(false);
+    const presets = rows ?? [];
+    const current = presets.find(p => p.id === picked) ?? null;
+
+    // Open a content item that already has a preset: use it once the list has loaded
+    useEffect(() => {
+        if (applied.current || !rows) return;
+        applied.current = true;
+        const p = rows.find(x => x.id === presetId);
+        if (p) onApply(normalizeOptions(p.options));
+    }, [rows, presetId, onApply]);
+
+    const run = async (fn: () => Promise<void>) => {
+        setError('');
+        try {
+            await fn();
+        } catch (e) {
+            setError(e instanceof Error ? e.message : String(e));
+        }
+    };
+    const pick = (id: string) =>
+        run(async () => {
+            const p = presets.find(x => x.id === id) ?? null;
+            await onLink(p ? p.id : null);
+            setPicked(p ? p.id : null);
+            if (p) onApply(normalizeOptions(p.options));
+        });
+    const create = () =>
+        run(async () => {
+            const bad = presetNameError(name, presets);
+            if (bad) throw new Error(bad);
+            const id = await insertRowId('dash_video_presets', { product, name: name.trim(), options });
+            reload();
+            await onLink(id);
+            setPicked(id);
+            setName('');
+            setAdding(false);
+        });
+    const update = () =>
+        run(async () => {
+            if (!current) return;
+            await updateRow('dash_video_presets', current.id, { options });
+            reload();
+        });
+    const remove = () =>
+        run(async () => {
+            if (!current || !window.confirm(`Xoá mẫu "${current.name}"? Các bài đang dùng mẫu này sẽ giữ nguyên tuỳ chỉnh hiện tại.`)) return;
+            await deleteRow('dash_video_presets', current.id);
+            setPicked(null);
+            reload();
+        });
+
+    if (loadError) return <p className="text-xs text-muted">Chưa dùng được mẫu dựng ({loadError}). Chạy migration 0010 trong Supabase rồi tải lại trang.</p>;
+    return (
+        <div className="space-y-1.5">
+            <div className={row}>
+                <span className={label}>Mẫu dựng</span>
+                <select value={picked ?? ''} onChange={e => pick(e.target.value)} className="flex-1 min-w-32 h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm">
+                    <option value="">Tự chỉnh (không dùng mẫu)</option>
+                    {presets.map(p => (
+                        <option key={p.id} value={p.id}>
+                            {p.name}
+                        </option>
+                    ))}
+                </select>
+                {current && !matchesPreset(options, current) && (
+                    <button type="button" onClick={update} className={btn}>
+                        Cập nhật mẫu
+                    </button>
+                )}
+                {current && (
+                    <button type="button" onClick={remove} className={btn}>
+                        Xoá mẫu
+                    </button>
+                )}
+                {!adding && (
+                    <button type="button" onClick={() => setAdding(true)} className={btn}>
+                        Lưu thành mẫu mới
+                    </button>
+                )}
+            </div>
+            {current && !matchesPreset(options, current) && (
+                <p className="text-xs text-muted">Bạn đã chỉnh khác mẫu &quot;{current.name}&quot;. Bấm Cập nhật mẫu để lưu thay đổi, hoặc chọn lại mẫu để quay về.</p>
+            )}
+            {adding && (
+                <div className={row}>
+                    <input
+                        value={name}
+                        maxLength={40}
+                        onChange={e => setName(e.target.value)}
+                        placeholder="Tên mẫu, ví dụ: Chậm rãi giọng nam"
+                        className="flex-1 min-w-32 h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm"
+                    />
+                    <button type="button" onClick={create} className={btn}>
+                        Lưu
+                    </button>
+                    <button type="button" onClick={() => setAdding(false)} className={btn}>
+                        Huỷ
+                    </button>
+                </div>
+            )}
+            {error && <p className="text-xs text-danger">{error}</p>}
+        </div>
+    );
+}
+
 function Slider({ name, hint, k, value, unit, onChange }: { name: string; hint: string; k: keyof typeof LIMITS; value: number; unit: string; onChange: (v: number) => void }) {
     return (
         <label className={row} title={hint}>
@@ -68,7 +197,12 @@ function VoicePicker({ options, onChange }: { options: VideoOptions; onChange: (
         <div className="space-y-1">
             <div className={row}>
                 <span className={label}>Giọng tiếng Anh</span>
-                <select value={options.voice} onChange={e => onChange({ voice: e.target.value })} className="flex-1 min-w-32 h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm" aria-label="Giọng tiếng Anh">
+                <select
+                    value={options.voice}
+                    onChange={e => onChange({ voice: e.target.value })}
+                    className="flex-1 min-w-32 h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm"
+                    aria-label="Giọng tiếng Anh"
+                >
                     {VOICES.map(v => (
                         <option key={v.id} value={v.id}>
                             {v.label}
@@ -111,7 +245,12 @@ export function BuildOptionsPanel({ options, onChange }: { options: VideoOptions
                 <div className="font-extrabold text-ink">Nhịp</div>
                 <div className="flex gap-1.5 flex-wrap">
                     {PACES.map(p => (
-                        <button key={p.id} type="button" onClick={() => onChange({ speed: p.speed, gap: p.gap, sceneGap: p.sceneGap })} className={`rounded-full border-2 border-ink px-2.5 py-0.5 font-bold ${pace === p.id ? 'bg-ink text-white' : 'bg-surface'}`}>
+                        <button
+                            key={p.id}
+                            type="button"
+                            onClick={() => onChange({ speed: p.speed, gap: p.gap, sceneGap: p.sceneGap })}
+                            className={`rounded-full border-2 border-ink px-2.5 py-0.5 font-bold ${pace === p.id ? 'bg-ink text-white' : 'bg-surface'}`}
+                        >
                             {p.label}
                         </button>
                     ))}
@@ -129,7 +268,12 @@ export function BuildOptionsPanel({ options, onChange }: { options: VideoOptions
                     <span className={label}>Phụ đề</span>
                     <div className="flex gap-1.5 flex-wrap">
                         {CAPTIONS.map(c => (
-                            <button key={c} type="button" onClick={() => onChange({ captions: c })} className={`rounded-full border-2 border-ink px-2.5 py-0.5 font-bold ${options.captions === c ? 'bg-ink text-white' : 'bg-surface'}`}>
+                            <button
+                                key={c}
+                                type="button"
+                                onClick={() => onChange({ captions: c })}
+                                className={`rounded-full border-2 border-ink px-2.5 py-0.5 font-bold ${options.captions === c ? 'bg-ink text-white' : 'bg-surface'}`}
+                            >
                                 {CAPTION_LABEL[c]}
                             </button>
                         ))}
@@ -139,13 +283,28 @@ export function BuildOptionsPanel({ options, onChange }: { options: VideoOptions
                     <span className={label}>Màu nhấn</span>
                     <div className="flex gap-2">
                         {ACCENTS.map(a => (
-                            <button key={a} type="button" aria-label={a} aria-pressed={options.accent === a} title={a} onClick={() => onChange({ accent: a })} style={{ background: SWATCH[a] }} className={`w-7 h-7 rounded-full border-2 border-ink ${options.accent === a ? 'ring-2 ring-offset-2 ring-ink' : ''}`} />
+                            <button
+                                key={a}
+                                type="button"
+                                aria-label={a}
+                                aria-pressed={options.accent === a}
+                                title={a}
+                                onClick={() => onChange({ accent: a })}
+                                style={{ background: SWATCH[a] }}
+                                className={`w-7 h-7 rounded-full border-2 border-ink ${options.accent === a ? 'ring-2 ring-offset-2 ring-ink' : ''}`}
+                            />
                         ))}
                     </div>
                 </div>
                 <label className={row}>
                     <span className={label}>Nhãn góc trên</span>
-                    <input value={options.tag} maxLength={24} onChange={e => onChange({ tag: e.target.value })} placeholder="Để trống = không hiện" className="flex-1 min-w-24 h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm" />
+                    <input
+                        value={options.tag}
+                        maxLength={24}
+                        onChange={e => onChange({ tag: e.target.value })}
+                        placeholder="Để trống = không hiện"
+                        className="flex-1 min-w-24 h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm"
+                    />
                 </label>
                 <div className="flex gap-4 flex-wrap pt-0.5">
                     {toggle('sfx', 'Tiếng động')}

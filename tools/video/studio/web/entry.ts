@@ -56,3 +56,11 @@ export async function renderCover(spec: unknown): Promise<Blob> {
     const r = await renderStillOnWeb({ composition: composition(s, 'Cover'), inputProps: { spec: s }, frame: 0, licenseKey: 'free-license' });
     return r.blob({ format: 'png' });
 }
+
+/** One frame of the video as a PNG, drawn by the web renderer (used by scripts/snap.mjs to check how a browser build looks) */
+export async function renderFrame(spec: unknown, seconds: number): Promise<Blob> {
+    const s = parse(spec);
+    const frame = Math.min(Math.ceil(s.duration * s.fps) - 1, Math.max(0, Math.round(seconds * s.fps)));
+    const r = await renderStillOnWeb({ composition: composition(s, 'Video'), inputProps: { spec: s }, frame, licenseKey: 'free-license' });
+    return r.blob({ format: 'png' });
+}

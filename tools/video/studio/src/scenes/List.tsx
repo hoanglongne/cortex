@@ -2,11 +2,11 @@ import { pop, useAppear } from '../anim';
 import { itemTimes } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
-import { C } from '../theme';
+import { useTheme, type Theme } from '../theme';
 import { Box } from '../ui/Box';
 import { Stage } from '../ui/Stage';
 
-const DOTS = [C.lime, C.sky, C.pink, C.peach];
+const dotsOf = (C: Theme) => [C.lime, C.sky, C.pink, C.peach];
 
 /** A heading and points that appear one at a time. Also the slide layout for explainers. */
 export function List({ scene }: { scene: SceneOf<'list'> }) {
@@ -27,6 +27,7 @@ export function List({ scene }: { scene: SceneOf<'list'> }) {
 }
 
 function Item({ n, text, at, big }: { n: number; text: string; at: number; big: boolean }) {
+    const C = useTheme();
     const p = useAppear(at, 16);
     const { px } = useLayout();
     return (
@@ -38,7 +39,7 @@ function Item({ n, text, at, big }: { n: number; text: string; at: number; big: 
                     flexShrink: 0,
                     borderRadius: px(32),
                     border: `${px(4)}px solid ${C.line}`,
-                    background: DOTS[n % DOTS.length],
+                    background: dotsOf(C)[n % dotsOf(C).length],
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',

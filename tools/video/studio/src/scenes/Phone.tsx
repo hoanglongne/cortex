@@ -3,7 +3,7 @@ import { asset } from '../asset';
 import { pop, useAppear, useTime } from '../anim';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
-import { C } from '../theme';
+import { useTheme } from '../theme';
 
 const ZOOM_IN = 0.45;
 const ZOOM_HOLD = 1.4;
@@ -13,6 +13,7 @@ const ZOOM_HOLD = 1.4;
  * step's label, and an optional zoom on the spot. Steps come from tools/video/studio/record.mjs.
  */
 export function Phone({ scene }: { scene: SceneOf<'phone'> }) {
+    const C = useTheme();
     const { fps } = useVideoConfig();
     const { px, stage, labelTop, kind } = useLayout();
     const t = useTime() - scene.start; // seconds into the scene = into the recording (after videoStart)
@@ -79,6 +80,7 @@ export function Phone({ scene }: { scene: SceneOf<'phone'> }) {
 
 /** Where the tap lands: a lime ring that pulses twice. */
 function Ring({ at, t, x, y }: { at: number; t: number; x: number; y: number }) {
+    const C = useTheme();
     const { px } = useLayout();
     const k = t - at;
     if (k < 0 || k > 2.2) return null;
@@ -105,6 +107,7 @@ function Ring({ at, t, x, y }: { at: number; t: number; x: number; y: number }) 
 }
 
 function StepLabel({ n, label, at, side, box }: { n: number; label: string; at: number; side: boolean; box: { top: number; left: number; w: number; h: number; bottom: number } }) {
+    const C = useTheme();
     const { px, width } = useLayout();
     const p = useAppear(at, 15);
     const pill = (
@@ -125,7 +128,23 @@ function StepLabel({ n, label, at, side, box }: { n: number; label: string; at: 
                 ...pop(p),
             }}
         >
-            <span style={{ flexShrink: 0, width: px(54), height: px(54), borderRadius: px(27), background: C.surface, border: `${px(4)}px solid ${C.line}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: px(30), fontWeight: 800 }}>{n}</span>
+            <span
+                style={{
+                    flexShrink: 0,
+                    width: px(54),
+                    height: px(54),
+                    borderRadius: px(27),
+                    background: C.surface,
+                    border: `${px(4)}px solid ${C.line}`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: px(30),
+                    fontWeight: 800,
+                }}
+            >
+                {n}
+            </span>
             {label}
         </div>
     );

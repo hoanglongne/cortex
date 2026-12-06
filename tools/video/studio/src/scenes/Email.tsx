@@ -2,12 +2,13 @@ import { pop, useAppear } from '../anim';
 import { itemTimes } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
-import { C } from '../theme';
+import { useTheme } from '../theme';
 import { Box, Mark } from '../ui/Box';
 import { Stage, Struck } from '../ui/Stage';
 
 /** An email being written: header, then the lines one by one. */
 export function Email({ scene }: { scene: SceneOf<'email'> }) {
+    const C = useTheme();
     const { px, stage } = useLayout();
     const p = useAppear(scene.start);
     const at = itemTimes(scene);
@@ -35,12 +36,15 @@ export function Email({ scene }: { scene: SceneOf<'email'> }) {
 }
 
 function Line({ text, mark, at }: { text: string; mark?: 'wrong' | 'right'; at: number }) {
+    const C = useTheme();
     const p = useAppear(at, 16);
     const { px } = useLayout();
     return (
         <div style={{ display: 'flex', alignItems: 'center', gap: px(16), fontSize: px(44), lineHeight: 1.3, fontWeight: 600, ...pop(p) }}>
             <Mark mark={mark} />
-            <span style={{ background: mark === 'right' ? C.lime : 'transparent', borderRadius: px(10), padding: mark === 'right' ? `0 ${px(8)}px` : 0 }}>{mark === 'wrong' ? <Struck at={at + 0.9}>{text}</Struck> : text}</span>
+            <span style={{ background: mark === 'right' ? C.lime : 'transparent', borderRadius: px(10), padding: mark === 'right' ? `0 ${px(8)}px` : 0 }}>
+                {mark === 'wrong' ? <Struck at={at + 0.9}>{text}</Struck> : text}
+            </span>
         </div>
     );
 }

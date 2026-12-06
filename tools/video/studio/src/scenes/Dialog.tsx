@@ -2,11 +2,11 @@ import { pop, useAppear } from '../anim';
 import { itemTimes } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
-import { C } from '../theme';
+import { useTheme, type Theme } from '../theme';
 import { Mark } from '../ui/Box';
 import { Stage, Struck } from '../ui/Stage';
 
-const FACES = [C.sky, C.peach, C.pink];
+const facesOf = (C: Theme) => [C.sky, C.peach, C.pink];
 
 /** Two (or more) people talking. You (me) on the right; others on the left, or alternating when nobody is you. */
 export function Dialog({ scene }: { scene: SceneOf<'dialog'> }) {
@@ -23,6 +23,7 @@ export function Dialog({ scene }: { scene: SceneOf<'dialog'> }) {
 }
 
 function Turn({ line, n, right, at }: { line: SceneOf<'dialog'>['lines'][number]; n: number; right: boolean; at: number }) {
+    const C = useTheme();
     const p = useAppear(at, 16);
     const { px } = useLayout();
     return (
@@ -34,7 +35,7 @@ function Turn({ line, n, right, at }: { line: SceneOf<'dialog'>['lines'][number]
                     flexShrink: 0,
                     borderRadius: px(48),
                     border: `${px(5)}px solid ${C.line}`,
-                    background: FACES[n % FACES.length],
+                    background: facesOf(C)[n % facesOf(C).length],
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
