@@ -28,3 +28,14 @@ test('defaults: 9:16, 30 fps, no captions', () => {
     assert.ok(r.ok);
     if (r.ok) assert.deepEqual([r.spec.size, r.spec.fps, r.spec.captions], ['9:16', 30, []]);
 });
+
+test('every spec in the shared fixture (what the dashboard builds for the preview) passes the studio schema, with or without sound', () => {
+    const fixture = JSON.parse(readFileSync(new URL('../../fixtures/specs.json', import.meta.url), 'utf8')) as { cases: { name: string; spec: Record<string, unknown> }[] };
+    for (const c of fixture.cases) {
+        const { audio: _audio, ...silent } = c.spec;
+        for (const spec of [c.spec, silent]) {
+            const r = checkSpec(spec);
+            assert.ok(r.ok, `${c.name}: ${r.ok ? '' : r.errors.join('; ')}`);
+        }
+    }
+});

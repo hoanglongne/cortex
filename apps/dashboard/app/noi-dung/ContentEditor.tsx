@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Captions, Check, Copy, CopyPlus, ExternalLink, MonitorPlay, Plus, Trash2 } from 'lucide-react';
 import { deleteRow, insertRow, insertRowId, updateRow } from '../lib/data';
 import { DURATION_HINT, SCRIPT_TEMPLATE, SRC, isVideo, newChecklist, progress } from '../lib/content';
@@ -9,7 +9,10 @@ import { addScene, lintScript, SCENE_TEMPLATES } from '../lib/script-lint';
 import { parseScript, recordPieces, type Scene, SCENE_KINDS, scriptLength, slug, toSrt, videoPackage } from '../lib/script';
 import { Teleprompter } from './Teleprompter';
 import { BrowserBuild } from './BrowserBuild';
+import { AiAssist } from './AiAssist';
+import { Preview } from './Preview';
 import { BuildOptionsPanel, useBuildOptions } from './BuildOptions';
+import type { Revision } from '../lib/ai-brief';
 import type { VideoOptions } from '../lib/video-options';
 import { MachineBuild } from './VideoBuilds';
 import { todayISO } from '../lib/today';
@@ -19,7 +22,7 @@ import { Badge, Button, ErrorLine, Field, inputCls } from '../components/ui';
 
 const STEPS: ContentStatus[] = ['y_tuong', 'dang_lam', 'cho_duyet', 'san_sang', 'da_dang', 'luu_tru'];
 
-type Form = Pick<Content, 'title' | 'format' | 'status' | 'pillar' | 'hook' | 'body' | 'script' | 'cta' | 'assets' | 'due' | 'notes'> & { duration: string };
+type Form = Pick<Content, 'title' | 'format' | 'status' | 'pillar' | 'hook' | 'body' | 'script' | 'cta' | 'assets' | 'due' | 'notes'> & { duration: string; brief: string; revisions: Revision[] };
 
 const toForm = (c: Content): Form => ({
     title: c.title,
@@ -34,6 +37,8 @@ const toForm = (c: Content): Form => ({
     due: c.due,
     notes: c.notes,
     duration: c.duration_sec ? String(c.duration_sec) : '',
+    brief: c.brief ?? '',
+    revisions: c.revisions ?? [],
 });
 
 const BODY_LABEL: Record<ContentFormat, string> = {
@@ -69,10 +74,12 @@ export function ContentEditor({
     const [error, setError] = useState('');
     const [copied, setCopied] = useState(false);
     const [prompter, setPrompter] = useState(false);
+    const [previewOpen, setPreviewOpen] = useState(false);
+    const [options, setOptions] = useBuildOptions();
     const [remake, setRemake] = useState<ContentFormat>(content.format === 'bai_viet' ? 'video_ngan' : 'bai_viet');
 
     const video = isVideo(f.format);
-    const scenes = video ? parseScript(f.script) : [];
+    const scenes = useMemo(() => (video ? parseScript(f.script) : []), [video, f.script]);
     const issues = video ? lintScript(scenes, f.title) : [];
 
     const download = (text: string, type: string, ext: string) => {
@@ -125,6 +132,9 @@ export function ContentEditor({
                 notes: blank(f.notes),
                 duration_sec: f.duration.trim() ? Math.max(1, Math.round(Number(f.duration) || 0)) || null : null,
             };
+            // Only sent when changed: saving works even before migration 0008 (brief, revisions) is run
+            if (f.brief !== (content.brief ?? '')) patch.brief = blank(f.brief);
+            if (JSON.stringify(f.revisions) !== JSON.stringify(content.revisions ?? [])) patch.revisions = f.revisions;
             // Changing format swaps in that format's steps, keeping the ones already ticked by name
             if (f.format !== content.format) {
                 const ticked = new Set(content.checklist.filter(i => i.done).map(i => i.label));
@@ -267,6 +277,33 @@ export function ContentEditor({
                             >
                                 <textarea value={f.script ?? ''} onChange={set('script')} rows={10} className={`${textarea} font-mono text-[13px]`} />
                             </Field>
+                            <details className="rounded-2xl border-2 border-ink bg-surface p-3" open={!f.script?.trim()}>
+                                <summary className="cursor-pointer font-extrabold text-sm">
+                                    Nhờ AI viết kịch bản{f.revisions.some(r => !r.done) ? ` · ${f.revisions.filter(r => !r.done).length} yêu cầu chỉnh sửa` : ''}
+                                </summary>
+                                <div className="mt-2">
+                                    <AiAssist
+                                        title={f.title}
+                                        hook={f.hook ?? ''}
+                                        script={f.script ?? ''}
+                                        brief={f.brief}
+                                        revisions={f.revisions}
+                                        issues={issues}
+                                        onBrief={v => {
+                                            setSaved('');
+                                            setF(x => ({ ...x, brief: v }));
+                                        }}
+                                        onRevisions={v => {
+                                            setSaved('');
+                                            setF(x => ({ ...x, revisions: v }));
+                                        }}
+                                        onUseScript={v => {
+                                            setSaved('');
+                                            setF(x => ({ ...x, script: v }));
+                                        }}
+                                    />
+                                </div>
+                            </details>
                             {issues.length > 0 && (
                                 <ul className="rounded-xl border-2 border-ink bg-peach px-3 py-2 text-xs space-y-1" aria-label="Lỗi trong kịch bản">
                                     {issues.map((x, i) => (
@@ -296,6 +333,12 @@ export function ContentEditor({
                                 <Button size="sm" onClick={() => setF(x => ({ ...x, script: SCRIPT_TEMPLATE[f.format]! }))}>
                                     Dùng khung kịch bản mẫu
                                 </Button>
+                            )}
+                            {scenes.length > 0 && (
+                                <details className="rounded-2xl border-2 border-ink bg-surface p-3" onToggle={e => setPreviewOpen(e.currentTarget.open)}>
+                                    <summary className="cursor-pointer font-extrabold text-sm">Xem trước video</summary>
+                                    <div className="mt-2">{previewOpen && <Preview title={f.title} hook={f.hook || null} scenes={scenes} options={options} />}</div>
+                                </details>
                             )}
                             {scenes.length > 0 && (
                                 <div className="rounded-2xl border-2 border-ink bg-surface p-3 space-y-3">
@@ -344,6 +387,8 @@ export function ContentEditor({
                                         pieces={pieces}
                                         onSrt={downloadSrt}
                                         onPackage={downloadPackage}
+                                        options={options}
+                                        setOptions={setOptions}
                                         build={{ contentId: content.id, product: content.product, title: f.title, hook: f.hook || null, scenes, packageText }}
                                     />
                                 </div>
@@ -470,15 +515,18 @@ function Exports({
     pieces,
     onSrt,
     onPackage,
+    options,
+    setOptions,
     build,
 }: {
     name: string;
     pieces: number;
     onSrt: () => void;
     onPackage: (o: VideoOptions) => void;
+    options: VideoOptions;
+    setOptions: (patch: Partial<VideoOptions>) => void;
     build: { contentId: string; product: string; title: string; hook: string | null; scenes: Scene[]; packageText: (o: VideoOptions) => string };
 }) {
-    const [options, setOptions] = useBuildOptions();
     return (
         <div className="border-t border-line-soft pt-3">
             <h4 className="font-extrabold text-sm">Làm video: chọn cách bạn dựng</h4>

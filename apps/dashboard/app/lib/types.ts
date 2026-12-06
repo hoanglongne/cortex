@@ -120,6 +120,10 @@ export interface Content {
     parent_id: string | null;
     due: string | null;
     notes: string | null;
+    /** What was asked of the AI that writes the script (migration 0008) */
+    brief?: string | null;
+    /** Change requests after the preview (migration 0008) */
+    revisions?: { id: string; text: string; done: boolean }[];
     created_at: string;
     updated_at: string;
 }

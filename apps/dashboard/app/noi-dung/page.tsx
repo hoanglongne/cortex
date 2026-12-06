@@ -132,6 +132,9 @@ function Guide() {
                         <b>Đang làm:</b> mở nội dung, tích từng bước (viết, quay, dựng, phụ đề…). Video có khung kịch bản mẫu.
                     </li>
                     <li>
+                        <b>Nhờ AI viết kịch bản:</b> mở nội dung video → &quot;Nhờ AI viết kịch bản&quot;: gõ yêu cầu gốc, bấm &quot;Chép brief cho AI&quot;, dán vào AI bạn dùng (AI sẽ hỏi vài câu rồi viết), dán câu trả lời về, bấm Kiểm tra rồi &quot;Dùng kịch bản này&quot;. Xem trước ngay bên dưới; chỗ nào chưa ưng thì ghi vào &quot;Yêu cầu chỉnh sửa&quot; rồi chép brief lại. Trang không gửi gì ra ngoài. Cần chạy migration <code>0008_content_brief.sql</code> một lần để lưu yêu cầu.
+                    </li>
+                    <li>
                         <b>Dựng video:</b> trong kịch bản, câu tiếng Anh để trong <code>{'{ }'}</code>; thêm <code>KIỂU:</code> (tin nhắn, thư, hội thoại, sai đúng, danh sách, so sánh, các bước, hỏi đáp, số, trích dẫn, hình…) để máy vẽ cảnh, xem ảnh mẫu ở{' '}
                         <code>tools/video/catalog</code>. Thu tiếng Việt bằng Teleprompter → &quot;Thu tiếng Việt&quot; (nghỉ ~1 giây giữa các đoạn), chọn file, bấm &quot;Dựng video&quot;: GitHub dựng giúp, vài phút sau tải mp4 + phụ đề + ảnh bìa. Video quay mặt thì chạy công cụ{' '}
                         <code>tools/video</code> trên máy (hoặc gửi cho Claude). Slide giải thích viết bằng file <code>.md</code>; video giới thiệu tính năng quay thẳng từ app. Hướng dẫn: <code>tools/video/README.md</code>.

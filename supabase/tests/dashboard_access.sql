@@ -90,6 +90,13 @@ begin
   perform tests.check('dash_quotes: admin can save a quote', res = 'ok: comment', res);
   res := tests.attempt('dash_other', $q$insert into dash_quotes (text) values ('x') returning id::text$q$);
   perform tests.check('dash_quotes: another account cannot insert', res like 'error: %', res);
+  -- Ask an AI to write the script (0008)
+  res := tests.attempt('dash_admin', $q$insert into dash_content (title, format, brief, revisions) values ('Brief check', 'video_ngan', 'Video về câu nhắn khi kẹt xe', '[{"id":"a","text":"Nhanh hơn","done":false}]') returning jsonb_array_length(revisions)::text$q$);
+  perform tests.check('dash_content: admin can save the brief and change requests', res = 'ok: 1', res);
+  res := tests.attempt('dash_admin', $q$insert into dash_content (title, format, revisions) values ('x', 'video_ngan', '{"a":1}') returning id::text$q$);
+  perform tests.check('dash_content: change requests must be a list', res like 'error: %', res);
+  res := tests.attempt('dash_other', $q$insert into dash_content (title, brief) values ('x', 'y') returning id::text$q$);
+  perform tests.check('dash_content: another account cannot add a brief', res like 'error: %', res);
   -- Video builds (0006): admin adds a job and its files; nobody else sees or adds them
   res := tests.attempt('dash_admin', $q$insert into dash_video_jobs (title, size, recording) values ('Running late', '9:16', 'giong.m4a') returning status$q$);
   perform tests.check('dash_video_jobs: a new build waits', res = 'ok: cho', res);
