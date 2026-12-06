@@ -43,3 +43,10 @@ Font Inter (`@fontsource/inter`): SIL OFL, dùng thương mại được.
 ```
 node scripts/css-probe/build.mjs && NODE_PATH=$(npm root -g) node scripts/css-probe/run.cjs
 ```
+
+## Chụp khung để so sánh trước/sau
+```
+node scripts/snap.mjs --spec spec.json --times 1,4.5,9 --out dir          # Chromium (như GitHub Actions)
+NODE_PATH=$(npm root -g) node scripts/snap.mjs --spec spec.json --times 1,4.5,9 --out dir --web   # như "Dựng trên máy này"
+```
+Cần `npm run build:web` trước khi dùng `--web`. Ra mỗi mốc một PNG và `sheet.png` ghép tất cả. Spec mẫu: ca "mọi kiểu cảnh" trong `../fixtures/specs.json`. Cờ `--web` chạy Chromium của Playwright nên cần `NODE_PATH` như trên.
