@@ -6,35 +6,52 @@ CHỮ: không nói ra được?
 [3-13s]
 KIỂU: tin nhắn
 NÓI: {You know the word. You studied it last week. But in the meeting, your mind goes blank.}
-CHỮ: Bạn: Hôm nay họp, mình quên sạch từ "postpone"
-CHỮ: Bạn: Hôm qua mới học xong mà
-CHỮ: Nhớ mặt chữ chưa phải là dùng được
+CHỮ: Sếp: Dời họp sang thứ Sáu được không?
+CHỮ: Bạn: …
+CHỮ: Bạn: Mình biết từ "postpone" mà quên mất
 
 [13-23s]
 KIỂU: so sánh
 NÓI: {Lexica starts from how you already talk. Vietnamese sentences with English words inside. Then the Vietnamese fades out.}
-CHỮ: Học danh sách | Học từ câu của bạn
-CHỮ: nghĩa tách khỏi đời | từ nằm trong câu bạn nói
-CHỮ: nhớ mặt chữ | dùng được ngoài đời
+CHỮ: Danh sách từ | Câu chêm
+CHỮ: postpone = hoãn | Mình sẽ postpone buổi họp
+CHỮ: nhớ mặt chữ | thấy từ trong câu của mình
 
 [23-32s]
 KIỂU: các bước
 NÓI: {Every word takes four steps. Understand it. Remember it. Meet it again. Then use it.}
-CHỮ: Mỗi từ đi 4 bước:
-CHỮ: Hiểu
-CHỮ: Nhớ
-CHỮ: Gặp
-CHỮ: Dùng
+CHỮ: Một từ đi qua:
+CHỮ: Hiểu: học thẻ câu chêm
+CHỮ: Nhớ: ôn lại sau vài ngày
+CHỮ: Gặp: đọc, bắt gặp ngoài đời
+CHỮ: Dùng: nói thành tiếng
 
-[32-41s]
+[32-40s]
+KIỂU: hỏi đáp
+NÓI: {Quick question. Does Lexica count the words you have seen, or the words you can use? Only the words you can use.}
+CHỮ: Lexica đếm từ nào?
+CHỮ: Từ bạn đã xem
+CHỮ: ✓ Từ bạn dùng được
+CHỮ: Từ bạn đã lưu
+
+[40-49s]
+KIỂU: hội thoại
+NÓI: {The next day, Lexica asks you one thing. Did you use it yet? Say yes only if you really did.}
+CHỮ: Lexica: Hôm qua bạn hẹn dùng "postpone". Dùng được chưa?
+CHỮ: Tôi: Dùng rồi, trong cuộc họp sáng nay
+CHỮ: Lexica: Giỏi! Lưu thành câu của bạn nhé
+
+[49-60s]
 KIỂU: danh sách
-NÓI: {We build by a few simple rules. Start from your own life. Count only the words you can use. And keep it to one button a day.}
-CHỮ: Nguyên tắc làm Lexica:
+NÓI: {Every product decision has to pass five rules. Start from real life. Count only what you can use. Let the Vietnamese fade. Keep it to one button a day. And fun is there to bring you back, never to replace learning.}
+CHỮ: 5 nguyên tắc làm Lexica:
 CHỮ: Bắt đầu từ đời mình
 CHỮ: Chỉ đếm từ dùng được
+CHỮ: Tiếng Việt rút dần
 CHỮ: Một nút mỗi ngày
+CHỮ: Vui để quay lại, không thay việc học
 
-[41-46s]
+[60-66s]
 KIỂU: kết
 NÓI: {Ten minutes a day. Words you can actually use.}
 CHỮ: 10 phút mỗi ngày
