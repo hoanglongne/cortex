@@ -733,6 +733,7 @@
     "sceneStyle": "dep",
     "decor": "it",
     "drift": true,
+    "quality": "nhe",
     "variety": "tu-dong",
     "backdrop": "cham",
     "font": "be-vietnam",
@@ -1162,6 +1163,7 @@
     "sceneStyle": "dep",
     "decor": "it",
     "variety": "tu-dong",
+    "quality": "nhe",
     "counter": true,
     "drift": true,
     "watermark": {

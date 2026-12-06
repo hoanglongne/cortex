@@ -203,3 +203,7 @@ Tuỳ chọn trong gói dựng (`options`): `captionLook` (`khung` mặc định
 - Dòng `DÁNG:` trong kịch bản (tối, nhấn, to, nghiêng, nhãn, thẻ/xếp) gán `look` cho một cảnh.
 - Phong cách dựng sẵn nằm ở `STYLE_PRESETS` (dashboard `video-options.ts`); tab Nội dung có lưới xem thử mọi phong cách trên chính kịch bản đang mở.
 - Kiểm thử dựng: `studio/test/render.test.mjs` (4 look); đo tốc độ trình duyệt: `NODE_PATH=$(npm root -g) node scripts/bench-web.mjs --frames 6`.
+
+## Chất lượng hình (#248, mục 1.6)
+
+`quality`: `cao` (mặc định, 1080 cạnh ngắn) hoặc `nhe` (720, file nhỏ hơn). Bản dựng trên GitHub (`studio.render`) tự dựng lại ở 720p nếu mp4 nặng hơn 45 MB (bucket Free giới hạn 50 MB) và ghi một lưu ý vào lần dựng. Bản dựng trong trình duyệt chỉ đổi theo tuỳ chọn, không tự hạ vì file lưu về máy, không qua bucket. Đã thử: cùng một cảnh 4 giây ra 1080×1920 (123 KB) và 720×1280 (84 KB). Chưa làm: bitrate tuỳ chọn; mục 1.2 (thử Kokoro thật trên Chrome/Edge) và 1.3 (nghe chỉnh tiếng động) cần máy và tai người thật.

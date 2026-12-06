@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { MOTIONS, TRANSITIONS } from './transitions.ts';
-import { ACCENTS, BACKDROPS, COVER_LAYOUTS, DECORS, LOOKS_OF_SCENE, VARIETIES, FONTS, PROGRESS_STYLES, SCENE_STYLES, SHAPES, THEMES, WATERMARK_POS } from './theme.ts';
+import { ACCENTS, BACKDROPS, COVER_LAYOUTS, DECORS, QUALITIES, LOOKS_OF_SCENE, VARIETIES, FONTS, PROGRESS_STYLES, SCENE_STYLES, SHAPES, THEMES, WATERMARK_POS } from './theme.ts';
 
 const ACCENT_IDS = Object.keys(ACCENTS) as [keyof typeof ACCENTS, ...(keyof typeof ACCENTS)[]];
 
@@ -106,6 +106,8 @@ export const specSchema = z
         progress: z.boolean().default(true),
         /** The progress bar: along the top, a piece per scene, or a dot per scene */
         progressStyle: z.enum(PROGRESS_STYLES).default('thanh'),
+        /** Picture size of the mp4: cao = 1080 on the short side, nhe = 720 (a smaller file) */
+        quality: z.enum(QUALITIES).default('cao'),
         /** A "2/5" badge on the content scenes */
         counter: z.boolean().default(false),
         /** A corner mark: text, or an image kept as a data URL (drawn only in <img>, never as raw SVG) */

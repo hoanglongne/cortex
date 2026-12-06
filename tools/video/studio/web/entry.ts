@@ -48,6 +48,7 @@ export async function renderVideo(spec: unknown, opts: { onProgress?: Progress; 
         inputProps: { spec: s },
         ...fmt,
         licenseKey: 'free-license',
+        scale: s.quality === 'nhe' ? 2 / 3 : 1,
         signal: opts.signal ?? null,
         onProgress: p => opts.onProgress?.(p.progress),
     });

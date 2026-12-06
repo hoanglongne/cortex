@@ -9,6 +9,7 @@ ACCENTS = ('lime', 'sky', 'peach', 'mint', 'violet', 'vang', 'cam', 'hong', 'xan
 CAPTIONS = ('word', 'line', 'off')
 CAPTION_LOOKS = ('khung', 'vien-chu', 'karaoke', 'bong-bong', 'toi-gian')
 CAPTION_POS = ('duoi', 'giua', 'tren')
+QUALITIES = ('cao', 'nhe')  # 1080 on the short side, or 720 (a smaller file)
 CAPTION_SIZES = ('nho', 'vua', 'lon')
 THEMES = ('kem', 'toi', 'toi-gian', 'so-tay', 'pastel', 'tuong-phan')
 SHAPES = ('auto', 'khoi', 'mem', 'vuong', 'vien')
@@ -48,6 +49,7 @@ DEFAULTS: dict = {
     'backdrop': 'doi-mau',  # background: doi-mau (changes with the scene), tron, cham, ke-dong, luoi, vet-mau, hat
     'font': 'inter',  # inter, be-vietnam, lexend, nunito, mono
     'progressStyle': 'thanh',  # the progress bar: thanh (along the top), doan (a piece per scene), cham (a dot per scene)
+    'quality': 'cao',  # picture size of the mp4: cao (1080) or nhe (720, about half the file)
     'counter': False,  # a "2/5" badge on the content scenes
     'watermark': 'khong',  # a corner mark: khong, chu (text) or anh (an image)
     'watermarkText': 'Lexica',
@@ -98,7 +100,7 @@ def normalize(raw: dict | None) -> dict:
     for k, allowed in (('transition', TRANSITIONS), ('motion', MOTIONS), ('shape', SHAPES), ('backdrop', BACKDROPS), ('font', FONTS)):
         if raw.get(k) in allowed:
             o[k] = raw[k]
-    for k, allowed in (('progressStyle', PROGRESS_STYLES), ('watermark', WATERMARKS), ('watermarkPos', WATERMARK_POS), ('coverLayout', COVER_LAYOUTS), ('sceneStyle', SCENE_STYLES), ('decor', DECORS), ('variety', VARIETIES)):
+    for k, allowed in (('progressStyle', PROGRESS_STYLES), ('watermark', WATERMARKS), ('watermarkPos', WATERMARK_POS), ('coverLayout', COVER_LAYOUTS), ('sceneStyle', SCENE_STYLES), ('decor', DECORS), ('variety', VARIETIES), ('quality', QUALITIES)):
         if raw.get(k) in allowed:
             o[k] = raw[k]
     for k in ('counter', 'drift'):

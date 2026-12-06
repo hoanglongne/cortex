@@ -275,6 +275,7 @@ export function buildSpec(
         ...(o.variety !== DEFAULT_OPTIONS.variety ? { variety: o.variety } : {}),
         ...(o.decor !== DEFAULT_OPTIONS.decor ? { decor: o.decor } : {}),
         ...(o.sceneStyle !== DEFAULT_OPTIONS.sceneStyle ? { sceneStyle: o.sceneStyle } : {}),
+        ...(o.quality !== DEFAULT_OPTIONS.quality ? { quality: o.quality } : {}),
         ...(o.coverLayout !== DEFAULT_OPTIONS.coverLayout ? { coverLayout: o.coverLayout } : {}),
         ...(o.counter ? { counter: true } : {}),
         ...(o.watermark !== 'khong'

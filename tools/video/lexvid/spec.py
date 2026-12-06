@@ -265,7 +265,7 @@ def build(
     for key in ('captionLook', 'captionPos', 'captionSize', 'captionWords'):
         if o[key] != DEFAULTS[key]:
             out[key] = o[key]
-    for key in ('transition', 'motion', 'shape', 'backdrop', 'font', 'progressStyle', 'coverLayout', 'sceneStyle', 'decor', 'variety'):
+    for key in ('transition', 'motion', 'shape', 'backdrop', 'font', 'progressStyle', 'coverLayout', 'sceneStyle', 'decor', 'variety', 'quality'):
         if o[key] != DEFAULTS[key]:
             out[key] = o[key]
     if o['counter']:

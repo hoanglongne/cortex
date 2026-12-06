@@ -6,6 +6,7 @@ import {
     ACCENTS,
     BACKDROPS,
     COVER_LAYOUTS,
+    QUALITIES,
     DECORS,
     IMAGE_MAX,
     PROGRESS_STYLES,
@@ -67,6 +68,11 @@ describe('video options', () => {
         for (const p of STYLE_PRESETS) expect(normalizeOptions(p.options)).toMatchObject(p.options);
     });
 
+    it('keeps the picture quality choice and drops unknown ones', () => {
+        expect(normalizeOptions({ quality: 'nhe' }).quality).toBe('nhe');
+        expect(normalizeOptions({ quality: '4k' }).quality).toBe('cao');
+    });
+
     it('has the same caption looks as the Python tool', () => {
         const py = readFileSync(resolve(__dirname, '../../../../tools/video/lexvid/options.py'), 'utf8');
         const list = (name: string) => [...py.match(new RegExp(`${name} = \\(([^)]*)\\)`))![1].matchAll(/'([a-z-]+)'/g)].map(m => m[1]);
@@ -102,6 +108,7 @@ describe('video options', () => {
             ['SCENE_STYLES', SCENE_STYLES],
             ['DECORS', DECORS],
             ['VARIETIES', VARIETIES],
+            ['QUALITIES', QUALITIES],
             ['PROGRESS_STYLES', PROGRESS_STYLES],
             ['WATERMARK_POS', WATERMARK_POS],
             ['COVER_LAYOUTS', COVER_LAYOUTS],

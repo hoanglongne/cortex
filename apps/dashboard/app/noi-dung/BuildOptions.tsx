@@ -10,6 +10,7 @@ import {
     ACCENTS,
     CAPTION_LOOKS,
     CAPTION_POS,
+    QUALITIES,
     CAPTION_SIZES,
     CAPTIONS,
     DEFAULT_OPTIONS,
@@ -679,6 +680,21 @@ export function BuildOptionsPanel({ options, onChange }: { options: VideoOptions
                         </div>
                     </>
                 )}
+                <div className={row}>
+                    <span className={label}>Chất lượng hình</span>
+                    <select
+                        value={options.quality}
+                        onChange={e => onChange({ quality: e.target.value as VideoOptions['quality'] })}
+                        className="h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm"
+                    >
+                        {QUALITIES.map(q => (
+                            <option key={q.id} value={q.id}>
+                                {q.label}
+                            </option>
+                        ))}
+                    </select>
+                    <span className="text-xs text-muted">Bản dựng trên GitHub tự hạ xuống 720p nếu file vượt 45 MB.</span>
+                </div>
                 <div className="flex gap-4 flex-wrap pt-0.5">
                     {toggle('sfx', 'Tiếng động')}
                     {toggle('progress', 'Thanh tiến trình')}

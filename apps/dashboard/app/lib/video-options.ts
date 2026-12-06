@@ -117,6 +117,11 @@ export const WATERMARK_POS = [
     { id: 'tren-trai', label: 'Trên trái' },
     { id: 'duoi-phai', label: 'Dưới phải' },
 ] as const;
+/** Picture size of the mp4. Same ids as lexvid/options.py (QUALITIES) and the studio spec. */
+export const QUALITIES = [
+    { id: 'cao', label: 'Nét (1080p)' },
+    { id: 'nhe', label: 'Nhẹ (720p, file nhỏ hơn)' },
+] as const;
 export const COVER_LAYOUTS = [
     { id: 'khoi', label: 'Hai khối nghiêng (mặc định)' },
     { id: 'chu-lon', label: 'Chữ lớn' },
@@ -130,6 +135,7 @@ export type DecorId = (typeof DECORS)[number]['id'];
 export type SceneStyleId = (typeof SCENE_STYLES)[number]['id'];
 export type WatermarkId = (typeof WATERMARKS)[number]['id'];
 export type WatermarkPosId = (typeof WATERMARK_POS)[number]['id'];
+export type QualityId = (typeof QUALITIES)[number]['id'];
 export type CoverLayoutId = (typeof COVER_LAYOUTS)[number]['id'];
 export type ShapeId = (typeof SHAPES)[number]['id'];
 export type BackdropId = (typeof BACKDROPS)[number]['id'];
@@ -195,6 +201,7 @@ export type VideoOptions = {
     /** A data URL (png, svg or webp), only used when watermark is `anh` */
     watermarkImage: string;
     coverLayout: CoverLayoutId;
+    quality: QualityId;
     shape: ShapeId;
     backdrop: BackdropId;
     font: FontId;
@@ -232,6 +239,7 @@ export const DEFAULT_OPTIONS: VideoOptions = {
     watermarkOpacity: 0.8,
     watermarkImage: '',
     coverLayout: 'khoi',
+    quality: 'cao',
     shape: 'auto',
     backdrop: 'doi-mau',
     font: 'inter',
@@ -268,6 +276,7 @@ export function normalizeOptions(raw: unknown): VideoOptions {
     if (SCENE_STYLES.some(l => l.id === r.sceneStyle)) o.sceneStyle = r.sceneStyle as SceneStyleId;
     if (WATERMARKS.some(l => l.id === r.watermark)) o.watermark = r.watermark as WatermarkId;
     if (WATERMARK_POS.some(l => l.id === r.watermarkPos)) o.watermarkPos = r.watermarkPos as WatermarkPosId;
+    if (QUALITIES.some(l => l.id === r.quality)) o.quality = r.quality as QualityId;
     if (COVER_LAYOUTS.some(l => l.id === r.coverLayout)) o.coverLayout = r.coverLayout as CoverLayoutId;
     if (typeof r.counter === 'boolean') o.counter = r.counter;
     if (typeof r.watermarkText === 'string' && r.watermarkText.trim()) o.watermarkText = [...r.watermarkText.trim()].slice(0, 20).join('');
