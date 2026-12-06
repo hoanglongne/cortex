@@ -32,8 +32,8 @@ export function NumberScene({ scene }: { scene: SceneOf<'number'> }) {
             >
                 {scene.value}
             </Box>
-            {scene.label && <div style={{ fontSize: px(62), fontWeight: 800, lineHeight: 1.15, textAlign: 'center', maxWidth: px(900), ...pop(b) }}>{scene.label}</div>}
-            {scene.sub && <div style={{ fontSize: px(44), fontWeight: 500, color: C.muted, textAlign: 'center', maxWidth: px(900), ...pop(c) }}>{scene.sub}</div>}
+            {scene.label && <div style={{ color: C.fg, fontSize: px(62), fontWeight: 800, lineHeight: 1.15, textAlign: 'center', maxWidth: px(900), ...pop(b) }}>{scene.label}</div>}
+            {scene.sub && <div style={{ fontSize: px(44), fontWeight: 500, color: C.fgMuted, textAlign: 'center', maxWidth: px(900), ...pop(c) }}>{scene.sub}</div>}
         </Stage>
     );
 }

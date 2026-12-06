@@ -175,3 +175,6 @@ Test chạy trọn vẹn được bỏ qua nếu chưa tải model hoặc chưa 
 | Tiếng động Kenney Interface Sounds | CC0 (`studio/src/sfx/LICENSE-kenney.txt`) |
 
 Không đưa video, giọng thu hay model vào repo (đã có `.gitignore`).
+
+## Phong cách (theme)
+Tuỳ chọn `theme` trong gói dựng (`options.theme`): `kem` (mặc định), `toi`, `toi-gian`, `so-tay`. Trên dashboard: hàng nút "Phong cách:" ngay khu "Làm video". Mỗi phong cách là một bộ màu và hình khối trong `studio/src/theme.ts` (`makeTheme`); thẻ luôn sáng, chữ trên thẻ luôn tối, nên chỉ nền, đường viền và bóng đổi. Thêm một phong cách: xem `.agents/style-video-plan-2026-12.md` mục 0.3. Kế hoạch các phong cách tiếp theo cũng ở file đó.

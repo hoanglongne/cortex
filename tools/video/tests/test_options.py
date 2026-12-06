@@ -14,6 +14,10 @@ class Options(unittest.TestCase):
         self.assertEqual(options.normalize({'voice': 'bm_george'})['voice'], 'bm_george')
         self.assertEqual(options.normalize({'voice': 'zz_nobody'})['voice'], 'af_heart')
 
+    def test_theme_must_be_a_known_look(self):
+        self.assertEqual(options.normalize({'theme': 'toi-gian'})['theme'], 'toi-gian')
+        self.assertEqual(options.normalize({'theme': 'neon'})['theme'], 'kem')
+
     def test_clamps(self):
         o = options.normalize({'speed': 5, 'gap': -1, 'tag': ' ' + 'x' * 40})
         self.assertEqual((o['speed'], o['gap'], len(o['tag'])), (1.3, 0.0, 24))

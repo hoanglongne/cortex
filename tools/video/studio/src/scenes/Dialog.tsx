@@ -2,7 +2,7 @@ import { pop, useAppear } from '../anim';
 import { itemTimes } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
-import { useTheme, type Theme } from '../theme';
+import { edge, shadowOf, type Theme, useTheme } from '../theme';
 import { Mark } from '../ui/Box';
 import { Stage, Struck } from '../ui/Stage';
 
@@ -34,7 +34,7 @@ function Turn({ line, n, right, at }: { line: SceneOf<'dialog'>['lines'][number]
                     height: px(96),
                     flexShrink: 0,
                     borderRadius: px(48),
-                    border: `${px(5)}px solid ${C.line}`,
+                    border: edge(C, px, 5),
                     background: facesOf(C)[n % facesOf(C).length],
                     display: 'flex',
                     alignItems: 'center',
@@ -46,14 +46,14 @@ function Turn({ line, n, right, at }: { line: SceneOf<'dialog'>['lines'][number]
                 {line.who.trim().charAt(0).toUpperCase()}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: right ? 'flex-end' : 'flex-start', gap: px(6), maxWidth: '78%' }}>
-                <div style={{ fontSize: px(30), fontWeight: 700, color: C.subtle }}>{line.who}</div>
+                <div style={{ fontSize: px(30), fontWeight: 700, color: C.fgSubtle }}>{line.who}</div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: px(12), flexDirection: right ? 'row-reverse' : 'row' }}>
                     <div
                         style={{
                             background: line.mark === 'wrong' ? C.pink : line.mark === 'right' ? C.lime : C.surface,
-                            border: `${px(5)}px solid ${C.line}`,
+                            border: edge(C, px, 5),
                             borderRadius: px(32),
-                            boxShadow: `${px(6)}px ${px(6)}px 0 ${C.line}`,
+                            boxShadow: shadowOf(C, px, 6),
                             padding: `${px(18)}px ${px(28)}px`,
                             fontSize: px(46),
                             lineHeight: 1.25,

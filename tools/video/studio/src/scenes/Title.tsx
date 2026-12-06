@@ -2,7 +2,7 @@ import { pop, useAppear } from '../anim';
 import { useLayout } from '../layout';
 import { Stage } from '../ui/Stage';
 import type { SceneOf } from '../spec';
-import { useTheme } from '../theme';
+import { edge, useTheme } from '../theme';
 
 /** Opening title; the subtitle follows a beat later. */
 export function Title({ scene }: { scene: SceneOf<'title'> }) {
@@ -12,7 +12,7 @@ export function Title({ scene }: { scene: SceneOf<'title'> }) {
     const { px } = useLayout();
     return (
         <Stage style={{ gap: px(36), textAlign: 'center' }}>
-            <div style={{ fontSize: px(104), lineHeight: 1.08, fontWeight: 800, letterSpacing: -px(2), ...pop(a) }}>{scene.title}</div>
+            <div style={{ color: C.fg, fontSize: px(104), lineHeight: 1.08, fontWeight: 800, letterSpacing: -px(2), ...pop(a) }}>{scene.title}</div>
             {scene.subtitle && (
                 <div
                     style={{
@@ -20,7 +20,7 @@ export function Title({ scene }: { scene: SceneOf<'title'> }) {
                         fontWeight: 500,
                         color: C.muted,
                         background: C.sky,
-                        border: `${px(5)}px solid ${C.line}`,
+                        border: edge(C, px, 5),
                         borderRadius: px(24),
                         padding: `${px(12)}px ${px(28)}px`,
                         ...pop(b),

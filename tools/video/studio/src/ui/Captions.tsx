@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useTheme } from '../theme';
+import { edge, useTheme } from '../theme';
 import { useLayout } from '../layout';
 import { useTime } from '../anim';
 import type { Spec } from '../spec';
@@ -71,13 +71,13 @@ export function Captions({ captions, onVideo, style = 'word' }: { captions: Spec
                     maxWidth: px(kind === 'landscape' ? 1400 : 860),
                     padding: boxed ? `${px(14)}px ${px(26)}px` : 0,
                     background: en ? C.lime : boxed ? C.surface : 'transparent',
-                    border: boxed ? `${px(5)}px solid ${C.line}` : 'none',
+                    border: boxed ? edge(C, px, 5) : 'none',
                     borderRadius: px(26),
                     fontSize: px(kind === 'portrait' ? 46 : 44),
                     lineHeight: 1.3,
                     fontWeight: 700,
                     textAlign: 'center',
-                    color: C.ink,
+                    color: boxed ? C.ink : C.fg,
                 }}
             >
                 {body}

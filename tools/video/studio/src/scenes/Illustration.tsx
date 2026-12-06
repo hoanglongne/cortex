@@ -87,7 +87,7 @@ export function Illustration({ scene }: { scene: SceneOf<'illustration'> }) {
                 <style>{`.ill-wrap .ill { stroke-dasharray: 1; stroke-dashoffset: ${drawn}; fill-opacity: ${fill}; }`}</style>
                 <div className="ill-wrap" style={{ width: '100%', height: '100%' }} dangerouslySetInnerHTML={{ __html: html }} />
             </Box>
-            {scene.caption && <div style={{ fontSize: px(54), fontWeight: 700, textAlign: 'center', lineHeight: 1.2, ...pop(cap) }}>{scene.caption}</div>}
+            {scene.caption && <div style={{ color: C.fg, fontSize: px(54), fontWeight: 700, textAlign: 'center', lineHeight: 1.2, ...pop(cap) }}>{scene.caption}</div>}
         </Stage>
     );
 }

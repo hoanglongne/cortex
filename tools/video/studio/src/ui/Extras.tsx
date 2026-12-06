@@ -5,7 +5,7 @@ import { useTime } from '../anim';
 import { useLayout } from '../layout';
 import { SFX } from '../sfx';
 import type { Spec } from '../spec';
-import { useTheme } from '../theme';
+import { edge, useTheme } from '../theme';
 import { sfxEvents } from '../timing';
 
 /** One short sound per scene change, item and tap. */
@@ -45,8 +45,8 @@ export function Progress({ duration }: { duration: number }) {
                     width: `${Math.min(100, (t / duration) * 100)}%`,
                     height: h,
                     background: C.lime,
-                    borderRight: `${px(4)}px solid ${C.line}`,
-                    borderBottom: `${px(3)}px solid ${C.line}`,
+                    borderRight: edge(C, px, 4),
+                    borderBottom: edge(C, px, 3),
                 }}
             />
         </div>

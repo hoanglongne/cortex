@@ -11,7 +11,7 @@ import { Teleprompter } from './Teleprompter';
 import { BrowserBuild } from './BrowserBuild';
 import { AiAssist } from './AiAssist';
 import { Preview } from './Preview';
-import { BuildOptionsPanel, PresetBar, useBuildOptions } from './BuildOptions';
+import { BuildOptionsPanel, PresetBar, StyleBar, useBuildOptions } from './BuildOptions';
 import type { Revision } from '../lib/ai-brief';
 import { pushVersion, versionSummary } from '../lib/script-versions';
 import type { VideoOptions } from '../lib/video-options';
@@ -567,6 +567,7 @@ function Exports({
         <div className="border-t border-line-soft pt-3">
             <h4 className="font-extrabold text-sm">Làm video: chọn cách bạn dựng</h4>
             <p className="text-xs text-muted">Không cần mở các file tải về ra đọc. Sửa kịch bản thì bấm Lưu trước khi tải hoặc dựng.</p>
+            <StyleBar options={options} onChange={setOptions} />
             <details className="mt-2 rounded-xl border-2 border-ink bg-bg p-3 text-sm">
                 <summary className="cursor-pointer font-extrabold">Tuỳ chỉnh dựng: mẫu, nhịp, phụ đề, màu, tiếng động</summary>
                 <div className="mt-2 space-y-3">

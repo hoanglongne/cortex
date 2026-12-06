@@ -1,7 +1,7 @@
 import { pop, useAppear } from '../anim';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
-import { useTheme } from '../theme';
+import { edge, useTheme } from '../theme';
 import { Box } from '../ui/Box';
 import { Stage } from '../ui/Stage';
 
@@ -23,7 +23,7 @@ export function Quote({ scene }: { scene: SceneOf<'quote'> }) {
                         width: px(92),
                         height: px(92),
                         borderRadius: px(46),
-                        border: `${px(5)}px solid ${C.line}`,
+                        border: edge(C, px, 5),
                         background: C.lime,
                         display: 'flex',
                         alignItems: 'center',
@@ -38,7 +38,7 @@ export function Quote({ scene }: { scene: SceneOf<'quote'> }) {
                 </span>
                 <div style={{ fontSize: px(size), lineHeight: 1.25, fontWeight: 700, textAlign: 'center' }}>{scene.text}</div>
             </Box>
-            {scene.by && <div style={{ fontSize: px(42), fontWeight: 600, color: C.muted, ...pop(b) }}>— {scene.by}</div>}
+            {scene.by && <div style={{ fontSize: px(42), fontWeight: 600, color: C.fgMuted, ...pop(b) }}>— {scene.by}</div>}
         </Stage>
     );
 }
