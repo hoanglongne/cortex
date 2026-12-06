@@ -46,6 +46,7 @@ const MESSAGES: Record<string, string> = {
     'too many trials': 'Đang mở quá nhiều buổi học thử. Đóng bớt một buổi.',
     'no such placement': 'Không tìm thấy bài xếp lớp này.',
     'bad center name': 'Nhập tên từ 2 đến 80 ký tự.',
+    'bad forecasts': 'Dự báo không hợp lệ.',
     'no such person': 'Không tìm thấy học viên này.',
     'no such student': 'Không tìm thấy học viên này, hoặc em đã có tài khoản.',
     'no such code': 'Mã không đúng hoặc đã dùng rồi. Hỏi lại giáo viên nhé.',

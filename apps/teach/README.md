@@ -19,3 +19,15 @@ pnpm --filter @cortex/teach dev    # http://localhost:3010
 2. Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_LEXICA_URL`, `NEXT_PUBLIC_ORATIO_URL`, `NEXT_PUBLIC_TEACH_URL`.
 3. Supabase → Authentication → URL Configuration: add the teacher app's URL to Redirect URLs.
 4. In each learning app's project, set `NEXT_PUBLIC_TEACH_URL` so links point here.
+
+## Ảnh màn hình và kiểm truy cập (a11y)
+
+`apps/teach/e2e/`: Playwright chụp từng màn chính (điện thoại và máy tính) rồi chạy axe (WCAG 2 A/AA, chỉ tính lỗi nghiêm trọng). Supabase được giả trong trình duyệt (`e2e/fake.ts`: một giáo viên, một lớp, ba học viên), nên không cần tài khoản hay dự án thật.
+
+```sh
+export NEXT_PUBLIC_SUPABASE_URL=https://fake.supabase.test NEXT_PUBLIC_SUPABASE_ANON_KEY=x
+pnpm build && pnpm start &      # cổng 3010
+pnpm e2e                        # ảnh nằm ở e2e/shots (không đưa lên git), hoặc $SHOT_DIR
+```
+
+Trong sandbox không có Chromium của Playwright: đặt `PLAYWRIGHT_CHROMIUM` là đường dẫn tới Chromium có sẵn.

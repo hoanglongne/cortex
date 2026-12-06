@@ -62,7 +62,7 @@ function Play({ game }: { game: string }) {
     // Listening: sentences and texts that contain my words (passages and dialogues)
     const dictation = useMemo(() => (game === 'dictate' ? dictationRounds(known, sentencesOf(getPassages().map((p) => p.text)), 6) : []), [game, known, round]); // eslint-disable-line react-hooks/exhaustive-deps
     const fills = useMemo(() => (game === 'fill' ? fillRounds(known, getPassages().map((p) => p.text), 3) : []), [game, known, round]); // eslint-disable-line react-hooks/exhaustive-deps
-    const linked = useMemo(() => (game === 'linked' ? linkedRounds(8) : []), [game, round]);
+    const linked = useMemo(() => (game === 'linked' ? linkedRounds(8) : []), [game, round]); // eslint-disable-line react-hooks/exhaustive-deps
 
     let body: React.ReactNode;
     if (known.length < MIN_WORDS || (mcq && rounds.length === 0) || (game === 'dictate' && dictation.length === 0) || (game === 'fill' && fills.length === 0)) {

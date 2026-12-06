@@ -12,6 +12,7 @@ import { api } from '../lib/supabase';
 import { localDay, reviewAssignment } from '../lib/forecasts';
 import { parentMessage } from '../lib/today';
 import { moduleFor } from '../modules';
+import { logResolved } from '../lib/forecastLog';
 
 /** How sure and how pressing, in words; colour only for "cần làm ngay" and "tốt". */
 const URGENCY: Record<Forecast['urgency'], { label: string; className: string }> = {
@@ -159,6 +160,7 @@ export function ForecastBlock({
                             data-testid="forecast-wrong"
                             onClick={() => {
                                 setWrong(true);
+                                logResolved(board.class.id, userId, forecast.kind, 'wrong');
                                 analytics.capture(EVENTS.forecastWrong, { kind: forecast.kind, urgency: forecast.urgency }, { track: 'teaching', classId: board.class.id });
                                 // On Hôm nay the item leaves the list, as when it is done
                                 if (onDone) setTimeout(onDone, 1200);

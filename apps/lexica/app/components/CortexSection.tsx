@@ -51,9 +51,12 @@ function CortexSectionInner({ hubUrl: HUB_URL, apiUrl: API_URL }: { hubUrl: stri
     }, [API_URL]);
 
     useEffect(() => {
-        void fetchProfile();
+        const first = setTimeout(() => void fetchProfile(), 0);
         const interval = setInterval(() => void fetchProfile(), 30000);
-        return () => clearInterval(interval);
+        return () => {
+            clearTimeout(first);
+            clearInterval(interval);
+        };
     }, [fetchProfile]);
 
     if (loading) {

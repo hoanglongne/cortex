@@ -64,6 +64,7 @@ function Chain({ dict, known, bank, onAgain }: { dict: Dict; known: GameCard[]; 
     }, [end, thinking, chain.length]);
     useEffect(() => () => { if (reply.current) clearTimeout(reply.current); }, []);
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- the clock ran out
         if (left <= 0 && !end) setEnd('Hết giờ');
     }, [left, end]);
 

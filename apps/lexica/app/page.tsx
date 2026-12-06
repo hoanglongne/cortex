@@ -25,7 +25,6 @@ import AccountChip from './components/AccountChip';
 import { useFeatureTier } from './hooks/useFeatureTier';
 import Motivation from './components/Motivation';
 import DailyProgress from './components/DailyProgress';
-import OnboardingModal from './components/OnboardingModal';
 // Level selection now handled by route: /level-select
 import { useLexicaStore, initializeLexicaStore } from './store/lexicaStore';
 import { getProgressStats } from './lib/eloAlgorithm';
@@ -54,7 +53,6 @@ function HomeContent() {
   const dailyProgress = useLexicaStore(state => state.dailyProgress);
   const path = useLexicaStore(state => state.path);
 
-  const setSelectedLevel = useLexicaStore(state => state.setSelectedLevel);
 
   const router = useRouter();
   const searchParams = useSearchParams();
