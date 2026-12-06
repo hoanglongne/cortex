@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { RotateCcw } from 'lucide-react';
-import { ACCENTS, CAPTIONS, DEFAULT_OPTIONS, LIMITS, normalizeOptions, PACES, type Accent, type VideoOptions } from '../lib/video-options';
+import { Loader2, RotateCcw, Square, Volume2 } from 'lucide-react';
+import { playSample, stopSample } from '../lib/kokoro-web';
+import { ACCENTS, CAPTIONS, DEFAULT_OPTIONS, LIMITS, normalizeOptions, PACES, VOICES, type Accent, type VideoOptions } from '../lib/video-options';
 
 const KEY = 'dash-video-options';
 const SWATCH: Record<Accent, string> = { lime: '#C6F432', sky: '#B9D8FF', peach: '#FFB86B', mint: '#B8F0D0', violet: '#D8C8FF' };
@@ -49,6 +50,52 @@ function Slider({ name, hint, k, value, unit, onChange }: { name: string; hint: 
     );
 }
 
+function VoicePicker({ options, onChange }: { options: VideoOptions; onChange: (patch: Partial<VideoOptions>) => void }) {
+    const [state, setState] = useState('');
+    const [error, setError] = useState('');
+    const busy = !!state;
+    const hear = async () => {
+        setError('');
+        try {
+            await playSample(options.voice, options.speed, setState);
+        } catch (e) {
+            setError(`Không nghe thử được: ${e instanceof Error ? e.message : String(e)}`);
+        } finally {
+            setState('');
+        }
+    };
+    return (
+        <div className="space-y-1">
+            <div className={row}>
+                <span className={label}>Giọng tiếng Anh</span>
+                <select value={options.voice} onChange={e => onChange({ voice: e.target.value })} className="flex-1 min-w-32 h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm" aria-label="Giọng tiếng Anh">
+                    {VOICES.map(v => (
+                        <option key={v.id} value={v.id}>
+                            {v.label}
+                        </option>
+                    ))}
+                </select>
+                {busy ? (
+                    <button type="button" onClick={stopSample} className="inline-flex items-center gap-1 font-bold underline">
+                        <Square className="w-3.5 h-3.5" /> Dừng
+                    </button>
+                ) : (
+                    <button type="button" onClick={() => void hear()} className="inline-flex items-center gap-1 font-bold underline">
+                        <Volume2 className="w-3.5 h-3.5" /> Nghe thử
+                    </button>
+                )}
+            </div>
+            {busy && (
+                <p className="inline-flex items-center gap-1.5 font-bold">
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" /> {state}
+                </p>
+            )}
+            {error && <p className="text-danger font-bold">{error}</p>}
+            <p>Nghe thử đọc hai câu mẫu bằng tốc độ đang chọn; lần đầu phải tải model ~90 MB. Máy dựng bằng GitHub cũng dùng đúng giọng này.</p>
+        </div>
+    );
+}
+
 export function BuildOptionsPanel({ options, onChange }: { options: VideoOptions; onChange: (patch: Partial<VideoOptions>) => void }) {
     const pace = PACES.find(p => p.speed === options.speed && p.gap === options.gap && p.sceneGap === options.sceneGap)?.id;
     const toggle = (k: 'sfx' | 'progress' | 'aiLabel', name: string) => (
@@ -69,6 +116,7 @@ export function BuildOptionsPanel({ options, onChange }: { options: VideoOptions
                         </button>
                     ))}
                 </div>
+                <VoicePicker options={options} onChange={onChange} />
                 <Slider name="Tốc độ giọng Anh" hint="Càng nhỏ càng chậm" k="speed" value={options.speed} unit="×" onChange={speed => onChange({ speed })} />
                 <Slider name="Nghỉ giữa câu" hint="Khoảng lặng giữa các câu trong một cảnh" k="gap" value={options.gap} unit="s" onChange={gap => onChange({ gap })} />
                 <Slider name="Nghỉ giữa cảnh" hint="Khoảng lặng sau mỗi cảnh, trước khi sang cảnh mới" k="sceneGap" value={options.sceneGap} unit="s" onChange={sceneGap => onChange({ sceneGap })} />

@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_OPTIONS, normalizeOptions } from './video-options';
+import { DEFAULT_OPTIONS, normalizeOptions, VOICES } from './video-options';
 
 describe('video options', () => {
     it('falls back to defaults', () => {
@@ -12,5 +14,12 @@ describe('video options', () => {
     });
     it('keeps valid choices', () => {
         expect(normalizeOptions({ captions: 'off', accent: 'violet', sfx: false })).toMatchObject({ captions: 'off', accent: 'violet', sfx: false });
+    });
+    it('only knows voices the model has, and the same ones as lexvid', () => {
+        expect(normalizeOptions({ voice: 'bm_george' }).voice).toBe('bm_george');
+        expect(normalizeOptions({ voice: 'zz_nobody' }).voice).toBe(DEFAULT_OPTIONS.voice);
+        const py = readFileSync(resolve(__dirname, '../../../../tools/video/lexvid/options.py'), 'utf8');
+        const listed = [...py.match(/VOICES = \(([^)]*)\)/)![1].matchAll(/'([a-z]{2}_[a-z]+)'/g)].map(m => m[1]);
+        expect(VOICES.map(v => v.id)).toEqual(listed);
     });
 });

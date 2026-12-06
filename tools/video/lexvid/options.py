@@ -3,10 +3,13 @@ limits as apps/dashboard/app/lib/video-options.ts; the package carries them as "
 
 from __future__ import annotations
 
+# English voices of the Kokoro model (listed from voices-v1.0.bin on 06/12/2026); same in video-options.ts
+VOICES = ('af_heart', 'af_alloy', 'af_aoede', 'af_bella', 'af_jessica', 'af_kore', 'af_nicole', 'af_nova', 'af_river', 'af_sarah', 'af_sky', 'am_adam', 'am_echo', 'am_eric', 'am_fenrir', 'am_liam', 'am_michael', 'am_onyx', 'am_puck', 'am_santa', 'bf_alice', 'bf_emma', 'bf_isabella', 'bf_lily', 'bm_daniel', 'bm_fable', 'bm_george', 'bm_lewis')
 ACCENTS = ('lime', 'sky', 'peach', 'mint', 'violet')
 CAPTIONS = ('word', 'line', 'off')
 
 DEFAULTS: dict = {
+    'voice': 'af_heart',  # English voice
     'speed': 0.92,  # English voice speed
     'gap': 0.15,  # seconds between parts of a scene
     'sceneGap': 0.45,  # seconds after each scene
@@ -39,6 +42,8 @@ def normalize(raw: dict | None) -> dict:
             o[k] = _num(raw[k], k)
     if raw.get('captions') in CAPTIONS:
         o['captions'] = raw['captions']
+    if raw.get('voice') in VOICES:
+        o['voice'] = raw['voice']
     if raw.get('accent') in ACCENTS:
         o['accent'] = raw['accent']
     for k in ('sfx', 'progress', 'aiLabel'):

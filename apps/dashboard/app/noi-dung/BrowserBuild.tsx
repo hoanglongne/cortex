@@ -83,7 +83,7 @@ export function BrowserBuild({ title, hook, scenes, pieces, options }: { title: 
                 if (p.lang === 'vi') audio.push(normalize(vi[v++]));
                 else {
                     setStatus(`Đang đọc tiếng Anh ${++done}/${parts.filter(x => x.lang === 'en').length}…`);
-                    const out = await english!.generate(p.text, { voice: VOICE, speed: options.speed });
+                    const out = await english!.generate(p.text, { voice: options.voice, speed: options.speed });
                     if (out.sampling_rate !== SR) throw new Error(`Giọng đọc ra ${out.sampling_rate} Hz, cần ${SR} Hz.`);
                     audio.push(normalize(trim(out.audio)));
                 }
