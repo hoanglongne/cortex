@@ -10,20 +10,24 @@ Chỉ là plan, chưa có code. Nối tiếp `docs/BUDDY_PLAN.md` (issue #100).
 
 **Giả thuyết vì sao vẫn chưa vui** (chưa kiểm chứng): hầu hết thứ đang có là việc *phải làm* (đặt câu, hẹn giờ, nhiệm vụ nhóm), ít thứ *bật cười* hay *thấy mình được chú ý* trong vài giây. Phần lớn người dùng có 0–1 bạn, nên mọi thứ cần bạn đều trống.
 
-## 2. Năm ý làm Buddy vui
+## 2. Các ý đã chốt
 
-| # | Ý | Vì sao vui | Chi phí | Rủi ro |
+Hướng: thiết thực, dựa trên kết quả nghiên cứu về cách học, không cần hai người online cùng lúc. Các kết quả nghiên cứu là chung, chưa kiểm chứng trong Lexica, nên mỗi ý đều có sự kiện đo.
+
+| Thứ tự | Ý | Cơ sở | Chi phí | Sự kiện đo |
 |---|---|---|---|---|
-| 1 | **Ăn mừng mốc của bạn**: bạn đạt mốc (thuộc 100 từ, chuỗi 7 ngày, thắng thách đấu) thì ở Hôm nay hiện một dòng, chạm một lần là gửi pháo giấy có tên mình | Được chú ý đúng lúc, chạm 1 lần, hai chiều | S. Mốc đã có sẵn trong `daily_activity`, thêm 1 bảng phản ứng nhỏ | Thấp. Chỉ gửi cho bạn đã kết |
-| 2 | **Biểu cảm trên từ**: ở "Hôm nay bạn học gì", chạm một từ để thả 😮 / 😂 / 🤯 ("từ này kỳ vậy!"). Bạn thấy ai phản ứng với từ nào | Chuyện để nói, rất nhẹ, biến danh sách từ thành thứ để chơi | S | Thấp. 3 biểu tượng cố định, không gõ chữ |
-| 3 | **Từ bí mật**: mình giấu một từ, cho 3 gợi ý (nghĩa, chữ cái đầu, câu có chỗ trống), bạn đoán trong 3 lần, không cùng lúc | Trò đố do bạn bè tạo, mang tính cá nhân hơn "Đố nhau" 5 từ | M. Dùng lại cơ chế đố nhau, thêm màn gợi ý | Gợi ý tự do cần lọc; dùng gợi ý tự sinh để an toàn |
-| 4 | **Chọc nhẹ**: bạn 2 ngày chưa học thì mình gửi một sticker "nhớ cậu" (1 lần/ngày/bạn). Bạn mở app thấy lời chọc, học xong thì mình thấy "Hà đã quay lại nhờ cậu" | Có lý do để hai người nhắn nhau, có kết quả nhìn thấy | S–M | Có thể thành làm phiền: giới hạn tần suất, nút tắt |
-| 5 | **Thẻ tuần chung**: Chủ nhật, một ảnh vuông gồm cả nhóm (số từ, ngày chung, từ khó nhất của cả nhóm), tải về hoặc chia sẻ Zalo | Thứ để khoe và rủ người mới vào | M (có sẵn mã vẽ ảnh Biết – Dùng bên Oratio để tham khảo) | Quyền riêng tư: chỉ số và từ trong kho chung, mỗi người phải bật |
+| 1 (#278) | **Đố đúng lúc sắp quên**: nâng cấp "Đố nhau", app chọn từ của bạn sắp đến hạn ôn thay vì ngẫu nhiên | Retrieval practice + spacing | S | `buddy_quiz_sent { due }`, `buddy_quiz_answered` |
+| 2 (#279) | **Đua bản ghi**: gửi bản ghi phiên ôn (đã lưu trong `lib/engagement/ghost.ts`) cho bạn chơi lại cùng bộ câu, so thời gian và số câu đúng | Thi đua với người gần trình độ | S–M | `buddy_race_sent`, `buddy_race_played { won }` |
+| 3 (#280) | **Bạn học ẩn danh**: ghép với người lạ cùng trình độ, biệt danh ngẫu nhiên, chỉ có nút cố định (không chat), dùng được ý 1, 2, 4 | Giải quyết chỗ phần lớn người dùng có 0 bạn | M | `buddy_anon_opt_in`, `buddy_anon_matched`, giữ chân 7 ngày |
+| 4 (#281) | **Giải thích cho bạn**: bạn sai một từ nhiều lần mà mình đã thuộc, app mời mình viết một câu giải thích/ví dụ gửi bạn | Learning by teaching | M | `buddy_explain_sent`, `buddy_explain_helpful` |
+| 5 (#282) | **Mẹo nhớ của người học**: mẹo nhớ do người học viết cho từng từ, mẹo được bấm "giúp mình" nhiều nhất hiện trên thẻ | Keyword method, tự tạo liên tưởng | M | `mnemonic_added`, `mnemonic_helpful`, số lần quên của từ có mẹo |
+| 6 (#283) | **Kế hoạch "nếu… thì…" có người theo dõi**: mở rộng "giờ học chung"; lỡ 2 ngày thì bạn được báo, có nút nhắc một chạm | Implementation intentions + accountability | S | `buddy_plan_set`, `buddy_nudge_sent`, quay lại trong 24h |
+| 7 (#284) | **Sửa câu có tiêu chí**: nâng cấp "nhờ đặt câu", người sửa chấm bằng 3 nút (đúng nghĩa / tự nhiên / sai ngữ pháp) | Output hypothesis + phản hồi cụ thể | S | `buddy_ask_rated { verdict }` |
 
-**Đề xuất:** làm 1 và 2 trước (rẻ, hai chiều, không cần gõ chữ), rồi 4. Giữ 3 và 5 sau khi có số liệu. Không làm thêm thứ nào cần nhiều bạn hơn khi người dùng chưa có bạn: kèm theo là nút "mời bạn" rõ hơn ở Hôm nay.
+Đã bỏ: ăn mừng mốc của bạn, biểu cảm trên từ, từ bí mật, chọc nhẹ, thẻ tuần chung, gài bẫy, cược tuần, câu chế.
 
 ## 3. Việc tiếp theo
 
-1. Bạn chọn ý (đề xuất: 1, 2, 4).
-2. Mình tách thành issue con cho từng ý đã chọn, mỗi issue có "xong khi" và sự kiện đo (`buddy_cheer_sent`, `buddy_react`, `buddy_nudge`...).
-3. Trước khi làm: kéo số liệu sự kiện cũ để biết cái gì đang chết.
+1. Trước khi code: kéo số liệu 14 ngày của các sự kiện Buddy cũ để biết cái gì đang không ai dùng.
+2. Làm theo thứ tự trên; 5, 6, 7 chỉ làm sau khi có số liệu từ 1–4.
+3. Mỗi ý là một issue con của #214: #278–#284.
