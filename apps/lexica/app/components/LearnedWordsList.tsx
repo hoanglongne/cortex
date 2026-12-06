@@ -1,5 +1,6 @@
 'use client';
 
+import { FanCards } from './brand/Art';
 import { useMemo, useCallback, useState, useEffect } from 'react';
 import { Sprout, Leaf, Sparkles, Trophy, Volume2, ChevronLeft, ChevronRight, X, FlaskConical, Scissors, TrendingUp } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
@@ -12,7 +13,6 @@ import UpgradeLab from './UpgradeLab';
 import { AnimatePresence } from 'framer-motion';
 import { StepDots } from './StepNumbers';
 import { EmptyState } from './ui';
-import { PeekEyes } from './brand/Decor';
 
 type CardWithProgress = Omit<BaseCardData, 'state'> & { progress?: UserCardProgress };
 
@@ -253,7 +253,7 @@ export default function LearnedWordsList() {
 
     if (learnedCards.length === 0) {
         return (
-            <EmptyState art={<PeekEyes className="h-10 w-20" />} title="Chưa học từ nào" text="Học xong phiên đầu, từ của bạn sẽ nằm ở đây." />
+            <EmptyState art={<FanCards />} title="Chưa học từ nào" text="Học xong phiên đầu, từ của bạn sẽ nằm ở đây." />
         );
     }
 

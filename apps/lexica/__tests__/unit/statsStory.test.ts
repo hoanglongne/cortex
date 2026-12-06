@@ -27,6 +27,8 @@ describe('statsStory', () => {
     });
     it('celebrates a milestone just reached', () => {
         expect(statsStory({ ...base, streak: 7, longest: 7 }).badge).toBe('Chuỗi 7 ngày');
+        expect(statsStory({ ...base, streak: 7, longest: 7 }).reached).toEqual({ kind: 'streak', n: 7 });
+        expect(statsStory({ ...base, streak: 2, longest: 9, learned: 100 }).reached).toEqual({ kind: 'words', n: 100 });
         expect(statsStory({ ...base, streak: 5, longest: 5 }).badge).toBe('Kỷ lục chuỗi của bạn');
         expect(statsStory({ ...base, streak: 2, longest: 9, learned: 100 }).badge).toBe('100 từ');
         expect(statsStory({ ...base, streak: 2, longest: 9, learned: 99 }).badge).toBeNull();

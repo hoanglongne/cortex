@@ -1,5 +1,6 @@
 'use client';
 
+import { FanCards, LockedBadge, StreakBadge, WordBadge } from '../components/brand/Art';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ChevronRight, Flame, Mic, Swords } from 'lucide-react';
@@ -10,7 +11,6 @@ import { localDate } from '../lib/engagement/ghost';
 import { hardWords } from '../lib/engagement/hard';
 import { hardToSay } from '../lib/pronunciation/drill';
 import { EmptyState } from '../components/ui';
-import { PeekEyes } from '../components/brand/Decor';
 import StatsStory from '../components/StatsStory';
 import { statsStory } from '../lib/statsStory';
 import { actionsByDay, calendar, DAY_LABELS, dueForecast, intensity, stepSeries, weeks } from '../lib/stats';
@@ -77,10 +77,11 @@ export default function StatsPage() {
                 </div>
 
                 {empty ? (
-                    <EmptyState art={<PeekEyes className="h-10 w-20" />} title="Chưa có số liệu" text="Học vài từ đầu tiên, số liệu của bạn sẽ hiện ở đây." />
+                    <EmptyState art={<FanCards />} title="Chưa có số liệu" text="Học vài từ đầu tiên, số liệu của bạn sẽ hiện ở đây." />
                 ) : (
                     <>
                         <StatsStory story={story} />
+                        <Shelf longest={longestStreak} learned={learned} />
                         <Week now={week.now} before={week.before} />
                         <Steps counts={counts} series={series} />
                         <section className="lx-soft rounded-[18px] bg-surface p-4">
@@ -258,5 +259,34 @@ function WordList({ title, href, action, icon, items }: { title: string; href: s
                 ))}
             </ul>
         </div>
+    );
+}
+
+const SHELF_DAYS = [3, 7, 14, 30, 100];
+const SHELF_WORDS = [10, 50, 100, 500, 1000];
+
+/** Kệ huy hiệu: every streak and word milestone, earned ones in colour, the rest locked with how far they are. */
+function Shelf({ longest, learned }: { longest: number; learned: number }) {
+    const items = [
+        ...SHELF_DAYS.map((n) => ({ key: `d${n}`, got: longest >= n, art: <StreakBadge days={n} className="h-full w-full" />, hint: `còn ${n - longest} ngày`, label: `Chuỗi ${n} ngày` })),
+        ...SHELF_WORDS.map((n) => ({ key: `w${n}`, got: learned >= n, art: <WordBadge words={n} className="h-full w-full" />, hint: `còn ${n - learned} từ`, label: `${n} từ` })),
+    ];
+    const got = items.filter((i) => i.got).length;
+    return (
+        <section data-testid="badge-shelf" className="lx-soft rounded-[18px] bg-surface p-4">
+            <div className="flex items-baseline justify-between gap-2">
+                <h2 className="font-semibold text-ink">Kệ huy hiệu</h2>
+                <span className="text-sm text-muted">
+                    {got}/{items.length}
+                </span>
+            </div>
+            <ul className="mt-3 grid grid-cols-5 gap-2">
+                {items.map((i) => (
+                    <li key={i.key} className="aspect-[6/7]" title={i.got ? i.label : `${i.label}: ${i.hint}`}>
+                        {i.got ? i.art : <LockedBadge className="h-full w-full" label={`${i.label}, chưa có`} />}
+                    </li>
+                ))}
+            </ul>
+        </section>
     );
 }
