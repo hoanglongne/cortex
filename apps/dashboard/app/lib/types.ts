@@ -124,6 +124,7 @@ export interface Content {
     brief?: string | null;
     /** Change requests after the preview (migration 0008) */
     revisions?: { id: string; text: string; done: boolean }[];
+    versions?: { at: string; script: string }[];
     created_at: string;
     updated_at: string;
 }
