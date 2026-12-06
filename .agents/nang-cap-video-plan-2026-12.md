@@ -66,3 +66,9 @@ Lý do: kiểm tra cài đặt, báo lỗi sớm và dựng lại giảm bỏ d�
 ## Điều chưa biết
 - Chưa có phản hồi thật từ người xem video; chất lượng ở đây là chất lượng kỹ thuật mình tự thấy, chưa đo bằng số liệu xem.
 - Kokoro có trả mốc từ hay không, tiếng động nghe thế nào: chưa kiểm.
+
+## Quyết định (06/12)
+1. Nhạc nền: không đóng gói nhạc sẵn lúc này; làm chỗ **tự tải nhạc của bạn** (không rủi ro giấy phép). Nhạc CC0 đóng gói sẽ xét sau, kèm nguồn và ngày kiểm.
+2. Remotion free-license: bạn xác nhận đủ điều kiện (≤3 người). Giữ `licenseKey: 'free-license'`.
+3. Ưu tiên của bạn: **kiểu cảnh → xem trước → giọng**. Thứ tự làm đổi thành: 4.1 → 2.2 (kiểm lỗi kịch bản đi cùng kiểu cảnh) → 2.1 → 2.4, xen các việc tin cậy nhỏ (1.1, 1.4, 1.5).
+4. Preset lưu vào Supabase (migration 0007): ổn.
