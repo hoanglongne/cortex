@@ -185,6 +185,9 @@ Tuỳ chọn `theme` trong gói dựng (`options.theme`): `kem` (mặc định),
 ## Khung, dấu góc, ảnh bìa
 `progressStyle` (`thanh` mặc định, `doan`, `cham`; chỉ có tác dụng khi `progress` bật), `counter` (huy hiệu "2/5" trên các cảnh có nội dung, bỏ title/outro), `watermark` (`khong` mặc định, `chu`, `anh`) kèm `watermarkText`, `watermarkPos`, `watermarkOpacity`, `watermarkImage` (data URL png/svg/webp ≤ 280 000 ký tự; sai thì bỏ, `anh` mà không có ảnh thì thành `chu`), `coverLayout` (`khoi` mặc định, `chu-lon`). Trong spec, dấu góc là một đối tượng `watermark: {kind, text, pos, opacity, image?}`. Logo chỉ vẽ qua `<img>`, không bao giờ chèn SVG thô vào trang. Migration 0011 giới hạn cỡ `dash_video_presets.options` (400 000 byte). Chưa làm: bố cục bìa `khung-hinh`.
 
+## Chi tiết cảnh (`sceneStyle`)
+`goc` (mặc định, hình như cũ từng điểm ảnh) hoặc `dep`: chat có bong bóng "đang gõ…", "Đã xem", giờ gửi, chấm "đang hoạt động"; email có 3 chấm cửa sổ và gõ chữ; dialog làm người nói to hơn, người kia mờ; wrong-right rung dấu ✗ và ghi chú dán; list mờ mục cũ; steps có ✓ ở bước đã qua; compare có mũi tên "→"; quiz nghiêng đáp án sai; number đếm từ 0; quote và title hiện từng chữ; outro có nút "Lưu lại"; card chữ to theo độ dài. Chưa làm: vòng đếm ngược của quiz, vòng tròn tiến độ của number, nút "Gửi" của email, biến thể xếp chồng của list, nền chuyển màu ở outro. Mỗi cảnh đọc `useDep()` (`src/anim.ts`).
+
 ## Chuyển cảnh và độ nảy
 Hai tuỳ chọn `transition` (`mo` mặc định, `truot`, `day-len`, `phong`, `lat`, `quet`, `cat`) và `motion` (`nhe`, `vua` mặc định, `vui`, `manh`); trên dashboard ở mục "Chuyển cảnh" và "Độ nảy" của Làm video. Thời gian từng kiểu nằm trong `studio/src/transitions.ts` (`TIMING`); `motion` đổi độ nảy mọi thứ hiện ra (`studio/src/anim.ts`). Cảnh dùng `usePop()` thay cho hàm `pop` cũ. Kiểu mặc định giữ đúng hình cũ từng điểm ảnh.
 

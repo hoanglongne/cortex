@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { MOTIONS, TRANSITIONS } from './transitions.ts';
-import { ACCENTS, BACKDROPS, COVER_LAYOUTS, FONTS, PROGRESS_STYLES, SHAPES, THEMES, WATERMARK_POS } from './theme.ts';
+import { ACCENTS, BACKDROPS, COVER_LAYOUTS, FONTS, PROGRESS_STYLES, SCENE_STYLES, SHAPES, THEMES, WATERMARK_POS } from './theme.ts';
 
 const ACCENT_IDS = Object.keys(ACCENTS) as [keyof typeof ACCENTS, ...(keyof typeof ACCENTS)[]];
 
@@ -123,6 +123,7 @@ export const specSchema = z
             })
             .optional(),
         coverLayout: z.enum(COVER_LAYOUTS).default('khoi'),
+        sceneStyle: z.enum(SCENE_STYLES).default('goc'),
         /** Cover image (thumbnail); defaults to the title */
         cover: z.object({ title: z.string().optional(), sub: z.string().optional() }).optional(),
     })

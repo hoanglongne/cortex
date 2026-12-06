@@ -721,6 +721,7 @@
     "watermarkPos": "tren-phai",
     "watermarkOpacity": 0.7,
     "coverLayout": "chu-lon",
+    "sceneStyle": "dep",
     "backdrop": "cham",
     "font": "be-vietnam",
     "captionLook": "karaoke",
@@ -1138,6 +1139,7 @@
     "font": "be-vietnam",
     "progressStyle": "doan",
     "coverLayout": "chu-lon",
+    "sceneStyle": "dep",
     "counter": true,
     "watermark": {
      "kind": "chu",

@@ -24,6 +24,7 @@ import {
     IMAGE_PREFIXES,
     PACES,
     PROGRESS_STYLES,
+    SCENE_STYLES,
     SHAPES,
     TRANSITIONS,
     VOICES,
@@ -559,6 +560,20 @@ export function BuildOptionsPanel({ options, onChange }: { options: VideoOptions
                         className="h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm"
                     >
                         {PROGRESS_STYLES.map(p => (
+                            <option key={p.id} value={p.id}>
+                                {p.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div className={row}>
+                    <span className={label}>Chi tiết cảnh</span>
+                    <select
+                        value={options.sceneStyle}
+                        onChange={e => onChange({ sceneStyle: e.target.value as VideoOptions['sceneStyle'] })}
+                        className="h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm"
+                    >
+                        {SCENE_STYLES.map(p => (
                             <option key={p.id} value={p.id}>
                                 {p.label}
                             </option>

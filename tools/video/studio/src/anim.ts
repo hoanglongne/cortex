@@ -10,6 +10,11 @@ const MotionContext = createContext<Motion>('vua');
 export const MotionProvider = MotionContext.Provider;
 export const useMotion = () => useContext(MotionContext);
 
+/** Polished scene details (typing dots, count-up numbers, ...): on when the spec's sceneStyle is `dep`. Off keeps the original look. */
+const DepContext = createContext(false);
+export const DepProvider = DepContext.Provider;
+export const useDep = () => useContext(DepContext);
+
 /** Spring damping for a motion: lower bounces more */
 const dampingFor = (motion: Motion, d: number) => (motion === 'nhe' ? d + 14 : motion === 'vui' ? Math.max(8, d * 0.62) : motion === 'manh' ? Math.max(7, d * 0.5) : d);
 

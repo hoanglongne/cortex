@@ -25,6 +25,8 @@ export const SHAPES = ['auto', 'khoi', 'mem', 'vuong', 'vien'] as const;
 export type Shape = (typeof SHAPES)[number];
 export const BACKDROPS = ['doi-mau', 'tron', 'cham', 'ke-dong', 'luoi', 'vet-mau', 'hat'] as const;
 export type Backdrop = (typeof BACKDROPS)[number];
+/** How much detail scenes get: `goc` is the original look, `dep` adds typing dots, count-up numbers and the like */
+export const SCENE_STYLES = ['goc', 'dep'] as const;
 export const PROGRESS_STYLES = ['thanh', 'doan', 'cham'] as const;
 export const WATERMARK_POS = ['duoi-trai', 'tren-phai', 'tren-trai', 'duoi-phai'] as const;
 export const COVER_LAYOUTS = ['khoi', 'chu-lon'] as const;

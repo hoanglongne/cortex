@@ -263,6 +263,7 @@ export function buildSpec(
         ...(o.captionSize !== DEFAULT_OPTIONS.captionSize ? { captionSize: o.captionSize } : {}),
         ...(o.captionWords !== DEFAULT_OPTIONS.captionWords ? { captionWords: o.captionWords } : {}),
         ...(o.progressStyle !== DEFAULT_OPTIONS.progressStyle ? { progressStyle: o.progressStyle } : {}),
+        ...(o.sceneStyle !== DEFAULT_OPTIONS.sceneStyle ? { sceneStyle: o.sceneStyle } : {}),
         ...(o.coverLayout !== DEFAULT_OPTIONS.coverLayout ? { coverLayout: o.coverLayout } : {}),
         ...(o.counter ? { counter: true } : {}),
         ...(o.watermark !== 'khong'

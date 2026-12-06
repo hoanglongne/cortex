@@ -1,4 +1,4 @@
-import { useAppear, usePop } from '../anim';
+import { useAppear, useDep, usePop } from '../anim';
 import { itemTimes } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
@@ -14,10 +14,11 @@ export function Compare({ scene }: { scene: SceneOf<'compare'> }) {
     const at = itemTimes(scene);
     const h = useAppear(scene.start);
     const width = Math.min(stage.width, px(kind === 'landscape' ? 1500 : 960));
+    const dep = useDep();
     const text = scene.rows.length > 3 ? 38 : 44;
     return (
         <Stage style={{ gap: px(22) }}>
-            <div style={{ display: 'flex', gap: px(22), width, ...pop(h) }}>
+            <div style={{ display: 'flex', gap: px(dep ? 56 : 22), width, ...pop(h) }}>
                 {scene.headers.map((t, i) => (
                     <Box
                         key={i}
@@ -43,6 +44,7 @@ function Row({ left, right, at, width, size }: { left: string; right: string; at
     const C = useTheme();
     const p = useAppear(at, 16);
     const { px } = useLayout();
+    const dep = useDep();
     const cell = {
         flex: 1,
         padding: `${px(18)}px ${px(20)}px`,
@@ -55,11 +57,12 @@ function Row({ left, right, at, width, size }: { left: string; right: string; at
         justifyContent: 'center',
     };
     return (
-        <div style={{ display: 'flex', gap: px(22), width, ...pop(p) }}>
+        <div style={{ position: 'relative', display: 'flex', gap: px(dep ? 56 : 22), width, ...pop(p) }}>
             <Box radius={24} line={5} shadow={5} style={{ ...cell, color: C.muted }}>
                 {left}
             </Box>
-            <Box radius={24} line={5} shadow={5} fill={C.surface2} style={cell}>
+            {dep && <span style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', fontSize: px(44), fontWeight: 800, color: C.fg }}>→</span>}
+            <Box radius={24} line={dep ? 8 : 5} shadow={5} fill={C.surface2} style={cell}>
                 {right}
             </Box>
         </div>

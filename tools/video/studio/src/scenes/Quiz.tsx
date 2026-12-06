@@ -1,4 +1,4 @@
-import { useAppear, useTime, usePop } from '../anim';
+import { useAppear, useDep, useTime, usePop } from '../anim';
 import { itemTimes, revealAt } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
@@ -33,6 +33,7 @@ function Option({ n, text, right, reveal, at, width }: { n: number; text: string
     const p = useAppear(at, 16);
     const { px } = useLayout();
     const on = reveal && right;
+    const dep = useDep();
     return (
         <Box
             fill={on ? C.lime : C.surface}
@@ -47,7 +48,7 @@ function Option({ n, text, right, reveal, at, width }: { n: number; text: string
                 width,
                 ...pop(p),
                 opacity: reveal && !right ? 0.35 : pop(p).opacity,
-                transform: `${pop(p).transform} scale(${on ? 1.04 : 1})`,
+                transform: `${pop(p).transform} scale(${on ? 1.04 : 1})${dep && reveal && !right ? ` rotate(${n % 2 ? 1.5 : -1.5}deg)` : ''}`,
             }}
         >
             <span

@@ -1,4 +1,5 @@
-import { useAppear, usePop } from '../anim';
+import { useAppear, useDep, usePop } from '../anim';
+import { Words } from '../ui/Words';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
 import { edge, useTheme } from '../theme';
@@ -10,6 +11,7 @@ export function Quote({ scene }: { scene: SceneOf<'quote'> }) {
     const pop = usePop();
     const C = useTheme();
     const { px, stage } = useLayout();
+    const dep = useDep();
     const a = useAppear(scene.start + 0.1);
     const b = useAppear(scene.start + 0.7);
     const size = scene.text.length > 90 ? 50 : scene.text.length > 50 ? 58 : 68;
@@ -37,7 +39,7 @@ export function Quote({ scene }: { scene: SceneOf<'quote'> }) {
                 >
                     “
                 </span>
-                <div style={{ fontSize: px(size), lineHeight: 1.25, fontWeight: 700, textAlign: 'center' }}>{scene.text}</div>
+                <div style={{ fontSize: px(size), lineHeight: 1.25, fontWeight: 700, textAlign: 'center' }}>{dep ? <Words text={scene.text} from={scene.start + 0.4} /> : scene.text}</div>
             </Box>
             {scene.by && <div style={{ fontSize: px(42), fontWeight: 600, color: C.fgMuted, ...pop(b) }}>— {scene.by}</div>}
         </Stage>

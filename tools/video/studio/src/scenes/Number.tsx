@@ -1,4 +1,5 @@
-import { useAppear, usePop } from '../anim';
+import { useAppear, useDep, usePop, useTime } from '../anim';
+import { countUp } from '../countup';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
 import { useTheme } from '../theme';
@@ -10,6 +11,8 @@ export function NumberScene({ scene }: { scene: SceneOf<'number'> }) {
     const pop = usePop();
     const C = useTheme();
     const { px, stage } = useLayout();
+    const dep = useDep();
+    const t = useTime();
     const a = useAppear(scene.start + 0.1, 11);
     const b = useAppear(scene.start + 0.5);
     const c = useAppear(scene.start + 0.8);
@@ -31,7 +34,15 @@ export function NumberScene({ scene }: { scene: SceneOf<'number'> }) {
                     transform: `${pop(a).transform} rotate(-2deg)`,
                 }}
             >
-                {scene.value}
+                {/* The box is sized by the final value, the digits hide behind it until counted */}
+                {dep ? (
+                    <span style={{ position: 'relative', display: 'inline-block' }}>
+                        <span style={{ visibility: 'hidden' }}>{scene.value}</span>
+                        <span style={{ position: 'absolute', inset: 0, textAlign: 'center' }}>{countUp(scene.value, t, scene.start + 0.1)}</span>
+                    </span>
+                ) : (
+                    scene.value
+                )}
             </Box>
             {scene.label && <div style={{ color: C.fg, fontSize: px(62), fontWeight: 800, lineHeight: 1.15, textAlign: 'center', maxWidth: px(900), ...pop(b) }}>{scene.label}</div>}
             {scene.sub && <div style={{ fontSize: px(44), fontWeight: 500, color: C.fgMuted, textAlign: 'center', maxWidth: px(900), ...pop(c) }}>{scene.sub}</div>}

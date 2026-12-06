@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { AbsoluteFill, OffthreadVideo, useVideoConfig } from 'remotion';
 import { Audio } from '@remotion/media';
 import { asset } from './asset';
-import { MotionProvider, useTime } from './anim';
+import { DepProvider, MotionProvider, useTime } from './anim';
 import { OnVideo } from './layout';
 import { SCENES } from './scenes';
 import type { Spec } from './spec';
@@ -36,6 +36,7 @@ export function Video({ spec }: { spec: Spec }) {
     return (
         <ThemeProvider value={C}>
             <MotionProvider value={spec.motion}>
+            <DepProvider value={spec.sceneStyle === 'dep'}>
                 <OnVideo.Provider value={onVideo}>
                     <AbsoluteFill style={{ background: onVideo ? C.bg : spec.backdrop === 'doi-mau' ? C.tints[current % C.tints.length] : C.bg, fontFamily: C.font, color: C.ink }}>
                         {spec.background && <OffthreadVideo src={asset(spec.background.video)} muted={spec.background.muted} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
@@ -73,6 +74,7 @@ export function Video({ spec }: { spec: Spec }) {
                         {spec.watermark && <Watermark mark={spec.watermark} lift={!!counter && spec.watermark.pos === 'tren-trai'} />}
                     </AbsoluteFill>
                 </OnVideo.Provider>
+            </DepProvider>
             </MotionProvider>
         </ThemeProvider>
     );
