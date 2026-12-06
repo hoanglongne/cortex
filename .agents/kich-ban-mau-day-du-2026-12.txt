@@ -5,7 +5,7 @@ CHỮ: nghe tự nhiên hơn ngay
 
 [3-12s]
 KIỂU: tin nhắn
-NÓI: Number one. Your boss asks where you are. Don't write an essay. Just say: Running late, be there in fifteen. Short and clear.
+NÓI: {Number one. Your boss asks where you are. Don't write an essay. Just say: Running late, be there in fifteen. Short and clear.}
 CHỮ: Sếp: Where are you?
 CHỮ: ✗ I'm so sorry for the inconvenience, I'm stuck in traffic and…
 CHỮ: ✓ Running late, be there in 15.
@@ -13,14 +13,14 @@ CHỮ: Sếp: Ok, no worries.
 
 [12-20s]
 KIỂU: sai đúng
-NÓI: Number two. Never say: I will discuss about the problem. Say: I will discuss the problem. No about, because discuss already means talk about.
+NÓI: {Number two. Never say: I will discuss about the problem. Say: I will discuss the problem. No about, because discuss already means talk about.}
 CHỮ: ✗ I will discuss about the problem.
 CHỮ: ✓ I will discuss the problem.
 CHỮ: discuss = bàn về, không cần "about"
 
 [20-30s]
 KIỂU: thư
-NÓI: Number three. Writing a polite reminder email. Start with a friendly line. Then ask clearly. Hi Anna. Just a quick reminder about the report. Could you send it by Friday? Thanks a lot.
+NÓI: {Number three. Writing a polite reminder email. Start with a friendly line. Then ask clearly. Hi Anna. Just a quick reminder about the report. Could you send it by Friday? Thanks a lot.}
 CHỮ: Tới: Anna
 CHỮ: Tiêu đề: Quick reminder: the report
 CHỮ: Hi Anna,
@@ -30,7 +30,7 @@ CHỮ: ✓ Thanks a lot.
 
 [30-40s]
 KIỂU: hội thoại
-NÓI: Number four. Saying yes and no politely in a meeting. Can we meet on Friday? Friday works for me. What about Monday instead? Sorry, Monday is tough. How about Tuesday?
+NÓI: {Number four. Saying yes and no politely in a meeting. Can we meet on Friday? Friday works for me. What about Monday instead? Sorry, Monday is tough. How about Tuesday?}
 CHỮ: Khách: Can we meet on Friday?
 CHỮ: Tôi: Friday works for me.
 CHỮ: Khách: What about Monday instead?
@@ -39,19 +39,19 @@ CHỮ: ✓ Tôi: How about Tuesday?
 
 [40-50s]
 KIỂU: danh sách
-NÓI: Number five. Three phrases you can use every single day. Heads up, I'm off tomorrow. Let me know if that works. I'll get back to you by noon.
+NÓI: {Number five. Three phrases you can use every single day. Heads up, I'm off tomorrow. Let me know if that works. I'll get back to you by noon.}
 CHỮ: Dùng được mỗi ngày:
 CHỮ: Heads up, I'm off tomorrow.
 CHỮ: Let me know if that works.
 CHỮ: I'll get back to you by noon.
 
 [50-57s]
-NÓI: Remember, native speakers keep it short. Short sentences sound confident, not rude.
+NÓI: {Remember, native speakers keep it short. Short sentences sound confident, not rude.}
 CHỮ: Ngắn gọn = tự tin
 CHỮ: không phải thiếu lịch sự
 
 [57-63s]
 KIỂU: kết
-NÓI: Save this, and try one phrase at work today.
+NÓI: {Save this, and try one phrase at work today.}
 CHỮ: Lưu lại để dùng
 CHỮ: thử 1 câu ngay hôm nay
