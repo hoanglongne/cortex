@@ -26,3 +26,4 @@
 - Lexica: Lớp học → "Tôi có mã nhận hồ sơ".
 - Chưa làm: nhập/xuất Excel (mục riêng).
 - Nhập/xuất Excel (01/12): Teach → lớp → Học viên: "Nhập từ Excel" (file .xlsx/.csv hoặc dán ô từ Excel, kiểm từng dòng trước, dòng lỗi bị bỏ qua và liệt kê, số điện thoại mất số 0 được sửa, tải file mẫu, tải danh sách mã sau khi nhập) và "Xuất Excel" (sheet Học viên và Điểm danh 6 tháng). Thư viện `read-excel-file`, `write-excel-file`, nạp khi dùng. Chưa có: xuất kết quả bài kiểm tra, nhập nhiều lớp một file.
+- Nhóm C của #177 (02/12): nhật ký dự báo `cortex_forecast_log` (migration 0007: ghi dự báo đã hiện, giáo viên bấm xong hay sai; `classroom_forecast_stats()` cho quản trị xem số liệu chỉnh `THRESHOLDS`); bộ chụp ảnh Playwright và axe cho Teach (`apps/teach/e2e`). Chưa làm vì cần dịch vụ ngoài hoặc chưa đo: thanh toán PayOS/VietQR, email nhắc hằng tuần, báo cáo phụ huynh tự soạn bằng pg_cron, hàm tóm tắt nhẹ cho Hôm nay (trang lớp đã chỉ tải bảng của lớp đang xem).

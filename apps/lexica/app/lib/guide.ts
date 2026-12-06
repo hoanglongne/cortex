@@ -55,7 +55,11 @@ export function checklist(f: GuideFacts): ChecklistItem[] {
         { id: 'pledge', need: 1, title: 'Hẹn dùng một từ ngoài đời', hint: 'Cuối phiên Hôm nay, chọn một từ để thử.', href: '/', done: f.pledged || f.lived > 0 },
         { id: 'days', title: 'Học 3 ngày khác nhau', hint: 'Nhớ cần hai lần đúng cách nhau vài ngày.', href: '/', done: f.daysStudied >= 3 },
     ];
-    return items.filter((x) => (x.need ?? 0) <= (f.tier ?? 2)).map(({ need: _need, ...item }) => item);
+    return items.filter((x) => (x.need ?? 0) <= (f.tier ?? 2)).map((x) => {
+        const { need, ...item } = x;
+        void need;
+        return item;
+    });
 }
 
 /** Shown for the first two weeks, until every item is done. */

@@ -6,7 +6,6 @@ import { Bell, BellOff, CalendarClock, Eye, EyeOff, Gift, Loader2, MessageCircle
 import { getCard, getDeckCards } from '../lib/content/repository';
 import { useLexicaStore } from '../store/lexicaStore';
 import { capture } from '../lib/productAnalytics';
-import { localDate } from '../lib/engagement/ghost';
 import { DUEL_MAX, DUEL_MIN, duelCreate, duelGameQuestions } from '../lib/duels';
 import type { BuddyInfo } from '../lib/buddy';
 import {
