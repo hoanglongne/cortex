@@ -22,6 +22,11 @@ class Options(unittest.TestCase):
         self.assertEqual(options.normalize({'transition': 'quet', 'motion': 'manh'})['transition'], 'quet')
         self.assertEqual(options.normalize({'transition': 'x', 'motion': 'y'}), options.normalize({}))
 
+    def test_shape_backdrop_and_font_must_be_known(self):
+        got = options.normalize({'shape': 'mem', 'backdrop': 'hat', 'font': 'nunito', 'accent': 'do'})
+        self.assertEqual((got['shape'], got['backdrop'], got['font'], got['accent']), ('mem', 'hat', 'nunito', 'do'))
+        self.assertEqual(options.normalize({'shape': 'x', 'backdrop': 'y', 'font': 'z'}), options.normalize({}))
+
     def test_caption_options(self):
         bad = {'captionLook': 'neon', 'captionPos': 'x', 'captionSize': 'huge', 'captionWords': 'a'}
         self.assertEqual(options.normalize(bad), options.DEFAULTS)

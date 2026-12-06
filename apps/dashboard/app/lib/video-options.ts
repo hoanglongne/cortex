@@ -33,7 +33,7 @@ export const VOICES: { id: string; label: string }[] = [
     { id: 'bm_george', label: 'George (nam Anh)' },
     { id: 'bm_lewis', label: 'Lewis (nam Anh)' },
 ];
-export const ACCENTS = ['lime', 'sky', 'peach', 'mint', 'violet'] as const;
+export const ACCENTS = ['lime', 'sky', 'peach', 'mint', 'violet', 'vang', 'cam', 'hong', 'xanh-duong', 'do'] as const;
 export const CAPTIONS = ['word', 'line', 'off'] as const;
 /** The look of the video. Same ids as lexvid/options.py (THEMES) and the studio (theme.ts). */
 export const THEMES = [
@@ -41,6 +41,8 @@ export const THEMES = [
     { id: 'toi', label: 'Tối', swatch: '#141414' },
     { id: 'toi-gian', label: 'Tối giản', swatch: '#FAF9F6' },
     { id: 'so-tay', label: 'Sổ tay', swatch: '#FBF7EA' },
+    { id: 'pastel', label: 'Pastel', swatch: '#FDF6FF' },
+    { id: 'tuong-phan', label: 'Tương phản cao', swatch: '#FFFFFF' },
 ] as const;
 /** How one scene gives way to the next. Same ids as lexvid/options.py (TRANSITIONS) and the studio (transitions.ts). */
 export const TRANSITIONS = [
@@ -59,6 +61,35 @@ export const MOTIONS = [
     { id: 'vui', label: 'Vui' },
     { id: 'manh', label: 'Mạnh' },
 ] as const;
+/** Shape of blocks. Same ids as lexvid/options.py (SHAPES) and the studio (theme.ts). */
+export const SHAPES = [
+    { id: 'auto', label: 'Theo phong cách (mặc định)' },
+    { id: 'khoi', label: 'Khối viền đậm' },
+    { id: 'mem', label: 'Mềm' },
+    { id: 'vuong', label: 'Vuông' },
+    { id: 'vien', label: 'Chỉ viền' },
+] as const;
+/** The background. Same ids as lexvid/options.py (BACKDROPS) and the studio (theme.ts). */
+export const BACKDROPS = [
+    { id: 'doi-mau', label: 'Đổi tông theo cảnh (mặc định)' },
+    { id: 'tron', label: 'Một màu' },
+    { id: 'cham', label: 'Chấm bi' },
+    { id: 'ke-dong', label: 'Giấy kẻ' },
+    { id: 'luoi', label: 'Lưới ô vuông' },
+    { id: 'vet-mau', label: 'Vệt màu trôi' },
+    { id: 'hat', label: 'Hạt giấy' },
+] as const;
+/** The font. Same ids as lexvid/options.py (FONTS) and the studio (theme.ts). */
+export const FONTS = [
+    { id: 'inter', label: 'Inter (mặc định)' },
+    { id: 'be-vietnam', label: 'Be Vietnam Pro' },
+    { id: 'lexend', label: 'Lexend' },
+    { id: 'nunito', label: 'Nunito' },
+    { id: 'mono', label: 'JetBrains Mono' },
+] as const;
+export type ShapeId = (typeof SHAPES)[number]['id'];
+export type BackdropId = (typeof BACKDROPS)[number]['id'];
+export type FontId = (typeof FONTS)[number]['id'];
 export type TransitionId = (typeof TRANSITIONS)[number]['id'];
 export type MotionId = (typeof MOTIONS)[number]['id'];
 export type Accent = (typeof ACCENTS)[number];
@@ -106,6 +137,9 @@ export type VideoOptions = {
     theme: ThemeId;
     transition: TransitionId;
     motion: MotionId;
+    shape: ShapeId;
+    backdrop: BackdropId;
+    font: FontId;
     captionLook: CaptionLook;
     captionPos: CaptionPos;
     captionSize: CaptionSize;
@@ -128,6 +162,9 @@ export const DEFAULT_OPTIONS: VideoOptions = {
     theme: 'kem',
     transition: 'mo',
     motion: 'vua',
+    shape: 'auto',
+    backdrop: 'doi-mau',
+    font: 'inter',
     captionLook: 'khung',
     captionPos: 'duoi',
     captionSize: 'vua',
@@ -154,6 +191,9 @@ export function normalizeOptions(raw: unknown): VideoOptions {
     if ((CAPTIONS as readonly unknown[]).includes(r.captions)) o.captions = r.captions as CaptionMode;
     if (VOICES.some(v => v.id === r.voice)) o.voice = r.voice as string;
     if (TRANSITIONS.some(l => l.id === r.transition)) o.transition = r.transition as TransitionId;
+    if (SHAPES.some(l => l.id === r.shape)) o.shape = r.shape as ShapeId;
+    if (BACKDROPS.some(l => l.id === r.backdrop)) o.backdrop = r.backdrop as BackdropId;
+    if (FONTS.some(l => l.id === r.font)) o.font = r.font as FontId;
     if (MOTIONS.some(l => l.id === r.motion)) o.motion = r.motion as MotionId;
     if (CAPTION_LOOKS.some(l => l.id === r.captionLook)) o.captionLook = r.captionLook as CaptionLook;
     if (CAPTION_POS.some(l => l.id === r.captionPos)) o.captionPos = r.captionPos as CaptionPos;
@@ -172,6 +212,8 @@ export const STYLE_PRESETS: { id: string; label: string; swatch: string; options
     { id: 'toi', label: 'Tối', swatch: '#141414', options: { theme: 'toi', accent: 'lime' } },
     { id: 'toi-gian', label: 'Tối giản', swatch: '#FAF9F6', options: { theme: 'toi-gian', accent: 'lime' } },
     { id: 'so-tay', label: 'Sổ tay', swatch: '#FBF7EA', options: { theme: 'so-tay', accent: 'lime' } },
+    { id: 'pastel', label: 'Pastel', swatch: '#FDF6FF', options: { theme: 'pastel', accent: 'lime' } },
+    { id: 'tuong-phan', label: 'Tương phản cao', swatch: '#FFFFFF', options: { theme: 'tuong-phan', accent: 'lime' } },
 ];
 
 /** The style button the current options match, or null when the look was adjusted by hand. */

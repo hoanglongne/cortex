@@ -14,10 +14,13 @@ import {
     CAPTIONS,
     DEFAULT_OPTIONS,
     STYLE_PRESETS,
+    BACKDROPS,
+    FONTS,
     LIMITS,
     MOTIONS,
     normalizeOptions,
     PACES,
+    SHAPES,
     TRANSITIONS,
     VOICES,
     type Accent,
@@ -25,7 +28,18 @@ import {
 } from '../lib/video-options';
 
 const KEY = 'dash-video-options';
-const SWATCH: Record<Accent, string> = { lime: '#C6F432', sky: '#B9D8FF', peach: '#FFB86B', mint: '#B8F0D0', violet: '#D8C8FF' };
+const SWATCH: Record<Accent, string> = {
+    lime: '#C6F432',
+    sky: '#B9D8FF',
+    peach: '#FFB86B',
+    mint: '#B8F0D0',
+    violet: '#D8C8FF',
+    vang: '#FFE45C',
+    cam: '#FF8A3D',
+    hong: '#FF9EC7',
+    'xanh-duong': '#6AA8FF',
+    do: '#FF6B6B',
+};
 const CAPTION_LABEL: Record<(typeof CAPTIONS)[number], string> = { word: 'Sáng từng chữ', line: 'Cả dòng', off: 'Không phụ đề' };
 
 /** Build options, remembered in this browser; both ways of building use them. */
@@ -385,6 +399,40 @@ export function BuildOptionsPanel({ options, onChange }: { options: VideoOptions
                         )}
                     </>
                 )}
+                <div className={row}>
+                    <span className={label}>Hình khối</span>
+                    <select value={options.shape} onChange={e => onChange({ shape: e.target.value as VideoOptions['shape'] })} className="h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm">
+                        {SHAPES.map(p => (
+                            <option key={p.id} value={p.id}>
+                                {p.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div className={row}>
+                    <span className={label}>Nền</span>
+                    <select
+                        value={options.backdrop}
+                        onChange={e => onChange({ backdrop: e.target.value as VideoOptions['backdrop'] })}
+                        className="h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm"
+                    >
+                        {BACKDROPS.map(p => (
+                            <option key={p.id} value={p.id}>
+                                {p.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div className={row}>
+                    <span className={label}>Font chữ</span>
+                    <select value={options.font} onChange={e => onChange({ font: e.target.value as VideoOptions['font'] })} className="h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm">
+                        {FONTS.map(p => (
+                            <option key={p.id} value={p.id}>
+                                {p.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
                 <div className={row}>
                     <span className={label}>Chuyển cảnh</span>
                     <select

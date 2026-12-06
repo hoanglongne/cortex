@@ -1,7 +1,23 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { activeStyle, CAPTION_LOOKS, CAPTION_POS, CAPTION_SIZES, DEFAULT_OPTIONS, MOTIONS, normalizeOptions, STYLE_PRESETS, THEMES, TRANSITIONS, VOICES } from './video-options';
+import {
+    activeStyle,
+    ACCENTS,
+    BACKDROPS,
+    CAPTION_LOOKS,
+    CAPTION_POS,
+    CAPTION_SIZES,
+    DEFAULT_OPTIONS,
+    FONTS,
+    MOTIONS,
+    normalizeOptions,
+    STYLE_PRESETS,
+    SHAPES,
+    THEMES,
+    TRANSITIONS,
+    VOICES,
+} from './video-options';
 
 describe('video options', () => {
     it('falls back to defaults', () => {
@@ -59,6 +75,25 @@ describe('video options', () => {
         expect(mo).toEqual(ids(readFileSync(resolve(root, 'studio/src/transitions.ts'), 'utf8'), /MOTIONS = \[([^\]]*)\]/));
         expect(normalizeOptions({ transition: 'quet', motion: 'manh' })).toMatchObject({ transition: 'quet', motion: 'manh' });
         expect(normalizeOptions({ transition: 'x', motion: 'y' })).toEqual(DEFAULT_OPTIONS);
+    });
+    it('has the same shapes, backdrops, fonts and accents as the Python tool and the studio', () => {
+        const root = resolve(__dirname, '../../../../tools/video');
+        const py = readFileSync(resolve(root, 'lexvid/options.py'), 'utf8');
+        const theme = readFileSync(resolve(root, 'studio/src/theme.ts'), 'utf8');
+        const ids = (src: string, re: RegExp) => [...src.match(re)![1].matchAll(/'([a-z-]+)'/g)].map(m => m[1]);
+        for (const [name, list] of [
+            ['SHAPES', SHAPES],
+            ['BACKDROPS', BACKDROPS],
+            ['FONTS', FONTS],
+        ] as const) {
+            const mine = list.map(l => l.id);
+            expect(mine).toEqual(ids(py, new RegExp(`${name} = \\(([^)]*)\\)`)));
+            expect(mine).toEqual(ids(theme, new RegExp(`${name} = \\[([^\\]]*)\\]`)));
+        }
+        expect([...ACCENTS]).toEqual(ids(py, /ACCENTS = \(([^)]*)\)/));
+        for (const a of ACCENTS) expect(theme).toContain(a.includes('-') ? `'${a}':` : `${a}:`);
+        expect(normalizeOptions({ shape: 'mem', backdrop: 'cham', font: 'lexend', accent: 'do' })).toMatchObject({ shape: 'mem', backdrop: 'cham', font: 'lexend', accent: 'do' });
+        expect(normalizeOptions({ shape: 'x', backdrop: 'y', font: 'z', accent: 'w' })).toEqual(DEFAULT_OPTIONS);
     });
     it('cleans the caption options', () => {
         expect(normalizeOptions({ captionLook: 'neon', captionPos: 'x', captionSize: 'huge', captionWords: 'a' })).toEqual(DEFAULT_OPTIONS);

@@ -2,20 +2,22 @@ import { useMemo } from 'react';
 import { AbsoluteFill, OffthreadVideo, useVideoConfig } from 'remotion';
 import { Audio } from '@remotion/media';
 import { asset } from './asset';
-import './fonts';
 import { MotionProvider, useTime } from './anim';
 import { OnVideo } from './layout';
 import { SCENES } from './scenes';
 import type { Spec } from './spec';
-import { FONT, makeTheme, ThemeProvider, useTheme } from './theme';
+import { makeTheme, ThemeProvider, useTheme } from './theme';
 import { Captions } from './ui/Captions';
 import { Chrome } from './ui/Chrome';
+import { Backdrop } from './ui/Backdrop';
 import { Paper } from './ui/Paper';
+import { useFont } from './fonts';
 import { Progress, Sfx } from './ui/Extras';
 import { enterProgress, exitProgress, layerStyle, TIMING, wipePosition } from './transitions';
 
 export function Video({ spec }: { spec: Spec }) {
     const C = useMemo(() => makeTheme(spec), [spec]);
+    useFont(spec.font);
     const t = useTime();
     const { width, height } = useVideoConfig();
     const kind = spec.transition;
@@ -30,9 +32,9 @@ export function Video({ spec }: { spec: Spec }) {
         <ThemeProvider value={C}>
             <MotionProvider value={spec.motion}>
                 <OnVideo.Provider value={onVideo}>
-                    <AbsoluteFill style={{ background: onVideo ? C.bg : C.tints[current % C.tints.length], fontFamily: FONT, color: C.ink }}>
+                    <AbsoluteFill style={{ background: onVideo ? C.bg : spec.backdrop === 'doi-mau' ? C.tints[current % C.tints.length] : C.bg, fontFamily: C.font, color: C.ink }}>
                         {spec.background && <OffthreadVideo src={asset(spec.background.video)} muted={spec.background.muted} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
-                        {C.paper && !onVideo && <Paper />}
+                        {!onVideo && (spec.backdrop === 'doi-mau' ? C.paper && <Paper /> : spec.backdrop !== 'tron' && <Backdrop kind={spec.backdrop} />)}
                         {spec.audio && <Audio src={asset(spec.audio)} />}
                         <Chrome tag={spec.tag} title={titleOn ? undefined : spec.title} label={spec.label} onVideo={onVideo} />
                         {spec.scenes.map((scene, i) => {

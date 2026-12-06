@@ -1,5 +1,8 @@
 import { z } from 'zod';
 import { MOTIONS, TRANSITIONS } from './transitions.ts';
+import { ACCENTS, BACKDROPS, FONTS, SHAPES, THEMES } from './theme.ts';
+
+const ACCENT_IDS = Object.keys(ACCENTS) as [keyof typeof ACCENTS, ...(keyof typeof ACCENTS)[]];
 
 /**
  * A video is a list of scenes on one timeline, plus captions and sound.
@@ -82,7 +85,7 @@ export const specSchema = z
         /** "word": short pages, the word being said lights up. "line": the whole line at once. "off": none. */
         captionStyle: z.enum(['word', 'line', 'off']).default('word'),
         /** Accent colour (the lime of Style C): lime, sky, peach, mint, violet */
-        accent: z.enum(['lime', 'sky', 'peach', 'mint', 'violet']).default('lime'),
+        accent: z.enum(ACCENT_IDS).default('lime'),
         /** How captions are drawn: khung (default), vien-chu, karaoke, bong-bong, toi-gian */
         captionLook: z.enum(['khung', 'vien-chu', 'karaoke', 'bong-bong', 'toi-gian']).default('khung'),
         /** Where: duoi (under the scene, default), giua (just under it), tren (top of the frame) */
@@ -91,9 +94,12 @@ export const specSchema = z
         /** Most words on one page (3 to 8); 0 = automatic */
         captionWords: z.number().int().min(0).max(8).default(0),
         /** Look: kem (default), toi, toi-gian, so-tay */
-        theme: z.enum(['kem', 'toi', 'toi-gian', 'so-tay']).default('kem'),
+        theme: z.enum(THEMES).default('kem'),
         transition: z.enum(TRANSITIONS).default('mo'),
         motion: z.enum(MOTIONS).default('vua'),
+        shape: z.enum(SHAPES).default('auto'),
+        backdrop: z.enum(BACKDROPS).default('doi-mau'),
+        font: z.enum(FONTS).default('inter'),
         /** UI sounds (Kenney, CC0) on scene changes, items and taps */
         sfx: z.boolean().default(true),
         /** Thin bar at the top showing how far into the video we are */

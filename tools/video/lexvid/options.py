@@ -5,12 +5,15 @@ from __future__ import annotations
 
 # English voices of the Kokoro model (listed from voices-v1.0.bin on 06/12/2026); same in video-options.ts
 VOICES = ('af_heart', 'af_alloy', 'af_aoede', 'af_bella', 'af_jessica', 'af_kore', 'af_nicole', 'af_nova', 'af_river', 'af_sarah', 'af_sky', 'am_adam', 'am_echo', 'am_eric', 'am_fenrir', 'am_liam', 'am_michael', 'am_onyx', 'am_puck', 'am_santa', 'bf_alice', 'bf_emma', 'bf_isabella', 'bf_lily', 'bm_daniel', 'bm_fable', 'bm_george', 'bm_lewis')
-ACCENTS = ('lime', 'sky', 'peach', 'mint', 'violet')
+ACCENTS = ('lime', 'sky', 'peach', 'mint', 'violet', 'vang', 'cam', 'hong', 'xanh-duong', 'do')
 CAPTIONS = ('word', 'line', 'off')
 CAPTION_LOOKS = ('khung', 'vien-chu', 'karaoke', 'bong-bong', 'toi-gian')
 CAPTION_POS = ('duoi', 'giua', 'tren')
 CAPTION_SIZES = ('nho', 'vua', 'lon')
-THEMES = ('kem', 'toi', 'toi-gian', 'so-tay')
+THEMES = ('kem', 'toi', 'toi-gian', 'so-tay', 'pastel', 'tuong-phan')
+SHAPES = ('auto', 'khoi', 'mem', 'vuong', 'vien')
+BACKDROPS = ('doi-mau', 'tron', 'cham', 'ke-dong', 'luoi', 'vet-mau', 'hat')
+FONTS = ('inter', 'be-vietnam', 'lexend', 'nunito', 'mono')
 TRANSITIONS = ('mo', 'truot', 'day-len', 'phong', 'lat', 'quet', 'cat')
 MOTIONS = ('nhe', 'vua', 'vui', 'manh')
 
@@ -32,6 +35,9 @@ DEFAULTS: dict = {
     'captionWords': 0,  # most words per caption page, 3 to 8; 0 = automatic
     'theme': 'kem',  # the look: kem (default), toi, toi-gian, so-tay
     'transition': 'mo',  # between scenes: mo (fade), truot, day-len, phong, lat, quet, cat
+    'shape': 'auto',  # shape of blocks: auto (the look decides), khoi, mem, vuong, vien
+    'backdrop': 'doi-mau',  # background: doi-mau (changes with the scene), tron, cham, ke-dong, luoi, vet-mau, hat
+    'font': 'inter',  # inter, be-vietnam, lexend, nunito, mono
     'motion': 'vua',  # how bouncy things appear: nhe, vua, vui, manh
 }
 LIMITS = {'speed': (0.6, 1.3), 'gap': (0.0, 1.5), 'sceneGap': (0.0, 2.0), 'lead': (0.0, 2.0)}
@@ -68,7 +74,7 @@ def normalize(raw: dict | None) -> dict:
         o['captionWords'] = 0 if n < 3 else min(8, int(round(n)))
     if raw.get('theme') in THEMES:
         o['theme'] = raw['theme']
-    for k, allowed in (('transition', TRANSITIONS), ('motion', MOTIONS)):
+    for k, allowed in (('transition', TRANSITIONS), ('motion', MOTIONS), ('shape', SHAPES), ('backdrop', BACKDROPS), ('font', FONTS)):
         if raw.get(k) in allowed:
             o[k] = raw[k]
     if raw.get('accent') in ACCENTS:
