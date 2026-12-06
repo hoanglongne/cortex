@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Captions, Check, Copy, CopyPlus, ExternalLink, MonitorPlay, Plus, Trash2 } from 'lucide-react';
 import { deleteRow, insertRow, insertRowId, updateRow } from '../lib/data';
 import { DURATION_HINT, SCRIPT_TEMPLATE, SRC, isVideo, newChecklist, progress } from '../lib/content';
@@ -9,6 +9,7 @@ import { addScene, lintScript, SCENE_TEMPLATES } from '../lib/script-lint';
 import { parseScript, recordPieces, type Scene, SCENE_KINDS, scriptLength, slug, toSrt, videoPackage } from '../lib/script';
 import { Teleprompter } from './Teleprompter';
 import { BrowserBuild } from './BrowserBuild';
+import { Preview } from './Preview';
 import { BuildOptionsPanel, useBuildOptions } from './BuildOptions';
 import type { VideoOptions } from '../lib/video-options';
 import { MachineBuild } from './VideoBuilds';
@@ -69,10 +70,12 @@ export function ContentEditor({
     const [error, setError] = useState('');
     const [copied, setCopied] = useState(false);
     const [prompter, setPrompter] = useState(false);
+    const [previewOpen, setPreviewOpen] = useState(false);
+    const [options, setOptions] = useBuildOptions();
     const [remake, setRemake] = useState<ContentFormat>(content.format === 'bai_viet' ? 'video_ngan' : 'bai_viet');
 
     const video = isVideo(f.format);
-    const scenes = video ? parseScript(f.script) : [];
+    const scenes = useMemo(() => (video ? parseScript(f.script) : []), [video, f.script]);
     const issues = video ? lintScript(scenes, f.title) : [];
 
     const download = (text: string, type: string, ext: string) => {
@@ -298,6 +301,12 @@ export function ContentEditor({
                                 </Button>
                             )}
                             {scenes.length > 0 && (
+                                <details className="rounded-2xl border-2 border-ink bg-surface p-3" onToggle={e => setPreviewOpen(e.currentTarget.open)}>
+                                    <summary className="cursor-pointer font-extrabold text-sm">Xem trước video</summary>
+                                    <div className="mt-2">{previewOpen && <Preview title={f.title} hook={f.hook || null} scenes={scenes} options={options} />}</div>
+                                </details>
+                            )}
+                            {scenes.length > 0 && (
                                 <div className="rounded-2xl border-2 border-ink bg-surface p-3 space-y-3">
                                     <div className="flex flex-wrap items-center gap-2">
                                         <Button size="sm" variant="primary" onClick={() => setPrompter(true)}>
@@ -344,6 +353,8 @@ export function ContentEditor({
                                         pieces={pieces}
                                         onSrt={downloadSrt}
                                         onPackage={downloadPackage}
+                                        options={options}
+                                        setOptions={setOptions}
                                         build={{ contentId: content.id, product: content.product, title: f.title, hook: f.hook || null, scenes, packageText }}
                                     />
                                 </div>
@@ -470,15 +481,18 @@ function Exports({
     pieces,
     onSrt,
     onPackage,
+    options,
+    setOptions,
     build,
 }: {
     name: string;
     pieces: number;
     onSrt: () => void;
     onPackage: (o: VideoOptions) => void;
+    options: VideoOptions;
+    setOptions: (patch: Partial<VideoOptions>) => void;
     build: { contentId: string; product: string; title: string; hook: string | null; scenes: Scene[]; packageText: (o: VideoOptions) => string };
 }) {
-    const [options, setOptions] = useBuildOptions();
     return (
         <div className="border-t border-line-soft pt-3">
             <h4 className="font-extrabold text-sm">Làm video: chọn cách bạn dựng</h4>

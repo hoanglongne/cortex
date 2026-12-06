@@ -5,17 +5,13 @@ import { Download, Loader2, Monitor, X } from 'lucide-react';
 import { Button, ErrorLine, inputCls } from '../components/ui';
 import { slug, type Scene } from '../lib/script';
 import { SR, decode, mix, normalize, split, trim, wav } from '../lib/video-audio';
+import { loadStudio } from '../lib/lexvid-web';
 import type { VideoOptions } from '../lib/video-options';
 import { buildSpec, timeline, type Size } from '../lib/video-spec';
 
-const BASE = '/lexvid-web/';
 const KOKORO = 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm';
 const VOICE = 'af_heart';
 
-type Studio = {
-    renderVideo: (spec: unknown, o: { onProgress?: (p: number) => void; signal?: AbortSignal }) => Promise<{ blob: Blob; ext: string }>;
-    renderCover: (spec: unknown) => Promise<Blob>;
-};
 type Tts = { generate: (text: string, o: { voice: string; speed: number }) => Promise<{ audio: Float32Array; sampling_rate: number }> };
 
 const SIZES: [Size, string][] = [
@@ -23,22 +19,6 @@ const SIZES: [Size, string][] = [
     ['1:1', 'Vuông 1:1'],
     ['16:9', 'Ngang 16:9'],
 ];
-
-let studio: Promise<Studio> | null = null;
-function loadStudio(): Promise<Studio> {
-    studio ??= (async () => {
-        if (!document.querySelector('link[data-lexvid]')) {
-            const l = document.createElement('link');
-            l.rel = 'stylesheet';
-            l.href = `${BASE}lexvid.css`;
-            l.dataset.lexvid = '1';
-            document.head.appendChild(l);
-        }
-        return (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ `${BASE}lexvid.js`)) as Studio;
-    })();
-    studio.catch(() => (studio = null));
-    return studio;
-}
 
 let tts: Promise<Tts> | null = null;
 function loadTts(onStatus: (s: string) => void): Promise<Tts> {

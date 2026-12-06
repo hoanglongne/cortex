@@ -8,6 +8,7 @@ import { checkSpec, type Spec } from '../src/spec';
 import { DIMENSIONS } from '../src/theme';
 import { Video } from '../src/Video';
 
+export { mountPreview } from './preview';
 export type Progress = (done: number) => void;
 
 function composition(spec: Spec, id: 'Video' | 'Cover') {
