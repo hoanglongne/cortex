@@ -211,7 +211,7 @@ export const recordPieces = (scenes: Scene[]) => scenes.flatMap((s, scene) => s.
 export const VIDEO_PACKAGE_FORMAT = 'lexica-video/1';
 
 /** What tools/video reads: the script already split into scenes and parts. */
-export function videoPackage(meta: { title: string; pillar?: string | null; hook?: string | null }, scenes: Scene[]) {
+export function videoPackage(meta: { title: string; pillar?: string | null; hook?: string | null }, scenes: Scene[], options?: Record<string, unknown>) {
     return {
         format: VIDEO_PACKAGE_FORMAT,
         title: meta.title,
@@ -219,6 +219,7 @@ export function videoPackage(meta: { title: string; pillar?: string | null; hook
         pillar: meta.pillar ?? null,
         hook: meta.hook ?? null,
         record: recordPieces(scenes).length,
+        ...(options ? { options } : {}),
         scenes: scenes.map(s => ({ start: s.start, end: s.end, say: s.say, parts: s.parts, onScreen: s.onScreen, screen: s.screen, shot: s.shot, kind: s.kind })),
     };
 }

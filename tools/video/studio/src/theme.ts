@@ -16,6 +16,14 @@ export const C = {
     danger: '#B42318',
 } as const;
 
+/** Accent presets. C.lime is the accent everywhere (right answers, English captions, tags). */
+export const ACCENTS = { lime: '#C6F432', sky: '#B9D8FF', peach: '#FFB86B', mint: '#B8F0D0', violet: '#D8C8FF' } as const;
+export type Accent = keyof typeof ACCENTS;
+/** Set before a composition draws; each render (a process or a browser call) uses one spec. */
+export function applyAccent(accent: Accent = 'lime') {
+    (C as { lime: string }).lime = ACCENTS[accent];
+}
+
 export const FONT = "'Inter', system-ui, sans-serif";
 
 export type Size = '9:16' | '16:9' | '1:1';

@@ -101,10 +101,10 @@ def main(argv=None) -> int:
     video = script.load(a.script)
     try:
         if a.cmd == 'faceless':
-            from lexvid import faceless, voices
+            from lexvid import faceless, options, voices
 
             print(f'{video.title}: {len(video.scenes)} cảnh, {len(video.vi_pieces)} đoạn tiếng Việt cần thu')
-            r = faceless.build(video, a.recording, a.out, voices.English(a.en_voice), a.cuts, a.denoise == 'deep', a.size)
+            r = faceless.build(video, a.recording, a.out, voices.English(a.en_voice, options.normalize(video.extra.get('options'))['speed']), a.cuts, a.denoise == 'deep', a.size)
             report(r, video, 'đoạn')
         else:
             from lexvid import cam

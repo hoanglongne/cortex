@@ -47,10 +47,12 @@ export function pagesOf(cues: Cue[], pageMs = PAGE_MS): Page[] {
         const last = pages[pages.length - 1];
         if (pages.length > 1 && last.tokens.length <= 2) {
             const prev = pages[pages.length - 2];
+            // A page's first word has no leading space; once joined it needs one
+            const joined = last.tokens.map((t, i) => (i === 0 && !t.text.startsWith(' ') ? { ...t, text: ` ${t.text}` } : t));
             pages.splice(-2, 2, {
                 ...prev,
-                text: prev.text + last.text,
-                tokens: [...prev.tokens, ...last.tokens],
+                text: prev.text + (last.text.startsWith(' ') ? '' : ' ') + last.text,
+                tokens: [...prev.tokens, ...joined],
                 durationMs: last.startMs + last.durationMs - prev.startMs,
             });
         }

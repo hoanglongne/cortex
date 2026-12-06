@@ -8,6 +8,8 @@ import { CONTENT_STATUS, FORMAT, PLATFORM } from '../lib/labels';
 import { parseScript, recordPieces, type Scene, SCENE_KINDS, scriptLength, slug, toSrt, videoPackage } from '../lib/script';
 import { Teleprompter } from './Teleprompter';
 import { BrowserBuild } from './BrowserBuild';
+import { BuildOptionsPanel, useBuildOptions } from './BuildOptions';
+import type { VideoOptions } from '../lib/video-options';
 import { MachineBuild } from './VideoBuilds';
 import { todayISO } from '../lib/today';
 import { shortDate } from '../lib/week';
@@ -77,8 +79,8 @@ export function ContentEditor({
         URL.revokeObjectURL(a.href);
     };
     const downloadSrt = () => download(toSrt(scenes), 'application/x-subrip;charset=utf-8', 'srt');
-    const packageText = () => JSON.stringify(videoPackage({ title: f.title, pillar: f.pillar || null, hook: f.hook || null }, scenes), null, 2);
-    const downloadPackage = () => download(packageText(), 'application/json', 'video.json');
+    const packageText = (o?: VideoOptions) => JSON.stringify(videoPackage({ title: f.title, pillar: f.pillar || null, hook: f.hook || null }, scenes, o), null, 2);
+    const downloadPackage = (o?: VideoOptions) => download(packageText(o), 'application/json', 'video.json');
     const pieces = recordPieces(scenes).length;
     const mine = posts.filter(p => p.content_id === content.id).sort((a, b) => a.posted_at.localeCompare(b.posted_at));
     const parent = content.parent_id ? all.find(c => c.id === content.parent_id) : undefined;
@@ -406,13 +408,20 @@ function Exports({
     name: string;
     pieces: number;
     onSrt: () => void;
-    onPackage: () => void;
-    build: { contentId: string; product: string; title: string; hook: string | null; scenes: Scene[]; packageText: () => string };
+    onPackage: (o: VideoOptions) => void;
+    build: { contentId: string; product: string; title: string; hook: string | null; scenes: Scene[]; packageText: (o: VideoOptions) => string };
 }) {
+    const [options, setOptions] = useBuildOptions();
     return (
         <div className="border-t border-line-soft pt-3">
             <h4 className="font-extrabold text-sm">Làm video: chọn cách bạn dựng</h4>
             <p className="text-xs text-muted">Không cần mở các file tải về ra đọc. Sửa kịch bản thì bấm Lưu trước khi tải hoặc dựng.</p>
+            <details className="mt-2 rounded-xl border-2 border-ink bg-bg p-3 text-sm">
+                <summary className="cursor-pointer font-extrabold">Tuỳ chỉnh dựng: nhịp, phụ đề, màu, tiếng động</summary>
+                <div className="mt-2">
+                    <BuildOptionsPanel options={options} onChange={setOptions} />
+                </div>
+            </details>
             <div className="mt-2 grid md:grid-cols-2 gap-3">
                 <div className="rounded-xl border-2 border-ink bg-bg p-3 text-sm space-y-2">
                     <div className="font-extrabold">Tự dựng trong CapCut</div>
@@ -430,11 +439,11 @@ function Exports({
                 </div>
                 <div className="rounded-xl border-2 border-ink bg-bg p-3 text-sm space-y-2">
                     <div className="font-extrabold">Để máy dựng</div>
-                    <MachineBuild {...build} name={name} pieces={pieces} onPackage={onPackage} />
+                    <MachineBuild {...build} packageText={() => build.packageText(options)} name={name} pieces={pieces} onPackage={() => onPackage(options)} />
                     <details className="text-xs border-t border-line-soft pt-2">
                         <summary className="cursor-pointer font-bold">Hoặc dựng ngay trên máy này (thử nghiệm)</summary>
                         <div className="mt-2">
-                            <BrowserBuild title={build.title} hook={build.hook} scenes={build.scenes} pieces={pieces} />
+                            <BrowserBuild title={build.title} hook={build.hook} scenes={build.scenes} pieces={pieces} options={options} />
                         </div>
                     </details>
                 </div>

@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from .options import normalize
 from .script import Scene, Video
 
 FORMAT = 'lexica-video/2'
@@ -176,6 +177,7 @@ def build(
     tag: str = 'câu chêm',
     warnings: list[str] | None = None,
     spoken: dict[int, list[tuple[str, str, float]]] | None = None,
+    options: dict | None = None,
 ) -> dict:
     """spans: (scene index, start, end) in video time. captions: (start, end, text, lang).
     spoken: per scene, when each part (lang, text) starts; items then appear as they are said."""
@@ -200,20 +202,29 @@ def build(
         if texts and spoken and spoken.get(si):
             x['beats'] = beats(texts, x['start'], x['end'], spoken[si])
         scenes.append(x)
+    o = normalize(options)
     out: dict = {
         'format': FORMAT,
         'title': title,
         'size': size,
         'fps': 30,
         'duration': round(duration, 3),
-        'tag': tag,
+        'tag': o['tag'] if options and options.get('tag') else tag,
         'scenes': scenes,
         'captions': [{'start': round(a, 3), 'end': round(min(b, duration), 3), 'text': t, 'lang': lang} for a, b, t, lang in captions if a < duration],
     }
     # Cover: the 3-second hook grabs more than the working title, when it is short enough
     hook = (video.hook or '').strip()
     out['cover'] = {'title': hook if hook and len(hook) <= 60 else title}
-    if ai_voice:
+    if o['captions'] != 'word':
+        out['captionStyle'] = o['captions']
+    if not o['sfx']:
+        out['sfx'] = False
+    if not o['progress']:
+        out['progress'] = False
+    if o['accent'] != 'lime':
+        out['accent'] = o['accent']
+    if ai_voice and o['aiLabel']:
         out['label'] = AI_LABEL
     if audio:
         out['audio'] = audio

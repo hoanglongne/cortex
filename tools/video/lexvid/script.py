@@ -174,7 +174,7 @@ def load(path: str | Path) -> Video:
             )
             for s in data['scenes']
         ]
-        return Video(data['title'], data.get('slug') or slug(data['title']), scenes, data.get('pillar'), data.get('hook'), {'base': str(p.parent.resolve())})
+        return Video(data['title'], data.get('slug') or slug(data['title']), scenes, data.get('pillar'), data.get('hook'), {'base': str(p.parent.resolve()), 'options': data.get('options') or {}})
     if p.suffix.lower() == '.md':
         from .slides import load as slides
 

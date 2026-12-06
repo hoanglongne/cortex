@@ -67,8 +67,10 @@ export const specSchema = z
         label: z.string().optional(),
         scenes: z.array(sceneSchema),
         captions: z.array(z.object({ start: z.number(), end: z.number(), text: z.string(), lang: z.enum(['vi', 'en']).default('vi') })).default([]),
-        /** "word": short pages, the word being said lights up. "line": the whole line at once. */
-        captionStyle: z.enum(['word', 'line']).default('word'),
+        /** "word": short pages, the word being said lights up. "line": the whole line at once. "off": none. */
+        captionStyle: z.enum(['word', 'line', 'off']).default('word'),
+        /** Accent colour (the lime of Style C): lime, sky, peach, mint, violet */
+        accent: z.enum(['lime', 'sky', 'peach', 'mint', 'violet']).default('lime'),
         /** UI sounds (Kenney, CC0) on scene changes, items and taps */
         sfx: z.boolean().default(true),
         /** Thin bar at the top showing how far into the video we are */

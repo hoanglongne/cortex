@@ -70,6 +70,10 @@ CHỮ: theo dõi để học tiếp
 """
 
 
+# Every option set to something else than its default
+OPTIONS = {'speed': 0.8, 'gap': 0.3, 'sceneGap': 0.8, 'lead': 0.5, 'captions': 'line', 'sfx': False, 'progress': False, 'aiLabel': False, 'tag': 'mẹo tiếng Anh', 'accent': 'sky'}
+
+
 def length(lang: str, text: str) -> float:
     """A made-up but fixed length for a said part, a whole number of samples."""
     d = (0.07 if lang == 'vi' else 0.06) * len(text) + 0.3
@@ -81,22 +85,23 @@ class English:
         return np.zeros(int(length('en', text) * audio.SR), dtype='float32')
 
 
-def one(name: str, script: str, hook: str | None) -> dict:
+def one(name: str, script: str, hook: str | None, options: dict | None = None) -> dict:
     scenes = parse_script(script)
     video = Video(f'{name} (video ngắn)', 'x', scenes, None, hook, {})
     parts = [(lang, text) for s in scenes for lang, text in s.parts]
     pieces = [np.zeros(int(length('vi', t) * audio.SR), dtype='float32') for lang, t in parts if lang == 'vi']
-    _chunks, spans, cues, spoken = faceless.timeline(video, pieces, English())
+    _chunks, spans, cues, spoken = faceless.timeline(video, pieces, English(), options)
     seconds = spans[-1][2] if spans else faceless.LEAD
     warnings: list[str] = []
-    sp = spec.build(video, spans, cues, seconds, size='9:16', audio='mix.wav', ai_voice=any(lang == 'en' for lang, _ in parts), warnings=warnings, spoken=spoken)
-    return {'name': name, 'title': video.title, 'hook': hook, 'script': script, 'durations': [length(lang, t) for lang, t in parts], 'spec': sp, 'warnings': warnings}
+    sp = spec.build(video, spans, cues, seconds, size='9:16', audio='mix.wav', ai_voice=any(lang == 'en' for lang, _ in parts), warnings=warnings, spoken=spoken, options=options)
+    return {'name': name, **({'options': options} if options else {}), 'title': video.title, 'hook': hook, 'script': script, 'durations': [length(lang, t) for lang, t in parts], 'spec': sp, 'warnings': warnings}
 
 
 def make() -> dict:
     cases = json.loads((HERE / 'scripts.json').read_text(encoding='utf-8'))['cases']
     out = [one(c['name'], c['script'], None) for c in cases if c['script'].strip()]
     out.append(one('mọi kiểu cảnh', ALL_KINDS, 'Kẹt xe nhắn sếp 2 câu là đủ'))
+    out.append(one('mọi kiểu cảnh, tuỳ chỉnh', ALL_KINDS, None, OPTIONS))
     return {'_note': 'Made by make_specs.py. lexvid (Python) and video-spec.ts (dashboard) must both give these specs.', 'cases': out}
 
 

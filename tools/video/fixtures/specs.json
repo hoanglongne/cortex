@@ -551,6 +551,282 @@
     "audio": "mix.wav"
    },
    "warnings": []
+  },
+  {
+   "name": "mọi kiểu cảnh, tuỳ chỉnh",
+   "options": {
+    "speed": 0.8,
+    "gap": 0.3,
+    "sceneGap": 0.8,
+    "lead": 0.5,
+    "captions": "line",
+    "sfx": false,
+    "progress": false,
+    "aiLabel": false,
+    "tag": "mẹo tiếng Anh",
+    "accent": "sky"
+   },
+   "title": "mọi kiểu cảnh, tuỳ chỉnh (video ngắn)",
+   "hook": null,
+   "script": "[0-2s]\nKIỂU: mở đầu\nCHỮ: Kẹt xe, nhắn sếp sao?\nCHỮ: 2 câu là đủ\n\n[2-8s]\nKIỂU: tin nhắn\nNÓI: Nhắn sếp vầy nè: {Running late, be there in 15.} Sếp rep: {No worries.}\nCHỮ: Mình: Running late, be there in 15.\nCHỮ: Sếp: No worries.\n\n[8-14s]\nKIỂU: sai đúng\nNÓI: Đừng viết {I'm so sorry for the inconvenience.} Viết {Sorry for the delay.}\nCHỮ: ✗ I'm so sorry for the inconvenience.\nCHỮ: ✓ Sorry for the delay.\nCHỮ: ngắn, đủ ý\n\n[14-20s]\nKIỂU: thư\nNÓI: Mở thư thế này: {Hi Anna,} rồi {Quick update on the report.}\nCHỮ: Tới: Anna\nCHỮ: Tiêu đề: Report\nCHỮ: Hi Anna,\nCHỮ: Quick update on the report.\n\n[20-26s]\nKIỂU: hội thoại\nNÓI: Khách hỏi {Can we meet Friday?} Bạn đáp {Friday works.}\nCHỮ: Khách: Can we meet Friday?\nCHỮ: Tôi: Friday works.\nCHỮ: ✓ Great.\n\n[26-32s]\nKIỂU: danh sách\nNÓI: Ba câu nhớ nhanh.\nCHỮ: Nhớ nhanh:\nCHỮ: Running late\nCHỮ: Heads up\nCHỮ: No worries\n\n[32-35s]\nKIỂU: kết\nNÓI: Lưu lại nha.\nCHỮ: Lưu lại\nCHỮ: theo dõi để học tiếp\n",
+   "durations": [
+    1.42,
+    2.04,
+    0.86,
+    0.96,
+    0.93,
+    2.4,
+    0.58,
+    1.5,
+    1.35,
+    0.78,
+    0.51,
+    1.92,
+    0.93,
+    1.44,
+    0.79,
+    1.08,
+    1.49,
+    1.14
+   ],
+   "spec": {
+    "format": "lexica-video/2",
+    "title": "mọi kiểu cảnh, tuỳ chỉnh",
+    "size": "9:16",
+    "fps": 30,
+    "duration": 34.82,
+    "tag": "mẹo tiếng Anh",
+    "scenes": [
+     {
+      "start": 0.0,
+      "end": 2.5,
+      "type": "title",
+      "title": "Kẹt xe, nhắn sếp sao?",
+      "subtitle": "2 câu là đủ"
+     },
+     {
+      "start": 2.5,
+      "end": 9.78,
+      "type": "chat",
+      "messages": [
+       {
+        "text": "Running late, be there in 15.",
+        "me": true
+       },
+       {
+        "text": "No worries.",
+        "from": "Sếp"
+       }
+      ],
+      "header": "Sếp",
+      "beats": [
+       4.22,
+       7.72
+      ]
+     },
+     {
+      "start": 9.78,
+      "end": 17.19,
+      "type": "wrong-right",
+      "wrong": "I'm so sorry for the inconvenience.",
+      "right": "Sorry for the delay.",
+      "note": "ngắn, đủ ý",
+      "beats": [
+       11.01,
+       14.59,
+       15.49
+      ]
+     },
+     {
+      "start": 17.19,
+      "end": 23.75,
+      "type": "email",
+      "lines": [
+       {
+        "text": "Hi Anna,"
+       },
+       {
+        "text": "Quick update on the report."
+       }
+      ],
+      "to": "Anna",
+      "subject": "Report",
+      "beats": [
+       18.84,
+       20.73
+      ]
+     },
+     {
+      "start": 23.75,
+      "end": 29.99,
+      "type": "dialog",
+      "lines": [
+       {
+        "who": "Khách",
+        "text": "Can we meet Friday?"
+       },
+       {
+        "who": "Tôi",
+        "text": "Friday works.",
+        "me": true
+       },
+       {
+        "who": "Tôi",
+        "text": "Great.",
+        "me": true,
+        "mark": "right"
+       }
+      ],
+      "beats": [
+       24.98,
+       27.81,
+       28.71
+      ]
+     },
+     {
+      "start": 29.99,
+      "end": 32.58,
+      "type": "list",
+      "items": [
+       "Running late",
+       "Heads up",
+       "No worries"
+      ],
+      "title": "Nhớ nhanh",
+      "beats": [
+       30.14,
+       31.04,
+       31.66
+      ]
+     },
+     {
+      "start": 32.58,
+      "end": 34.82,
+      "type": "outro",
+      "text": "Lưu lại",
+      "sub": "theo dõi để học tiếp"
+     }
+    ],
+    "captions": [
+     {
+      "start": 2.5,
+      "end": 3.92,
+      "text": "Nhắn sếp vầy nè:",
+      "lang": "vi"
+     },
+     {
+      "start": 4.22,
+      "end": 6.26,
+      "text": "Running late, be there in 15.",
+      "lang": "en"
+     },
+     {
+      "start": 6.56,
+      "end": 7.42,
+      "text": "Sếp rep:",
+      "lang": "vi"
+     },
+     {
+      "start": 7.72,
+      "end": 8.68,
+      "text": "No worries.",
+      "lang": "en"
+     },
+     {
+      "start": 9.78,
+      "end": 10.71,
+      "text": "Đừng viết",
+      "lang": "vi"
+     },
+     {
+      "start": 11.01,
+      "end": 13.41,
+      "text": "I'm so sorry for the inconvenience.",
+      "lang": "en"
+     },
+     {
+      "start": 13.71,
+      "end": 14.29,
+      "text": "Viết",
+      "lang": "vi"
+     },
+     {
+      "start": 14.59,
+      "end": 16.09,
+      "text": "Sorry for the delay.",
+      "lang": "en"
+     },
+     {
+      "start": 17.19,
+      "end": 18.54,
+      "text": "Mở thư thế này:",
+      "lang": "vi"
+     },
+     {
+      "start": 18.84,
+      "end": 19.62,
+      "text": "Hi Anna,",
+      "lang": "en"
+     },
+     {
+      "start": 19.92,
+      "end": 20.43,
+      "text": "rồi",
+      "lang": "vi"
+     },
+     {
+      "start": 20.73,
+      "end": 22.65,
+      "text": "Quick update on the report.",
+      "lang": "en"
+     },
+     {
+      "start": 23.75,
+      "end": 24.68,
+      "text": "Khách hỏi",
+      "lang": "vi"
+     },
+     {
+      "start": 24.98,
+      "end": 26.42,
+      "text": "Can we meet Friday?",
+      "lang": "en"
+     },
+     {
+      "start": 26.72,
+      "end": 27.51,
+      "text": "Bạn đáp",
+      "lang": "vi"
+     },
+     {
+      "start": 27.81,
+      "end": 28.89,
+      "text": "Friday works.",
+      "lang": "en"
+     },
+     {
+      "start": 29.99,
+      "end": 31.48,
+      "text": "Ba câu nhớ nhanh.",
+      "lang": "vi"
+     },
+     {
+      "start": 32.58,
+      "end": 33.72,
+      "text": "Lưu lại nha.",
+      "lang": "vi"
+     }
+    ],
+    "cover": {
+     "title": "mọi kiểu cảnh, tuỳ chỉnh"
+    },
+    "captionStyle": "line",
+    "sfx": false,
+    "progress": false,
+    "accent": "sky",
+    "audio": "mix.wav"
+   },
+   "warnings": []
   }
  ]
 }

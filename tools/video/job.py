@@ -72,9 +72,11 @@ def run_url() -> str | None:
 def build_video(package: Path, recording: Path | None, out: Path, size: str):
     """The same as `lexvid.py faceless`; separate so tests can stand in for it."""
     from lexvid import faceless, script, voices
+    from lexvid.options import normalize
 
     video = script.load(package)
-    return faceless.build(video, recording, out, voices.English(), size=size)
+    speed = normalize(video.extra.get('options'))['speed']
+    return faceless.build(video, recording, out, voices.English(speed=speed), size=size)
 
 
 def run(db: Supabase, job_id: str, build=build_video) -> bool:

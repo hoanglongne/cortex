@@ -67,3 +67,12 @@ test('sounds: one per item at its beat, marks get their own, none at the very st
         ['scene@2', 'wrong@2.5', 'right@4', 'scene@6', 'tap@7'],
     );
 });
+
+test('every word after the first keeps its space, also on a joined last page', () => {
+    for (const text of ['Short and polite beats long and sorry.', 'đoạn, nhắn gọn thôi.', 'Running late, be there in 15.']) {
+        const pages = pagesOf([{ start: 0, end: 3, text, lang: 'en' }]);
+        const said = pages.map(p => p.tokens.map(t => t.text).join('')).join(' ');
+        assert.equal(said, text, text);
+        for (const p of pages) assert.ok(p.tokens.every((t, i) => i === 0 || t.text.startsWith(' ')), `${text}: ${JSON.stringify(p.tokens.map(t => t.text))}`);
+    }
+});
