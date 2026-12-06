@@ -367,7 +367,7 @@ export function ContentEditor({
                             {scenes.length > 0 && (
                                 <details className="rounded-2xl border-2 border-ink bg-surface p-3" onToggle={e => setPreviewOpen(e.currentTarget.open)}>
                                     <summary className="cursor-pointer font-extrabold text-sm">Xem trước video</summary>
-                                    <div className="mt-2">{previewOpen && <Preview title={f.title} hook={f.hook || null} scenes={scenes} options={options} />}</div>
+                                    <div className="mt-2">{previewOpen && <Preview title={f.title} hook={f.hook || null} scenes={scenes} options={options} onApply={setOptions} />}</div>
                                 </details>
                             )}
                             {scenes.length > 0 && (

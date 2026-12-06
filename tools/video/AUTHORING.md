@@ -69,6 +69,21 @@ Một cảnh không đủ dòng cần thiết sẽ bị vẽ thành thẻ chữ 
 - Cảnh chỉ có chữ và không lời (mở đầu) tối đa 3 giây.
 - Mỗi lời đọc tiếng Anh là một câu hoàn chỉnh, có dấu câu (giọng AI ngắt theo dấu).
 
+## 5b. Phong cách cảnh (dòng DÁNG)
+
+Mặc định không cần viết gì. Chỉ thêm dòng `DÁNG:` khi muốn một cảnh nổi bật hơn các cảnh còn lại; mỗi video dùng tối đa 2–3 lần.
+
+| Từ khoá | Hiệu ứng |
+|---|---|
+| `tối` | Nền tối cho riêng cảnh này |
+| `nhấn` | Nền màu nhấn |
+| `to` | Chữ to hơn |
+| `nghiêng` | Nội dung nghiêng nhẹ |
+| `nhãn` | Các mục dạng nhãn nhỏ |
+| `thẻ` / `xếp` | Các mục xếp chồng như thẻ |
+
+Có thể ghi nhiều từ khoá, cách nhau bằng dấu phẩy: `DÁNG: tối, to`. Cách chọn phong cách cho cả video nằm ở thanh Phong cách trong tab Nội dung, không viết vào kịch bản.
+
 ## 6. Chống bịa (bắt buộc)
 - **Không bịa số liệu, nghiên cứu, trích dẫn, tên người hay "người dùng nói rằng…".** Cảnh `số` và `trích dẫn` chỉ dùng khi người dùng đưa nguồn hoặc đó là sự thật bạn kiểm được; ghi nguồn ở dòng chú thích. Không có thì đừng dùng hai kiểu đó.
 - Ví dụ do bạn tự nghĩ (tin nhắn, hội thoại, email) là **minh hoạ**: dùng tên chung (Sếp, Khách, Anna), đừng viết như chuyện thật của một người có thật.

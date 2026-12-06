@@ -7,6 +7,7 @@
     "studio": "remotion studio src/index.ts --browser-executable=${REMOTION_CHROME:-/opt/pw-browsers/chromium}",
     "render": "node render.mjs",
     "build:web": "node web/build.mjs",
+    "bench-web": "node scripts/bench-web.mjs",
     "snap": "node scripts/snap.mjs",
     "catalog": "node catalog.mjs",
     "record": "node record.mjs",

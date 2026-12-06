@@ -16,6 +16,7 @@ BACKDROPS = ('doi-mau', 'tron', 'cham', 'ke-dong', 'luoi', 'vet-mau', 'hat')
 PROGRESS_STYLES = ('thanh', 'doan', 'cham')
 WATERMARKS = ('khong', 'chu', 'anh')
 WATERMARK_POS = ('duoi-trai', 'tren-phai', 'tren-trai', 'duoi-phai')
+VARIETIES = ('tat', 'tu-dong')
 DECORS = ('khong', 'it', 'nhieu')
 SCENE_STYLES = ('goc', 'dep')
 COVER_LAYOUTS = ('khoi', 'chu-lon')
@@ -53,6 +54,8 @@ DEFAULTS: dict = {
     'watermarkPos': 'duoi-trai',
     'watermarkOpacity': 0.8,  # 0.4 to 1
     'watermarkImage': '',  # a data URL (png, svg or webp), only with watermark = anh
+    'drift': False,  # a slow camera drift over each scene
+    'variety': 'tat',  # layout variants: tat (always the original), tu-dong (one per scene)
     'decor': 'khong',  # small hand-drawn marks around the scene (and rings, confetti with a lively motion): khong, it, nhieu
     'sceneStyle': 'goc',  # scene detail: goc (the original look) or dep (typing dots, count-up numbers, typed emails...)
     'coverLayout': 'khoi',  # the cover: khoi (two tilted blocks), chu-lon (huge title)
@@ -95,11 +98,12 @@ def normalize(raw: dict | None) -> dict:
     for k, allowed in (('transition', TRANSITIONS), ('motion', MOTIONS), ('shape', SHAPES), ('backdrop', BACKDROPS), ('font', FONTS)):
         if raw.get(k) in allowed:
             o[k] = raw[k]
-    for k, allowed in (('progressStyle', PROGRESS_STYLES), ('watermark', WATERMARKS), ('watermarkPos', WATERMARK_POS), ('coverLayout', COVER_LAYOUTS), ('sceneStyle', SCENE_STYLES), ('decor', DECORS)):
+    for k, allowed in (('progressStyle', PROGRESS_STYLES), ('watermark', WATERMARKS), ('watermarkPos', WATERMARK_POS), ('coverLayout', COVER_LAYOUTS), ('sceneStyle', SCENE_STYLES), ('decor', DECORS), ('variety', VARIETIES)):
         if raw.get(k) in allowed:
             o[k] = raw[k]
-    if isinstance(raw.get('counter'), bool):
-        o['counter'] = raw['counter']
+    for k in ('counter', 'drift'):
+        if isinstance(raw.get(k), bool):
+            o[k] = raw[k]
     wt = raw.get('watermarkText')
     if isinstance(wt, str) and wt.strip():
         o['watermarkText'] = wt.strip()[:20]

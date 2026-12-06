@@ -60,6 +60,7 @@ describe('parseScript', () => {
             screen: ['"I\'m so sorry…" (dài quá)'],
             shot: 'Cầm điện thoại',
             kind: 'card',
+            look: [],
             sticker: '',
         });
         expect(s[1].start).toBe(4);

@@ -32,8 +32,33 @@ export interface Scene {
     shot: string;
     /** Kind of scene for the video tool (KIỂU:); 'card' when not given */
     kind: string;
+    /** DÁNG: words as written (see LOOK_WORDS) */
+    look: string[];
     /** A small tilted sticker in the corner of the scene (NHÃN:); empty when not given */
     sticker: string;
+}
+
+/** DÁNG: keywords per look id. Same as LOOK_WORDS in tools/video/lexvid/script.py */
+export const LOOK_WORDS: Record<string, string[]> = {
+    toi: ['tối', 'toi'],
+    'nen-nhan': ['nhấn', 'nền nhấn', 'nhan nen', 'nen nhan'],
+    to: ['to'],
+    nghieng: ['nghiêng', 'nghieng'],
+    chip: ['nhãn', 'nhan'],
+    xep: ['thẻ', 'the', 'xếp', 'xep'],
+};
+
+/** DÁNG: words → look ids in order, plus the words that match nothing. */
+export function lookIds(words: string[]): { ids: string[]; unknown: string[] } {
+    const ids: string[] = [];
+    const unknown: string[] = [];
+    for (const w of words) {
+        const n = w.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
+        const hit = Object.keys(LOOK_WORDS).find(k => LOOK_WORDS[k].includes(n));
+        if (!hit) unknown.push(w);
+        else if (!ids.includes(hit)) ids.push(hit);
+    }
+    return { ids, unknown };
 }
 
 /** Kinds of scene tools/video can draw, with the Vietnamese names you can write after KIỂU:. */
@@ -67,7 +92,7 @@ const WORDS_PER_SEC = 2.5;
 const estimate = (text: string) => Math.max(1.5, text.split(/\s+/).filter(Boolean).length / WORDS_PER_SEC);
 
 const TIME = /^\[\s*(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*s?\s*\]/i;
-const FIELD = /^(NÓI|NOI|CHỮ|CHU|CẢNH|CANH|KIỂU|KIEU|NHÃN|NHAN)\s*:\s*(.*)$/i;
+const FIELD = /^(NÓI|NOI|CHỮ|CHU|CẢNH|CANH|KIỂU|KIEU|NHÃN|NHAN|DÁNG|DANG)\s*:\s*(.*)$/i;
 const space = (t: string) => t.replace(/\s+/g, ' ').trim();
 
 /** Split "Vietnamese {English} Vietnamese" into parts. A lone brace is kept as text. */
@@ -92,7 +117,7 @@ export function splitParts(text: string): Part[] {
 
 export function parseScript(script: string | null | undefined): Scene[] {
     if (!script?.trim()) return [];
-    const raw: { start?: number; end?: number; say: string[]; onScreen: string[]; shot: string[]; kind?: string; sticker?: string }[] = [];
+    const raw: { start?: number; end?: number; say: string[]; onScreen: string[]; shot: string[]; kind?: string; sticker?: string; look?: string[] }[] = [];
     let cur: (typeof raw)[number] | null = null;
     for (const line of script.split(/\r?\n/)) {
         const t = line.trim();
@@ -123,6 +148,13 @@ export function parseScript(script: string | null | undefined): Scene[] {
             cur.kind = f[2];
             continue;
         }
+        if (key.startsWith('D')) {
+            cur.look = f[2]
+                .split(/[,;]/)
+                .map(w => w.trim())
+                .filter(Boolean);
+            continue;
+        }
         if (key.startsWith('NH')) {
             cur.sticker = f[2].replace(/\s+/g, ' ').trim();
             continue;
@@ -138,7 +170,18 @@ export function parseScript(script: string | null | undefined): Scene[] {
         const say = parts.map(p => p.text).join(' ');
         const start = r.start ?? clock;
         const end = r.end !== undefined && r.end > start ? r.end : start + estimate(say || r.onScreen.join(' '));
-        scenes.push({ start, end, say, parts, onScreen: r.onScreen.join(' / '), screen: r.onScreen, shot: r.shot.join(' / '), kind: sceneKind(r.kind ?? ''), sticker: r.sticker ?? '' });
+        scenes.push({
+            start,
+            end,
+            say,
+            parts,
+            onScreen: r.onScreen.join(' / '),
+            screen: r.onScreen,
+            shot: r.shot.join(' / '),
+            kind: sceneKind(r.kind ?? ''),
+            look: r.look ?? [],
+            sticker: r.sticker ?? '',
+        });
         clock = end;
     }
     return scenes.filter(s => s.say || s.onScreen || s.shot);
@@ -240,6 +283,7 @@ export function videoPackage(meta: { title: string; pillar?: string | null; hook
             screen: s.screen,
             shot: s.shot,
             kind: s.kind,
+            ...(s.look.length ? { look: s.look } : {}),
             ...(s.sticker ? { sticker: s.sticker } : {}),
         })),
     };

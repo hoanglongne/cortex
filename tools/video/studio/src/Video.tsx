@@ -4,7 +4,6 @@ import { Audio } from '@remotion/media';
 import { asset } from './asset';
 import { DecorProvider, DepProvider, MotionProvider, useTime } from './anim';
 import { OnVideo } from './layout';
-import { SCENES } from './scenes';
 import type { Spec } from './spec';
 import { makeTheme, ThemeProvider, useTheme } from './theme';
 import { Captions } from './ui/Captions';
@@ -13,7 +12,7 @@ import { Backdrop } from './ui/Backdrop';
 import { Paper } from './ui/Paper';
 import { useFont } from './fonts';
 import { Counter, Progress, Sfx } from './ui/Extras';
-import { Sticker } from './ui/Sticker';
+import { SceneLayer } from './SceneLayer';
 import { Watermark } from './ui/Watermark';
 import { Decor } from './decor/Decor';
 import { enterProgress, exitProgress, layerStyle, TIMING, wipePosition } from './transitions';
@@ -50,14 +49,8 @@ export function Video({ spec }: { spec: Spec }) {
                                     // Each scene stays until the next one starts, then leaves the way the transition says
                                     const until = Math.max(scene.end, spec.scenes[i + 1]?.start ?? spec.duration);
                                     if (t < scene.start || t >= until + TIMING[kind].exit) return null;
-                                    const Comp = SCENES[scene.type];
                                     const style = layerStyle(kind, enterProgress(kind, t, scene.start, i === 0), exitProgress(kind, t, until), width, height);
-                                    return (
-                                        <AbsoluteFill key={i} style={style}>
-                                            {Comp ? <Comp scene={scene} /> : <Missing type={scene.type} />}
-                                            {scene.sticker && <Sticker text={scene.sticker} start={scene.start} />}
-                                        </AbsoluteFill>
-                                    );
+                                    return <SceneLayer key={i} scene={scene} index={i} spec={spec} style={style} />;
                                 })}
                                 {kind === 'quet' && spec.scenes.slice(1).map(s => <Wipe key={s.start} at={s.start} t={t} />)}
                                 {spec.decor !== 'khong' && !onVideo && current >= 0 && spec.scenes[current].type !== 'illustration' && (
@@ -86,11 +79,6 @@ export function Video({ spec }: { spec: Spec }) {
             </MotionProvider>
         </ThemeProvider>
     );
-}
-
-function Missing({ type }: { type: string }) {
-    const C = useTheme();
-    return <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', fontSize: 60, color: C.danger }}>Chưa có cảnh kiểu &quot;{type}&quot;</AbsoluteFill>;
 }
 
 /** The colour band of the `quet` transition, sweeping across the frame over a cut */

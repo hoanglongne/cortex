@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 from .options import DEFAULTS, normalize
-from .script import Scene, Video
+from .script import Scene, Video, look_ids
 
 FORMAT = 'lexica-video/2'
 SIZES = ('9:16', '16:9', '1:1')
@@ -60,6 +60,9 @@ def scene(s: Scene, start: float, end: float, title: str = '', warnings: list[st
     base = {'start': round(start, 3), 'end': round(end, 3)}
     kind = s.kind
     where = f'cảnh {start:.1f}s'
+    _, unknown_look = look_ids(s.look)
+    for w in unknown_look:
+        warn.append(f'{where}: DÁNG không có từ khoá "{w}". Có: tối, nhấn, to, nghiêng, nhãn, thẻ.')
 
     if kind == 'illustration':
         svg = next((x for x in lines if x.lower().endswith('.svg')), None)
@@ -219,6 +222,9 @@ def build(
         x = scene(video.scenes[si], a, min(b, duration), title, warnings)
         if not x:
             continue
+        ids, _ = look_ids(video.scenes[si].look)
+        if ids:
+            x['look'] = ids
         sticker = video.scenes[si].sticker[:STICKER_MAX].strip()
         if sticker:
             x['sticker'] = sticker
@@ -259,11 +265,13 @@ def build(
     for key in ('captionLook', 'captionPos', 'captionSize', 'captionWords'):
         if o[key] != DEFAULTS[key]:
             out[key] = o[key]
-    for key in ('transition', 'motion', 'shape', 'backdrop', 'font', 'progressStyle', 'coverLayout', 'sceneStyle', 'decor'):
+    for key in ('transition', 'motion', 'shape', 'backdrop', 'font', 'progressStyle', 'coverLayout', 'sceneStyle', 'decor', 'variety'):
         if o[key] != DEFAULTS[key]:
             out[key] = o[key]
     if o['counter']:
         out['counter'] = True
+    if o['drift']:
+        out['drift'] = True
     if o['watermark'] != 'khong':
         mark = {'kind': o['watermark'], 'text': o['watermarkText'], 'pos': o['watermarkPos'], 'opacity': o['watermarkOpacity']}
         if o['watermark'] == 'anh':

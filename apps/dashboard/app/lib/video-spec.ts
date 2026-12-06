@@ -3,7 +3,7 @@
  * browser. A port of tools/video/lexvid/spec.py and the timeline in faceless.py; both are
  * checked against tools/video/fixtures/specs.json so they stay the same.
  */
-import { chunk, type Scene } from './script';
+import { chunk, lookIds, type Scene } from './script';
 import { DEFAULT_OPTIONS, normalizeOptions, type VideoOptions } from './video-options';
 
 export const SPEC_FORMAT = 'lexica-video/2';
@@ -55,6 +55,7 @@ export function sceneOf(s: Scene, start: number, end: number, title: string, war
     const base = { start: r3(start), end: r3(end) };
     const where = `cảnh ${start.toFixed(1)}s`;
     const kind = s.kind;
+    for (const w of lookIds(s.look).unknown) warn.push(`${where}: DÁNG không có từ khoá "${w}". Có: tối, nhấn, to, nghiêng, nhãn, thẻ.`);
 
     if (kind === 'illustration') warn.push(`${where}: cảnh hình (SVG) chỉ dựng được bằng công cụ trên máy; vẽ thành thẻ chữ.`);
     if (kind === 'title') return { ...base, type: 'title', title: lines[0] ?? title, ...(lines.length > 1 ? { subtitle: lines[1] } : {}) };
@@ -241,6 +242,8 @@ export function buildSpec(
     for (const [si, a, b] of t.spans) {
         const x = sceneOf(scenes[si], a, Math.min(b, t.duration), title, warn);
         if (!x) continue;
+        const { ids } = lookIds(scenes[si].look ?? []);
+        if (ids.length) x.look = ids;
         const sticker = [...(scenes[si].sticker ?? '')].slice(0, STICKER_MAX).join('').trim();
         if (sticker) x.sticker = sticker;
         const texts = itemsOf(x);
@@ -268,6 +271,8 @@ export function buildSpec(
         ...(o.captionSize !== DEFAULT_OPTIONS.captionSize ? { captionSize: o.captionSize } : {}),
         ...(o.captionWords !== DEFAULT_OPTIONS.captionWords ? { captionWords: o.captionWords } : {}),
         ...(o.progressStyle !== DEFAULT_OPTIONS.progressStyle ? { progressStyle: o.progressStyle } : {}),
+        ...(o.drift ? { drift: true } : {}),
+        ...(o.variety !== DEFAULT_OPTIONS.variety ? { variety: o.variety } : {}),
         ...(o.decor !== DEFAULT_OPTIONS.decor ? { decor: o.decor } : {}),
         ...(o.sceneStyle !== DEFAULT_OPTIONS.sceneStyle ? { sceneStyle: o.sceneStyle } : {}),
         ...(o.coverLayout !== DEFAULT_OPTIONS.coverLayout ? { coverLayout: o.coverLayout } : {}),

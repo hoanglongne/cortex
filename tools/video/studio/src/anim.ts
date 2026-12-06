@@ -15,6 +15,11 @@ const DepContext = createContext(false);
 export const DepProvider = DepContext.Provider;
 export const useDep = () => useContext(DepContext);
 
+/** Which layout variant (0, 1, 2) the scene being drawn uses; 0 is the original. Set per scene by SceneLayer. */
+const VariantContext = createContext(0);
+export const VariantProvider = VariantContext.Provider;
+export const useVariant = () => useContext(VariantContext);
+
 /** Whether the spec asks for decoration (so scenes add their own rings); `khong` is off. */
 const DecorContext = createContext(false);
 export const DecorProvider = DecorContext.Provider;

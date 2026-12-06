@@ -27,6 +27,7 @@ import {
     PROGRESS_STYLES,
     SCENE_STYLES,
     SHAPES,
+    VARIETIES,
     TRANSITIONS,
     VOICES,
     WATERMARK_POS,
@@ -353,7 +354,7 @@ function VoicePicker({ options, onChange }: { options: VideoOptions; onChange: (
 
 export function BuildOptionsPanel({ options, onChange }: { options: VideoOptions; onChange: (patch: Partial<VideoOptions>) => void }) {
     const pace = PACES.find(p => p.speed === options.speed && p.gap === options.gap && p.sceneGap === options.sceneGap)?.id;
-    const toggle = (k: 'sfx' | 'progress' | 'aiLabel' | 'counter', name: string) => (
+    const toggle = (k: 'sfx' | 'progress' | 'aiLabel' | 'counter' | 'drift', name: string) => (
         <label className="inline-flex items-center gap-1.5 font-bold">
             <input type="checkbox" checked={options[k]} onChange={e => onChange({ [k]: e.target.checked })} className="accent-ink w-4 h-4" /> {name}
         </label>
@@ -583,6 +584,20 @@ export function BuildOptionsPanel({ options, onChange }: { options: VideoOptions
                     </div>
                 </div>
                 <div className={row}>
+                    <span className={label}>Bố cục cảnh</span>
+                    <select
+                        value={options.variety}
+                        onChange={e => onChange({ variety: e.target.value as VideoOptions['variety'] })}
+                        className="h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm"
+                    >
+                        {VARIETIES.map(p => (
+                            <option key={p.id} value={p.id}>
+                                {p.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div className={row}>
                     <span className={label}>Chi tiết cảnh</span>
                     <select
                         value={options.sceneStyle}
@@ -669,6 +684,7 @@ export function BuildOptionsPanel({ options, onChange }: { options: VideoOptions
                     {toggle('progress', 'Thanh tiến trình')}
                     {toggle('aiLabel', 'Nhãn "Giọng AI"')}
                     {toggle('counter', 'Số thứ tự mục (2/5)')}
+                    {toggle('drift', 'Máy quay trôi nhẹ')}
                 </div>
             </div>
 

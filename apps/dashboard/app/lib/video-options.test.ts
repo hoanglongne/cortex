@@ -21,6 +21,7 @@ import {
     STYLE_PRESETS,
     SHAPES,
     THEMES,
+    VARIETIES,
     TRANSITIONS,
     VOICES,
 } from './video-options';
@@ -59,6 +60,10 @@ describe('video options', () => {
         expect(activeStyle(DEFAULT_OPTIONS)).toBe('mac-dinh');
         expect(activeStyle({ ...DEFAULT_OPTIONS, ...STYLE_PRESETS[1].options })).toBe('toi');
         expect(activeStyle({ ...DEFAULT_OPTIONS, theme: 'toi', accent: 'sky' })).toBeNull();
+        const bundle = STYLE_PRESETS.find(p => p.id === 'tiktok')!;
+        expect(activeStyle({ ...DEFAULT_OPTIONS, ...bundle.options })).toBe('tiktok');
+        // One choice changed by hand: no longer that bundle (the plain look under it is still found)
+        expect(activeStyle({ ...DEFAULT_OPTIONS, ...bundle.options, decor: 'it' })).toBe('mac-dinh');
         for (const p of STYLE_PRESETS) expect(normalizeOptions(p.options)).toMatchObject(p.options);
     });
 
@@ -96,6 +101,7 @@ describe('video options', () => {
             ['COVER_LAYOUTS', COVER_LAYOUTS],
             ['SCENE_STYLES', SCENE_STYLES],
             ['DECORS', DECORS],
+            ['VARIETIES', VARIETIES],
             ['PROGRESS_STYLES', PROGRESS_STYLES],
             ['WATERMARK_POS', WATERMARK_POS],
             ['COVER_LAYOUTS', COVER_LAYOUTS],

@@ -93,6 +93,10 @@ export const PROGRESS_STYLES = [
     { id: 'doan', label: 'Chia đoạn theo cảnh' },
     { id: 'cham', label: 'Chấm theo cảnh' },
 ] as const;
+export const VARIETIES = [
+    { id: 'tat', label: 'Tắt (mặc định)' },
+    { id: 'tu-dong', label: 'Tự đổi bố cục theo cảnh' },
+] as const;
 export const DECORS = [
     { id: 'khong', label: 'Không (mặc định)' },
     { id: 'it', label: 'Ít' },
@@ -121,6 +125,7 @@ export const COVER_LAYOUTS = [
 export const IMAGE_PREFIXES = ['data:image/png;base64,', 'data:image/svg+xml;base64,', 'data:image/webp;base64,'] as const;
 export const IMAGE_MAX = 280_000;
 export type ProgressStyleId = (typeof PROGRESS_STYLES)[number]['id'];
+export type VarietyId = (typeof VARIETIES)[number]['id'];
 export type DecorId = (typeof DECORS)[number]['id'];
 export type SceneStyleId = (typeof SCENE_STYLES)[number]['id'];
 export type WatermarkId = (typeof WATERMARKS)[number]['id'];
@@ -179,6 +184,8 @@ export type VideoOptions = {
     progressStyle: ProgressStyleId;
     sceneStyle: SceneStyleId;
     decor: DecorId;
+    drift: boolean;
+    variety: VarietyId;
     counter: boolean;
     watermark: WatermarkId;
     watermarkText: string;
@@ -216,6 +223,8 @@ export const DEFAULT_OPTIONS: VideoOptions = {
     progressStyle: 'thanh',
     sceneStyle: 'goc',
     decor: 'khong',
+    drift: false,
+    variety: 'tat',
     counter: false,
     watermark: 'khong',
     watermarkText: 'Lexica',
@@ -253,6 +262,8 @@ export function normalizeOptions(raw: unknown): VideoOptions {
     if (VOICES.some(v => v.id === r.voice)) o.voice = r.voice as string;
     if (TRANSITIONS.some(l => l.id === r.transition)) o.transition = r.transition as TransitionId;
     if (PROGRESS_STYLES.some(l => l.id === r.progressStyle)) o.progressStyle = r.progressStyle as ProgressStyleId;
+    if (typeof r.drift === 'boolean') o.drift = r.drift;
+    if (VARIETIES.some(l => l.id === r.variety)) o.variety = r.variety as VarietyId;
     if (DECORS.some(l => l.id === r.decor)) o.decor = r.decor as DecorId;
     if (SCENE_STYLES.some(l => l.id === r.sceneStyle)) o.sceneStyle = r.sceneStyle as SceneStyleId;
     if (WATERMARKS.some(l => l.id === r.watermark)) o.watermark = r.watermark as WatermarkId;
@@ -280,14 +291,22 @@ export function normalizeOptions(raw: unknown): VideoOptions {
 }
 
 /** Looks offered as one-click buttons ("Phong cách:"). Each sets only the look, never the pace or the voice. */
-export const STYLE_PRESETS: { id: string; label: string; swatch: string; options: Pick<VideoOptions, 'theme' | 'accent'> }[] = [
+export const STYLE_PRESETS: { id: string; label: string; swatch: string; options: Partial<VideoOptions> }[] = [
     { id: 'mac-dinh', label: 'Mặc định', swatch: '#FFF8EE', options: { theme: 'kem', accent: 'lime' } },
     { id: 'toi', label: 'Tối', swatch: '#141414', options: { theme: 'toi', accent: 'lime' } },
     { id: 'toi-gian', label: 'Tối giản', swatch: '#FAF9F6', options: { theme: 'toi-gian', accent: 'lime' } },
     { id: 'so-tay', label: 'Sổ tay', swatch: '#FBF7EA', options: { theme: 'so-tay', accent: 'lime' } },
     { id: 'pastel', label: 'Pastel', swatch: '#FDF6FF', options: { theme: 'pastel', accent: 'lime' } },
     { id: 'tuong-phan', label: 'Tương phản cao', swatch: '#FFFFFF', options: { theme: 'tuong-phan', accent: 'lime' } },
+    // Bundles: a look plus font, captions and motion that go with it
+    { id: 'sach-se', label: 'Sạch sẽ', swatch: '#FAF9F6', options: { theme: 'toi-gian', accent: 'lime', font: 'be-vietnam', captionLook: 'toi-gian' } },
+    { id: 'tiktok', label: 'TikTok sôi động', swatch: '#C6F432', options: { theme: 'kem', accent: 'lime', motion: 'vui', captionLook: 'vien-chu', decor: 'nhieu', transition: 'truot', drift: true } },
+    { id: 'dem', label: 'Đêm', swatch: '#D8C8FF', options: { theme: 'toi', accent: 'violet', captionLook: 'karaoke' } },
+    { id: 'so-tay-nunito', label: 'Sổ tay Nunito', swatch: '#F4EFD9', options: { theme: 'so-tay', accent: 'lime', font: 'nunito', backdrop: 'ke-dong' } },
 ];
 
-/** The style button the current options match, or null when the look was adjusted by hand. */
-export const activeStyle = (o: VideoOptions) => STYLE_PRESETS.find(p => p.options.theme === o.theme && p.options.accent === o.accent)?.id ?? null;
+/** The preset whose every choice matches (the one that sets most choices wins), or null when the options were tuned by hand. */
+export const activeStyle = (o: VideoOptions) =>
+    [...STYLE_PRESETS]
+        .sort((a, b) => Object.keys(b.options).length - Object.keys(a.options).length)
+        .find(p => (Object.entries(p.options) as [keyof VideoOptions, unknown][]).every(([k, v]) => o[k] === v))?.id ?? null;

@@ -5,7 +5,7 @@ import { Loader2 } from 'lucide-react';
 import { loadStudio, type PreviewHandle } from '../lib/lexvid-web';
 import { inputCls } from '../components/ui';
 import type { Scene } from '../lib/script';
-import type { VideoOptions } from '../lib/video-options';
+import { STYLE_PRESETS, type VideoOptions } from '../lib/video-options';
 import { buildSpec, timeline, type Size } from '../lib/video-spec';
 
 /** How long a spoken part takes when nothing is recorded yet: about 2.5 words a second (the voice speed scales it). */
@@ -21,7 +21,7 @@ const SIZES: [Size, string][] = [
  * Live preview of the script with the build options. Picture, captions and UI sounds are the
  * real ones; the voices are not played and the timing is an estimate (the build uses the real voices).
  */
-export function Preview({ title, hook, scenes, options }: { title: string; hook: string | null; scenes: Scene[]; options: VideoOptions }) {
+export function Preview({ title, hook, scenes, options, onApply }: { title: string; hook: string | null; scenes: Scene[]; options: VideoOptions; onApply?: (patch: Partial<VideoOptions>) => void }) {
     const box = useRef<HTMLDivElement>(null);
     const handle = useRef<PreviewHandle | null>(null);
     const sizeOf = useRef<Size | null>(null);
@@ -30,6 +30,7 @@ export function Preview({ title, hook, scenes, options }: { title: string; hook:
     const [problem, setProblem] = useState('');
     // Only in this preview: shade where the TikTok buttons and caption cover a 9:16 video
     const [safe, setSafe] = useState(false);
+    const [grid, setGrid] = useState(false);
 
     // Stop the player when the panel closes
     useEffect(() => () => handle.current?.destroy(), []);
@@ -87,6 +88,14 @@ export function Preview({ title, hook, scenes, options }: { title: string; hook:
                 </p>
             )}
             {problem && <p className="rounded-lg border-2 border-ink bg-peach px-2.5 py-1.5">{problem}</p>}
+            {onApply && (
+                <div className="space-y-2">
+                    <button type="button" onClick={() => setGrid(g => !g)} className="rounded-full border-2 border-ink bg-surface px-3 py-0.5 font-bold">
+                        {grid ? 'Đóng các phong cách' : 'Xem thử các phong cách'}
+                    </button>
+                    {grid && <StyleGrid title={title} hook={hook} scenes={scenes} options={options} onPick={onApply} />}
+                </div>
+            )}
             {size === '9:16' && (
                 <label className="inline-flex items-center gap-1.5 font-bold">
                     <input type="checkbox" checked={safe} onChange={e => setSafe(e.target.checked)} className="accent-ink w-4 h-4" /> Hiện vùng nút TikTok
@@ -101,6 +110,59 @@ export function Preview({ title, hook, scenes, options }: { title: string; hook:
                     </div>
                 )}
             </div>
+        </div>
+    );
+}
+
+/** The scene with the most items, near its end when they are all up: the moment that shows a look best */
+function busiest(spec: { scenes: Record<string, unknown>[] }): number {
+    const count = (sc: Record<string, unknown>) => ['items', 'messages', 'lines', 'rows', 'steps', 'options'].map(k => (sc[k] as unknown[] | undefined)?.length ?? 0).find(n => n > 0) ?? 0;
+    const best = spec.scenes.reduce((a, sc) => (count(sc) > count(a) ? sc : a), spec.scenes[0]);
+    return Math.max(0, (best.end as number) - 0.2);
+}
+
+/** A small preview of the open script in every style, all stopped on the same moment. Click one to use it. Players exist only while this is open. */
+function StyleGrid({ title, hook, scenes, options, onPick }: { title: string; hook: string | null; scenes: Scene[]; options: VideoOptions; onPick: (patch: Partial<VideoOptions>) => void }) {
+    const cells = useRef<(HTMLDivElement | null)[]>([]);
+    useEffect(() => {
+        const handles: PreviewHandle[] = [];
+        let gone = false;
+        void (async () => {
+            try {
+                const parts = scenes.flatMap(s => s.parts);
+                const t = timeline(
+                    scenes,
+                    parts.map(p => estimate(p.text, options.speed)),
+                    options,
+                );
+                const studio = await loadStudio();
+                STYLE_PRESETS.forEach((p, i) => {
+                    const el = cells.current[i];
+                    if (gone || !el) return;
+                    const o = { ...options, ...p.options };
+                    const spec = buildSpec({ title, hook }, scenes, t, { size: '9:16', aiVoice: parts.some(x => x.lang === 'en'), options: o });
+                    const h = studio.mountPreview(el, spec);
+                    handles.push(h);
+                    h.seek(busiest(spec as never));
+                });
+            } catch {
+                /* the main preview shows the problem */
+            }
+        })();
+        return () => {
+            gone = true;
+            handles.forEach(h => h.destroy());
+        };
+        // Opened once for the script as it is now: closing and opening again shows the latest
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    return (
+        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+            {STYLE_PRESETS.map((p, i) => (
+                <button key={p.id} type="button" onClick={() => onPick(p.options)} className="text-left space-y-1" aria-label={`Dùng phong cách ${p.label}`}>
+                    <div ref={el => void (cells.current[i] = el)} className="pointer-events-none" />
+                    <div className="font-bold text-ink">{p.label}</div>
+                </button>
+            ))}
         </div>
     );
 }

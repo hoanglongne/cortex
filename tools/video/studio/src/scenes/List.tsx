@@ -1,4 +1,4 @@
-import { useAppear, useDep, usePop, useTime } from '../anim';
+import { useAppear, useDep, usePop, useTime, useVariant } from '../anim';
 import { itemTimes } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
@@ -32,41 +32,45 @@ export function List({ scene }: { scene: SceneOf<'list'> }) {
 function Item({ n, text, at, big, nextAt }: { n: number; text: string; at: number; big: boolean; nextAt?: number }) {
     const dep = useDep();
     const t = useTime();
+    const variant = useVariant();
     const pop = usePop();
     const C = useTheme();
     const p = useAppear(at, 16);
     const { px } = useLayout();
     return (
         <Box
-            radius={28}
+            radius={variant === 1 ? 60 : 28}
             line={5}
             shadow={6}
             style={{
                 display: 'flex',
                 alignItems: 'center',
                 gap: px(22),
-                padding: `${px(big ? 24 : 16)}px ${px(28)}px`,
+                padding: `${px(big ? 24 : 16)}px ${px(variant === 1 ? 40 : 28)}px`,
                 ...pop(p),
+                ...(variant === 2 ? { transform: `${pop(p).transform} translateX(${n % 2 ? px(28) : -px(28)}px) rotate(${n % 2 ? 1.2 : -1.2}deg)` } : {}),
                 ...(dep && nextAt !== undefined && t >= nextAt ? { opacity: 0.6 } : {}),
             }}
         >
-            <span
-                style={{
-                    width: px(64),
-                    height: px(64),
-                    flexShrink: 0,
-                    borderRadius: px(32),
-                    border: edge(C, px, 4),
-                    background: dotsOf(C)[n % dotsOf(C).length],
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: px(34),
-                    fontWeight: 800,
-                }}
-            >
-                {n + 1}
-            </span>
+            {variant !== 1 && (
+                <span
+                    style={{
+                        width: px(64),
+                        height: px(64),
+                        flexShrink: 0,
+                        borderRadius: px(32),
+                        border: edge(C, px, 4),
+                        background: dotsOf(C)[n % dotsOf(C).length],
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: px(34),
+                        fontWeight: 800,
+                    }}
+                >
+                    {n + 1}
+                </span>
+            )}
             <span style={{ fontSize: px(big ? 52 : 44), lineHeight: 1.22, fontWeight: 600 }}>
                 <Inline text={text} from={at} />
             </span>

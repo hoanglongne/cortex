@@ -196,3 +196,10 @@ Hai tuỳ chọn `transition` (`mo` mặc định, `truot`, `day-len`, `phong`, 
 
 ## Phụ đề
 Tuỳ chọn trong gói dựng (`options`): `captionLook` (`khung` mặc định, `vien-chu`, `karaoke`, `bong-bong`, `toi-gian`), `captionPos` (`duoi`, `giua`, `tren`), `captionSize` (`nho`, `vua`, `lon`), `captionWords` (0 = tự động, 3 đến 8 chữ mỗi trang). Ở chế độ phụ đề "Cả dòng", `karaoke` và `bong-bong` vẽ như `khung` vì không có từng chữ để sáng. Vẽ ở `studio/src/ui/Captions.tsx`.
+
+## Biến thể, DÁNG, trôi máy, phong cách dựng sẵn (#270)
+
+- `drift`: camera trôi rất nhẹ trong cảnh. `variety`: `tat` | `tu-dong` (tự đổi dáng xen kẽ giữa các cảnh).
+- Dòng `DÁNG:` trong kịch bản (tối, nhấn, to, nghiêng, nhãn, thẻ/xếp) gán `look` cho một cảnh.
+- Phong cách dựng sẵn nằm ở `STYLE_PRESETS` (dashboard `video-options.ts`); tab Nội dung có lưới xem thử mọi phong cách trên chính kịch bản đang mở.
+- Kiểm thử dựng: `studio/test/render.test.mjs` (4 look); đo tốc độ trình duyệt: `NODE_PATH=$(npm root -g) node scripts/bench-web.mjs --frames 6`.

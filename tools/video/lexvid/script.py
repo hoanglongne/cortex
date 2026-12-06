@@ -11,7 +11,7 @@ from pathlib import Path
 PACKAGE_FORMAT = 'lexica-video/1'
 WORDS_PER_SEC = 2.5
 TIME = re.compile(r'^\[\s*(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*s?\s*\]', re.I)
-FIELD = re.compile(r'^(NÓI|NOI|CHỮ|CHU|CẢNH|CANH|KIỂU|KIEU|NHÃN|NHAN)\s*:\s*(.*)$', re.I)
+FIELD = re.compile(r'^(NÓI|NOI|CHỮ|CHU|CẢNH|CANH|KIỂU|KIEU|NHÃN|NHAN|DÁNG|DANG)\s*:\s*(.*)$', re.I)
 BRACES = re.compile(r'\{([^{}]*)\}')
 
 
@@ -25,7 +25,35 @@ class Scene:
     shot: str = ''
     kind: str = 'card'  # KIỂU:, see SCENE_KINDS
     screen: list[str] = field(default_factory=list)  # each CHỮ line
+    look: list[str] = field(default_factory=list)  # DÁNG: words (see LOOK_WORDS), as written
     sticker: str = ''  # NHÃN: a small tilted sticker in the corner of the scene
+
+
+# DÁNG: keywords per look id. Same as LOOK_WORDS in apps/dashboard/app/lib/script.ts
+LOOK_WORDS: dict[str, list[str]] = {
+    'toi': ['tối', 'toi'],
+    'nen-nhan': ['nhấn', 'nền nhấn', 'nhan nen', 'nen nhan'],
+    'to': ['to'],
+    'nghieng': ['nghiêng', 'nghieng'],
+    'chip': ['nhãn', 'nhan'],
+    'xep': ['thẻ', 'the', 'xếp', 'xep'],
+}
+
+
+def look_ids(words: list[str]) -> tuple[list[str], list[str]]:
+    """DÁNG: words → (look ids in order, words that match nothing)."""
+    import unicodedata
+
+    ids: list[str] = []
+    unknown: list[str] = []
+    for w in words:
+        n = _space(unicodedata.normalize('NFC', w).lower())
+        hit = next((k for k, al in LOOK_WORDS.items() if n in al), None)
+        if hit is None:
+            unknown.append(w)
+        elif hit not in ids:
+            ids.append(hit)
+    return ids, unknown
 
 
 # Same as SCENE_KINDS in apps/dashboard/app/lib/script.ts
@@ -135,6 +163,9 @@ def parse_script(script: str | None) -> list[Scene]:
         if key.startswith('NH'):
             cur['sticker'] = _space(f.group(2))
             continue
+        if key.startswith('D'):
+            cur['look'] = [w.strip() for w in re.split(r'[,;]', f.group(2)) if w.strip()]
+            continue
         target = cur['say'] if key.startswith('N') else cur['scr'] if key.startswith('CH') else cur['shot']
         if f.group(2).strip():
             target.append(f.group(2).strip())
@@ -148,7 +179,7 @@ def parse_script(script: str | None) -> list[Scene]:
         end = r.get('end')
         if end is None or end <= start:
             end = start + _estimate(say or ' '.join(r['scr']))
-        scenes.append(Scene(start, end, say, parts, ' / '.join(r['scr']), ' / '.join(r['shot']), scene_kind(r.get('kind', '')), list(r['scr']), r.get('sticker', '')))
+        scenes.append(Scene(start, end, say, parts, ' / '.join(r['scr']), ' / '.join(r['shot']), scene_kind(r.get('kind', '')), list(r['scr']), r.get('look', []), r.get('sticker', '')))
         clock = end
     return [s for s in scenes if s.say or s.on_screen or s.shot]
 
@@ -180,6 +211,7 @@ def load(path: str | Path) -> Video:
                 s.get('shot', ''),
                 scene_kind(s.get('kind') or ''),
                 list(s['screen']) if 'screen' in s else [x.strip() for x in s.get('onScreen', '').split(' / ') if x.strip()],
+                list(s.get('look') or []),
                 s.get('sticker') or '',
             )
             for s in data['scenes']
