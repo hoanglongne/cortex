@@ -25,7 +25,7 @@ export function WrongRight({ scene }: { scene: SceneOf<'wrong-right'> }) {
                 <Mark mark="right" />
                 <span>{scene.right}</span>
             </Box>
-            {scene.note && <div style={{ fontSize: px(44), fontWeight: 500, color: C.muted, textAlign: 'center', ...pop(c) }}>{scene.note}</div>}
+            {scene.note && <div style={{ fontSize: px(44), fontWeight: 500, color: C.fgMuted, textAlign: 'center', ...pop(c) }}>{scene.note}</div>}
         </Stage>
     );
 }

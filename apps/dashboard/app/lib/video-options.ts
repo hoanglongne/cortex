@@ -35,8 +35,16 @@ export const VOICES: { id: string; label: string }[] = [
 ];
 export const ACCENTS = ['lime', 'sky', 'peach', 'mint', 'violet'] as const;
 export const CAPTIONS = ['word', 'line', 'off'] as const;
+/** The look of the video. Same ids as lexvid/options.py (THEMES) and the studio (theme.ts). */
+export const THEMES = [
+    { id: 'kem', label: 'Giấy kem', swatch: '#FFF8EE' },
+    { id: 'toi', label: 'Tối', swatch: '#141414' },
+    { id: 'toi-gian', label: 'Tối giản', swatch: '#FAF9F6' },
+    { id: 'so-tay', label: 'Sổ tay', swatch: '#FBF7EA' },
+] as const;
 export type Accent = (typeof ACCENTS)[number];
 export type CaptionMode = (typeof CAPTIONS)[number];
+export type ThemeId = (typeof THEMES)[number]['id'];
 
 export type VideoOptions = {
     /** English voice (an id from VOICES) */
@@ -55,9 +63,23 @@ export type VideoOptions = {
     aiLabel: boolean;
     tag: string;
     accent: Accent;
+    theme: ThemeId;
 };
 
-export const DEFAULT_OPTIONS: VideoOptions = { voice: 'af_heart', speed: 0.92, gap: 0.15, sceneGap: 0.45, lead: 0.25, captions: 'word', sfx: true, progress: true, aiLabel: true, tag: '', accent: 'lime' };
+export const DEFAULT_OPTIONS: VideoOptions = {
+    voice: 'af_heart',
+    speed: 0.92,
+    gap: 0.15,
+    sceneGap: 0.45,
+    lead: 0.25,
+    captions: 'word',
+    sfx: true,
+    progress: true,
+    aiLabel: true,
+    tag: '',
+    accent: 'lime',
+    theme: 'kem',
+};
 
 export const LIMITS = { speed: [0.6, 1.3], gap: [0, 1.5], sceneGap: [0, 2], lead: [0, 2] } as const;
 
@@ -78,8 +100,20 @@ export function normalizeOptions(raw: unknown): VideoOptions {
     }
     if ((CAPTIONS as readonly unknown[]).includes(r.captions)) o.captions = r.captions as CaptionMode;
     if (VOICES.some(v => v.id === r.voice)) o.voice = r.voice as string;
+    if (THEMES.some(t => t.id === r.theme)) o.theme = r.theme as ThemeId;
     if ((ACCENTS as readonly unknown[]).includes(r.accent)) o.accent = r.accent as Accent;
     for (const k of ['sfx', 'progress', 'aiLabel'] as const) if (typeof r[k] === 'boolean') o[k] = r[k];
     if (typeof r.tag === 'string' && r.tag.trim()) o.tag = r.tag.trim().slice(0, 24);
     return o;
 }
+
+/** Looks offered as one-click buttons ("Phong cách:"). Each sets only the look, never the pace or the voice. */
+export const STYLE_PRESETS: { id: string; label: string; swatch: string; options: Pick<VideoOptions, 'theme' | 'accent'> }[] = [
+    { id: 'mac-dinh', label: 'Mặc định', swatch: '#FFF8EE', options: { theme: 'kem', accent: 'lime' } },
+    { id: 'toi', label: 'Tối', swatch: '#141414', options: { theme: 'toi', accent: 'lime' } },
+    { id: 'toi-gian', label: 'Tối giản', swatch: '#FAF9F6', options: { theme: 'toi-gian', accent: 'lime' } },
+    { id: 'so-tay', label: 'Sổ tay', swatch: '#FBF7EA', options: { theme: 'so-tay', accent: 'lime' } },
+];
+
+/** The style button the current options match, or null when the look was adjusted by hand. */
+export const activeStyle = (o: VideoOptions) => STYLE_PRESETS.find(p => p.options.theme === o.theme && p.options.accent === o.accent)?.id ?? null;

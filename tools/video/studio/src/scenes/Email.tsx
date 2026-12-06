@@ -2,7 +2,7 @@ import { pop, useAppear } from '../anim';
 import { itemTimes } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
-import { useTheme } from '../theme';
+import { edge, useTheme } from '../theme';
 import { Box, Mark } from '../ui/Box';
 import { Stage, Struck } from '../ui/Stage';
 
@@ -14,7 +14,7 @@ export function Email({ scene }: { scene: SceneOf<'email'> }) {
     const at = itemTimes(scene);
     const head = (k: string, v?: string) =>
         v && (
-            <div style={{ display: 'flex', gap: px(16), fontSize: px(34), padding: `${px(14)}px ${px(32)}px`, borderBottom: `${px(3)}px solid ${C.line}` }}>
+            <div style={{ display: 'flex', gap: px(16), fontSize: px(34), padding: `${px(14)}px ${px(32)}px`, borderBottom: edge(C, px, 3) }}>
                 <span style={{ color: C.subtle, fontWeight: 500 }}>{k}</span>
                 <span style={{ fontWeight: 700 }}>{v}</span>
             </div>
@@ -22,7 +22,7 @@ export function Email({ scene }: { scene: SceneOf<'email'> }) {
     return (
         <Stage>
             <Box style={{ width: Math.min(stage.width, px(900)), overflow: 'hidden', ...pop(p) }}>
-                <div style={{ background: C.sky, borderBottom: `${px(5)}px solid ${C.line}`, padding: `${px(14)}px ${px(32)}px`, fontSize: px(32), fontWeight: 800 }}>✉ Thư mới</div>
+                <div style={{ background: C.sky, borderBottom: edge(C, px, 5), padding: `${px(14)}px ${px(32)}px`, fontSize: px(32), fontWeight: 800 }}>✉ Thư mới</div>
                 {head('Tới', scene.to)}
                 {head('Tiêu đề', scene.subject)}
                 <div style={{ padding: px(32), display: 'flex', flexDirection: 'column', gap: px(18) }}>

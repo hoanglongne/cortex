@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { useTheme } from '../theme';
+import { edge, shadowOf, useTheme } from '../theme';
 import { useLayout } from '../layout';
 
 /** The dashboard's outlined block: 2px ink line, small hard shadow, rounded. Scaled for video. */
@@ -25,9 +25,10 @@ export function Box({
         <div
             style={{
                 background: fill,
-                border: `${px(line)}px solid ${C.line}`,
-                borderRadius: px(radius),
-                boxShadow: `${px(shadow)}px ${px(shadow)}px 0 ${C.line}`,
+                border: edge(C, px, line),
+                borderRadius: px(radius * C.radiusK),
+                boxShadow: shadowOf(C, px, shadow),
+                color: C.ink,
                 ...style,
             }}
         >
@@ -51,7 +52,7 @@ export function Mark({ mark }: { mark?: 'wrong' | 'right' }) {
                 width: px(56),
                 height: px(56),
                 borderRadius: px(28),
-                border: `${px(4)}px solid ${C.line}`,
+                border: edge(C, px, 4),
                 background: wrong ? C.rose : C.lime,
                 fontSize: px(34),
                 fontWeight: 800,

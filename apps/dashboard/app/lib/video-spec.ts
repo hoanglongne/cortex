@@ -253,6 +253,7 @@ export function buildSpec(
         ...(o.sfx ? {} : { sfx: false }),
         ...(o.progress ? {} : { progress: false }),
         ...(o.accent !== 'lime' ? { accent: o.accent } : {}),
+        ...(o.theme !== 'kem' ? { theme: o.theme } : {}),
         ...(opts.aiVoice && o.aiLabel ? { label: AI_LABEL } : {}),
         ...(opts.audio ? { audio: opts.audio } : {}),
     };

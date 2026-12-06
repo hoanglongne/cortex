@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_OPTIONS, normalizeOptions, VOICES } from './video-options';
+import { activeStyle, DEFAULT_OPTIONS, normalizeOptions, STYLE_PRESETS, THEMES, VOICES } from './video-options';
 
 describe('video options', () => {
     it('falls back to defaults', () => {
@@ -21,5 +21,22 @@ describe('video options', () => {
         const py = readFileSync(resolve(__dirname, '../../../../tools/video/lexvid/options.py'), 'utf8');
         const listed = [...py.match(/VOICES = \(([^)]*)\)/)![1].matchAll(/'([a-z]{2}_[a-z]+)'/g)].map(m => m[1]);
         expect(VOICES.map(v => v.id)).toEqual(listed);
+    });
+
+    it('has the same looks as the Python tool and the studio', () => {
+        expect(normalizeOptions({ theme: 'toi' }).theme).toBe('toi');
+        expect(normalizeOptions({ theme: 'neon' }).theme).toBe('kem');
+        const py = readFileSync(resolve(__dirname, '../../../../tools/video/lexvid/options.py'), 'utf8');
+        const listed = [...py.match(/THEMES = \(([^)]*)\)/)![1].matchAll(/'([a-z-]+)'/g)].map(m => m[1]);
+        expect(THEMES.map(t => t.id)).toEqual(listed);
+        const studio = readFileSync(resolve(__dirname, '../../../../tools/video/studio/src/theme.ts'), 'utf8');
+        const studioListed = [...studio.match(/THEMES = \[([^\]]*)\]/)![1].matchAll(/'([a-z-]+)'/g)].map(m => m[1]);
+        expect(THEMES.map(t => t.id)).toEqual(studioListed);
+    });
+    it('knows which style button the options match', () => {
+        expect(activeStyle(DEFAULT_OPTIONS)).toBe('mac-dinh');
+        expect(activeStyle({ ...DEFAULT_OPTIONS, ...STYLE_PRESETS[1].options })).toBe('toi');
+        expect(activeStyle({ ...DEFAULT_OPTIONS, theme: 'toi', accent: 'sky' })).toBeNull();
+        for (const p of STYLE_PRESETS) expect(normalizeOptions(p.options)).toMatchObject(p.options);
     });
 });

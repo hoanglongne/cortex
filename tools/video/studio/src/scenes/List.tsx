@@ -2,7 +2,7 @@ import { pop, useAppear } from '../anim';
 import { itemTimes } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
-import { useTheme, type Theme } from '../theme';
+import { edge, type Theme, useTheme } from '../theme';
 import { Box } from '../ui/Box';
 import { Stage } from '../ui/Stage';
 
@@ -10,13 +10,14 @@ const dotsOf = (C: Theme) => [C.lime, C.sky, C.pink, C.peach];
 
 /** A heading and points that appear one at a time. Also the slide layout for explainers. */
 export function List({ scene }: { scene: SceneOf<'list'> }) {
+    const C = useTheme();
     const { px, stage } = useLayout();
     const h = useAppear(scene.start);
     const at = itemTimes(scene);
     const big = scene.items.length <= 3;
     return (
         <Stage style={{ alignItems: 'stretch', gap: px(30) }}>
-            {scene.title && <div style={{ fontSize: px(70), fontWeight: 800, lineHeight: 1.1, letterSpacing: -px(1), ...pop(h) }}>{scene.title}</div>}
+            {scene.title && <div style={{ color: C.fg, fontSize: px(70), fontWeight: 800, lineHeight: 1.1, letterSpacing: -px(1), ...pop(h) }}>{scene.title}</div>}
             <div style={{ display: 'flex', flexDirection: 'column', gap: px(big ? 26 : 18), width: Math.min(stage.width, px(1400)) }}>
                 {scene.items.map((t, i) => (
                     <Item key={i} n={i} text={t} at={at[i]} big={big} />
@@ -38,7 +39,7 @@ function Item({ n, text, at, big }: { n: number; text: string; at: number; big: 
                     height: px(64),
                     flexShrink: 0,
                     borderRadius: px(32),
-                    border: `${px(4)}px solid ${C.line}`,
+                    border: edge(C, px, 4),
                     background: dotsOf(C)[n % dotsOf(C).length],
                     display: 'flex',
                     alignItems: 'center',

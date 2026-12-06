@@ -2,7 +2,7 @@ import { AbsoluteFill } from 'remotion';
 import './fonts';
 import { useLayout } from './layout';
 import type { Spec } from './spec';
-import { FONT, makeTheme } from './theme';
+import { edge, FONT, makeTheme, shadowOf } from './theme';
 
 /**
  * The cover image (thumbnail): the tag, a big title and an optional line under it.
@@ -20,7 +20,7 @@ export function Cover({ spec }: { spec: Spec }) {
             style={{
                 background: C.bg,
                 fontFamily: FONT,
-                color: C.ink,
+                color: C.fg,
                 alignItems: 'center',
                 justifyContent: 'center',
                 padding: px(kind === 'landscape' ? 140 : 90),
@@ -33,7 +33,7 @@ export function Cover({ spec }: { spec: Spec }) {
                     width: width * 0.55,
                     height: px(380),
                     background: C.pink,
-                    border: `${px(6)}px solid ${C.line}`,
+                    border: edge(C, px, 6),
                     borderRadius: px(48),
                     transform: 'rotate(-6deg)',
                     top: px(kind === 'portrait' ? 520 : 140),
@@ -46,7 +46,7 @@ export function Cover({ spec }: { spec: Spec }) {
                     width: width * 0.45,
                     height: px(300),
                     background: C.sky,
-                    border: `${px(6)}px solid ${C.line}`,
+                    border: edge(C, px, 6),
                     borderRadius: px(48),
                     transform: 'rotate(5deg)',
                     bottom: px(kind === 'portrait' ? 420 : 110),
@@ -67,9 +67,10 @@ export function Cover({ spec }: { spec: Spec }) {
                     <div
                         style={{
                             background: C.lime,
-                            border: `${px(6)}px solid ${C.line}`,
+                            color: C.ink,
+                            border: edge(C, px, 6),
                             borderRadius: px(48),
-                            boxShadow: `${px(6)}px ${px(6)}px 0 ${C.line}`,
+                            boxShadow: shadowOf(C, px, 6),
                             padding: `${px(10)}px ${px(40)}px`,
                             fontSize: px(52),
                             fontWeight: 800,
@@ -81,9 +82,10 @@ export function Cover({ spec }: { spec: Spec }) {
                 <div
                     style={{
                         background: C.surface,
-                        border: `${px(7)}px solid ${C.line}`,
+                        color: C.ink,
+                        border: edge(C, px, 7),
                         borderRadius: px(44),
-                        boxShadow: `${px(12)}px ${px(12)}px 0 ${C.line}`,
+                        boxShadow: shadowOf(C, px, 12),
                         padding: `${px(40)}px ${px(52)}px`,
                         fontSize: px(size),
                         lineHeight: 1.06,
@@ -100,7 +102,7 @@ export function Cover({ spec }: { spec: Spec }) {
                             fontSize: px(58),
                             fontWeight: 700,
                             background: C.lime,
-                            border: `${px(6)}px solid ${C.line}`,
+                            border: edge(C, px, 6),
                             borderRadius: px(26),
                             padding: `${px(12)}px ${px(30)}px`,
                             maxWidth: px(900),

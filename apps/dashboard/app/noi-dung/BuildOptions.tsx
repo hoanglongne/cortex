@@ -5,7 +5,7 @@ import { Loader2, RotateCcw, Square, Volume2 } from 'lucide-react';
 import { deleteRow, insertRowId, updateRow, useRows } from '../lib/data';
 import { playSample, stopSample } from '../lib/kokoro-web';
 import { matchesPreset, presetNameError, type Preset } from '../lib/video-presets';
-import { ACCENTS, CAPTIONS, DEFAULT_OPTIONS, LIMITS, normalizeOptions, PACES, VOICES, type Accent, type VideoOptions } from '../lib/video-options';
+import { activeStyle, ACCENTS, CAPTIONS, DEFAULT_OPTIONS, STYLE_PRESETS, LIMITS, normalizeOptions, PACES, VOICES, type Accent, type VideoOptions } from '../lib/video-options';
 
 const KEY = 'dash-video-options';
 const SWATCH: Record<Accent, string> = { lime: '#C6F432', sky: '#B9D8FF', peach: '#FFB86B', mint: '#B8F0D0', violet: '#D8C8FF' };
@@ -38,6 +38,32 @@ export function useBuildOptions() {
 
 const row = 'flex items-center gap-2 flex-wrap';
 const label = 'w-28 shrink-0 font-bold';
+
+/** One-click looks, always in view (not inside the folded options): pick one, or go back to the default. */
+export function StyleBar({ options, onChange }: { options: VideoOptions; onChange: (o: Partial<VideoOptions>) => void }) {
+    const active = activeStyle(options);
+    return (
+        <div className="mt-2 flex items-center gap-2 flex-wrap text-sm">
+            <span className="font-extrabold">Phong cách:</span>
+            {STYLE_PRESETS.map(p => (
+                <button
+                    key={p.id}
+                    type="button"
+                    aria-pressed={active === p.id}
+                    onClick={() => onChange(p.options)}
+                    className={`inline-flex items-center gap-1.5 rounded-full border-2 border-ink px-3 py-1 font-bold ${active === p.id ? 'bg-ink text-white' : 'bg-surface'}`}
+                >
+                    <span style={{ background: p.swatch }} className="w-3.5 h-3.5 rounded-full border border-ink/60" />
+                    {p.label}
+                </button>
+            ))}
+            {!active && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs font-bold">Đã chỉnh tay</span>}
+            <button type="button" onClick={() => onChange(DEFAULT_OPTIONS)} className="inline-flex items-center gap-1 text-xs font-bold underline">
+                <RotateCcw className="w-3.5 h-3.5" /> Về mặc định
+            </button>
+        </div>
+    );
+}
 
 const btn = 'rounded-full border-2 border-ink bg-surface px-2.5 py-0.5 font-bold disabled:opacity-50';
 

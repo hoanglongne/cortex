@@ -109,7 +109,7 @@ CHỮ: chỉ một dòng
 
 
 # Every option set to something else than its default
-OPTIONS = {'voice': 'bm_george', 'speed': 0.8, 'gap': 0.3, 'sceneGap': 0.8, 'lead': 0.5, 'captions': 'line', 'sfx': False, 'progress': False, 'aiLabel': False, 'tag': 'mẹo tiếng Anh', 'accent': 'sky'}
+OPTIONS = {'voice': 'bm_george', 'speed': 0.8, 'gap': 0.3, 'sceneGap': 0.8, 'lead': 0.5, 'captions': 'line', 'sfx': False, 'progress': False, 'aiLabel': False, 'tag': 'mẹo tiếng Anh', 'accent': 'sky', 'theme': 'so-tay'}
 
 
 def length(lang: str, text: str) -> float:

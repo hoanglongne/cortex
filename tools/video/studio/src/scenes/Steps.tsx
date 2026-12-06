@@ -3,7 +3,7 @@ import { pop, useAppear, useTime } from '../anim';
 import { itemTimes } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
-import { useTheme, type Theme } from '../theme';
+import { edge, shadowOf, type Theme, useTheme } from '../theme';
 import { Stage } from '../ui/Stage';
 
 const dotsOf = (C: Theme) => [C.lime, C.sky, C.pink, C.peach];
@@ -21,10 +21,10 @@ export function Steps({ scene }: { scene: SceneOf<'steps'> }) {
     const dot = px(big ? 76 : 64);
     return (
         <Stage style={{ alignItems: 'stretch', gap: px(34) }}>
-            {scene.title && <div style={{ fontSize: px(70), fontWeight: 800, lineHeight: 1.1, letterSpacing: -px(1), ...pop(h) }}>{scene.title}</div>}
+            {scene.title && <div style={{ color: C.fg, fontSize: px(70), fontWeight: 800, lineHeight: 1.1, letterSpacing: -px(1), ...pop(h) }}>{scene.title}</div>}
             <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: px(big ? 34 : 24), width: Math.min(stage.width, px(1400)) }}>
                 {scene.steps.length > 1 && (
-                    <div style={{ position: 'absolute', left: dot / 2 - px(3), top: dot / 2, width: px(6), height: `calc((100% - ${dot}px) * ${grow})`, background: C.line, borderRadius: px(3) }} />
+                    <div style={{ position: 'absolute', left: dot / 2 - px(3), top: dot / 2, width: px(6), height: `calc((100% - ${dot}px) * ${grow})`, background: C.fg, borderRadius: px(3) }} />
                 )}
                 {scene.steps.map((s, i) => (
                     <Step key={i} n={i} text={s} at={at[i]} dot={dot} big={big} />
@@ -46,19 +46,19 @@ function Step({ n, text, at, dot, big }: { n: number; text: string; at: number; 
                     height: dot,
                     flexShrink: 0,
                     borderRadius: dot / 2,
-                    border: `${px(5)}px solid ${C.line}`,
+                    border: edge(C, px, 5),
                     background: dotsOf(C)[n % dotsOf(C).length],
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     fontSize: px(big ? 40 : 34),
                     fontWeight: 800,
-                    boxShadow: `${px(4)}px ${px(4)}px 0 ${C.line}`,
+                    boxShadow: shadowOf(C, px, 4),
                 }}
             >
                 {n + 1}
             </span>
-            <span style={{ fontSize: px(big ? 52 : 44), lineHeight: 1.2, fontWeight: 600 }}>{text}</span>
+            <span style={{ color: C.fg, fontSize: px(big ? 52 : 44), lineHeight: 1.2, fontWeight: 600 }}>{text}</span>
         </div>
     );
 }

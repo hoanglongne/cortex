@@ -250,6 +250,8 @@ def build(
         out['progress'] = False
     if o['accent'] != 'lime':
         out['accent'] = o['accent']
+    if o['theme'] != 'kem':
+        out['theme'] = o['theme']
     if ai_voice and o['aiLabel']:
         out['label'] = AI_LABEL
     if audio:

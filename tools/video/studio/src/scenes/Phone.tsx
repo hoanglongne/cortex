@@ -3,7 +3,7 @@ import { asset } from '../asset';
 import { pop, useAppear, useTime } from '../anim';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
-import { useTheme } from '../theme';
+import { edge, shadowOf, useTheme } from '../theme';
 
 const ZOOM_IN = 0.45;
 const ZOOM_HOLD = 1.4;
@@ -59,7 +59,7 @@ export function Phone({ scene }: { scene: SceneOf<'phone'> }) {
                     borderRadius: px(64),
                     border: `${bezel}px solid ${C.line}`,
                     background: C.line,
-                    boxShadow: `${px(12)}px ${px(12)}px 0 ${C.line}`,
+                    boxShadow: shadowOf(C, px, 12),
                     overflow: 'hidden',
                     ...pop(enter),
                 }}
@@ -117,9 +117,9 @@ function StepLabel({ n, label, at, side, box }: { n: number; label: string; at: 
                 alignItems: 'center',
                 gap: px(18),
                 background: C.lime,
-                border: `${px(5)}px solid ${C.line}`,
+                border: edge(C, px, 5),
                 borderRadius: px(30),
-                boxShadow: `${px(6)}px ${px(6)}px 0 ${C.line}`,
+                boxShadow: shadowOf(C, px, 6),
                 padding: `${px(16)}px ${px(28)}px`,
                 fontSize: px(side ? 52 : 46),
                 fontWeight: 700,
@@ -135,7 +135,7 @@ function StepLabel({ n, label, at, side, box }: { n: number; label: string; at: 
                     height: px(54),
                     borderRadius: px(27),
                     background: C.surface,
-                    border: `${px(4)}px solid ${C.line}`,
+                    border: edge(C, px, 4),
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',

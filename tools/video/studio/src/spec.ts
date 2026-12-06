@@ -82,6 +82,8 @@ export const specSchema = z
         captionStyle: z.enum(['word', 'line', 'off']).default('word'),
         /** Accent colour (the lime of Style C): lime, sky, peach, mint, violet */
         accent: z.enum(['lime', 'sky', 'peach', 'mint', 'violet']).default('lime'),
+        /** Look: kem (default), toi, toi-gian, so-tay */
+        theme: z.enum(['kem', 'toi', 'toi-gian', 'so-tay']).default('kem'),
         /** UI sounds (Kenney, CC0) on scene changes, items and taps */
         sfx: z.boolean().default(true),
         /** Thin bar at the top showing how far into the video we are */

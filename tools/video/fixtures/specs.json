@@ -709,7 +709,8 @@
     "progress": false,
     "aiLabel": false,
     "tag": "mẹo tiếng Anh",
-    "accent": "sky"
+    "accent": "sky",
+    "theme": "so-tay"
    },
    "title": "mọi kiểu cảnh, tuỳ chỉnh (video ngắn)",
    "hook": null,
@@ -1111,6 +1112,7 @@
     "sfx": false,
     "progress": false,
     "accent": "sky",
+    "theme": "so-tay",
     "audio": "mix.wav"
    },
    "warnings": [

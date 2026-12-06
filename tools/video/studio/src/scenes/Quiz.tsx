@@ -2,7 +2,7 @@ import { pop, useAppear, useTime } from '../anim';
 import { itemTimes, revealAt } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
-import { useTheme } from '../theme';
+import { edge, useTheme } from '../theme';
 import { Box } from '../ui/Box';
 import { Stage } from '../ui/Stage';
 
@@ -54,7 +54,7 @@ function Option({ n, text, right, reveal, at, width }: { n: number; text: string
                     height: px(60),
                     flexShrink: 0,
                     borderRadius: px(30),
-                    border: `${px(4)}px solid ${C.line}`,
+                    border: edge(C, px, 4),
                     background: on ? C.surface : C.surface2,
                     display: 'flex',
                     alignItems: 'center',
