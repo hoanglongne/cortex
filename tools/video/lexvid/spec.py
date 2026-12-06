@@ -49,6 +49,9 @@ def _marked(d: dict, mark: str | None) -> dict:
     return d
 
 
+STICKER_MAX = 24  # characters
+
+
 def scene(s: Scene, start: float, end: float, title: str = '', warnings: list[str] | None = None) -> dict | None:
     """One script scene → one studio scene, by its KIỂU. CHỮ lines become the content.
     Scenes with nothing to show give None (only captions then)."""
@@ -216,6 +219,9 @@ def build(
         x = scene(video.scenes[si], a, min(b, duration), title, warnings)
         if not x:
             continue
+        sticker = video.scenes[si].sticker[:STICKER_MAX].strip()
+        if sticker:
+            x['sticker'] = sticker
         if x['type'] == 'illustration':
             # The file is copied next to the spec (studio.render); the spec names it by its file name
             src = Path(video.extra.get('base', '.')) / x['svg']
@@ -253,7 +259,7 @@ def build(
     for key in ('captionLook', 'captionPos', 'captionSize', 'captionWords'):
         if o[key] != DEFAULTS[key]:
             out[key] = o[key]
-    for key in ('transition', 'motion', 'shape', 'backdrop', 'font', 'progressStyle', 'coverLayout', 'sceneStyle'):
+    for key in ('transition', 'motion', 'shape', 'backdrop', 'font', 'progressStyle', 'coverLayout', 'sceneStyle', 'decor'):
         if o[key] != DEFAULTS[key]:
             out[key] = o[key]
     if o['counter']:

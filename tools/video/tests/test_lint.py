@@ -10,6 +10,12 @@ from lexvid.script import Video, parse_script
 HERE = Path(__file__).resolve().parent.parent
 
 
+class StickerLint(unittest.TestCase):
+    def test_a_long_sticker_is_flagged(self):
+        v = Video('x', 'x', parse_script('[0-4s]\nNÓI: Một câu.\nNHÃN: ' + 'x' * 30 + '\nCHỮ: Dòng'), None, None, {})
+        self.assertEqual([i['text'] for i in lint.issues(v)], ['NHÃN dài 30 ký tự; chỉ giữ 24 ký tự đầu.'])
+
+
 class Lint(unittest.TestCase):
     def test_fixture_is_up_to_date(self):
         data = json.loads((HERE / 'fixtures' / 'lint.json').read_text(encoding='utf-8'))

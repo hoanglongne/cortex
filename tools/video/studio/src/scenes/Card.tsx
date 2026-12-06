@@ -4,6 +4,7 @@ import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
 import { Box } from '../ui/Box';
 import { Stage } from '../ui/Stage';
+import { Inline } from '../ui/Inline';
 
 /** Big text in a card. Lines in the text become lines on screen. */
 export function Card({ scene }: { scene: SceneOf<'card'> }) {
@@ -20,15 +21,23 @@ export function Card({ scene }: { scene: SceneOf<'card'> }) {
         return (
             <Stage>
                 <Box style={{ padding: px(60), width: '100%', textAlign: 'center', fontSize: px(size), lineHeight: 1.2, fontWeight: 500, ...pop(p), transform: `${pop(p).transform} rotate(-1deg)` }}>
-                    <div style={{ fontWeight: 800 }}>{first}</div>
-                    {rest.length > 0 && <div style={{ whiteSpace: 'pre-line', color: C.muted }}>{rest.join('\n')}</div>}
+                    <div style={{ fontWeight: 800 }}>
+                        <Inline text={first} from={scene.start} />
+                    </div>
+                    {rest.length > 0 && (
+                        <div style={{ whiteSpace: 'pre-line', color: C.muted }}>
+                            <Inline text={rest.join('\n')} from={scene.start} />
+                        </div>
+                    )}
                 </Box>
             </Stage>
         );
     }
     return (
         <Stage>
-            <Box style={{ padding: px(60), width: '100%', textAlign: 'center', fontSize: px(74), lineHeight: 1.22, fontWeight: 700, whiteSpace: 'pre-line', ...pop(p) }}>{scene.text}</Box>
+            <Box style={{ padding: px(60), width: '100%', textAlign: 'center', fontSize: px(74), lineHeight: 1.22, fontWeight: 700, whiteSpace: 'pre-line', ...pop(p) }}>
+                <Inline text={scene.text} from={scene.start} />
+            </Box>
         </Stage>
     );
 }

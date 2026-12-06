@@ -5,6 +5,7 @@ import type { SceneOf } from '../spec';
 import { edge, useTheme } from '../theme';
 import { Box, Mark } from '../ui/Box';
 import { Stage, Struck } from '../ui/Stage';
+import { Inline } from '../ui/Inline';
 
 type Msg = SceneOf<'chat'>['messages'][number];
 
@@ -91,7 +92,13 @@ function Bubble({ m, at, named, seenAt, last }: { m: Msg; at: number; named: boo
                             fontWeight: 600,
                         }}
                     >
-                        {m.mark === 'wrong' ? <Struck at={at + 0.9}>{m.text}</Struck> : m.text}
+                        {m.mark === 'wrong' ? (
+                            <Struck at={at + 0.9}>
+                                <Inline text={m.text} from={at} />
+                            </Struck>
+                        ) : (
+                            <Inline text={m.text} from={at} />
+                        )}
                     </div>
                     <Mark mark={m.mark} />
                 </div>

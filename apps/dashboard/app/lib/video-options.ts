@@ -93,6 +93,11 @@ export const PROGRESS_STYLES = [
     { id: 'doan', label: 'Chia đoạn theo cảnh' },
     { id: 'cham', label: 'Chấm theo cảnh' },
 ] as const;
+export const DECORS = [
+    { id: 'khong', label: 'Không (mặc định)' },
+    { id: 'it', label: 'Ít' },
+    { id: 'nhieu', label: 'Nhiều' },
+] as const;
 export const SCENE_STYLES = [
     { id: 'goc', label: 'Gốc (mặc định)' },
     { id: 'dep', label: 'Chau chuốt: đang gõ, đếm số, gõ thư…' },
@@ -116,6 +121,7 @@ export const COVER_LAYOUTS = [
 export const IMAGE_PREFIXES = ['data:image/png;base64,', 'data:image/svg+xml;base64,', 'data:image/webp;base64,'] as const;
 export const IMAGE_MAX = 280_000;
 export type ProgressStyleId = (typeof PROGRESS_STYLES)[number]['id'];
+export type DecorId = (typeof DECORS)[number]['id'];
 export type SceneStyleId = (typeof SCENE_STYLES)[number]['id'];
 export type WatermarkId = (typeof WATERMARKS)[number]['id'];
 export type WatermarkPosId = (typeof WATERMARK_POS)[number]['id'];
@@ -172,6 +178,7 @@ export type VideoOptions = {
     motion: MotionId;
     progressStyle: ProgressStyleId;
     sceneStyle: SceneStyleId;
+    decor: DecorId;
     counter: boolean;
     watermark: WatermarkId;
     watermarkText: string;
@@ -208,6 +215,7 @@ export const DEFAULT_OPTIONS: VideoOptions = {
     motion: 'vua',
     progressStyle: 'thanh',
     sceneStyle: 'goc',
+    decor: 'khong',
     counter: false,
     watermark: 'khong',
     watermarkText: 'Lexica',
@@ -245,6 +253,7 @@ export function normalizeOptions(raw: unknown): VideoOptions {
     if (VOICES.some(v => v.id === r.voice)) o.voice = r.voice as string;
     if (TRANSITIONS.some(l => l.id === r.transition)) o.transition = r.transition as TransitionId;
     if (PROGRESS_STYLES.some(l => l.id === r.progressStyle)) o.progressStyle = r.progressStyle as ProgressStyleId;
+    if (DECORS.some(l => l.id === r.decor)) o.decor = r.decor as DecorId;
     if (SCENE_STYLES.some(l => l.id === r.sceneStyle)) o.sceneStyle = r.sceneStyle as SceneStyleId;
     if (WATERMARKS.some(l => l.id === r.watermark)) o.watermark = r.watermark as WatermarkId;
     if (WATERMARK_POS.some(l => l.id === r.watermarkPos)) o.watermarkPos = r.watermarkPos as WatermarkPosId;

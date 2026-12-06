@@ -11,7 +11,7 @@ from pathlib import Path
 PACKAGE_FORMAT = 'lexica-video/1'
 WORDS_PER_SEC = 2.5
 TIME = re.compile(r'^\[\s*(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*s?\s*\]', re.I)
-FIELD = re.compile(r'^(NÓI|NOI|CHỮ|CHU|CẢNH|CANH|KIỂU|KIEU)\s*:\s*(.*)$', re.I)
+FIELD = re.compile(r'^(NÓI|NOI|CHỮ|CHU|CẢNH|CANH|KIỂU|KIEU|NHÃN|NHAN)\s*:\s*(.*)$', re.I)
 BRACES = re.compile(r'\{([^{}]*)\}')
 
 
@@ -25,6 +25,7 @@ class Scene:
     shot: str = ''
     kind: str = 'card'  # KIỂU:, see SCENE_KINDS
     screen: list[str] = field(default_factory=list)  # each CHỮ line
+    sticker: str = ''  # NHÃN: a small tilted sticker in the corner of the scene
 
 
 # Same as SCENE_KINDS in apps/dashboard/app/lib/script.ts
@@ -131,6 +132,9 @@ def parse_script(script: str | None) -> list[Scene]:
         if key.startswith('K'):
             cur['kind'] = f.group(2)
             continue
+        if key.startswith('NH'):
+            cur['sticker'] = _space(f.group(2))
+            continue
         target = cur['say'] if key.startswith('N') else cur['scr'] if key.startswith('CH') else cur['shot']
         if f.group(2).strip():
             target.append(f.group(2).strip())
@@ -144,7 +148,7 @@ def parse_script(script: str | None) -> list[Scene]:
         end = r.get('end')
         if end is None or end <= start:
             end = start + _estimate(say or ' '.join(r['scr']))
-        scenes.append(Scene(start, end, say, parts, ' / '.join(r['scr']), ' / '.join(r['shot']), scene_kind(r.get('kind', '')), list(r['scr'])))
+        scenes.append(Scene(start, end, say, parts, ' / '.join(r['scr']), ' / '.join(r['shot']), scene_kind(r.get('kind', '')), list(r['scr']), r.get('sticker', '')))
         clock = end
     return [s for s in scenes if s.say or s.on_screen or s.shot]
 
@@ -176,6 +180,7 @@ def load(path: str | Path) -> Video:
                 s.get('shot', ''),
                 scene_kind(s.get('kind') or ''),
                 list(s['screen']) if 'screen' in s else [x.strip() for x in s.get('onScreen', '').split(' / ') if x.strip()],
+                s.get('sticker') or '',
             )
             for s in data['scenes']
         ]

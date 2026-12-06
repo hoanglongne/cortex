@@ -28,6 +28,7 @@ CHỮ: 2 câu là đủ
 
 [2-8s]
 KIỂU: tin nhắn
+NHÃN: 🔥 Hay dùng
 NÓI: Nhắn sếp vầy nè: {Running late, be there in 15.} Sếp rep: {No worries.}
 CHỮ: Mình: Running late, be there in 15.
 CHỮ: Sếp: No worries.
@@ -109,7 +110,7 @@ CHỮ: chỉ một dòng
 
 
 # Every option set to something else than its default
-OPTIONS = {'voice': 'bm_george', 'speed': 0.8, 'gap': 0.3, 'sceneGap': 0.8, 'lead': 0.5, 'captions': 'line', 'sfx': False, 'progress': True, 'aiLabel': False, 'tag': 'mẹo tiếng Anh', 'accent': 'sky', 'theme': 'so-tay', 'transition': 'truot', 'motion': 'vui', 'shape': 'mem', 'progressStyle': 'doan', 'counter': True, 'watermark': 'chu', 'watermarkText': 'Lexica', 'watermarkPos': 'tren-phai', 'watermarkOpacity': 0.7, 'coverLayout': 'chu-lon', 'sceneStyle': 'dep', 'backdrop': 'cham', 'font': 'be-vietnam', 'captionLook': 'karaoke', 'captionPos': 'giua', 'captionSize': 'lon', 'captionWords': 4}
+OPTIONS = {'voice': 'bm_george', 'speed': 0.8, 'gap': 0.3, 'sceneGap': 0.8, 'lead': 0.5, 'captions': 'line', 'sfx': False, 'progress': True, 'aiLabel': False, 'tag': 'mẹo tiếng Anh', 'accent': 'sky', 'theme': 'so-tay', 'transition': 'truot', 'motion': 'vui', 'shape': 'mem', 'progressStyle': 'doan', 'counter': True, 'watermark': 'chu', 'watermarkText': 'Lexica', 'watermarkPos': 'tren-phai', 'watermarkOpacity': 0.7, 'coverLayout': 'chu-lon', 'sceneStyle': 'dep', 'decor': 'it', 'backdrop': 'cham', 'font': 'be-vietnam', 'captionLook': 'karaoke', 'captionPos': 'giua', 'captionSize': 'lon', 'captionWords': 4}
 
 
 def length(lang: str, text: str) -> float:

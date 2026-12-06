@@ -5,6 +5,7 @@ import type { SceneOf } from '../spec';
 import { edge, shadowOf, type Theme, useTheme } from '../theme';
 import { Mark } from '../ui/Box';
 import { Stage, Struck } from '../ui/Stage';
+import { Inline } from '../ui/Inline';
 
 const facesOf = (C: Theme) => [C.sky, C.peach, C.pink];
 
@@ -81,7 +82,13 @@ function Turn({ line, n, right, at, focus }: { line: SceneOf<'dialog'>['lines'][
                             fontWeight: 600,
                         }}
                     >
-                        {line.mark === 'wrong' ? <Struck at={at + 0.9}>{line.text}</Struck> : line.text}
+                        {line.mark === 'wrong' ? (
+                            <Struck at={at + 0.9}>
+                                <Inline text={line.text} from={at} />
+                            </Struck>
+                        ) : (
+                            <Inline text={line.text} from={at} />
+                        )}
                     </div>
                     <Mark mark={line.mark} />
                 </div>

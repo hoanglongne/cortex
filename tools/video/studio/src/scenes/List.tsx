@@ -5,6 +5,7 @@ import type { SceneOf } from '../spec';
 import { edge, type Theme, useTheme } from '../theme';
 import { Box } from '../ui/Box';
 import { Stage } from '../ui/Stage';
+import { Inline } from '../ui/Inline';
 
 const dotsOf = (C: Theme) => [C.lime, C.sky, C.pink, C.peach];
 
@@ -66,7 +67,9 @@ function Item({ n, text, at, big, nextAt }: { n: number; text: string; at: numbe
             >
                 {n + 1}
             </span>
-            <span style={{ fontSize: px(big ? 52 : 44), lineHeight: 1.22, fontWeight: 600 }}>{text}</span>
+            <span style={{ fontSize: px(big ? 52 : 44), lineHeight: 1.22, fontWeight: 600 }}>
+                <Inline text={text} from={at} />
+            </span>
         </Box>
     );
 }

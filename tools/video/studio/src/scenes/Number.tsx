@@ -5,6 +5,7 @@ import type { SceneOf } from '../spec';
 import { useTheme } from '../theme';
 import { Box } from '../ui/Box';
 import { Stage } from '../ui/Stage';
+import { Inline } from '../ui/Inline';
 
 /** One big figure on the accent colour, a label under it, a smaller line under that. */
 export function NumberScene({ scene }: { scene: SceneOf<'number'> }) {
@@ -44,8 +45,16 @@ export function NumberScene({ scene }: { scene: SceneOf<'number'> }) {
                     scene.value
                 )}
             </Box>
-            {scene.label && <div style={{ color: C.fg, fontSize: px(62), fontWeight: 800, lineHeight: 1.15, textAlign: 'center', maxWidth: px(900), ...pop(b) }}>{scene.label}</div>}
-            {scene.sub && <div style={{ fontSize: px(44), fontWeight: 500, color: C.fgMuted, textAlign: 'center', maxWidth: px(900), ...pop(c) }}>{scene.sub}</div>}
+            {scene.label && (
+                <div style={{ color: C.fg, fontSize: px(62), fontWeight: 800, lineHeight: 1.15, textAlign: 'center', maxWidth: px(900), ...pop(b) }}>
+                    <Inline text={scene.label} from={scene.start} />
+                </div>
+            )}
+            {scene.sub && (
+                <div style={{ fontSize: px(44), fontWeight: 500, color: C.fgMuted, textAlign: 'center', maxWidth: px(900), ...pop(c) }}>
+                    <Inline text={scene.sub} from={scene.start} />
+                </div>
+            )}
         </Stage>
     );
 }

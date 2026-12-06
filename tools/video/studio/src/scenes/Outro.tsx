@@ -5,6 +5,7 @@ import type { SceneOf } from '../spec';
 import { useTheme } from '../theme';
 import { Box } from '../ui/Box';
 import { Stage } from '../ui/Stage';
+import { Inline } from '../ui/Inline';
 
 /** Closing line: no call to download, per the agreed voice. */
 export function Outro({ scene }: { scene: SceneOf<'outro'> }) {
@@ -18,8 +19,14 @@ export function Outro({ scene }: { scene: SceneOf<'outro'> }) {
     return (
         <Stage style={dep ? { gap: px(36) } : undefined}>
             <Box fill={C.lime} style={{ padding: px(56), textAlign: 'center', ...pop(p) }}>
-                <div style={{ fontSize: px(80), fontWeight: 800, lineHeight: 1.15 }}>{scene.text}</div>
-                {scene.sub && <div style={{ marginTop: px(20), fontSize: px(44), fontWeight: 500 }}>{scene.sub}</div>}
+                <div style={{ fontSize: px(80), fontWeight: 800, lineHeight: 1.15 }}>
+                    <Inline text={scene.text} from={scene.start} />
+                </div>
+                {scene.sub && (
+                    <div style={{ marginTop: px(20), fontSize: px(44), fontWeight: 500 }}>
+                        <Inline text={scene.sub} from={scene.start} />
+                    </div>
+                )}
             </Box>
             {dep && (
                 <div

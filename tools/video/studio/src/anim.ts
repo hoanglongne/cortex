@@ -15,6 +15,11 @@ const DepContext = createContext(false);
 export const DepProvider = DepContext.Provider;
 export const useDep = () => useContext(DepContext);
 
+/** Whether the spec asks for decoration (so scenes add their own rings); `khong` is off. */
+const DecorContext = createContext(false);
+export const DecorProvider = DecorContext.Provider;
+export const useDecorOn = () => useContext(DecorContext);
+
 /** Spring damping for a motion: lower bounces more */
 const dampingFor = (motion: Motion, d: number) => (motion === 'nhe' ? d + 14 : motion === 'vui' ? Math.max(8, d * 0.62) : motion === 'manh' ? Math.max(7, d * 0.5) : d);
 

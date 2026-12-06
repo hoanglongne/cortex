@@ -188,6 +188,9 @@ Tuỳ chọn `theme` trong gói dựng (`options.theme`): `kem` (mặc định),
 ## Chi tiết cảnh (`sceneStyle`)
 `goc` (mặc định, hình như cũ từng điểm ảnh) hoặc `dep`: chat có bong bóng "đang gõ…", "Đã xem", giờ gửi, chấm "đang hoạt động"; email có 3 chấm cửa sổ và gõ chữ; dialog làm người nói to hơn, người kia mờ; wrong-right rung dấu ✗ và ghi chú dán; list mờ mục cũ; steps có ✓ ở bước đã qua; compare có mũi tên "→"; quiz nghiêng đáp án sai; number đếm từ 0; quote và title hiện từng chữ; outro có nút "Lưu lại"; card chữ to theo độ dài. Chưa làm: vòng đếm ngược của quiz, vòng tròn tiến độ của number, nút "Gửi" của email, biến thể xếp chồng của list, nền chuyển màu ở outro. Mỗi cảnh đọc `useDep()` (`src/anim.ts`).
 
+## Trang trí, nhấn chữ, nhãn dán
+`decor` (`khong` mặc định, `it`, `nhieu`): hình nhỏ vẽ tay (sao, nét nguệch ngoạc, mũi tên, vòng, dấu +) trong dải quanh khung cảnh (`src/decor/`), cộng vòng khoanh tự vẽ ở cảnh sai-đúng và so sánh. Khi `motion` là `vui`/`manh`, quiz và sai-đúng bắn giấy màu (`Confetti`, công thức theo thời gian nên mọi khung giống nhau). Nhấn chữ trong dòng `CHỮ:` (`*…*`, `_…_`, `~…~`) tách ở bộ vẽ bằng `parseInline` (`src/inline.ts`), luôn bật. Dòng `NHÃN:` của kịch bản thành trường `sticker` của cảnh (≤ 24 ký tự). Chưa làm: nhấn từ khoá trong phụ đề (P3) và phụ đề hai dòng Anh–Việt (P4), vì chạm vào giọng đọc và thời gian phụ đề.
+
 ## Chuyển cảnh và độ nảy
 Hai tuỳ chọn `transition` (`mo` mặc định, `truot`, `day-len`, `phong`, `lat`, `quet`, `cat`) và `motion` (`nhe`, `vua` mặc định, `vui`, `manh`); trên dashboard ở mục "Chuyển cảnh" và "Độ nảy" của Làm video. Thời gian từng kiểu nằm trong `studio/src/transitions.ts` (`TIMING`); `motion` đổi độ nảy mọi thứ hiện ra (`studio/src/anim.ts`). Cảnh dùng `usePop()` thay cho hàm `pop` cũ. Kiểu mặc định giữ đúng hình cũ từng điểm ảnh.
 

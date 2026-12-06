@@ -16,6 +16,7 @@ BACKDROPS = ('doi-mau', 'tron', 'cham', 'ke-dong', 'luoi', 'vet-mau', 'hat')
 PROGRESS_STYLES = ('thanh', 'doan', 'cham')
 WATERMARKS = ('khong', 'chu', 'anh')
 WATERMARK_POS = ('duoi-trai', 'tren-phai', 'tren-trai', 'duoi-phai')
+DECORS = ('khong', 'it', 'nhieu')
 SCENE_STYLES = ('goc', 'dep')
 COVER_LAYOUTS = ('khoi', 'chu-lon')
 IMAGE_PREFIXES = ('data:image/png;base64,', 'data:image/svg+xml;base64,', 'data:image/webp;base64,')
@@ -52,6 +53,7 @@ DEFAULTS: dict = {
     'watermarkPos': 'duoi-trai',
     'watermarkOpacity': 0.8,  # 0.4 to 1
     'watermarkImage': '',  # a data URL (png, svg or webp), only with watermark = anh
+    'decor': 'khong',  # small hand-drawn marks around the scene (and rings, confetti with a lively motion): khong, it, nhieu
     'sceneStyle': 'goc',  # scene detail: goc (the original look) or dep (typing dots, count-up numbers, typed emails...)
     'coverLayout': 'khoi',  # the cover: khoi (two tilted blocks), chu-lon (huge title)
     'motion': 'vua',  # how bouncy things appear: nhe, vua, vui, manh
@@ -93,7 +95,7 @@ def normalize(raw: dict | None) -> dict:
     for k, allowed in (('transition', TRANSITIONS), ('motion', MOTIONS), ('shape', SHAPES), ('backdrop', BACKDROPS), ('font', FONTS)):
         if raw.get(k) in allowed:
             o[k] = raw[k]
-    for k, allowed in (('progressStyle', PROGRESS_STYLES), ('watermark', WATERMARKS), ('watermarkPos', WATERMARK_POS), ('coverLayout', COVER_LAYOUTS), ('sceneStyle', SCENE_STYLES)):
+    for k, allowed in (('progressStyle', PROGRESS_STYLES), ('watermark', WATERMARKS), ('watermarkPos', WATERMARK_POS), ('coverLayout', COVER_LAYOUTS), ('sceneStyle', SCENE_STYLES), ('decor', DECORS)):
         if raw.get(k) in allowed:
             o[k] = raw[k]
     if isinstance(raw.get('counter'), bool):

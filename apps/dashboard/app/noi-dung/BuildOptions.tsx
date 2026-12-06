@@ -16,6 +16,7 @@ import {
     STYLE_PRESETS,
     BACKDROPS,
     COVER_LAYOUTS,
+    DECORS,
     FONTS,
     LIMITS,
     MOTIONS,
@@ -565,6 +566,21 @@ export function BuildOptionsPanel({ options, onChange }: { options: VideoOptions
                             </option>
                         ))}
                     </select>
+                </div>
+                <div className={row} title="Hình nhỏ vẽ tay quanh khung cảnh; vòng khoanh ở cảnh sai-đúng và so sánh">
+                    <span className={label}>Trang trí</span>
+                    <div className="flex gap-1.5">
+                        {DECORS.map(d => (
+                            <button
+                                key={d.id}
+                                type="button"
+                                onClick={() => onChange({ decor: d.id })}
+                                className={`rounded-full border-2 border-ink px-2.5 py-0.5 font-bold ${options.decor === d.id ? 'bg-ink text-white' : 'bg-surface'}`}
+                            >
+                                {d.label.replace(' (mặc định)', '')}
+                            </button>
+                        ))}
+                    </div>
                 </div>
                 <div className={row}>
                     <span className={label}>Chi tiết cảnh</span>

@@ -4,6 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { parseScript } from './script';
 import { addScene, lintScript, looksEnglish, SCENE_TEMPLATES } from './script-lint';
 
+describe('lintScript: sticker', () => {
+    it('flags a sticker that is too long', () => {
+        const issues = lintScript(parseScript('[0-4s]\nNÓI: Một câu.\nNHÃN: ' + 'x'.repeat(30) + '\nCHỮ: Dòng'));
+        expect(issues.map(i => i.text)).toEqual(['NHÃN dài 30 ký tự; chỉ giữ 24 ký tự đầu.']);
+    });
+});
+
 describe('lintScript', () => {
     it('flags English left outside braces', () => {
         const issues = lintScript(parseScript('[0-5s]\nNÓI: Number one. Your boss asks where you are.\nKIỂU: tin nhắn\nCHỮ: Sếp: Where?'));

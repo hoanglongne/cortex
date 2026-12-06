@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { MOTIONS, TRANSITIONS } from './transitions.ts';
-import { ACCENTS, BACKDROPS, COVER_LAYOUTS, FONTS, PROGRESS_STYLES, SCENE_STYLES, SHAPES, THEMES, WATERMARK_POS } from './theme.ts';
+import { ACCENTS, BACKDROPS, COVER_LAYOUTS, DECORS, FONTS, PROGRESS_STYLES, SCENE_STYLES, SHAPES, THEMES, WATERMARK_POS } from './theme.ts';
 
 const ACCENT_IDS = Object.keys(ACCENTS) as [keyof typeof ACCENTS, ...(keyof typeof ACCENTS)[]];
 
@@ -11,7 +11,7 @@ const ACCENT_IDS = Object.keys(ACCENTS) as [keyof typeof ACCENTS, ...(keyof type
 export const SPEC_FORMAT = 'lexica-video/2';
 
 const mark = z.enum(['wrong', 'right']).optional();
-const base = { start: z.number().min(0), end: z.number().positive(), beats: z.array(z.number()).optional() };
+const base = { start: z.number().min(0), end: z.number().positive(), beats: z.array(z.number()).optional(), sticker: z.string().max(24).optional() };
 
 export const sceneSchema = z.discriminatedUnion('type', [
     z.object({ ...base, type: z.literal('card'), text: z.string() }),
@@ -123,6 +123,7 @@ export const specSchema = z
             })
             .optional(),
         coverLayout: z.enum(COVER_LAYOUTS).default('khoi'),
+        decor: z.enum(DECORS).default('khong'),
         sceneStyle: z.enum(SCENE_STYLES).default('goc'),
         /** Cover image (thumbnail); defaults to the title */
         cover: z.object({ title: z.string().optional(), sub: z.string().optional() }).optional(),

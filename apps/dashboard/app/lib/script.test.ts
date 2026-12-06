@@ -60,9 +60,16 @@ describe('parseScript', () => {
             screen: ['"I\'m so sorry…" (dài quá)'],
             shot: 'Cầm điện thoại',
             kind: 'card',
+            sticker: '',
         });
         expect(s[1].start).toBe(4);
         expect(scriptLength(s)).toBe(12);
+    });
+
+    it('reads an NHÃN line as a sticker, not as speech', () => {
+        const [s] = parseScript('[0-4s]\nNÓI: Nói một câu.\nNHÃN:   🔥  Hay dùng\nKIỂU: thẻ\nCHỮ: Một dòng');
+        expect(s).toMatchObject({ say: 'Nói một câu.', sticker: '🔥 Hay dùng', onScreen: 'Một dòng' });
+        expect(parseScript('[0-4s]\nNOI: x\nNHAN: y')[0]).toMatchObject({ say: 'x', sticker: 'y' });
     });
 
     it('accepts an en dash and estimates missing times from the words', () => {

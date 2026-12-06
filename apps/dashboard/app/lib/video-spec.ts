@@ -41,6 +41,9 @@ export function item(line: string): { mark?: Mark; who?: string; text: string } 
 const marked = <T extends Record<string, unknown>>(d: T, mark?: Mark) => (mark ? { ...d, mark } : d);
 
 /** One script scene → one studio scene, by its KIỂU. Null when there is nothing to show. */
+/** Longest sticker (NHÃN:), in characters */
+export const STICKER_MAX = 24;
+
 export function sceneOf(s: Scene, start: number, end: number, title: string, warn: string[]): SpecScene | null {
     const src = s.screen.length ? s.screen : [s.onScreen];
     const lines = src.flatMap(x =>
@@ -238,6 +241,8 @@ export function buildSpec(
     for (const [si, a, b] of t.spans) {
         const x = sceneOf(scenes[si], a, Math.min(b, t.duration), title, warn);
         if (!x) continue;
+        const sticker = [...(scenes[si].sticker ?? '')].slice(0, STICKER_MAX).join('').trim();
+        if (sticker) x.sticker = sticker;
         const texts = itemsOf(x);
         if (texts && t.spoken[si]?.length) x.beats = beats(texts, x.start, x.end, t.spoken[si]);
         out.push(x);
@@ -263,6 +268,7 @@ export function buildSpec(
         ...(o.captionSize !== DEFAULT_OPTIONS.captionSize ? { captionSize: o.captionSize } : {}),
         ...(o.captionWords !== DEFAULT_OPTIONS.captionWords ? { captionWords: o.captionWords } : {}),
         ...(o.progressStyle !== DEFAULT_OPTIONS.progressStyle ? { progressStyle: o.progressStyle } : {}),
+        ...(o.decor !== DEFAULT_OPTIONS.decor ? { decor: o.decor } : {}),
         ...(o.sceneStyle !== DEFAULT_OPTIONS.sceneStyle ? { sceneStyle: o.sceneStyle } : {}),
         ...(o.coverLayout !== DEFAULT_OPTIONS.coverLayout ? { coverLayout: o.coverLayout } : {}),
         ...(o.counter ? { counter: true } : {}),

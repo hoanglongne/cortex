@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { AbsoluteFill, OffthreadVideo, useVideoConfig } from 'remotion';
 import { Audio } from '@remotion/media';
 import { asset } from './asset';
-import { DepProvider, MotionProvider, useTime } from './anim';
+import { DecorProvider, DepProvider, MotionProvider, useTime } from './anim';
 import { OnVideo } from './layout';
 import { SCENES } from './scenes';
 import type { Spec } from './spec';
@@ -13,7 +13,9 @@ import { Backdrop } from './ui/Backdrop';
 import { Paper } from './ui/Paper';
 import { useFont } from './fonts';
 import { Counter, Progress, Sfx } from './ui/Extras';
+import { Sticker } from './ui/Sticker';
 import { Watermark } from './ui/Watermark';
+import { Decor } from './decor/Decor';
 import { enterProgress, exitProgress, layerStyle, TIMING, wipePosition } from './transitions';
 
 export function Video({ spec }: { spec: Spec }) {
@@ -36,45 +38,51 @@ export function Video({ spec }: { spec: Spec }) {
     return (
         <ThemeProvider value={C}>
             <MotionProvider value={spec.motion}>
-            <DepProvider value={spec.sceneStyle === 'dep'}>
-                <OnVideo.Provider value={onVideo}>
-                    <AbsoluteFill style={{ background: onVideo ? C.bg : spec.backdrop === 'doi-mau' ? C.tints[current % C.tints.length] : C.bg, fontFamily: C.font, color: C.ink }}>
-                        {spec.background && <OffthreadVideo src={asset(spec.background.video)} muted={spec.background.muted} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
-                        {!onVideo && (spec.backdrop === 'doi-mau' ? C.paper && <Paper /> : spec.backdrop !== 'tron' && <Backdrop kind={spec.backdrop} />)}
-                        {spec.audio && <Audio src={asset(spec.audio)} />}
-                        <Chrome tag={spec.tag} title={titleOn ? undefined : spec.title} label={spec.label} onVideo={onVideo} />
-                        {spec.scenes.map((scene, i) => {
-                            // Each scene stays until the next one starts, then leaves the way the transition says
-                            const until = Math.max(scene.end, spec.scenes[i + 1]?.start ?? spec.duration);
-                            if (t < scene.start || t >= until + TIMING[kind].exit) return null;
-                            const Comp = SCENES[scene.type];
-                            const style = layerStyle(kind, enterProgress(kind, t, scene.start, i === 0), exitProgress(kind, t, until), width, height);
-                            return (
-                                <AbsoluteFill key={i} style={style}>
-                                    {Comp ? <Comp scene={scene} /> : <Missing type={scene.type} />}
-                                </AbsoluteFill>
-                            );
-                        })}
-                        {kind === 'quet' && spec.scenes.slice(1).map(s => <Wipe key={s.start} at={s.start} t={t} />)}
-                        {spec.captionStyle !== 'off' && (
-                            <Captions
-                                captions={spec.captions}
-                                onVideo={onVideo}
-                                style={spec.captionStyle === 'line' ? 'line' : 'word'}
-                                look={spec.captionLook}
-                                pos={spec.captionPos}
-                                size={spec.captionSize}
-                                words={spec.captionWords}
-                                hasTag={!!spec.tag}
-                            />
-                        )}
-                        {spec.sfx && <Sfx scenes={spec.scenes} />}
-                        {spec.progress && <Progress duration={spec.duration} style={spec.progressStyle} scenes={spec.scenes} />}
-                        {counter && <Counter n={counter.n} of={counter.of} />}
-                        {spec.watermark && <Watermark mark={spec.watermark} lift={!!counter && spec.watermark.pos === 'tren-trai'} />}
-                    </AbsoluteFill>
-                </OnVideo.Provider>
-            </DepProvider>
+                <DecorProvider value={spec.decor !== 'khong'}>
+                    <DepProvider value={spec.sceneStyle === 'dep'}>
+                        <OnVideo.Provider value={onVideo}>
+                            <AbsoluteFill style={{ background: onVideo ? C.bg : spec.backdrop === 'doi-mau' ? C.tints[current % C.tints.length] : C.bg, fontFamily: C.font, color: C.ink }}>
+                                {spec.background && <OffthreadVideo src={asset(spec.background.video)} muted={spec.background.muted} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                                {!onVideo && (spec.backdrop === 'doi-mau' ? C.paper && <Paper /> : spec.backdrop !== 'tron' && <Backdrop kind={spec.backdrop} />)}
+                                {spec.audio && <Audio src={asset(spec.audio)} />}
+                                <Chrome tag={spec.tag} title={titleOn ? undefined : spec.title} label={spec.label} onVideo={onVideo} />
+                                {spec.scenes.map((scene, i) => {
+                                    // Each scene stays until the next one starts, then leaves the way the transition says
+                                    const until = Math.max(scene.end, spec.scenes[i + 1]?.start ?? spec.duration);
+                                    if (t < scene.start || t >= until + TIMING[kind].exit) return null;
+                                    const Comp = SCENES[scene.type];
+                                    const style = layerStyle(kind, enterProgress(kind, t, scene.start, i === 0), exitProgress(kind, t, until), width, height);
+                                    return (
+                                        <AbsoluteFill key={i} style={style}>
+                                            {Comp ? <Comp scene={scene} /> : <Missing type={scene.type} />}
+                                            {scene.sticker && <Sticker text={scene.sticker} start={scene.start} />}
+                                        </AbsoluteFill>
+                                    );
+                                })}
+                                {kind === 'quet' && spec.scenes.slice(1).map(s => <Wipe key={s.start} at={s.start} t={t} />)}
+                                {spec.decor !== 'khong' && !onVideo && current >= 0 && spec.scenes[current].type !== 'illustration' && (
+                                    <Decor key={current} index={current} start={spec.scenes[current].start} n={spec.decor === 'nhieu' ? 5 : 2} />
+                                )}
+                                {spec.captionStyle !== 'off' && (
+                                    <Captions
+                                        captions={spec.captions}
+                                        onVideo={onVideo}
+                                        style={spec.captionStyle === 'line' ? 'line' : 'word'}
+                                        look={spec.captionLook}
+                                        pos={spec.captionPos}
+                                        size={spec.captionSize}
+                                        words={spec.captionWords}
+                                        hasTag={!!spec.tag}
+                                    />
+                                )}
+                                {spec.sfx && <Sfx scenes={spec.scenes} />}
+                                {spec.progress && <Progress duration={spec.duration} style={spec.progressStyle} scenes={spec.scenes} />}
+                                {counter && <Counter n={counter.n} of={counter.of} />}
+                                {spec.watermark && <Watermark mark={spec.watermark} lift={!!counter && spec.watermark.pos === 'tren-trai'} />}
+                            </AbsoluteFill>
+                        </OnVideo.Provider>
+                    </DepProvider>
+                </DecorProvider>
             </MotionProvider>
         </ThemeProvider>
     );

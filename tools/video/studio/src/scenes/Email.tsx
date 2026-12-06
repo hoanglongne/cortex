@@ -5,6 +5,8 @@ import type { SceneOf } from '../spec';
 import { edge, useTheme } from '../theme';
 import { Box, Mark } from '../ui/Box';
 import { Stage, Struck } from '../ui/Stage';
+import { plainText } from '../inline';
+import { Inline } from '../ui/Inline';
 
 /** An email being written: header, then the lines one by one. */
 export function Email({ scene }: { scene: SceneOf<'email'> }) {
@@ -59,21 +61,28 @@ function Line({ text, mark, at }: { text: string; mark?: 'wrong' | 'right'; at: 
     const dep = useDep();
     const t = useTime();
     // Typed out: the rest of the line is there but clear, so the lines do not jump as it grows
-    const typed = dep && mark !== 'wrong' ? Math.max(0, Math.floor((t - at) * 30)) : text.length;
-    const done = typed >= text.length;
+    const plain = plainText(text);
+    const typed = dep && mark !== 'wrong' ? Math.max(0, Math.floor((t - at) * 30)) : plain.length;
+    const done = typed >= plain.length;
     const body = done ? (
-        text
+        <Inline text={text} from={at} />
     ) : (
         <>
-            {text.slice(0, typed)}
-            <span style={{ color: 'transparent' }}>{text.slice(typed)}</span>
+            {plain.slice(0, typed)}
+            <span style={{ color: 'transparent' }}>{plain.slice(typed)}</span>
         </>
     );
     return (
         <div style={{ display: 'flex', alignItems: 'center', gap: px(16), fontSize: px(44), lineHeight: 1.3, fontWeight: 600, ...pop(p) }}>
             <Mark mark={mark} />
             <span style={{ background: mark === 'right' ? C.lime : 'transparent', borderRadius: px(10), padding: mark === 'right' ? `0 ${px(8)}px` : 0 }}>
-                {mark === 'wrong' ? <Struck at={at + 0.9}>{text}</Struck> : body}
+                {mark === 'wrong' ? (
+                    <Struck at={at + 0.9}>
+                        <Inline text={text} from={at} />
+                    </Struck>
+                ) : (
+                    body
+                )}
             </span>
         </div>
     );

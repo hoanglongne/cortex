@@ -1,10 +1,12 @@
 import { useAppear, useDep, usePop } from '../anim';
+import { parseInline } from '../inline';
 import { Words } from '../ui/Words';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
 import { edge, useTheme } from '../theme';
 import { Box } from '../ui/Box';
 import { Stage } from '../ui/Stage';
+import { Inline } from '../ui/Inline';
 
 /** A line worth remembering, in a quote block, with who said it. */
 export function Quote({ scene }: { scene: SceneOf<'quote'> }) {
@@ -39,7 +41,9 @@ export function Quote({ scene }: { scene: SceneOf<'quote'> }) {
                 >
                     “
                 </span>
-                <div style={{ fontSize: px(size), lineHeight: 1.25, fontWeight: 700, textAlign: 'center' }}>{dep ? <Words text={scene.text} from={scene.start + 0.4} /> : scene.text}</div>
+                <div style={{ fontSize: px(size), lineHeight: 1.25, fontWeight: 700, textAlign: 'center' }}>
+                    {dep && !parseInline(scene.text).some(p => p.mark) ? <Words text={scene.text} from={scene.start + 0.4} /> : <Inline text={scene.text} from={scene.start} />}
+                </div>
             </Box>
             {scene.by && <div style={{ fontSize: px(42), fontWeight: 600, color: C.fgMuted, ...pop(b) }}>— {scene.by}</div>}
         </Stage>

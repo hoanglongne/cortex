@@ -5,6 +5,7 @@ import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
 import { edge, shadowOf, type Theme, useTheme } from '../theme';
 import { Stage } from '../ui/Stage';
+import { Inline } from '../ui/Inline';
 
 const dotsOf = (C: Theme) => [C.lime, C.sky, C.pink, C.peach];
 
@@ -64,7 +65,9 @@ function Step({ n, text, at, dot, big, nextAt }: { n: number; text: string; at: 
             >
                 {past ? '✓' : n + 1}
             </span>
-            <span style={{ color: C.fg, fontSize: px(big ? 52 : 44), lineHeight: 1.2, fontWeight: 600 }}>{text}</span>
+            <span style={{ color: C.fg, fontSize: px(big ? 52 : 44), lineHeight: 1.2, fontWeight: 600 }}>
+                <Inline text={text} from={at} />
+            </span>
         </div>
     );
 }

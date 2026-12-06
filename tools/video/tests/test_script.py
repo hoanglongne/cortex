@@ -29,6 +29,14 @@ class SharedFixtures(unittest.TestCase):
                         self.assertEqual(s.screen, want['screen'])
 
 
+class Sticker(unittest.TestCase):
+    def test_nhan_line_is_a_sticker_not_speech(self):
+        (s,) = script.parse_script('[0-4s]\nNÓI: Nói một câu.\nNHÃN:   🔥  Hay dùng\nKIỂU: thẻ\nCHỮ: Một dòng')
+        self.assertEqual((s.say, s.sticker, s.on_screen), ('Nói một câu.', '🔥 Hay dùng', 'Một dòng'))
+        (s,) = script.parse_script('[0-4s]\nNOI: x\nNHAN: y')
+        self.assertEqual((s.say, s.sticker), ('x', 'y'))
+
+
 class Package(unittest.TestCase):
     def test_slug(self):
         self.assertEqual(script.slug('"Push back" có hai nghĩa (video ngắn)'), 'push-back-co-hai-nghia-video-ngan')
