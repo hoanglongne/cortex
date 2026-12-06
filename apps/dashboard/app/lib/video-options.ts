@@ -42,6 +42,25 @@ export const THEMES = [
     { id: 'toi-gian', label: 'Tối giản', swatch: '#FAF9F6' },
     { id: 'so-tay', label: 'Sổ tay', swatch: '#FBF7EA' },
 ] as const;
+/** How one scene gives way to the next. Same ids as lexvid/options.py (TRANSITIONS) and the studio (transitions.ts). */
+export const TRANSITIONS = [
+    { id: 'mo', label: 'Mờ dần (mặc định)' },
+    { id: 'truot', label: 'Trượt ngang' },
+    { id: 'day-len', label: 'Đẩy lên' },
+    { id: 'phong', label: 'Phóng to' },
+    { id: 'lat', label: 'Lật thẻ' },
+    { id: 'quet', label: 'Quét màu' },
+    { id: 'cat', label: 'Cắt thẳng' },
+] as const;
+/** How bouncy things appear. Same ids as lexvid/options.py (MOTIONS) and the studio (anim.ts). */
+export const MOTIONS = [
+    { id: 'nhe', label: 'Nhẹ' },
+    { id: 'vua', label: 'Vừa (mặc định)' },
+    { id: 'vui', label: 'Vui' },
+    { id: 'manh', label: 'Mạnh' },
+] as const;
+export type TransitionId = (typeof TRANSITIONS)[number]['id'];
+export type MotionId = (typeof MOTIONS)[number]['id'];
 export type Accent = (typeof ACCENTS)[number];
 /** How captions are drawn. Same ids as lexvid/options.py (CAPTION_LOOKS) and the studio spec. */
 export const CAPTION_LOOKS = [
@@ -85,6 +104,8 @@ export type VideoOptions = {
     tag: string;
     accent: Accent;
     theme: ThemeId;
+    transition: TransitionId;
+    motion: MotionId;
     captionLook: CaptionLook;
     captionPos: CaptionPos;
     captionSize: CaptionSize;
@@ -105,6 +126,8 @@ export const DEFAULT_OPTIONS: VideoOptions = {
     tag: '',
     accent: 'lime',
     theme: 'kem',
+    transition: 'mo',
+    motion: 'vua',
     captionLook: 'khung',
     captionPos: 'duoi',
     captionSize: 'vua',
@@ -130,6 +153,8 @@ export function normalizeOptions(raw: unknown): VideoOptions {
     }
     if ((CAPTIONS as readonly unknown[]).includes(r.captions)) o.captions = r.captions as CaptionMode;
     if (VOICES.some(v => v.id === r.voice)) o.voice = r.voice as string;
+    if (TRANSITIONS.some(l => l.id === r.transition)) o.transition = r.transition as TransitionId;
+    if (MOTIONS.some(l => l.id === r.motion)) o.motion = r.motion as MotionId;
     if (CAPTION_LOOKS.some(l => l.id === r.captionLook)) o.captionLook = r.captionLook as CaptionLook;
     if (CAPTION_POS.some(l => l.id === r.captionPos)) o.captionPos = r.captionPos as CaptionPos;
     if (CAPTION_SIZES.some(l => l.id === r.captionSize)) o.captionSize = r.captionSize as CaptionSize;

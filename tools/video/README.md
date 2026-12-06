@@ -179,5 +179,8 @@ Không đưa video, giọng thu hay model vào repo (đã có `.gitignore`).
 ## Phong cách (theme)
 Tuỳ chọn `theme` trong gói dựng (`options.theme`): `kem` (mặc định), `toi`, `toi-gian`, `so-tay`. Trên dashboard: hàng nút "Phong cách:" ngay khu "Làm video". Mỗi phong cách là một bộ màu và hình khối trong `studio/src/theme.ts` (`makeTheme`); thẻ luôn sáng, chữ trên thẻ luôn tối, nên chỉ nền, đường viền và bóng đổi. Thêm một phong cách: xem `.agents/style-video-plan-2026-12.md` mục 0.3. Kế hoạch các phong cách tiếp theo cũng ở file đó.
 
+## Chuyển cảnh và độ nảy
+Hai tuỳ chọn `transition` (`mo` mặc định, `truot`, `day-len`, `phong`, `lat`, `quet`, `cat`) và `motion` (`nhe`, `vua` mặc định, `vui`, `manh`); trên dashboard ở mục "Chuyển cảnh" và "Độ nảy" của Làm video. Thời gian từng kiểu nằm trong `studio/src/transitions.ts` (`TIMING`); `motion` đổi độ nảy mọi thứ hiện ra (`studio/src/anim.ts`). Cảnh dùng `usePop()` thay cho hàm `pop` cũ. Kiểu mặc định giữ đúng hình cũ từng điểm ảnh.
+
 ## Phụ đề
 Tuỳ chọn trong gói dựng (`options`): `captionLook` (`khung` mặc định, `vien-chu`, `karaoke`, `bong-bong`, `toi-gian`), `captionPos` (`duoi`, `giua`, `tren`), `captionSize` (`nho`, `vua`, `lon`), `captionWords` (0 = tự động, 3 đến 8 chữ mỗi trang). Ở chế độ phụ đề "Cả dòng", `karaoke` và `bong-bong` vẽ như `khung` vì không có từng chữ để sáng. Vẽ ở `studio/src/ui/Captions.tsx`.

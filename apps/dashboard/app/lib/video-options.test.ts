@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { activeStyle, CAPTION_LOOKS, CAPTION_POS, CAPTION_SIZES, DEFAULT_OPTIONS, normalizeOptions, STYLE_PRESETS, THEMES, VOICES } from './video-options';
+import { activeStyle, CAPTION_LOOKS, CAPTION_POS, CAPTION_SIZES, DEFAULT_OPTIONS, MOTIONS, normalizeOptions, STYLE_PRESETS, THEMES, TRANSITIONS, VOICES } from './video-options';
 
 describe('video options', () => {
     it('falls back to defaults', () => {
@@ -46,6 +46,19 @@ describe('video options', () => {
         expect(CAPTION_LOOKS.map(l => l.id)).toEqual(list('CAPTION_LOOKS'));
         expect(CAPTION_POS.map(l => l.id)).toEqual(list('CAPTION_POS'));
         expect(CAPTION_SIZES.map(l => l.id)).toEqual(list('CAPTION_SIZES'));
+    });
+    it('has the same transitions and motions as the Python tool and the studio', () => {
+        const root = resolve(__dirname, '../../../../tools/video');
+        const py = readFileSync(resolve(root, 'lexvid/options.py'), 'utf8');
+        const ids = (src: string, re: RegExp) => [...src.match(re)![1].matchAll(/'([a-z-]+)'/g)].map(m => m[1]);
+        const tr = TRANSITIONS.map(l => l.id);
+        const mo = MOTIONS.map(l => l.id);
+        expect(tr).toEqual(ids(py, /TRANSITIONS = \(([^)]*)\)/));
+        expect(mo).toEqual(ids(py, /MOTIONS = \(([^)]*)\)/));
+        expect(tr).toEqual(ids(readFileSync(resolve(root, 'studio/src/transitions.ts'), 'utf8'), /TRANSITIONS = \[([^\]]*)\]/));
+        expect(mo).toEqual(ids(readFileSync(resolve(root, 'studio/src/transitions.ts'), 'utf8'), /MOTIONS = \[([^\]]*)\]/));
+        expect(normalizeOptions({ transition: 'quet', motion: 'manh' })).toMatchObject({ transition: 'quet', motion: 'manh' });
+        expect(normalizeOptions({ transition: 'x', motion: 'y' })).toEqual(DEFAULT_OPTIONS);
     });
     it('cleans the caption options', () => {
         expect(normalizeOptions({ captionLook: 'neon', captionPos: 'x', captionSize: 'huge', captionWords: 'a' })).toEqual(DEFAULT_OPTIONS);

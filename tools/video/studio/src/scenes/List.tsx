@@ -1,4 +1,4 @@
-import { pop, useAppear } from '../anim';
+import { useAppear, usePop } from '../anim';
 import { itemTimes } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
@@ -10,6 +10,7 @@ const dotsOf = (C: Theme) => [C.lime, C.sky, C.pink, C.peach];
 
 /** A heading and points that appear one at a time. Also the slide layout for explainers. */
 export function List({ scene }: { scene: SceneOf<'list'> }) {
+    const pop = usePop();
     const C = useTheme();
     const { px, stage } = useLayout();
     const h = useAppear(scene.start);
@@ -28,6 +29,7 @@ export function List({ scene }: { scene: SceneOf<'list'> }) {
 }
 
 function Item({ n, text, at, big }: { n: number; text: string; at: number; big: boolean }) {
+    const pop = usePop();
     const C = useTheme();
     const p = useAppear(at, 16);
     const { px } = useLayout();

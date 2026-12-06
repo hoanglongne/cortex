@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MOTIONS, TRANSITIONS } from './transitions.ts';
 
 /**
  * A video is a list of scenes on one timeline, plus captions and sound.
@@ -91,6 +92,8 @@ export const specSchema = z
         captionWords: z.number().int().min(0).max(8).default(0),
         /** Look: kem (default), toi, toi-gian, so-tay */
         theme: z.enum(['kem', 'toi', 'toi-gian', 'so-tay']).default('kem'),
+        transition: z.enum(TRANSITIONS).default('mo'),
+        motion: z.enum(MOTIONS).default('vua'),
         /** UI sounds (Kenney, CC0) on scene changes, items and taps */
         sfx: z.boolean().default(true),
         /** Thin bar at the top showing how far into the video we are */

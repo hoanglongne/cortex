@@ -1,4 +1,4 @@
-import { pop, useAppear } from '../anim';
+import { useAppear, usePop } from '../anim';
 import { useLayout } from '../layout';
 import { Stage } from '../ui/Stage';
 import type { SceneOf } from '../spec';
@@ -6,6 +6,7 @@ import { edge, useTheme } from '../theme';
 
 /** Opening title; the subtitle follows a beat later. */
 export function Title({ scene }: { scene: SceneOf<'title'> }) {
+    const pop = usePop();
     const C = useTheme();
     const a = useAppear(scene.start);
     const b = useAppear(scene.start + 0.35);

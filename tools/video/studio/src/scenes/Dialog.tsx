@@ -1,4 +1,4 @@
-import { pop, useAppear } from '../anim';
+import { useAppear, usePop } from '../anim';
 import { itemTimes } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
@@ -23,6 +23,7 @@ export function Dialog({ scene }: { scene: SceneOf<'dialog'> }) {
 }
 
 function Turn({ line, n, right, at }: { line: SceneOf<'dialog'>['lines'][number]; n: number; right: boolean; at: number }) {
+    const pop = usePop();
     const C = useTheme();
     const p = useAppear(at, 16);
     const { px } = useLayout();

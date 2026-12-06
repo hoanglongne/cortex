@@ -262,6 +262,8 @@ export function buildSpec(
         ...(o.captionPos !== DEFAULT_OPTIONS.captionPos ? { captionPos: o.captionPos } : {}),
         ...(o.captionSize !== DEFAULT_OPTIONS.captionSize ? { captionSize: o.captionSize } : {}),
         ...(o.captionWords !== DEFAULT_OPTIONS.captionWords ? { captionWords: o.captionWords } : {}),
+        ...(o.transition !== DEFAULT_OPTIONS.transition ? { transition: o.transition } : {}),
+        ...(o.motion !== DEFAULT_OPTIONS.motion ? { motion: o.motion } : {}),
         ...(o.theme !== 'kem' ? { theme: o.theme } : {}),
         ...(opts.aiVoice && o.aiLabel ? { label: AI_LABEL } : {}),
         ...(opts.audio ? { audio: opts.audio } : {}),

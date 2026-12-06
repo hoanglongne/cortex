@@ -1,4 +1,4 @@
-import { pop, useAppear } from '../anim';
+import { useAppear, usePop } from '../anim';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
 import { edge, useTheme } from '../theme';
@@ -7,6 +7,7 @@ import { Stage } from '../ui/Stage';
 
 /** A line worth remembering, in a quote block, with who said it. */
 export function Quote({ scene }: { scene: SceneOf<'quote'> }) {
+    const pop = usePop();
     const C = useTheme();
     const { px, stage } = useLayout();
     const a = useAppear(scene.start + 0.1);

@@ -711,6 +711,8 @@
     "tag": "mẹo tiếng Anh",
     "accent": "sky",
     "theme": "so-tay",
+    "transition": "truot",
+    "motion": "vui",
     "captionLook": "karaoke",
     "captionPos": "giua",
     "captionSize": "lon",
@@ -1120,6 +1122,8 @@
     "captionPos": "giua",
     "captionSize": "lon",
     "captionWords": 4,
+    "transition": "truot",
+    "motion": "vui",
     "theme": "so-tay",
     "audio": "mix.wav"
    },

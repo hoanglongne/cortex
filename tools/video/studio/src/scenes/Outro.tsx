@@ -1,4 +1,4 @@
-import { pop, useAppear } from '../anim';
+import { useAppear, usePop } from '../anim';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
 import { useTheme } from '../theme';
@@ -7,6 +7,7 @@ import { Stage } from '../ui/Stage';
 
 /** Closing line: no call to download, per the agreed voice. */
 export function Outro({ scene }: { scene: SceneOf<'outro'> }) {
+    const pop = usePop();
     const C = useTheme();
     const p = useAppear(scene.start);
     const { px } = useLayout();

@@ -1,4 +1,4 @@
-import { pop, useAppear } from '../anim';
+import { useAppear, usePop } from '../anim';
 import { itemTimes } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
@@ -8,6 +8,7 @@ import { Stage, Struck } from '../ui/Stage';
 
 /** An email being written: header, then the lines one by one. */
 export function Email({ scene }: { scene: SceneOf<'email'> }) {
+    const pop = usePop();
     const C = useTheme();
     const { px, stage } = useLayout();
     const p = useAppear(scene.start);
@@ -36,6 +37,7 @@ export function Email({ scene }: { scene: SceneOf<'email'> }) {
 }
 
 function Line({ text, mark, at }: { text: string; mark?: 'wrong' | 'right'; at: number }) {
+    const pop = usePop();
     const C = useTheme();
     const p = useAppear(at, 16);
     const { px } = useLayout();

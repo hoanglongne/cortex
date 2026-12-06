@@ -1,6 +1,6 @@
 import { interpolate, OffthreadVideo, Sequence, useVideoConfig } from 'remotion';
 import { asset } from '../asset';
-import { pop, useAppear, useTime } from '../anim';
+import { useAppear, useTime, usePop } from '../anim';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
 import { edge, shadowOf, useTheme } from '../theme';
@@ -13,6 +13,7 @@ const ZOOM_HOLD = 1.4;
  * step's label, and an optional zoom on the spot. Steps come from tools/video/studio/record.mjs.
  */
 export function Phone({ scene }: { scene: SceneOf<'phone'> }) {
+    const pop = usePop();
     const C = useTheme();
     const { fps } = useVideoConfig();
     const { px, stage, labelTop, kind } = useLayout();
@@ -107,6 +108,7 @@ function Ring({ at, t, x, y }: { at: number; t: number; x: number; y: number }) 
 }
 
 function StepLabel({ n, label, at, side, box }: { n: number; label: string; at: number; side: boolean; box: { top: number; left: number; w: number; h: number; bottom: number } }) {
+    const pop = usePop();
     const C = useTheme();
     const { px, width } = useLayout();
     const p = useAppear(at, 15);

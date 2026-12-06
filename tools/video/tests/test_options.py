@@ -18,6 +18,10 @@ class Options(unittest.TestCase):
         self.assertEqual(options.normalize({'theme': 'toi-gian'})['theme'], 'toi-gian')
         self.assertEqual(options.normalize({'theme': 'neon'})['theme'], 'kem')
 
+    def test_transition_and_motion_must_be_known(self):
+        self.assertEqual(options.normalize({'transition': 'quet', 'motion': 'manh'})['transition'], 'quet')
+        self.assertEqual(options.normalize({'transition': 'x', 'motion': 'y'}), options.normalize({}))
+
     def test_caption_options(self):
         bad = {'captionLook': 'neon', 'captionPos': 'x', 'captionSize': 'huge', 'captionWords': 'a'}
         self.assertEqual(options.normalize(bad), options.DEFAULTS)

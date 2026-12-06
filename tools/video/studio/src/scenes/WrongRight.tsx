@@ -1,4 +1,4 @@
-import { pop, useAppear } from '../anim';
+import { useAppear, usePop } from '../anim';
 import { itemTimes } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
@@ -8,6 +8,7 @@ import { Stage, Struck } from '../ui/Stage';
 
 /** The wrong sentence, crossed out; then the right one; then an optional note. */
 export function WrongRight({ scene }: { scene: SceneOf<'wrong-right'> }) {
+    const pop = usePop();
     const C = useTheme();
     const { px, stage } = useLayout();
     const [tw, tr, tn] = itemTimes(scene);

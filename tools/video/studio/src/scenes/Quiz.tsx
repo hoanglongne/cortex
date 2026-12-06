@@ -1,4 +1,4 @@
-import { pop, useAppear, useTime } from '../anim';
+import { useAppear, useTime, usePop } from '../anim';
 import { itemTimes, revealAt } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
@@ -8,6 +8,7 @@ import { Stage } from '../ui/Stage';
 
 /** A question, the options one by one; when one is marked ✓ the others dim and it lights up. */
 export function Quiz({ scene }: { scene: SceneOf<'quiz'> }) {
+    const pop = usePop();
     const C = useTheme();
     const { px, stage } = useLayout();
     const t = useTime();
@@ -27,6 +28,7 @@ export function Quiz({ scene }: { scene: SceneOf<'quiz'> }) {
 }
 
 function Option({ n, text, right, reveal, at, width }: { n: number; text: string; right: boolean; reveal: boolean; at: number; width: number }) {
+    const pop = usePop();
     const C = useTheme();
     const p = useAppear(at, 16);
     const { px } = useLayout();

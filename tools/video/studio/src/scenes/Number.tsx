@@ -1,4 +1,4 @@
-import { pop, useAppear } from '../anim';
+import { useAppear, usePop } from '../anim';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
 import { useTheme } from '../theme';
@@ -7,6 +7,7 @@ import { Stage } from '../ui/Stage';
 
 /** One big figure on the accent colour, a label under it, a smaller line under that. */
 export function NumberScene({ scene }: { scene: SceneOf<'number'> }) {
+    const pop = usePop();
     const C = useTheme();
     const { px, stage } = useLayout();
     const a = useAppear(scene.start + 0.1, 11);

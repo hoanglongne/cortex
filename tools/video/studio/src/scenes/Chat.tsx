@@ -1,4 +1,4 @@
-import { pop, useAppear } from '../anim';
+import { useAppear, usePop } from '../anim';
 import { itemTimes } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
@@ -10,6 +10,7 @@ type Msg = SceneOf<'chat'>['messages'][number];
 
 /** Phone messages, one after another. Your messages on the right in lime; a wrong one gets crossed out. */
 export function Chat({ scene }: { scene: SceneOf<'chat'> }) {
+    const pop = usePop();
     const C = useTheme();
     const { px, stage } = useLayout();
     const at = itemTimes(scene);
@@ -27,6 +28,7 @@ export function Chat({ scene }: { scene: SceneOf<'chat'> }) {
 }
 
 function Bubble({ m, at, named }: { m: Msg; at: number; named: boolean }) {
+    const pop = usePop();
     const C = useTheme();
     const p = useAppear(at, 16);
     const { px } = useLayout();

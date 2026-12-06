@@ -1,5 +1,5 @@
 import { interpolate } from 'remotion';
-import { pop, useAppear, useTime } from '../anim';
+import { useAppear, useTime, usePop } from '../anim';
 import { itemTimes } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
@@ -10,6 +10,7 @@ const dotsOf = (C: Theme) => [C.lime, C.sky, C.pink, C.peach];
 
 /** Numbered steps joined by a line that grows as each step arrives. */
 export function Steps({ scene }: { scene: SceneOf<'steps'> }) {
+    const pop = usePop();
     const C = useTheme();
     const { px, stage } = useLayout();
     const t = useTime();
@@ -35,6 +36,7 @@ export function Steps({ scene }: { scene: SceneOf<'steps'> }) {
 }
 
 function Step({ n, text, at, dot, big }: { n: number; text: string; at: number; dot: number; big: boolean }) {
+    const pop = usePop();
     const C = useTheme();
     const p = useAppear(at, 16);
     const { px } = useLayout();

@@ -1,4 +1,4 @@
-import { pop, useAppear } from '../anim';
+import { useAppear, usePop } from '../anim';
 import { itemTimes } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
@@ -8,6 +8,7 @@ import { Stage } from '../ui/Stage';
 
 /** Two columns with a heading each; the rows appear one at a time, the right side on the accent colour. */
 export function Compare({ scene }: { scene: SceneOf<'compare'> }) {
+    const pop = usePop();
     const C = useTheme();
     const { px, stage, kind } = useLayout();
     const at = itemTimes(scene);
@@ -38,6 +39,7 @@ export function Compare({ scene }: { scene: SceneOf<'compare'> }) {
 }
 
 function Row({ left, right, at, width, size }: { left: string; right: string; at: number; width: number; size: number }) {
+    const pop = usePop();
     const C = useTheme();
     const p = useAppear(at, 16);
     const { px } = useLayout();

@@ -15,8 +15,10 @@ import {
     DEFAULT_OPTIONS,
     STYLE_PRESETS,
     LIMITS,
+    MOTIONS,
     normalizeOptions,
     PACES,
+    TRANSITIONS,
     VOICES,
     type Accent,
     type VideoOptions,
@@ -383,6 +385,35 @@ export function BuildOptionsPanel({ options, onChange }: { options: VideoOptions
                         )}
                     </>
                 )}
+                <div className={row}>
+                    <span className={label}>Chuyển cảnh</span>
+                    <select
+                        value={options.transition}
+                        onChange={e => onChange({ transition: e.target.value as VideoOptions['transition'] })}
+                        className="h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm"
+                    >
+                        {TRANSITIONS.map(p => (
+                            <option key={p.id} value={p.id}>
+                                {p.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div className={row} title="Độ nảy khi chữ và thẻ hiện ra">
+                    <span className={label}>Độ nảy</span>
+                    <div className="flex gap-1.5">
+                        {MOTIONS.map(m => (
+                            <button
+                                key={m.id}
+                                type="button"
+                                onClick={() => onChange({ motion: m.id })}
+                                className={`rounded-full border-2 border-ink px-2.5 py-0.5 font-bold ${options.motion === m.id ? 'bg-ink text-white' : 'bg-surface'}`}
+                            >
+                                {m.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
                 <div className={row}>
                     <span className={label}>Màu nhấn</span>
                     <div className="flex gap-2">
