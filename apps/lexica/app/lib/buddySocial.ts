@@ -50,6 +50,12 @@ export const buddyWordsSet = (day: string, words: string[]) => rpc<{ ok: boolean
 export const buddyWordsFeed = (day = localDate()) => rpc<WordsFeed>('buddy_words_feed', { p_day: day });
 export const buddyHideWords = (hide: boolean) => rpc<{ ok: boolean }>('buddy_prefs_set', { p_hide: hide });
 
+// ── Đố đúng lúc sắp quên (issue #278) ───────────────────────────────────
+
+export const buddyDueSet = (words: string[]) => rpc<{ ok: boolean }>('buddy_due_set', { p_words: words.slice(0, 30) });
+/** The card ids my buddy has due soon (empty when they hide it or the list is old). */
+export const buddyDueGet = (buddy: string) => rpc<string[]>('buddy_due_get', { p_buddy: buddy });
+
 // ── Gifts ───────────────────────────────────────────────────────────────
 
 export const GIFT_NOTE_MAX = 60;

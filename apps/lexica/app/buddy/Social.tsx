@@ -7,6 +7,7 @@ import { getCard, getDeckCards } from '../lib/content/repository';
 import { useLexicaStore } from '../store/lexicaStore';
 import { capture } from '../lib/productAnalytics';
 import { DUEL_MAX, DUEL_MIN, duelCreate, duelGameQuestions } from '../lib/duels';
+import { quizPicks } from '../lib/buddyDue';
 import type { BuddyInfo } from '../lib/buddy';
 import {
     buddyHideWords,
@@ -26,6 +27,7 @@ import {
     giftReport,
     giftSend,
     askAnswer,
+    buddyDueGet,
     askInbox,
     askReport,
     askSend,
@@ -193,6 +195,17 @@ export function GivePanel({ buddy, onDone }: { buddy: BuddyInfo; onDone: () => v
     const [busy, setBusy] = useState(false);
     const [msg, setMsg] = useState('');
     const choices = useMemo(() => known.filter((id) => wordOf(id)).slice(0, 24), [known]);
+    // The words this buddy has due soon (#278): asking them right before they fade
+    const [due, setDue] = useState<string[] | null>(null);
+    useEffect(() => {
+        if (mode !== 'quiz' || due !== null) return;
+        let live = true;
+        buddyDueGet(buddy.id).then((ids) => live && setDue(quizPicks(ids, (id) => Boolean(wordOf(id)), DUEL_MAX - 2)), () => live && setDue([]));
+        return () => {
+            live = false;
+        };
+    }, [mode, due, buddy.id]);
+    const shown = useMemo(() => [...new Set([...(due ?? []).filter((id) => picked.includes(id)), ...choices])], [due, picked, choices]);
     const pick = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : mode === 'gift' || mode === 'ask' ? [id] : p.length < DUEL_MAX - 2 ? [...p, id] : p));
     const start = (m: 'gift' | 'quiz' | 'ask') => {
         setMode(m);
@@ -219,7 +232,7 @@ export function GivePanel({ buddy, onDone }: { buddy: BuddyInfo; onDone: () => v
                 const qs = duelGameQuestions('words', picked, getDeckCards(), picked.length);
                 if (qs.length < DUEL_MIN) throw new Error(`Chọn thêm từ: mới ra được ${qs.length} câu, cần ít nhất ${DUEL_MIN}.`);
                 const r = await duelCreate(buddy.id, qs);
-                capture('buddy_quiz_sent', { words: picked.length });
+                capture('buddy_quiz_sent', { words: picked.length, due: picked.filter((id) => due?.includes(id)).length });
                 router.push(`/buddy/duel?id=${encodeURIComponent(r.id)}`);
             }
         } catch (e) {
@@ -246,11 +259,16 @@ export function GivePanel({ buddy, onDone }: { buddy: BuddyInfo; onDone: () => v
             {mode && (
                 <div className="lx-soft mt-2 rounded-xl bg-surface-2 p-3 space-y-2">
                     <p className="text-xs text-muted">{mode === 'gift' ? 'Chọn một từ bạn đã học để tặng.' : mode === 'ask' ? `Chọn một từ bạn muốn thấy ${buddy.nickname} đặt câu.` : `Chọn ${DUEL_MIN} đến ${DUEL_MAX - 2} từ để ra đề cho ${buddy.nickname}.`}</p>
-                    {choices.length === 0 ? (
+                    {mode === 'quiz' && due && due.length > 0 && (
+                        <button onClick={() => setPicked(due)} data-testid="quiz-due" className="lx-soft h-9 w-full rounded-lg bg-surface px-3 text-left text-sm text-ink">
+                            <span className="font-semibold">Từ sắp quên của {buddy.nickname}</span> <span className="text-muted">({due.length}). Chạm để chọn</span>
+                        </button>
+                    )}
+                    {shown.length === 0 ? (
                         <p className="text-xs text-warning">Bạn chưa học từ nào. Học vài từ rồi quay lại nhé.</p>
                     ) : (
                         <div className="flex flex-wrap gap-1.5">
-                            {choices.map((id) => (
+                            {shown.map((id) => (
                                 <button key={id} onClick={() => pick(id)} aria-pressed={picked.includes(id)} lang="en" className={`rounded-lg border px-2 py-1 text-sm ${picked.includes(id) ? '!border-ink bg-ink text-bg' : 'border-line text-ink-2'}`}>
                                     {wordOf(id)}
                                 </button>
