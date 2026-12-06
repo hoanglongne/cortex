@@ -49,6 +49,7 @@ def _marked(d: dict, mark: str | None) -> dict:
     return d
 
 
+PICTURE_EXT = ('.svg', '.png', '.jpg', '.jpeg', '.webp')
 STICKER_MAX = 24  # characters
 
 
@@ -65,11 +66,11 @@ def scene(s: Scene, start: float, end: float, title: str = '', warnings: list[st
         warn.append(f'{where}: DÁNG không có từ khoá "{w}". Có: tối, nhấn, to, nghiêng, nhãn, thẻ.')
 
     if kind == 'illustration':
-        svg = next((x for x in lines if x.lower().endswith('.svg')), None)
+        svg = next((x for x in lines if x.lower().endswith(PICTURE_EXT)), None)
         if svg:
             caption = ' '.join(x for x in lines if x is not svg)
-            return {**base, 'type': 'illustration', 'svg': svg, 'recolor': True, **({'caption': caption} if caption else {})}
-        warn.append(f'{where}: KIỂU hình cần một dòng "CHỮ: tên-file.svg"; vẽ thành thẻ chữ.')
+            return {**base, 'type': 'illustration', 'svg': svg, 'recolor': svg.lower().endswith('.svg'), **({'caption': caption} if caption else {})}
+        warn.append(f'{where}: KIỂU hình cần một dòng "CHỮ: tên-file.png" (png, jpg, webp hoặc svg); vẽ thành thẻ chữ.')
     if kind == 'title':
         return {**base, 'type': 'title', 'title': lines[0] if lines else title, **({'subtitle': lines[1]} if len(lines) > 1 else {})}
     if kind == 'outro':
@@ -230,12 +231,17 @@ def build(
             x['sticker'] = sticker
         if x['type'] == 'illustration':
             # The file is copied next to the spec (studio.render); the spec names it by its file name
-            src = Path(video.extra.get('base', '.')) / x['svg']
-            if not src.exists():
-                raise ValueError(f'Không thấy file hình {x["svg"]} (tìm ở {src.parent}).')
-            name = f'hinh-{len(files)}-{src.name}'
-            files[name] = src
-            x['svg'] = name
+            # A picture that came inside the package (dashboard "Hình của tôi") goes into the spec as a data URL
+            embedded = (video.extra.get('images') or {}).get(x['svg'].strip().lower().replace(' ', '-'))
+            if embedded:
+                x['svg'] = embedded
+            else:
+                src = Path(video.extra.get('base', '.')) / x['svg']
+                if not src.exists():
+                    raise ValueError(f'Không thấy file hình {x["svg"]} (tìm ở {src.parent}).')
+                name = f'hinh-{len(files)}-{src.name}'
+                files[name] = src
+                x['svg'] = name
         texts = _items(x)
         if texts and spoken and spoken.get(si):
             x['beats'] = beats(texts, x['start'], x['end'], spoken[si])

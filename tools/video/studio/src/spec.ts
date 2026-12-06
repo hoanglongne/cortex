@@ -47,7 +47,7 @@ export const sceneSchema = z.discriminatedUnion('type', [
     z.object({
         ...base,
         type: z.literal('illustration'),
-        /** SVG file in the assets folder */
+        /** SVG, PNG, JPG or WebP file in the assets folder, or the same as a data: URL */
         svg: z.string(),
         caption: z.string().optional(),
         /** Draw the lines in, then fade the colours in */

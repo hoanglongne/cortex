@@ -193,6 +193,14 @@ def slug(title: str) -> str:
     return t or 'video'
 
 
+def _images(raw) -> dict[str, str]:
+    """Pictures carried inside a package: name → data URL (png, jpeg, webp or svg), each at most 600 000 characters."""
+    if not isinstance(raw, dict):
+        return {}
+    ok = ('data:image/png;base64,', 'data:image/jpeg;base64,', 'data:image/webp;base64,', 'data:image/svg+xml;base64,')
+    return {k: v for k, v in raw.items() if isinstance(k, str) and isinstance(v, str) and v.startswith(ok) and len(v) <= 600_000}
+
+
 def load(path: str | Path) -> Video:
     """A package from the dashboard (.video.json), a plain script (.txt) or slides (.md, see slides.py)."""
     p = Path(path)
@@ -216,7 +224,7 @@ def load(path: str | Path) -> Video:
             )
             for s in data['scenes']
         ]
-        return Video(data['title'], data.get('slug') or slug(data['title']), scenes, data.get('pillar'), data.get('hook'), {'base': str(p.parent.resolve()), 'options': data.get('options') or {}})
+        return Video(data['title'], data.get('slug') or slug(data['title']), scenes, data.get('pillar'), data.get('hook'), {'base': str(p.parent.resolve()), 'options': data.get('options') or {}, 'images': _images(data.get('images'))})
     if p.suffix.lower() == '.md':
         from .slides import load as slides
 

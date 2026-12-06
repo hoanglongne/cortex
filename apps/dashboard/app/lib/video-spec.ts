@@ -3,6 +3,7 @@
  * browser. A port of tools/video/lexvid/spec.py and the timeline in faceless.py; both are
  * checked against tools/video/fixtures/specs.json so they stay the same.
  */
+import { getImages, IMAGE_EXT, imageName, type ImageMap } from './images';
 import { chunk, lookIds, type Scene } from './script';
 import { DEFAULT_OPTIONS, normalizeOptions, type VideoOptions } from './video-options';
 
@@ -44,7 +45,7 @@ const marked = <T extends Record<string, unknown>>(d: T, mark?: Mark) => (mark ?
 /** Longest sticker (NHÃN:), in characters */
 export const STICKER_MAX = 24;
 
-export function sceneOf(s: Scene, start: number, end: number, title: string, warn: string[]): SpecScene | null {
+export function sceneOf(s: Scene, start: number, end: number, title: string, warn: string[], library: ImageMap = getImages()): SpecScene | null {
     const src = s.screen.length ? s.screen : [s.onScreen];
     const lines = src.flatMap(x =>
         x
@@ -57,7 +58,18 @@ export function sceneOf(s: Scene, start: number, end: number, title: string, war
     const kind = s.kind;
     for (const w of lookIds(s.look).unknown) warn.push(`${where}: DÁNG không có từ khoá "${w}". Có: tối, nhấn, to, nghiêng, nhãn, thẻ.`);
 
-    if (kind === 'illustration') warn.push(`${where}: cảnh hình (SVG) chỉ dựng được bằng công cụ trên máy; vẽ thành thẻ chữ.`);
+    if (kind === 'illustration') {
+        const file = lines.find(x => IMAGE_EXT.test(x.trim()));
+        if (!file) warn.push(`${where}: KIỂU hình cần một dòng "CHỮ: ten-file.png" (png, jpg, webp hoặc svg); vẽ thành thẻ chữ.`);
+        else {
+            const url = library[imageName(file) ?? ''];
+            if (!url) warn.push(`${where}: chưa có hình "${file}" trong mục "Hình của tôi" (thêm ở phần Tuỳ chỉnh dựng); vẽ thành thẻ chữ.`);
+            else {
+                const caption = lines.filter(x => x !== file).join(' ');
+                return { ...base, type: 'illustration', svg: url, recolor: false, ...(caption ? { caption } : {}) };
+            }
+        }
+    }
     if (kind === 'title') return { ...base, type: 'title', title: lines[0] ?? title, ...(lines.length > 1 ? { subtitle: lines[1] } : {}) };
     if (kind === 'outro') {
         if (!lines.length) return null;
@@ -238,9 +250,10 @@ export function buildSpec(
 ) {
     const title = shortTitle(meta.title);
     const warn = opts.warnings ?? [];
+    const library = getImages();
     const out: SpecScene[] = [];
     for (const [si, a, b] of t.spans) {
-        const x = sceneOf(scenes[si], a, Math.min(b, t.duration), title, warn);
+        const x = sceneOf(scenes[si], a, Math.min(b, t.duration), title, warn, library);
         if (!x) continue;
         const { ids } = lookIds(scenes[si].look ?? []);
         if (ids.length) x.look = ids;

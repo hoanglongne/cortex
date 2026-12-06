@@ -120,4 +120,10 @@ describe('video package', () => {
         expect(pkg).toMatchObject({ format: 'lexica-video/1', slug: 'running-late-video-ngan', record: 3, pillar: 'Công việc', hook: null });
         expect(pkg.scenes[1].parts[1]).toEqual({ lang: 'en', text: 'Running late, be there in 15.' });
     });
+    it('carries only the pictures a hình scene names', () => {
+        const scenes = parseScript('KIỂU: hình\nCHỮ: Cat Meo.png\nNÓI: Xin chào.\n\nKIỂU: thẻ\nCHỮ: dog.png\nNÓI: Hi.');
+        const lib = { 'cat-meo.png': 'data:image/png;base64,AAAA', 'dog.png': 'data:image/png;base64,BBBB' };
+        expect(videoPackage({ title: 'T' }, scenes, undefined, lib).images).toEqual({ 'cat-meo.png': 'data:image/png;base64,AAAA' });
+        expect(videoPackage({ title: 'T' }, scenes).images).toBeUndefined();
+    });
 });

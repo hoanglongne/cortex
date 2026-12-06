@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { loadStudio, type PreviewHandle } from '../lib/lexvid-web';
+import { EVENT as IMAGES_EVENT } from '../lib/images';
 import { inputCls } from '../components/ui';
 import type { Scene } from '../lib/script';
 import { STYLE_PRESETS, type VideoOptions } from '../lib/video-options';
@@ -34,6 +35,14 @@ export function Preview({ title, hook, scenes, options, onApply }: { title: stri
 
     // Stop the player when the panel closes
     useEffect(() => () => handle.current?.destroy(), []);
+
+    // A picture added or removed in "Hình của tôi" redraws the preview
+    const [imagesRev, setImagesRev] = useState(0);
+    useEffect(() => {
+        const bump = () => setImagesRev(n => n + 1);
+        window.addEventListener(IMAGES_EVENT, bump);
+        return () => window.removeEventListener(IMAGES_EVENT, bump);
+    }, []);
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -69,7 +78,7 @@ export function Preview({ title, hook, scenes, options, onApply }: { title: stri
             })();
         }, 350);
         return () => clearTimeout(timer);
-    }, [scenes, options, size, title, hook]);
+    }, [scenes, options, size, title, hook, imagesRev]);
     return (
         <div className="space-y-2 text-xs text-ink-2">
             <p>

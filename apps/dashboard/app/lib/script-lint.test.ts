@@ -11,6 +11,14 @@ describe('lintScript: sticker', () => {
     });
 });
 
+describe('lintScript: pictures', () => {
+    const scene = (screen: string[]) => ({ ...parseScript('KIỂU: hình\nCHỮ: x.png\nNÓI: Xin chào.')[0], screen });
+    it('asks for a picture line, and for a picture that was not added', () => {
+        expect(lintScript([scene(['Chú thích'])]).some(i => i.text.includes('ten-file.png'))).toBe(true);
+        expect(lintScript([scene(['chua-co.png'])]).some(i => i.text.includes('Hình của tôi'))).toBe(true);
+    });
+});
+
 describe('lintScript', () => {
     it('flags English left outside braces', () => {
         const issues = lintScript(parseScript('[0-5s]\nNÓI: Number one. Your boss asks where you are.\nKIỂU: tin nhắn\nCHỮ: Sếp: Where?'));

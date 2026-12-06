@@ -265,7 +265,15 @@ export const recordPieces = (scenes: Scene[]) => scenes.flatMap((s, scene) => s.
 export const VIDEO_PACKAGE_FORMAT = 'lexica-video/1';
 
 /** What tools/video reads: the script already split into scenes and parts. */
-export function videoPackage(meta: { title: string; pillar?: string | null; hook?: string | null }, scenes: Scene[], options?: Record<string, unknown>) {
+export function videoPackage(meta: { title: string; pillar?: string | null; hook?: string | null }, scenes: Scene[], options?: Record<string, unknown>, library: Record<string, string> = {}) {
+    // Only the pictures the script names, so the package stays small
+    const images: Record<string, string> = {};
+    for (const sc of scenes)
+        if (sc.kind === 'illustration')
+            for (const line of sc.screen) {
+                const n = line.trim().toLowerCase().replace(/\s+/g, '-');
+                if (library[n]) images[n] = library[n];
+            }
     return {
         format: VIDEO_PACKAGE_FORMAT,
         title: meta.title,
@@ -274,6 +282,7 @@ export function videoPackage(meta: { title: string; pillar?: string | null; hook
         hook: meta.hook ?? null,
         record: recordPieces(scenes).length,
         ...(options ? { options } : {}),
+        ...(Object.keys(images).length ? { images } : {}),
         scenes: scenes.map(s => ({
             start: s.start,
             end: s.end,

@@ -56,6 +56,21 @@ class Scenes(unittest.TestCase):
         self.assertGreater(b[2], b[1])
         self.assertEqual(b, sorted(b))
 
+    def test_a_picture_file_and_a_picture_inside_the_package(self):
+        s = script.parse_script('KIỂU: hình\nCHỮ: Cat-Meo.PNG\nCHỮ: Con mèo')[0]
+        x = spec.scene(s, 0, 3)
+        self.assertEqual((x['svg'], x['recolor']), ('Cat-Meo.PNG', False))  # a PNG is shown as it is, not recoloured
+        png = 'data:image/png;base64,iVBORw0KGgo='
+        v = script.Video('x', 'x', [s], extra={'base': '.', 'images': {'cat-meo.png': png}})
+        out = spec.build(v, [(0, 0, 3)], [], 3)
+        self.assertEqual(out['scenes'][0]['svg'], png)
+        self.assertNotIn('_files', out)
+
+    def test_package_images_are_checked(self):
+        got = script._images({'a.png': 'data:image/png;base64,AAAA', 'b.png': 'http://x/b.png', 'c.png': 'data:image/png;base64,' + 'A' * 600_001, 5: 'x'})
+        self.assertEqual(list(got), ['a.png'])
+        self.assertEqual(script._images('nope'), {})
+
     def test_illustration(self):
         import tempfile
         from pathlib import Path
