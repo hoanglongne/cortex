@@ -3,6 +3,7 @@
 
   python tools/video/lexvid.py setup                                    # once: English voice model
   python tools/video/lexvid.py check
+  python tools/video/lexvid.py lint kich-ban.txt                        # check a script before building (no extra libraries)
   python tools/video/lexvid.py faceless goi.video.json giong.m4a        # you recorded the Vietnamese
   python tools/video/lexvid.py cam goi.video.json clip.mp4              # you filmed the whole script
   python tools/video/lexvid.py faceless slide.md [giong.m4a]            # explainer slides (Markdown)
@@ -17,6 +18,11 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+if sys.argv[1:2] == ['lint']:  # needs no audio libraries, so an AI author can run it anywhere
+    from lexvid import lint
+
+    sys.exit(lint.main(sys.argv[2:]))
 
 from lexvid import audio, models, script, studio  # noqa: E402
 

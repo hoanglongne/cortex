@@ -67,6 +67,44 @@ KIỂU: kết
 NÓI: Lưu lại nha.
 CHỮ: Lưu lại
 CHỮ: theo dõi để học tiếp
+
+[35-41s]
+KIỂU: so sánh
+NÓI: Trước thì {I will discuss about it.} Sau thì {I will discuss it.}
+CHỮ: Trước | Sau
+CHỮ: discuss about it | discuss it
+CHỮ: I will discuss about it. | I will discuss it.
+
+[41-47s]
+KIỂU: các bước
+NÓI: Ba bước. {Say hi.} {Ask clearly.} {Say thanks.}
+CHỮ: Viết thư trong 3 bước:
+CHỮ: Say hi.
+CHỮ: Ask clearly.
+CHỮ: Say thanks.
+
+[47-53s]
+KIỂU: hỏi đáp
+NÓI: Chọn câu đúng. {Running late.} {I am sorry for everything.}
+CHỮ: Câu nào tự nhiên hơn?
+CHỮ: ✓ Running late.
+CHỮ: I am sorry for everything.
+
+[53-58s]
+KIỂU: số
+CHỮ: 87%
+CHỮ: người đi làm dùng câu ngắn
+CHỮ: theo khảo sát tự bịa để thử
+
+[58-63s]
+KIỂU: trích dẫn
+NÓI: {Short sentences sound confident.}
+CHỮ: Short sentences sound confident.
+CHỮ: — Lexica
+
+[63-66s]
+KIỂU: so sánh
+CHỮ: chỉ một dòng
 """
 
 
@@ -105,6 +143,22 @@ def make() -> dict:
     return {'_note': 'Made by make_specs.py. lexvid (Python) and video-spec.ts (dashboard) must both give these specs.', 'cases': out}
 
 
+LINT_SCRIPTS = {
+    'tiếng Anh ngoài ngoặc': '[0-5s]\nNÓI: Number one. Your boss asks where you are.\nKIỂU: tin nhắn\nCHỮ: Sếp: Where?',
+    'tiếng Việt và tiếng Anh trong ngoặc': '[0-5s]\nNÓI: Kẹt xe mà nhắn sếp cả đoạn dài là hơi thừa nha. {Running late.}\nCHỮ: Running late.',
+    'so sánh thiếu hàng, KIỂU lạ, cảnh trống': '[0-5s]\nKIỂU: so sánh\nCHỮ: chỉ một dòng\n\n[5-9s]\nKIỂU: bay lượn\nCHỮ: x\n\n[9-12s]\nCẢNH: chỉ có gợi ý quay',
+    'sai đúng thiếu ✓, hỏi đáp thiếu lựa chọn': '[0-5s]\nKIỂU: sai đúng\nCHỮ: ✗ x\n\n[5-9s]\nKIỂU: hỏi đáp\nCHỮ: Chỉ có câu hỏi',
+    'mọi kiểu cảnh (cảnh so sánh cuối cố ý thiếu hàng)': ALL_KINDS,
+}
+
+
+def lint_cases() -> list[dict]:
+    from lexvid import lint
+
+    return [{'name': n, 'script': sc, 'issues': lint.issues(Video(n, 'x', parse_script(sc), None, None, {}))} for n, sc in LINT_SCRIPTS.items()]
+
+
 if __name__ == '__main__':
+    (HERE / 'lint.json').write_text(json.dumps({'_note': 'Made by make_specs.py. lexvid.lint and script-lint.ts must give these issues.', 'cases': lint_cases()}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     (HERE / 'specs.json').write_text(json.dumps(make(), ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     print('✓ fixtures/specs.json')

@@ -132,7 +132,7 @@ function Guide() {
                         <b>Đang làm:</b> mở nội dung, tích từng bước (viết, quay, dựng, phụ đề…). Video có khung kịch bản mẫu.
                     </li>
                     <li>
-                        <b>Dựng video:</b> trong kịch bản, câu tiếng Anh để trong <code>{'{ }'}</code>; thêm <code>KIỂU:</code> (tin nhắn, thư, hội thoại, sai đúng, danh sách, hình…) để máy vẽ cảnh, xem ảnh mẫu ở{' '}
+                        <b>Dựng video:</b> trong kịch bản, câu tiếng Anh để trong <code>{'{ }'}</code>; thêm <code>KIỂU:</code> (tin nhắn, thư, hội thoại, sai đúng, danh sách, so sánh, các bước, hỏi đáp, số, trích dẫn, hình…) để máy vẽ cảnh, xem ảnh mẫu ở{' '}
                         <code>tools/video/catalog</code>. Thu tiếng Việt bằng Teleprompter → &quot;Thu tiếng Việt&quot; (nghỉ ~1 giây giữa các đoạn), chọn file, bấm &quot;Dựng video&quot;: GitHub dựng giúp, vài phút sau tải mp4 + phụ đề + ảnh bìa. Video quay mặt thì chạy công cụ{' '}
                         <code>tools/video</code> trên máy (hoặc gửi cho Claude). Slide giải thích viết bằng file <code>.md</code>; video giới thiệu tính năng quay thẳng từ app. Hướng dẫn: <code>tools/video/README.md</code>.
                     </li>

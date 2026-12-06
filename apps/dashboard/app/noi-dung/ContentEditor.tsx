@@ -5,6 +5,7 @@ import { Captions, Check, Copy, CopyPlus, ExternalLink, MonitorPlay, Plus, Trash
 import { deleteRow, insertRow, insertRowId, updateRow } from '../lib/data';
 import { DURATION_HINT, SCRIPT_TEMPLATE, SRC, isVideo, newChecklist, progress } from '../lib/content';
 import { CONTENT_STATUS, FORMAT, PLATFORM } from '../lib/labels';
+import { addScene, lintScript, SCENE_TEMPLATES } from '../lib/script-lint';
 import { parseScript, recordPieces, type Scene, SCENE_KINDS, scriptLength, slug, toSrt, videoPackage } from '../lib/script';
 import { Teleprompter } from './Teleprompter';
 import { BrowserBuild } from './BrowserBuild';
@@ -15,6 +16,8 @@ import { todayISO } from '../lib/today';
 import { shortDate } from '../lib/week';
 import type { Channel, Content, ContentFormat, ContentStatus, Platform, Post } from '../lib/types';
 import { Badge, Button, ErrorLine, Field, inputCls } from '../components/ui';
+
+const STEPS: ContentStatus[] = ['y_tuong', 'dang_lam', 'cho_duyet', 'san_sang', 'da_dang', 'luu_tru'];
 
 type Form = Pick<Content, 'title' | 'format' | 'status' | 'pillar' | 'hook' | 'body' | 'script' | 'cta' | 'assets' | 'due' | 'notes'> & { duration: string };
 
@@ -70,6 +73,7 @@ export function ContentEditor({
 
     const video = isVideo(f.format);
     const scenes = video ? parseScript(f.script) : [];
+    const issues = video ? lintScript(scenes, f.title) : [];
 
     const download = (text: string, type: string, ext: string) => {
         const a = document.createElement('a');
@@ -183,6 +187,38 @@ export function ContentEditor({
                     )}
                 </div>
 
+                {/* Move through the steps: saves straight away, no need to press Lưu */}
+                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Chuyển trạng thái">
+                    {STEPS.map(k => (
+                        <button
+                            key={k}
+                            type="button"
+                            aria-pressed={content.status === k}
+                            onClick={() => {
+                                if (content.status === k) return;
+                                setF(x => ({ ...x, status: k }));
+                                void run(() => updateRow('dash_content', content.id, { status: k }), `Đã chuyển sang ${CONTENT_STATUS[k]}.`);
+                            }}
+                            className={`rounded-full border-2 border-ink px-2.5 py-0.5 text-xs font-bold ${content.status === k ? 'bg-ink text-white' : 'bg-surface hover:bg-lime'}`}
+                        >
+                            {CONTENT_STATUS[k]}
+                        </button>
+                    ))}
+                    {STEPS.indexOf(content.status) >= 0 && STEPS.indexOf(content.status) < STEPS.length - 1 && (
+                        <Button
+                            size="sm"
+                            variant="primary"
+                            onClick={() => {
+                                const next = STEPS[STEPS.indexOf(content.status) + 1];
+                                setF(x => ({ ...x, status: next }));
+                                void run(() => updateRow('dash_content', content.id, { status: next }), `Đã chuyển sang ${CONTENT_STATUS[next]}.`);
+                            }}
+                        >
+                            Chuyển sang {CONTENT_STATUS[STEPS[STEPS.indexOf(content.status) + 1]]} →
+                        </Button>
+                    )}
+                </div>
+
                 {/* Main fields */}
                 <section className="space-y-3">
                     <Field label="Tiêu đề (để bạn nhận ra, không đăng)">
@@ -227,10 +263,35 @@ export function ContentEditor({
                         <>
                             <Field
                                 label="Kịch bản"
-                                hint="Mỗi đoạn: [0-3s] rồi các dòng NÓI: / CHỮ: / CẢNH:. Câu tiếng Anh để trong {ngoặc nhọn}. Thêm KIỂU: tin nhắn / thư / hội thoại / sai đúng / danh sách / mở đầu / kết để máy vẽ cảnh; mỗi dòng CHỮ là một ý, ✗/✓ ở đầu là câu sai/đúng, Tên: … là người nói."
+                                hint="Mỗi đoạn: [0-3s] rồi các dòng NÓI: / CHỮ: / CẢNH:. Câu tiếng Anh để trong {ngoặc nhọn}. Thêm KIỂU: tin nhắn / thư / hội thoại / sai đúng / danh sách / so sánh / các bước / hỏi đáp / số / trích dẫn / mở đầu / kết để máy vẽ cảnh (nút Chèn cảnh bên dưới có mẫu sẵn); mỗi dòng CHỮ là một ý, ✗/✓ ở đầu là câu sai/đúng, Tên: … là người nói."
                             >
                                 <textarea value={f.script ?? ''} onChange={set('script')} rows={10} className={`${textarea} font-mono text-[13px]`} />
                             </Field>
+                            {issues.length > 0 && (
+                                <ul className="rounded-xl border-2 border-ink bg-peach px-3 py-2 text-xs space-y-1" aria-label="Lỗi trong kịch bản">
+                                    {issues.map((x, i) => (
+                                        <li key={i}>
+                                            <b>{x.level === 'loi' ? 'Lỗi' : 'Lưu ý'}</b> · cảnh {x.scene} ({x.at}s): {x.text}
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                                <span className="font-bold">Chèn cảnh:</span>
+                                {Object.keys(SCENE_TEMPLATES).map(k => (
+                                    <button
+                                        key={k}
+                                        type="button"
+                                        onClick={() => {
+                                            setSaved('');
+                                            setF(x => ({ ...x, script: addScene(x.script ?? '', parseScript(x.script), k) }));
+                                        }}
+                                        className="rounded-full border-2 border-ink bg-surface hover:bg-lime px-2.5 py-0.5 font-bold"
+                                    >
+                                        {SCENE_KINDS[k]?.label ?? k}
+                                    </button>
+                                ))}
+                            </div>
                             {!f.script?.trim() && SCRIPT_TEMPLATE[f.format] && (
                                 <Button size="sm" onClick={() => setF(x => ({ ...x, script: SCRIPT_TEMPLATE[f.format]! }))}>
                                     Dùng khung kịch bản mẫu
@@ -278,7 +339,13 @@ export function ContentEditor({
                                             </tbody>
                                         </table>
                                     </div>
-                                    <Exports name={slug(f.title)} pieces={pieces} onSrt={downloadSrt} onPackage={downloadPackage} build={{ contentId: content.id, product: content.product, title: f.title, hook: f.hook || null, scenes, packageText }} />
+                                    <Exports
+                                        name={slug(f.title)}
+                                        pieces={pieces}
+                                        onSrt={downloadSrt}
+                                        onPackage={downloadPackage}
+                                        build={{ contentId: content.id, product: content.product, title: f.title, hook: f.hook || null, scenes, packageText }}
+                                    />
                                 </div>
                             )}
                             <div className="grid grid-cols-2 gap-3">

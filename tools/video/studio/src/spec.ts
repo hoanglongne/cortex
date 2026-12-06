@@ -49,6 +49,15 @@ export const sceneSchema = z.discriminatedUnion('type', [
         /** Move every colour to the nearest style C colour */
         recolor: z.boolean().default(false),
     }),
+    /** Two columns, one row at a time: before / after, wrong word / right word */
+    z.object({ ...base, type: z.literal('compare'), headers: z.tuple([z.string(), z.string()]), rows: z.array(z.object({ left: z.string(), right: z.string() })).min(1) }),
+    /** Numbered steps joined by a line */
+    z.object({ ...base, type: z.literal('steps'), title: z.string().optional(), steps: z.array(z.string()).min(1) }),
+    /** A question, its options one by one, then the right one lit (when one is marked right) */
+    z.object({ ...base, type: z.literal('quiz'), question: z.string(), options: z.array(z.object({ text: z.string(), mark })).min(1) }),
+    /** One big figure with a label under it */
+    z.object({ ...base, type: z.literal('number'), value: z.string(), label: z.string().optional(), sub: z.string().optional() }),
+    z.object({ ...base, type: z.literal('quote'), text: z.string(), by: z.string().optional() }),
     z.object({ ...base, type: z.literal('outro'), text: z.string(), sub: z.string().optional() }),
 ]);
 

@@ -75,6 +75,26 @@ def scene(s: Scene, start: float, end: float, title: str = '', warnings: list[st
         items = [item(x)[2] for x in (lines[1:] if head else lines)]
         if items:
             return {**base, 'type': 'list', 'items': items, **({'title': head} if head else {})}
+    if kind == 'compare':
+        got = [[c.strip() for c in x.split('|', 1)] for x in lines if '|' in x]
+        if len(got) >= 2 and all(a and b for a, b in got):
+            return {**base, 'type': 'compare', 'headers': got[0], 'rows': [{'left': a, 'right': b} for a, b in got[1:]]}
+        warn.append(f'{where}: KIỂU so sánh cần dòng đầu là hai tiêu đề "CHỮ: Trước | Sau" rồi mỗi dòng "CHỮ: trái | phải"; vẽ thành thẻ chữ.')
+    if kind == 'steps':
+        head = lines[0][:-1].strip() if lines and lines[0].endswith(':') else None
+        steps = [item(x)[2] for x in (lines[1:] if head else lines)]
+        if steps:
+            return {**base, 'type': 'steps', 'steps': steps, **({'title': head} if head else {})}
+    if kind == 'quiz':
+        got = [item(x) for x in lines]
+        if len(got) >= 2:
+            return {**base, 'type': 'quiz', 'question': got[0][2], 'options': [_marked({'text': t}, m) for m, _w, t in got[1:]]}
+        warn.append(f'{where}: KIỂU hỏi đáp cần dòng đầu là câu hỏi, các dòng sau là lựa chọn (đánh ✓ ở đáp án đúng); vẽ thành thẻ chữ.')
+    if kind == 'number' and lines:
+        return {**base, 'type': 'number', 'value': lines[0], **({'label': lines[1]} if len(lines) > 1 else {}), **({'sub': ' '.join(lines[2:])} if len(lines) > 2 else {})}
+    if kind == 'quote' and lines:
+        by = lines[1].lstrip('—–- ').strip() if len(lines) > 1 else ''
+        return {**base, 'type': 'quote', 'text': lines[0], **({'by': by} if by else {})}
     if kind == 'chat' and lines:
         msgs, header = [], None
         for x in lines:
@@ -116,7 +136,7 @@ def scene(s: Scene, start: float, end: float, title: str = '', warnings: list[st
             note = ' '.join(t for m, _w, t in got if not m)
             return {**base, 'type': 'wrong-right', 'wrong': wrong, 'right': right, **({'note': note} if note else {})}
         warn.append(f'{where}: KIỂU sai đúng cần một dòng "CHỮ: ✗ …" và một dòng "CHỮ: ✓ …"; vẽ thành thẻ chữ.')
-    elif kind not in ('card', 'title', 'outro', 'list', 'chat', 'dialog', 'email', 'illustration'):
+    elif kind not in ('card', 'title', 'outro', 'list', 'chat', 'dialog', 'email', 'illustration', 'compare', 'steps', 'quiz', 'number', 'quote'):
         warn.append(f'{where}: chưa có KIỂU "{kind}"; vẽ thành thẻ chữ.')
     text = '\n'.join(lines)
     if not text:
@@ -159,6 +179,12 @@ def _items(x: dict) -> list[str] | None:
         return [m['text'] for m in x['lines']]
     if t == 'list':
         return x['items']
+    if t == 'steps':
+        return x['steps']
+    if t == 'compare':
+        return [r['right'] for r in x['rows']]
+    if t == 'quiz':
+        return [o['text'] for o in x['options']]
     if t == 'wrong-right':
         return [x['wrong'], x['right'], x.get('note', '')]
     return None
