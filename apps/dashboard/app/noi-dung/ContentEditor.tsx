@@ -16,6 +16,8 @@ import { shortDate } from '../lib/week';
 import type { Channel, Content, ContentFormat, ContentStatus, Platform, Post } from '../lib/types';
 import { Badge, Button, ErrorLine, Field, inputCls } from '../components/ui';
 
+const STEPS: ContentStatus[] = ['y_tuong', 'dang_lam', 'cho_duyet', 'san_sang', 'da_dang', 'luu_tru'];
+
 type Form = Pick<Content, 'title' | 'format' | 'status' | 'pillar' | 'hook' | 'body' | 'script' | 'cta' | 'assets' | 'due' | 'notes'> & { duration: string };
 
 const toForm = (c: Content): Form => ({
@@ -183,6 +185,38 @@ export function ContentEditor({
                     )}
                 </div>
 
+                {/* Move through the steps: saves straight away, no need to press Lưu */}
+                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Chuyển trạng thái">
+                    {STEPS.map(k => (
+                        <button
+                            key={k}
+                            type="button"
+                            aria-pressed={content.status === k}
+                            onClick={() => {
+                                if (content.status === k) return;
+                                setF(x => ({ ...x, status: k }));
+                                void run(() => updateRow('dash_content', content.id, { status: k }), `Đã chuyển sang ${CONTENT_STATUS[k]}.`);
+                            }}
+                            className={`rounded-full border-2 border-ink px-2.5 py-0.5 text-xs font-bold ${content.status === k ? 'bg-ink text-white' : 'bg-surface hover:bg-lime'}`}
+                        >
+                            {CONTENT_STATUS[k]}
+                        </button>
+                    ))}
+                    {STEPS.indexOf(content.status) >= 0 && STEPS.indexOf(content.status) < STEPS.length - 1 && (
+                        <Button
+                            size="sm"
+                            variant="primary"
+                            onClick={() => {
+                                const next = STEPS[STEPS.indexOf(content.status) + 1];
+                                setF(x => ({ ...x, status: next }));
+                                void run(() => updateRow('dash_content', content.id, { status: next }), `Đã chuyển sang ${CONTENT_STATUS[next]}.`);
+                            }}
+                        >
+                            Chuyển sang {CONTENT_STATUS[STEPS[STEPS.indexOf(content.status) + 1]]} →
+                        </Button>
+                    )}
+                </div>
+
                 {/* Main fields */}
                 <section className="space-y-3">
                     <Field label="Tiêu đề (để bạn nhận ra, không đăng)">
@@ -278,7 +312,13 @@ export function ContentEditor({
                                             </tbody>
                                         </table>
                                     </div>
-                                    <Exports name={slug(f.title)} pieces={pieces} onSrt={downloadSrt} onPackage={downloadPackage} build={{ contentId: content.id, product: content.product, title: f.title, hook: f.hook || null, scenes, packageText }} />
+                                    <Exports
+                                        name={slug(f.title)}
+                                        pieces={pieces}
+                                        onSrt={downloadSrt}
+                                        onPackage={downloadPackage}
+                                        build={{ contentId: content.id, product: content.product, title: f.title, hook: f.hook || null, scenes, packageText }}
+                                    />
                                 </div>
                             )}
                             <div className="grid grid-cols-2 gap-3">

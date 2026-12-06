@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CalendarClock, Clapperboard, Columns3, FileText, Image as ImageIcon, List, Plus, Video } from 'lucide-react';
-import { insertRowId } from '../lib/data';
+import { ArrowLeft, ArrowRight, CalendarClock, Clapperboard, Columns3, FileText, Image as ImageIcon, List, Plus, Video } from 'lucide-react';
+import { insertRowId, updateRow } from '../lib/data';
 import { newChecklist, progress } from '../lib/content';
 import { CONTENT_STATUS, FORMAT } from '../lib/labels';
 import { shortDate } from '../lib/week';
@@ -63,6 +63,16 @@ export function Board({ product, content, posts, onOpen, onChanged }: { product:
     const shown = content.filter(c => format === 'all' || c.format === format);
     const count = (f: ContentFormat) => content.filter(c => c.format === f && c.status !== 'luu_tru').length;
     const archived = shown.filter(c => c.status === 'luu_tru');
+
+    const move = async (c: Content, to: ContentStatus) => {
+        setError('');
+        try {
+            await updateRow('dash_content', c.id, { status: to });
+            onChanged();
+        } catch (e) {
+            setError(e instanceof Error ? e.message : String(e));
+        }
+    };
 
     const add = async () => {
         if (!title.trim()) {
@@ -156,7 +166,7 @@ export function Board({ product, content, posts, onOpen, onChanged }: { product:
                                 </div>
                                 <div className="space-y-1.5">
                                     {visible.map(c => (
-                                        <ContentCard key={c.id} c={c} posts={posts} onOpen={onOpen} />
+                                        <ContentCard key={c.id} c={c} posts={posts} onOpen={onOpen} onMove={to => void move(c, to)} />
                                     ))}
                                 </div>
                                 {list.length > PER_COLUMN + 1 && (
@@ -202,38 +212,65 @@ function meta(c: Content, posts: Post[]) {
 }
 
 /** One small card: title (two lines at most) and a single line of facts. */
-function ContentCard({ c, posts, onOpen }: { c: Content; posts: Post[]; onOpen: (id: string) => void }) {
+function ContentCard({ c, posts, onOpen, onMove }: { c: Content; posts: Post[]; onOpen: (id: string) => void; onMove?: (to: ContentStatus) => void }) {
+    const at = ORDER.indexOf(c.status);
     const Icon = FORMAT_ICON[c.format];
     const { p, next, published } = meta(c, posts);
     return (
-        <button
-            onClick={() => onOpen(c.id)}
-            title={c.title}
-            className={`w-full text-left rounded-lg border-2 border-ink px-2.5 py-2 hover:-translate-y-px transition-transform ${FORMAT_FILL[c.format]}`}
-        >
-            <div className="flex items-start gap-1.5">
-                <Icon className="w-3.5 h-3.5 mt-0.5 shrink-0" aria-label={FORMAT[c.format]} />
-                <span className="text-[13px] font-bold leading-snug flex-1 line-clamp-2">{c.title}</span>
-            </div>
-            <div className="mt-1 flex items-center gap-x-2 text-[11px] font-medium text-ink-2 whitespace-nowrap overflow-hidden">
-                {p.total > 0 && (
-                    <span className="inline-flex items-center gap-1 tabular-nums">
-                        <span className="w-8 h-1 rounded-full bg-surface border border-ink/50 overflow-hidden">
-                            <span className="block h-full bg-ink" style={{ width: `${(p.done / p.total) * 100}%` }} />
+        <div className="relative">
+            <button
+                onClick={() => onOpen(c.id)}
+                title={c.title}
+                className={`w-full text-left rounded-lg border-2 border-ink px-2.5 py-2 hover:-translate-y-px transition-transform ${FORMAT_FILL[c.format]} ${onMove && at >= 0 ? 'pr-14' : ''}`}
+            >
+                <div className="flex items-start gap-1.5">
+                    <Icon className="w-3.5 h-3.5 mt-0.5 shrink-0" aria-label={FORMAT[c.format]} />
+                    <span className="text-[13px] font-bold leading-snug flex-1 line-clamp-2">{c.title}</span>
+                </div>
+                <div className="mt-1 flex items-center gap-x-2 text-[11px] font-medium text-ink-2 whitespace-nowrap overflow-hidden">
+                    {p.total > 0 && (
+                        <span className="inline-flex items-center gap-1 tabular-nums">
+                            <span className="w-8 h-1 rounded-full bg-surface border border-ink/50 overflow-hidden">
+                                <span className="block h-full bg-ink" style={{ width: `${(p.done / p.total) * 100}%` }} />
+                            </span>
+                            {p.done}/{p.total}
                         </span>
-                        {p.done}/{p.total}
-                    </span>
-                )}
-                {c.due && c.status !== 'da_dang' && <span>hạn {shortDate(c.due)}</span>}
-                {next && (
-                    <span className="inline-flex items-center gap-0.5">
-                        <CalendarClock className="w-3 h-3" /> {shortDate(next.posted_at)}
-                    </span>
-                )}
-                {published > 0 && <span>{published} nơi</span>}
-                {c.pillar && <span className="truncate text-muted">{c.pillar}</span>}
-            </div>
-        </button>
+                    )}
+                    {c.due && c.status !== 'da_dang' && <span>hạn {shortDate(c.due)}</span>}
+                    {next && (
+                        <span className="inline-flex items-center gap-0.5">
+                            <CalendarClock className="w-3 h-3" /> {shortDate(next.posted_at)}
+                        </span>
+                    )}
+                    {published > 0 && <span>{published} nơi</span>}
+                    {c.pillar && <span className="truncate text-muted">{c.pillar}</span>}
+                </div>
+            </button>
+            {onMove && at >= 0 && (
+                <div className="absolute top-1 right-1 flex gap-0.5">
+                    {at > 0 && (
+                        <button
+                            onClick={() => onMove(ORDER[at - 1])}
+                            title={`Chuyển về ${CONTENT_STATUS[ORDER[at - 1]]}`}
+                            aria-label={`Chuyển về ${CONTENT_STATUS[ORDER[at - 1]]}`}
+                            className="w-6 h-6 grid place-items-center rounded-md border-2 border-ink bg-surface hover:bg-lime"
+                        >
+                            <ArrowLeft className="w-3.5 h-3.5" />
+                        </button>
+                    )}
+                    {at < ORDER.length - 1 && (
+                        <button
+                            onClick={() => onMove(ORDER[at + 1])}
+                            title={`Chuyển sang ${CONTENT_STATUS[ORDER[at + 1]]}`}
+                            aria-label={`Chuyển sang ${CONTENT_STATUS[ORDER[at + 1]]}`}
+                            className="w-6 h-6 grid place-items-center rounded-md border-2 border-ink bg-surface hover:bg-lime"
+                        >
+                            <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                    )}
+                </div>
+            )}
+        </div>
     );
 }
 
