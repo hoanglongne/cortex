@@ -30,6 +30,7 @@ import { DUEL_GAMES, duelInbox, type DuelGame } from '../lib/duels';
 import DuelsSection, { useStartDuel } from './DuelsSection';
 import RacesSection from './RacesSection';
 import AnonCard from './AnonCard';
+import PlanCard from './PlanCard';
 import ExplainSection from './ExplainSection';
 import { CheerButtons, CheersBanner } from './TeamCard';
 import { cheersToday, type CheerKind, type CheersToday } from '../lib/cheers';
@@ -257,6 +258,7 @@ function Buddy() {
                         {(buddies.length > 0 || anonPaired) && <ExplainSection reloadKey={buddies.length + social + (anonPaired ? 1000 : 0)} />}
                         {buddies.length > 0 && <AsksCard reloadKey={buddies.length + social} />}
                         <DatesCard buddies={buddies} reloadKey={buddies.length} />
+                        {buddies.length > 0 && <PlanCard buddies={buddies} reloadKey={buddies.length + social} />}
                         {buddies.length > 0 && <TodayWordsCard reloadKey={buddies.length + social} />}
                     </div>
                 )}
