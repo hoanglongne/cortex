@@ -1,5 +1,6 @@
 'use client';
 
+import { BuddyEmpty } from '../components/brand/Art';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -33,7 +34,6 @@ import { askInbox, buddyBlock, dateList, dateStatus, giftInbox, questWeek, shift
 import { capture } from '../lib/productAnalytics';
 import { AsksCard, DatesCard, GiftsCard, GivePanel, PushCard, QuestCard, TodayWordsCard } from './Social';
 import { EmptyState } from '../components/ui';
-import { Smiley } from '../components/brand/Decor';
 
 type Week = Record<string, Record<string, DailyActivity>>;
 
@@ -307,7 +307,7 @@ function Buddy() {
                         <Loader2 className="w-6 h-6 text-accent animate-spin" />
                     </div>
                 ) : buddies.length === 0 ? (
-                    <EmptyState art={<Smiley className="h-14 w-14" />} title="Chưa có bạn học nào" text="Bấm “Thêm bạn”, gửi link mời qua Zalo hoặc Messenger. Bạn ấy mở link là kết nối." />
+                    <EmptyState art={<BuddyEmpty className="h-28 w-44 text-ink" />} title="Chưa có bạn học nào" text="Bấm “Thêm bạn”, gửi link mời qua Zalo hoặc Messenger. Bạn ấy mở link là kết nối." />
                 ) : (
                     <div className="space-y-3">
                         <div className="flex items-center gap-1.5 text-xs" role="group" aria-label="Chọn game thách đấu">

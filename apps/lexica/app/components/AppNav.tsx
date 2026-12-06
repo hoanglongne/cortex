@@ -6,15 +6,16 @@ import { BookOpen, Dumbbell, Home, RotateCcw, UserRound } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { useFeatureTier } from '../hooks/useFeatureTier';
 import type { Tier } from '../lib/tiers';
+import { NavIcon, navTabColor } from './brand/Art';
 
 type TabId = 'home' | 'practice' | 'words' | 'me';
 
 /** `tier`: the feature tier from which the tab shows (lib/tiers.ts). */
-const TABS: { id: TabId; href: string; label: string; icon: React.ReactNode; tier: Tier }[] = [
-    { id: 'home', href: '/', label: 'Hôm nay', icon: <Home className="w-6 h-6" />, tier: 0 },
-    { id: 'practice', href: '/practice', label: 'Luyện', icon: <Dumbbell className="w-6 h-6" />, tier: 1 },
-    { id: 'words', href: '/learned', label: 'Từ của tôi', icon: <BookOpen className="w-6 h-6" />, tier: 0 },
-    { id: 'me', href: '/me', label: 'Tôi', icon: <UserRound className="w-6 h-6" />, tier: 0 },
+const TABS: { id: TabId; href: string; label: string; tier: Tier }[] = [
+    { id: 'home', href: '/', label: 'Hôm nay', tier: 0 },
+    { id: 'practice', href: '/practice', label: 'Luyện', tier: 1 },
+    { id: 'words', href: '/learned', label: 'Từ của tôi', tier: 0 },
+    { id: 'me', href: '/me', label: 'Tôi', tier: 0 },
 ];
 
 /**
@@ -103,10 +104,11 @@ export default function AppNav() {
                             key={t.id}
                             href={t.href}
                             aria-current={active === t.id ? 'page' : undefined}
-                            className={`flex flex-col items-center justify-center gap-1 h-16 active:scale-95 transition ${active === t.id ? 'text-accent' : 'text-muted hover:text-ink'}`}
+                            className={`flex flex-col items-center justify-center gap-1 h-16 active:scale-95 transition ${active === t.id ? '' : 'text-muted hover:text-ink'}`}
+                            style={active === t.id ? { color: navTabColor(t.id) } : undefined}
                         >
-                            {t.icon}
-                            <span className="text-[11px] font-medium whitespace-nowrap">{t.label}</span>
+                            <NavIcon tab={t.id} active={active === t.id} />
+                            <span className={`text-[11px] whitespace-nowrap ${active === t.id ? 'font-bold' : 'font-medium'}`}>{t.label}</span>
                         </Link>
                     ))}
                 </div>

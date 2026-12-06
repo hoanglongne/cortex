@@ -1,5 +1,6 @@
 'use client';
 
+import { ReviewDone } from './brand/Art';
 import { aroundBlank, optionDiff } from '../lib/optionDiff';
 import { feelFor } from '../lib/engagement/answerFeel';
 import { vibrate } from '../lib/engagement/haptics';
@@ -1023,9 +1024,7 @@ export default function ReviewSession({
     if (dueCardIds.length === 0 && questions.length === 0 && !done) {
         return (
             <div className="min-h-screen bg-bg flex flex-col items-center justify-center px-4 text-center gap-4">
-                <div className="w-16 h-16 rounded-xl flex items-center justify-center mb-2 lx-soft bg-surface-2">
-                    <Check className="w-8 h-8 text-accent" />
-                </div>
+                <ReviewDone className="h-32 w-48 mb-1" />
                 <h1 className="text-2xl font-bold text-ink">{emptyTitle}</h1>
                 <p className="text-muted text-sm max-w-xs">{emptyText}</p>
                 <Link

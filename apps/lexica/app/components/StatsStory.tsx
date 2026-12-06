@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, Equal, Flame, PartyPopper, Sprout } from 'lucide-re
 import type { Story } from '../lib/statsStory';
 import { DUR, EASE, SPRING } from '../lib/motion';
 import { CountUp } from './Motion';
+import { StreakBadge, WordBadge } from './brand/Art';
 
 const ICON = { up: ArrowUp, steady: Equal, down: ArrowDown, quiet: Sprout, start: Sprout } as const;
 
@@ -25,6 +26,11 @@ export default function StatsStory({ story }: { story: Story }) {
                 >
                     <PartyPopper className="h-3.5 w-3.5" /> Vừa đạt mốc: {story.badge}
                 </motion.p>
+            )}
+            {story.reached && (
+                <motion.div initial={{ opacity: 0, scale: 0.6, rotate: -12 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={SPRING.pop} className="mb-2 flex justify-center">
+                    {story.reached.kind === 'streak' ? <StreakBadge days={story.reached.n} className="h-32 w-28" /> : <WordBadge words={story.reached.n} className="h-32 w-28" />}
+                </motion.div>
             )}
             <div className="flex items-start gap-3">
                 <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${story.tone === 'up' ? 'bg-accent text-bg' : 'bg-surface-2 text-ink-2'}`}>
