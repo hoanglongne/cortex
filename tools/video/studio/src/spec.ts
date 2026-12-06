@@ -82,6 +82,13 @@ export const specSchema = z
         captionStyle: z.enum(['word', 'line', 'off']).default('word'),
         /** Accent colour (the lime of Style C): lime, sky, peach, mint, violet */
         accent: z.enum(['lime', 'sky', 'peach', 'mint', 'violet']).default('lime'),
+        /** How captions are drawn: khung (default), vien-chu, karaoke, bong-bong, toi-gian */
+        captionLook: z.enum(['khung', 'vien-chu', 'karaoke', 'bong-bong', 'toi-gian']).default('khung'),
+        /** Where: duoi (under the scene, default), giua (just under it), tren (top of the frame) */
+        captionPos: z.enum(['duoi', 'giua', 'tren']).default('duoi'),
+        captionSize: z.enum(['nho', 'vua', 'lon']).default('vua'),
+        /** Most words on one page (3 to 8); 0 = automatic */
+        captionWords: z.number().int().min(0).max(8).default(0),
         /** Look: kem (default), toi, toi-gian, so-tay */
         theme: z.enum(['kem', 'toi', 'toi-gian', 'so-tay']).default('kem'),
         /** UI sounds (Kenney, CC0) on scene changes, items and taps */

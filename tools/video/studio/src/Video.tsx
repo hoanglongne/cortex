@@ -45,7 +45,18 @@ export function Video({ spec }: { spec: Spec }) {
                             </AbsoluteFill>
                         );
                     })}
-                    {spec.captionStyle !== 'off' && <Captions captions={spec.captions} onVideo={onVideo} style={spec.captionStyle === 'line' ? 'line' : 'word'} />}
+                    {spec.captionStyle !== 'off' && (
+                        <Captions
+                            captions={spec.captions}
+                            onVideo={onVideo}
+                            style={spec.captionStyle === 'line' ? 'line' : 'word'}
+                            look={spec.captionLook}
+                            pos={spec.captionPos}
+                            size={spec.captionSize}
+                            words={spec.captionWords}
+                            hasTag={!!spec.tag}
+                        />
+                    )}
                     {spec.sfx && <Sfx scenes={spec.scenes} />}
                     {spec.progress && <Progress duration={spec.duration} />}
                 </AbsoluteFill>

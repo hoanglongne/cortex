@@ -4,12 +4,11 @@
  * checked against tools/video/fixtures/specs.json so they stay the same.
  */
 import { chunk, type Scene } from './script';
-import { normalizeOptions, type VideoOptions } from './video-options';
+import { DEFAULT_OPTIONS, normalizeOptions, type VideoOptions } from './video-options';
 
 export const SPEC_FORMAT = 'lexica-video/2';
 export const AI_LABEL = 'Giọng tiếng Anh: AI';
 export type Size = '9:16' | '16:9' | '1:1';
-
 
 type Mark = 'wrong' | 'right';
 export type SpecScene = { type: string; start: number; end: number; beats?: number[] } & Record<string, unknown>;
@@ -44,7 +43,12 @@ const marked = <T extends Record<string, unknown>>(d: T, mark?: Mark) => (mark ?
 /** One script scene → one studio scene, by its KIỂU. Null when there is nothing to show. */
 export function sceneOf(s: Scene, start: number, end: number, title: string, warn: string[]): SpecScene | null {
     const src = s.screen.length ? s.screen : [s.onScreen];
-    const lines = src.flatMap(x => x.split(' / ').map(y => y.trim()).filter(Boolean));
+    const lines = src.flatMap(x =>
+        x
+            .split(' / ')
+            .map(y => y.trim())
+            .filter(Boolean),
+    );
     const base = { start: r3(start), end: r3(end) };
     const where = `cảnh ${start.toFixed(1)}s`;
     const kind = s.kind;
@@ -76,7 +80,8 @@ export function sceneOf(s: Scene, start: number, end: number, title: string, war
         if (got.length >= 2) return { ...base, type: 'quiz', question: got[0].text, options: got.slice(1).map(g => marked({ text: g.text }, g.mark)) };
         warn.push(`${where}: KIỂU hỏi đáp cần dòng đầu là câu hỏi, các dòng sau là lựa chọn (đánh ✓ ở đáp án đúng); vẽ thành thẻ chữ.`);
     }
-    if (kind === 'number' && lines.length) return { ...base, type: 'number', value: lines[0], ...(lines.length > 1 ? { label: lines[1] } : {}), ...(lines.length > 2 ? { sub: lines.slice(2).join(' ') } : {}) };
+    if (kind === 'number' && lines.length)
+        return { ...base, type: 'number', value: lines[0], ...(lines.length > 1 ? { label: lines[1] } : {}), ...(lines.length > 2 ? { sub: lines.slice(2).join(' ') } : {}) };
     if (kind === 'quote' && lines.length) {
         const by = lines.length > 1 ? lines[1].replace(/^[—–\- ]+/, '').trim() : '';
         return { ...base, type: 'quote', text: lines[0], ...(by ? { by } : {}) };
@@ -253,6 +258,10 @@ export function buildSpec(
         ...(o.sfx ? {} : { sfx: false }),
         ...(o.progress ? {} : { progress: false }),
         ...(o.accent !== 'lime' ? { accent: o.accent } : {}),
+        ...(o.captionLook !== DEFAULT_OPTIONS.captionLook ? { captionLook: o.captionLook } : {}),
+        ...(o.captionPos !== DEFAULT_OPTIONS.captionPos ? { captionPos: o.captionPos } : {}),
+        ...(o.captionSize !== DEFAULT_OPTIONS.captionSize ? { captionSize: o.captionSize } : {}),
+        ...(o.captionWords !== DEFAULT_OPTIONS.captionWords ? { captionWords: o.captionWords } : {}),
         ...(o.theme !== 'kem' ? { theme: o.theme } : {}),
         ...(opts.aiVoice && o.aiLabel ? { label: AI_LABEL } : {}),
         ...(opts.audio ? { audio: opts.audio } : {}),

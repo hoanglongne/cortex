@@ -18,6 +18,14 @@ class Options(unittest.TestCase):
         self.assertEqual(options.normalize({'theme': 'toi-gian'})['theme'], 'toi-gian')
         self.assertEqual(options.normalize({'theme': 'neon'})['theme'], 'kem')
 
+    def test_caption_options(self):
+        bad = {'captionLook': 'neon', 'captionPos': 'x', 'captionSize': 'huge', 'captionWords': 'a'}
+        self.assertEqual(options.normalize(bad), options.DEFAULTS)
+        good = options.normalize({'captionLook': 'karaoke', 'captionPos': 'tren', 'captionSize': 'lon', 'captionWords': 4.4})
+        self.assertEqual((good['captionLook'], good['captionPos'], good['captionSize'], good['captionWords']), ('karaoke', 'tren', 'lon', 4))
+        self.assertEqual(options.normalize({'captionWords': 2})['captionWords'], 0)
+        self.assertEqual(options.normalize({'captionWords': 99})['captionWords'], 8)
+
     def test_clamps(self):
         o = options.normalize({'speed': 5, 'gap': -1, 'tag': ' ' + 'x' * 40})
         self.assertEqual((o['speed'], o['gap'], len(o['tag'])), (1.3, 0.0, 24))
