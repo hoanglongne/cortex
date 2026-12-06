@@ -39,7 +39,8 @@ async function bodyText(init: RequestInit): Promise<string> {
     return gunzipSync(bytes).toString('utf8');
 }
 /** Cortex API's own caps (apps/cortex-core-api/src/modules/sync/sync.service.ts). */
-const MAX_BACKUP_BYTES = 3 * 1024 * 1024;
+const DEFAULT_CAP = 3 * 1024 * 1024;
+let MAX_BACKUP_BYTES = DEFAULT_CAP;
 const sent: { gzip: boolean; wire: number; decoded: number }[] = [];
 
 async function fakeFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
@@ -84,6 +85,7 @@ beforeAll(async () => {
 beforeEach(() => {
     server = new Map();
     sent.length = 0;
+    MAX_BACKUP_BYTES = DEFAULT_CAP;
     vi.stubGlobal('CompressionStream', nodeCompressionStream);
     session = { userId: USER, token: 'token-for-user' };
     localStorage.clear();
@@ -192,8 +194,9 @@ describe('a big backup (2,000 words learned)', { timeout: 60_000 }, () => {
     });
 
     it('says so when the server refuses it (over the cap), instead of failing silently', async () => {
+        MAX_BACKUP_BYTES = 200 * 1024; // the server's cap, lowered so the test needs only a small state
         const dev = await bootDevice();
-        dev.store.setState(heavy(10_500) as never); // over 3 MB
+        dev.store.setState(heavy(1000) as never); // about 330 KB
         await dev.sync.syncNow();
         expect(dev.sync.getSyncStatus().error).toBe('too_big');
     });
