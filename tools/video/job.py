@@ -75,8 +75,8 @@ def build_video(package: Path, recording: Path | None, out: Path, size: str):
     from lexvid.options import normalize
 
     video = script.load(package)
-    speed = normalize(video.extra.get('options'))['speed']
-    return faceless.build(video, recording, out, voices.English(speed=speed), size=size)
+    o = normalize(video.extra.get('options'))
+    return faceless.build(video, recording, out, voices.English(o['voice'], o['speed']), size=size)
 
 
 def run(db: Supabase, job_id: str, build=build_video) -> bool:

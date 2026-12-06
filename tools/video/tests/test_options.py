@@ -10,6 +10,10 @@ class Options(unittest.TestCase):
         bad = {'speed': 'x', 'captions': 'big', 'accent': 'red', 'sfx': 'yes', 'tag': '  '}
         self.assertEqual(options.normalize(bad), options.DEFAULTS)
 
+    def test_voice_must_be_one_the_model_has(self):
+        self.assertEqual(options.normalize({'voice': 'bm_george'})['voice'], 'bm_george')
+        self.assertEqual(options.normalize({'voice': 'zz_nobody'})['voice'], 'af_heart')
+
     def test_clamps(self):
         o = options.normalize({'speed': 5, 'gap': -1, 'tag': ' ' + 'x' * 40})
         self.assertEqual((o['speed'], o['gap'], len(o['tag'])), (1.3, 0.0, 24))
