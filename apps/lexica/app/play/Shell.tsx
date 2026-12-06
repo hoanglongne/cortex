@@ -31,7 +31,7 @@ export function Bar({ game, title, score, progress, right }: { game: GameId; tit
             </div>
             {progress !== undefined && (
                 <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-3" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
-                    <motion.div className="h-full rounded-full" style={{ background: c }} animate={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%` }} transition={{ ease: 'linear', duration: 0.4 }} />
+                    <motion.div className="h-full rounded-full" style={{ background: c }} initial={false} animate={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%` }} transition={{ ease: 'linear', duration: 0.4 }} />
                 </div>
             )}
         </div>

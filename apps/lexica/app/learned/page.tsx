@@ -36,23 +36,25 @@ export default function LearnedPage() {
     return (
         <div className="min-h-screen bg-bg px-3 sm:px-4 py-5 sm:py-8 pb-24">
             {showHelp && <OnboardingModal onComplete={() => setShowHelp(false)} />}
-            <button
-                onClick={() => {
-                    click();
-                    setShowHelp(true);
-                }}
-                className="fixed bottom-24 lg:bottom-5 right-5 z-50 w-8 h-8 rounded-full bg-surface-2 border border-line-strong hover:border-ink hover:bg-surface-3 transition-colors flex items-center justify-center text-muted hover:text-accent text-sm font-bold"
-                aria-label="Hướng dẫn"
-            >
-                ?
-            </button>
 
             <div className="max-w-3xl mx-auto space-y-5">
                 <header>
                     <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted hover:text-accent transition-colors mb-3">
                         <span aria-hidden>←</span> Trang chính
                     </Link>
-                    <h1 className="font-display text-3xl font-extrabold text-ink">Từ của tôi</h1>
+                    <div className="flex items-center justify-between gap-3">
+                        <h1 className="font-display text-3xl font-extrabold text-ink">Từ của tôi</h1>
+                        <button
+                            onClick={() => {
+                                click();
+                                setShowHelp(true);
+                            }}
+                            className="h-9 w-9 shrink-0 rounded-full border border-line-strong text-sm font-bold text-muted transition-colors hover:border-ink hover:text-accent"
+                            aria-label="Hướng dẫn"
+                        >
+                            ?
+                        </button>
+                    </div>
                     <p className="mt-1 text-sm text-muted">
                         {learnedCount} từ
                         {masteredCount > 0 && <> · <span className="inline-flex items-center gap-1 text-warning"><Trophy className="w-3.5 h-3.5" />{masteredCount} thành thạo ({pct}%)</span></>}
@@ -79,6 +81,7 @@ export default function LearnedPage() {
                     <KnownWordsList />
                 </section>
 
+                {learnedCount > 0 && (
                 <details className="lx-soft group rounded-[18px] bg-surface" data-testid="learned-more">
                     <summary className="flex h-12 cursor-pointer list-none items-center justify-between px-4 text-sm font-medium text-ink">
                         Thống kê thêm
@@ -99,6 +102,7 @@ export default function LearnedPage() {
                         )}
                     </div>
                 </details>
+                )}
             </div>
         </div>
     );

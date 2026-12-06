@@ -11,6 +11,8 @@ import { GAME_COLOR } from './theme';
 
 /** All cards face up for this long at the start of "Lật nhớ": look, then remember where they are. */
 export const PEEK_MS = 3000;
+/** The size picked last time, so "Chơi lại" starts from the same choice. */
+let lastPairs = 0;
 export type MatchMode = 'link' | 'flip';
 
 /**
@@ -25,13 +27,16 @@ export type MatchMode = 'link' | 'flip';
 export default function MatchGame({ cards, onAgain }: { cards: GameCard[]; onAgain: () => void }) {
     const max = Math.min(8, cards.length);
     const [setup, setSetup] = useState<{ mode: MatchMode; pairs: number } | null>(null);
-    if (!setup) return <MatchSetup max={max} onStart={(mode, pairs) => setSetup({ mode, pairs })} />;
+    if (!setup) return <MatchSetup max={max} onStart={(mode, pairs) => {
+        lastPairs = pairs;
+        setSetup({ mode, pairs });
+    }} />;
     return <MatchBoardGame cards={cards} mode={setup.mode} pairs={setup.pairs} onAgain={onAgain} />;
 }
 
 function MatchSetup({ max, onStart }: { max: number; onStart: (mode: MatchMode, pairs: number) => void }) {
     const sizes = [4, 6, 8].filter((n) => n <= max);
-    const [pairs, setPairs] = useState(sizes.includes(6) ? 6 : sizes[sizes.length - 1] ?? 4);
+    const [pairs, setPairs] = useState(lastPairs && sizes.includes(lastPairs) ? lastPairs : sizes.includes(6) ? 6 : sizes[sizes.length - 1] ?? 4);
     const c = GAME_COLOR.match;
     const modes: { id: MatchMode; title: string; hint: string }[] = [
         { id: 'link', title: 'Nối', hint: 'Mọi thẻ mở sẵn. Chạm một từ, rồi chạm nghĩa của nó.' },
@@ -121,17 +126,17 @@ function MatchBoardGame({ cards, mode, pairs, onAgain }: { cards: GameCard[]; mo
         const miss = m.open.length === 2 && isOpen && !foundPair;
         const up = flip ? peek || foundPair || isOpen : true;
         const isWord = t.kind === 'word';
-        const face = foundPair ? 'color-mix(in srgb, var(--color-success) 22%, var(--color-surface))' : miss ? 'color-mix(in srgb, var(--color-danger) 16%, var(--color-surface))' : isOpen && !flip ? tintOf(c) : 'var(--color-surface)';
+        const face = foundPair ? 'color-mix(in srgb, var(--color-accent) 26%, var(--color-surface))' : miss ? 'color-mix(in srgb, var(--color-danger) 16%, var(--color-surface))' : isOpen && !flip ? tintOf(c) : 'var(--color-surface)';
         const text = (
             <>
                 <span className={`${isWord ? 'text-base font-extrabold lowercase' : 'text-[13px] font-medium'} break-words`}>{t.text}</span>
-                {foundPair && <Check aria-hidden className="absolute right-1.5 top-1.5 h-4 w-4 text-success" strokeWidth={3} />}
+                {foundPair && <Check aria-hidden className="absolute right-1.5 top-1.5 h-4 w-4 text-accent" strokeWidth={3} />}
             </>
         );
         const front = (
             <div
                 className="lx-hard absolute inset-0 flex items-center justify-center rounded-[16px] p-2 text-center leading-tight text-ink [backface-visibility:hidden]"
-                style={{ background: face, borderColor: miss ? 'var(--color-danger)' : isOpen && !flip ? c : undefined, transform: flip ? 'rotateY(180deg)' : undefined }}
+                style={{ background: face, borderColor: foundPair ? 'var(--color-accent)' : miss ? 'var(--color-danger)' : isOpen && !flip ? c : undefined, transform: flip ? 'rotateY(180deg)' : undefined }}
             >
                 {text}
             </div>
