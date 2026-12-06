@@ -65,7 +65,10 @@ export function Board({ product, content, posts, onOpen, onChanged }: { product:
     const archived = shown.filter(c => c.status === 'luu_tru');
 
     const add = async () => {
-        if (!title.trim()) return;
+        if (!title.trim()) {
+            setError('Gõ tên ý tưởng vào ô bên trái trước, rồi bấm Thêm.');
+            return;
+        }
         setError('');
         try {
             const id = await insertRowId('dash_content', {
