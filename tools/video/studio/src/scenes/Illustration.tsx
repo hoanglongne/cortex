@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { cancelRender, continueRender, delayRender, interpolate } from 'remotion';
 import { asset } from '../asset';
-import { pop, useAppear, useTime } from '../anim';
+import { useAppear, useTime, usePop } from '../anim';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
 import { type Theme, useTheme } from '../theme';
@@ -60,6 +60,7 @@ function prepare(svg: string, recolor: boolean, C: Theme): string {
 
 /** An SVG drawing (made by hand, from an icon set, or traced from a picture), drawn line by line. */
 export function Illustration({ scene }: { scene: SceneOf<'illustration'> }) {
+    const pop = usePop();
     const C = useTheme();
     const { px, stage } = useLayout();
     const t = useTime() - scene.start;

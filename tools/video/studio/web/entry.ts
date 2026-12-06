@@ -4,6 +4,7 @@
  */
 import { canRenderMediaOnWeb, renderMediaOnWeb, renderStillOnWeb } from '@remotion/web-renderer';
 import { Cover } from '../src/Cover';
+import { loadFont } from '../src/fonts';
 import { checkSpec, type Spec } from '../src/spec';
 import { DIMENSIONS } from '../src/theme';
 import { Video } from '../src/Video';
@@ -25,6 +26,7 @@ function parse(input: unknown): Spec {
 /** mp4 (H.264 + AAC) when this browser can encode it, else WebM. */
 export async function pickFormat(spec: unknown) {
     const s = parse(spec);
+    await loadFont(s.font);
     for (const [container, videoCodec, audioCodec] of [
         ['mp4', 'h264', 'aac'],
         ['webm', 'vp9', 'opus'],
@@ -38,6 +40,7 @@ export async function pickFormat(spec: unknown) {
 
 export async function renderVideo(spec: unknown, opts: { onProgress?: Progress; signal?: AbortSignal } = {}) {
     const s = parse(spec);
+    await loadFont(s.font);
     const fmt = await pickFormat(s);
     if (!fmt) throw new Error('Trình duyệt này không mã hoá được video (cần Chrome hoặc Edge bản mới).');
     const r = await renderMediaOnWeb({
@@ -53,6 +56,7 @@ export async function renderVideo(spec: unknown, opts: { onProgress?: Progress; 
 
 export async function renderCover(spec: unknown): Promise<Blob> {
     const s = parse(spec);
+    await loadFont(s.font);
     const r = await renderStillOnWeb({ composition: composition(s, 'Cover'), inputProps: { spec: s }, frame: 0, licenseKey: 'free-license' });
     return r.blob({ format: 'png' });
 }
@@ -60,6 +64,7 @@ export async function renderCover(spec: unknown): Promise<Blob> {
 /** One frame of the video as a PNG, drawn by the web renderer (used by scripts/snap.mjs to check how a browser build looks) */
 export async function renderFrame(spec: unknown, seconds: number): Promise<Blob> {
     const s = parse(spec);
+    await loadFont(s.font);
     const frame = Math.min(Math.ceil(s.duration * s.fps) - 1, Math.max(0, Math.round(seconds * s.fps)));
     const r = await renderStillOnWeb({ composition: composition(s, 'Video'), inputProps: { spec: s }, frame, licenseKey: 'free-license' });
     return r.blob({ format: 'png' });

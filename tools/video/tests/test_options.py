@@ -18,6 +18,29 @@ class Options(unittest.TestCase):
         self.assertEqual(options.normalize({'theme': 'toi-gian'})['theme'], 'toi-gian')
         self.assertEqual(options.normalize({'theme': 'neon'})['theme'], 'kem')
 
+    def test_transition_and_motion_must_be_known(self):
+        self.assertEqual(options.normalize({'transition': 'quet', 'motion': 'manh'})['transition'], 'quet')
+        self.assertEqual(options.normalize({'transition': 'x', 'motion': 'y'}), options.normalize({}))
+
+    def test_shape_backdrop_and_font_must_be_known(self):
+        got = options.normalize({'shape': 'mem', 'backdrop': 'hat', 'font': 'nunito', 'accent': 'do'})
+        self.assertEqual((got['shape'], got['backdrop'], got['font'], got['accent']), ('mem', 'hat', 'nunito', 'do'))
+        self.assertEqual(options.normalize({'shape': 'x', 'backdrop': 'y', 'font': 'z'}), options.normalize({}))
+
+    def test_progress_counter_cover_and_watermark(self):
+        got = options.normalize({'progressStyle': 'cham', 'counter': True, 'coverLayout': 'chu-lon', 'watermark': 'chu', 'watermarkPos': 'tren-phai', 'watermarkOpacity': 9, 'watermarkText': '  Lexica VN '})
+        self.assertEqual((got['progressStyle'], got['counter'], got['coverLayout'], got['watermarkPos'], got['watermarkOpacity'], got['watermarkText']), ('cham', True, 'chu-lon', 'tren-phai', 1.0, 'Lexica VN'))
+        self.assertEqual(options.normalize({'progressStyle': 'x', 'counter': 'yes', 'coverLayout': 'y', 'watermarkPos': 'z'}), options.normalize({}))
+
+    def test_a_logo_must_be_a_small_image_data_url(self):
+        png = 'data:image/png;base64,iVBORw0KGgo='
+        self.assertEqual(options.normalize({'watermark': 'anh', 'watermarkImage': png})['watermarkImage'], png)
+        # No picture: fall back to the text mark
+        self.assertEqual(options.normalize({'watermark': 'anh'})['watermark'], 'chu')
+        for bad in ('https://x.test/a.png', 'data:text/html;base64,AAAA', 'data:image/png;base64,' + 'A' * 300000):
+            got = options.normalize({'watermark': 'anh', 'watermarkImage': bad})
+            self.assertEqual((got['watermark'], got['watermarkImage']), ('chu', ''))
+
     def test_caption_options(self):
         bad = {'captionLook': 'neon', 'captionPos': 'x', 'captionSize': 'huge', 'captionWords': 'a'}
         self.assertEqual(options.normalize(bad), options.DEFAULTS)

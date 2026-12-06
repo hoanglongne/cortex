@@ -37,3 +37,18 @@ test('an SVG illustration is drawn in, recoloured', { timeout: 120_000 }, async 
 test('a broken spec stops with the reason', { timeout: 120_000 }, async () => {
     await assert.rejects(render({ spec: { ...sample, duration: 1 }, out: join(dir, 'x.png'), assets: dir, still: 0, quiet: true }), /kết thúc sau khi video hết/);
 });
+
+// Every look draws a frame: something is on screen and the render raises no error. Pixels are not compared (system fonts differ), only checked by eye with scripts/snap.mjs.
+const LOOKS = [
+    { theme: 'toi', shape: 'mem', backdrop: 'cham', font: 'lexend', transition: 'quet', motion: 'manh', decor: 'nhieu', sceneStyle: 'dep' },
+    { theme: 'pastel', shape: 'vuong', backdrop: 'vet-mau', font: 'nunito', captionLook: 'karaoke', counter: true, watermark: { kind: 'chu', text: 'Lexica', pos: 'tren-phai', opacity: 0.8 } },
+    { theme: 'tuong-phan', shape: 'vien', backdrop: 'luoi', font: 'mono', progressStyle: 'cham', drift: true, variety: 'tu-dong' },
+    { theme: 'so-tay', accent: 'do', backdrop: 'hat', captionLook: 'bong-bong', captionPos: 'tren' },
+];
+for (const [i, look] of LOOKS.entries()) {
+    test(`renders a frame in look ${i + 1} (${look.theme})`, { timeout: 120_000 }, async () => {
+        const out = join(dir, `look-${i}.png`);
+        await render({ spec: { ...sample, ...look }, out, assets: dir, still: 5, quiet: true });
+        assert.ok(png(out).bytes > 20_000, 'frame looks empty');
+    });
+}

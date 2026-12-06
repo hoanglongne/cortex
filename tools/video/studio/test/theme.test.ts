@@ -48,3 +48,18 @@ test('a look changes the colours and the shape, never the cards being light', ()
     assert.equal(makeTheme({ theme: 'so-tay' }).paper, true);
     assert.equal(makeTheme({ theme: 'so-tay' }).tints.length, 1);
 });
+
+test('shapes override the look; auto leaves it', () => {
+    assert.deepEqual(makeTheme({ shape: 'auto' }), C);
+    assert.deepEqual(makeTheme({ shape: 'khoi' }), C);
+    assert.equal(makeTheme({ shape: 'mem' }).soft, true);
+    assert.equal(makeTheme({ shape: 'vien' }).shadowK, 0);
+    assert.equal(makeTheme({ theme: 'toi-gian', shape: 'khoi' }).soft, false);
+    assert.equal(makeTheme({ theme: 'toi-gian' }).soft, true);
+});
+
+test('tuong-phan is yellow unless another accent is chosen; the font follows the spec', () => {
+    assert.equal(makeTheme({ theme: 'tuong-phan' }).lime, '#FFE600');
+    assert.equal(makeTheme({ theme: 'tuong-phan', accent: 'sky' }).lime, ACCENTS.sky);
+    assert.match(makeTheme({ font: 'mono' }).font, /JetBrains Mono/);
+});

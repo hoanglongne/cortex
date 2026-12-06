@@ -14,16 +14,41 @@ import {
     CAPTIONS,
     DEFAULT_OPTIONS,
     STYLE_PRESETS,
+    BACKDROPS,
+    COVER_LAYOUTS,
+    DECORS,
+    FONTS,
     LIMITS,
+    MOTIONS,
     normalizeOptions,
+    IMAGE_MAX,
+    IMAGE_PREFIXES,
     PACES,
+    PROGRESS_STYLES,
+    SCENE_STYLES,
+    SHAPES,
+    VARIETIES,
+    TRANSITIONS,
     VOICES,
+    WATERMARK_POS,
+    WATERMARKS,
     type Accent,
     type VideoOptions,
 } from '../lib/video-options';
 
 const KEY = 'dash-video-options';
-const SWATCH: Record<Accent, string> = { lime: '#C6F432', sky: '#B9D8FF', peach: '#FFB86B', mint: '#B8F0D0', violet: '#D8C8FF' };
+const SWATCH: Record<Accent, string> = {
+    lime: '#C6F432',
+    sky: '#B9D8FF',
+    peach: '#FFB86B',
+    mint: '#B8F0D0',
+    violet: '#D8C8FF',
+    vang: '#FFE45C',
+    cam: '#FF8A3D',
+    hong: '#FF9EC7',
+    'xanh-duong': '#6AA8FF',
+    do: '#FF6B6B',
+};
 const CAPTION_LABEL: Record<(typeof CAPTIONS)[number], string> = { word: 'Sáng từng chữ', line: 'Cả dòng', off: 'Không phụ đề' };
 
 /** Build options, remembered in this browser; both ways of building use them. */
@@ -49,6 +74,62 @@ export function useBuildOptions() {
             return next;
         });
     return [options, set] as const;
+}
+
+/** Read a logo file as a data URL, or say in Vietnamese why it cannot be used. */
+export function readLogo(file: File): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+    const kinds: Record<string, true> = { 'image/png': true, 'image/svg+xml': true, 'image/webp': true };
+    if (!kinds[file.type]) return Promise.resolve({ ok: false, error: 'Chỉ nhận ảnh PNG, SVG hoặc WebP.' });
+    if (file.size > 200 * 1024) return Promise.resolve({ ok: false, error: `Ảnh nặng ${Math.round(file.size / 1024)} KB, tối đa 200 KB.` });
+    return new Promise(resolve => {
+        const r = new FileReader();
+        r.onload = () => {
+            const url = String(r.result);
+            if (url.length > IMAGE_MAX || !IMAGE_PREFIXES.some(p => url.startsWith(p))) resolve({ ok: false, error: 'Không đọc được ảnh này.' });
+            else resolve({ ok: true, url });
+        };
+        r.onerror = () => resolve({ ok: false, error: 'Không đọc được ảnh này.' });
+        r.readAsDataURL(file);
+    });
+}
+
+function LogoPicker({ options, onChange }: { options: VideoOptions; onChange: (patch: Partial<VideoOptions>) => void }) {
+    const [error, setError] = useState('');
+    return (
+        <div className={row}>
+            <span className={label}>Logo ảnh</span>
+            {options.watermarkImage ? (
+                <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={options.watermarkImage} alt="Logo đã chọn" className="h-8 max-w-24 object-contain border-2 border-ink rounded bg-surface" />
+                    <button type="button" onClick={() => onChange({ watermarkImage: '', watermark: 'chu' })} className="font-bold underline">
+                        Bỏ logo
+                    </button>
+                </>
+            ) : (
+                <label className="cursor-pointer rounded-full border-2 border-ink bg-surface px-3 py-0.5 font-bold">
+                    Chọn logo…
+                    <input
+                        type="file"
+                        accept="image/png,image/svg+xml,image/webp"
+                        className="sr-only"
+                        onChange={async e => {
+                            const file = e.target.files?.[0];
+                            e.target.value = '';
+                            if (!file) return;
+                            const r = await readLogo(file);
+                            if (r.ok) {
+                                setError('');
+                                onChange({ watermarkImage: r.url, watermark: 'anh' });
+                            } else setError(r.error);
+                        }}
+                    />
+                </label>
+            )}
+            {error && <span className="text-danger font-bold">{error}</span>}
+            <span className="w-full text-muted">PNG, SVG hoặc WebP, tối đa 200 KB. Logo được lưu cùng các tuỳ chọn này.</span>
+        </div>
+    );
 }
 
 const row = 'flex items-center gap-2 flex-wrap';
@@ -273,7 +354,7 @@ function VoicePicker({ options, onChange }: { options: VideoOptions; onChange: (
 
 export function BuildOptionsPanel({ options, onChange }: { options: VideoOptions; onChange: (patch: Partial<VideoOptions>) => void }) {
     const pace = PACES.find(p => p.speed === options.speed && p.gap === options.gap && p.sceneGap === options.sceneGap)?.id;
-    const toggle = (k: 'sfx' | 'progress' | 'aiLabel', name: string) => (
+    const toggle = (k: 'sfx' | 'progress' | 'aiLabel' | 'counter' | 'drift', name: string) => (
         <label className="inline-flex items-center gap-1.5 font-bold">
             <input type="checkbox" checked={options[k]} onChange={e => onChange({ [k]: e.target.checked })} className="accent-ink w-4 h-4" /> {name}
         </label>
@@ -384,6 +465,69 @@ export function BuildOptionsPanel({ options, onChange }: { options: VideoOptions
                     </>
                 )}
                 <div className={row}>
+                    <span className={label}>Hình khối</span>
+                    <select value={options.shape} onChange={e => onChange({ shape: e.target.value as VideoOptions['shape'] })} className="h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm">
+                        {SHAPES.map(p => (
+                            <option key={p.id} value={p.id}>
+                                {p.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div className={row}>
+                    <span className={label}>Nền</span>
+                    <select
+                        value={options.backdrop}
+                        onChange={e => onChange({ backdrop: e.target.value as VideoOptions['backdrop'] })}
+                        className="h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm"
+                    >
+                        {BACKDROPS.map(p => (
+                            <option key={p.id} value={p.id}>
+                                {p.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div className={row}>
+                    <span className={label}>Font chữ</span>
+                    <select value={options.font} onChange={e => onChange({ font: e.target.value as VideoOptions['font'] })} className="h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm">
+                        {FONTS.map(p => (
+                            <option key={p.id} value={p.id}>
+                                {p.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div className={row}>
+                    <span className={label}>Chuyển cảnh</span>
+                    <select
+                        value={options.transition}
+                        onChange={e => onChange({ transition: e.target.value as VideoOptions['transition'] })}
+                        className="h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm"
+                    >
+                        {TRANSITIONS.map(p => (
+                            <option key={p.id} value={p.id}>
+                                {p.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div className={row} title="Độ nảy khi chữ và thẻ hiện ra">
+                    <span className={label}>Độ nảy</span>
+                    <div className="flex gap-1.5">
+                        {MOTIONS.map(m => (
+                            <button
+                                key={m.id}
+                                type="button"
+                                onClick={() => onChange({ motion: m.id })}
+                                className={`rounded-full border-2 border-ink px-2.5 py-0.5 font-bold ${options.motion === m.id ? 'bg-ink text-white' : 'bg-surface'}`}
+                            >
+                                {m.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+                <div className={row}>
                     <span className={label}>Màu nhấn</span>
                     <div className="flex gap-2">
                         {ACCENTS.map(a => (
@@ -410,10 +554,137 @@ export function BuildOptionsPanel({ options, onChange }: { options: VideoOptions
                         className="flex-1 min-w-24 h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm"
                     />
                 </label>
+                <div className={row}>
+                    <span className={label}>Kiểu tiến trình</span>
+                    <select
+                        value={options.progressStyle}
+                        onChange={e => onChange({ progressStyle: e.target.value as VideoOptions['progressStyle'] })}
+                        className="h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm"
+                    >
+                        {PROGRESS_STYLES.map(p => (
+                            <option key={p.id} value={p.id}>
+                                {p.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div className={row} title="Hình nhỏ vẽ tay quanh khung cảnh; vòng khoanh ở cảnh sai-đúng và so sánh">
+                    <span className={label}>Trang trí</span>
+                    <div className="flex gap-1.5">
+                        {DECORS.map(d => (
+                            <button
+                                key={d.id}
+                                type="button"
+                                onClick={() => onChange({ decor: d.id })}
+                                className={`rounded-full border-2 border-ink px-2.5 py-0.5 font-bold ${options.decor === d.id ? 'bg-ink text-white' : 'bg-surface'}`}
+                            >
+                                {d.label.replace(' (mặc định)', '')}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+                <div className={row}>
+                    <span className={label}>Bố cục cảnh</span>
+                    <select
+                        value={options.variety}
+                        onChange={e => onChange({ variety: e.target.value as VideoOptions['variety'] })}
+                        className="h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm"
+                    >
+                        {VARIETIES.map(p => (
+                            <option key={p.id} value={p.id}>
+                                {p.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div className={row}>
+                    <span className={label}>Chi tiết cảnh</span>
+                    <select
+                        value={options.sceneStyle}
+                        onChange={e => onChange({ sceneStyle: e.target.value as VideoOptions['sceneStyle'] })}
+                        className="h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm"
+                    >
+                        {SCENE_STYLES.map(p => (
+                            <option key={p.id} value={p.id}>
+                                {p.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div className={row}>
+                    <span className={label}>Bố cục ảnh bìa</span>
+                    <select
+                        value={options.coverLayout}
+                        onChange={e => onChange({ coverLayout: e.target.value as VideoOptions['coverLayout'] })}
+                        className="h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm"
+                    >
+                        {COVER_LAYOUTS.map(p => (
+                            <option key={p.id} value={p.id}>
+                                {p.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div className={row}>
+                    <span className={label}>Dấu góc</span>
+                    <select
+                        value={options.watermark}
+                        onChange={e => onChange({ watermark: e.target.value as VideoOptions['watermark'] })}
+                        className="h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm"
+                    >
+                        {WATERMARKS.map(p => (
+                            <option key={p.id} value={p.id}>
+                                {p.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                {options.watermark !== 'khong' && (
+                    <>
+                        {options.watermark === 'chu' ? (
+                            <label className={row}>
+                                <span className={label}>Chữ dấu góc</span>
+                                <input
+                                    value={options.watermarkText}
+                                    maxLength={20}
+                                    onChange={e => onChange({ watermarkText: e.target.value })}
+                                    className="flex-1 min-w-24 h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm"
+                                />
+                            </label>
+                        ) : (
+                            <LogoPicker options={options} onChange={onChange} />
+                        )}
+                        <div className={row}>
+                            <span className={label}>Vị trí, độ đậm</span>
+                            <select
+                                value={options.watermarkPos}
+                                onChange={e => onChange({ watermarkPos: e.target.value as VideoOptions['watermarkPos'] })}
+                                className="h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm"
+                            >
+                                {WATERMARK_POS.map(p => (
+                                    <option key={p.id} value={p.id}>
+                                        {p.label}
+                                    </option>
+                                ))}
+                            </select>
+                            <input
+                                type="range"
+                                min={0.4}
+                                max={1}
+                                step={0.1}
+                                value={options.watermarkOpacity}
+                                onChange={e => onChange({ watermarkOpacity: Number(e.target.value) })}
+                                className="flex-1 min-w-24 accent-ink"
+                            />
+                        </div>
+                    </>
+                )}
                 <div className="flex gap-4 flex-wrap pt-0.5">
                     {toggle('sfx', 'Tiếng động')}
                     {toggle('progress', 'Thanh tiến trình')}
                     {toggle('aiLabel', 'Nhãn "Giọng AI"')}
+                    {toggle('counter', 'Số thứ tự mục (2/5)')}
+                    {toggle('drift', 'Máy quay trôi nhẹ')}
                 </div>
             </div>
 
