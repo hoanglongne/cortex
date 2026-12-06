@@ -26,7 +26,11 @@ import {
     giftOpen,
     giftReport,
     giftSend,
+    ASK_FLAGS,
     askAnswer,
+    askRate,
+    askVerdict,
+    type AskFlag,
     buddyDueGet,
     askInbox,
     askReport,
@@ -502,12 +506,26 @@ export function AsksCard({ reloadKey }: { reloadKey: number }) {
     const [box, setBox] = useState<AsksBox | null>(null);
     const [text, setText] = useState<Record<string, string>>({});
     const [msg, setMsg] = useState('');
+    const [rating, setRating] = useState<Record<string, AskFlag[]>>({});
     const load = useCallback(() => askInbox().then(setBox, () => setBox({ to_answer: [], answers: [], waiting: 0 })), []);
     useEffect(() => {
         const t = setTimeout(() => void load(), 0);
         return () => clearTimeout(t);
     }, [load, reloadKey]);
-    if (!box || (box.to_answer.length === 0 && box.answers.length === 0 && box.waiting === 0)) return null;
+    if (!box || (box.to_answer.length === 0 && box.answers.length === 0 && (box.rated ?? []).length === 0 && box.waiting === 0)) return null;
+    // Each tap saves the new set of marks; the server keeps the last one
+    const rate = async (id: string, flag: AskFlag, saved: AskFlag[] | null | undefined) => {
+        const now = rating[id] ?? saved ?? [];
+        const next = now.includes(flag) ? now.filter((f) => f !== flag) : [...now, flag];
+        setRating((r) => ({ ...r, [id]: next }));
+        try {
+            await askRate(id, next);
+            capture('buddy_ask_rated', { verdict: askVerdict(next), flags: next.length });
+        } catch (e) {
+            setRating((r) => ({ ...r, [id]: now }));
+            setMsg(errText(e));
+        }
+    };
     const answer = async (id: string) => {
         const t = text[id] ?? '';
         const problem = noteProblem(t);
@@ -546,9 +564,27 @@ export function AsksCard({ reloadKey }: { reloadKey: number }) {
                             {a.from_name ?? 'Bạn học'} đặt câu với <span lang="en">{wordOf(a.card_id) ?? '...'}</span>:
                         </p>
                         <p lang="en" className="mt-0.5 text-sm text-ink">“{a.answer}”</p>
-                        <button onClick={() => void askReport(a.id).then(load)} className="mt-1 text-[11px] text-subtle hover:text-danger">
-                            Báo cáo
-                        </button>
+                        <div role="group" aria-label="Chấm câu này" className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                            {ASK_FLAGS.map((f) => {
+                                const on = (rating[a.id] ?? a.rating ?? []).includes(f.id);
+                                return (
+                                    <button key={f.id} aria-pressed={on} onClick={() => void rate(a.id, f.id, a.rating)} className={`h-7 rounded-md border px-2.5 text-xs ${on ? (f.good ? 'border-accent text-accent' : 'border-danger text-danger') : 'border-line text-ink-2'}`}>
+                                        {f.label}
+                                    </button>
+                                );
+                            })}
+                            <button onClick={() => void askReport(a.id).then(load)} className="h-7 px-1.5 text-[11px] text-subtle hover:text-danger">
+                                Báo cáo
+                            </button>
+                        </div>
+                    </li>
+                ))}
+                {(box.rated ?? []).slice(0, 3).map((r) => (
+                    <li key={'r' + r.id} data-testid="ask-verdict" className="py-2.5 text-sm">
+                        <p className="text-xs text-muted">
+                            {r.from_name ?? 'Bạn học'} chấm câu của bạn với <span lang="en">{wordOf(r.card_id) ?? '...'}</span>:
+                        </p>
+                        <p className="mt-0.5 text-ink">{askVerdict(r.rating)}</p>
                     </li>
                 ))}
             </ul>

@@ -32,6 +32,7 @@ const MESSAGES: Record<string, string> = {
     'too many asks': 'Bạn đang chờ 5 câu trả lời rồi. Chờ bạn ấy trả lời đã nhé.',
     'answer length': 'Câu trả lời từ 3 đến 120 chữ.',
     'no such ask': 'Không thấy lời nhờ này.',
+    'bad rating': 'Nhận xét chưa hợp lệ.',
     blocked: 'Không kết bạn được với người này.',
 };
 export function socialMessage(raw: string): string {
@@ -253,12 +254,31 @@ export const buddyBlock = (user: string) => rpc<{ ok: boolean }>('buddy_block', 
 export const ASK_MAX = 120;
 export interface AsksBox {
     to_answer: { id: string; from_name: string | null; card_id: string; created_at: string }[];
-    answers: { id: string; from_name: string | null; card_id: string; answer: string | null; answered_at: string }[];
+    answers: { id: string; from_name: string | null; card_id: string; answer: string | null; answered_at: string; rating?: AskFlag[] | null }[];
+    /** My answers that were rated (issue #284). */
+    rated?: { id: string; from_name: string | null; card_id: string; answer: string | null; rating: AskFlag[] | null; rated_at: string }[];
     waiting: number;
+}
+/** The three taps on a sentence I asked for (issue #284). */
+export type AskFlag = 'meaning' | 'natural' | 'grammar';
+export const ASK_FLAGS: { id: AskFlag; label: string; good: boolean }[] = [
+    { id: 'meaning', label: 'Đúng nghĩa', good: true },
+    { id: 'natural', label: 'Tự nhiên', good: true },
+    { id: 'grammar', label: 'Sai ngữ pháp', good: false },
+];
+/** One line for a rating: what was right, what to fix. Null when not rated. */
+export function askVerdict(rating: readonly AskFlag[] | null | undefined): string | null {
+    if (!rating) return null;
+    const has = (f: AskFlag) => rating.includes(f);
+    const good = ASK_FLAGS.filter((f) => f.good && has(f.id)).map((f) => f.label.toLowerCase());
+    const parts = [good.length ? good.join(', ') : null, has('grammar') ? 'sai ngữ pháp' : null].filter(Boolean);
+    if (parts.length === 0) return 'chưa có nhận xét';
+    return parts.join('; ');
 }
 export const askSend = (to: string, card: string) => rpc<{ id: string }>('ask_send', { p_to: to, p_card: card });
 export const askInbox = () => rpc<AsksBox>('ask_inbox');
 export const askAnswer = (id: string, text: string) => rpc<{ ok: boolean }>('ask_answer', { p_ask: id, p_text: text.replace(/\s+/g, ' ').trim().slice(0, ASK_MAX) });
+export const askRate = (id: string, flags: AskFlag[]) => rpc<{ ok: boolean }>('ask_rate', { p_ask: id, p_flags: flags });
 export const askReport = (id: string) => rpc<{ ok: boolean }>('ask_report', { p_ask: id });
 export const teamWords = () => rpc<{ total: number; members: number }>('team_words');
 
