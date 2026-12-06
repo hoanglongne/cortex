@@ -1,0 +1,41 @@
+[0-3s]
+KIỂU: mở đầu
+CHỮ: Biết nghĩa mà vẫn
+CHỮ: không nói ra được?
+
+[3-13s]
+KIỂU: tin nhắn
+NÓI: {You know the word. You studied it last week. But in the meeting, your mind goes blank.}
+CHỮ: Bạn: Hôm nay họp, mình quên sạch từ "postpone"
+CHỮ: Bạn: Hôm qua mới học xong mà
+CHỮ: Nhớ mặt chữ chưa phải là dùng được
+
+[13-23s]
+KIỂU: so sánh
+NÓI: {Lexica starts from how you already talk. Vietnamese sentences with English words inside. Then the Vietnamese fades out.}
+CHỮ: Học danh sách | Học từ câu của bạn
+CHỮ: nghĩa tách khỏi đời | từ nằm trong câu bạn nói
+CHỮ: nhớ mặt chữ | dùng được ngoài đời
+
+[23-32s]
+KIỂU: các bước
+NÓI: {Every word takes four steps. Understand it. Remember it. Meet it again. Then use it.}
+CHỮ: Mỗi từ đi 4 bước:
+CHỮ: Hiểu
+CHỮ: Nhớ
+CHỮ: Gặp
+CHỮ: Dùng
+
+[32-41s]
+KIỂU: danh sách
+NÓI: {We build by a few simple rules. Start from your own life. Count only the words you can use. And keep it to one button a day.}
+CHỮ: Nguyên tắc làm Lexica:
+CHỮ: Bắt đầu từ đời mình
+CHỮ: Chỉ đếm từ dùng được
+CHỮ: Một nút mỗi ngày
+
+[41-46s]
+KIỂU: kết
+NÓI: {Ten minutes a day. Words you can actually use.}
+CHỮ: 10 phút mỗi ngày
+CHỮ: học từ để dùng được
