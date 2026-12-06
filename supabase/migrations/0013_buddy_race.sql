@@ -25,12 +25,6 @@ create index if not exists lexica_races_sender_idx on lexica_races (sender, crea
 alter table lexica_races enable row level security;
 revoke all on lexica_races from anon, authenticated;
 
--- The name to show for another person. Migration 0014 makes it an alias for an anonymous study buddy.
-create or replace function public.lexica_name(p_other uuid)
-returns text language sql stable security definer set search_path = public as $$
-  select coalesce((select nickname from profiles p where p.id = p_other), 'Bạn học');
-$$;
-
 create or replace function public.lexica_race_state(r lexica_races)
 returns text language sql stable as $$
   select case when r.finished_at is not null then 'done' when r.expires_at < now() then 'expired' else 'open' end;
@@ -58,6 +52,7 @@ declare
   last_ms int;
 begin
   if me is null then raise exception 'not signed in'; end if;
+  p_to := lexica_resolve(p_to);
   if not lexica_can_play(me, p_to) then raise exception 'not buddies'; end if;
   if jsonb_typeof(p_questions) <> 'array' or jsonb_array_length(p_questions) not between 5 and 10 then raise exception 'bad questions'; end if;
   qs := cortex_arena_clean_questions(p_questions);
@@ -87,7 +82,7 @@ returns jsonb language sql stable security definer set search_path = public as $
     select jsonb_build_object(
       'id', r.id, 'created_at', r.created_at, 'expires_at', r.expires_at,
       'mine', r.sender = auth.uid(),
-      'with_id', case when r.sender = auth.uid() then r.receiver else r.sender end,
+      'with_id', lexica_handle(case when r.sender = auth.uid() then r.receiver else r.sender end),
       'with_name', lexica_name(case when r.sender = auth.uid() then r.receiver else r.sender end),
       'state', lexica_race_state(r),
       'total', jsonb_array_length(r.questions),
@@ -181,7 +176,7 @@ begin
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;
-  foreach f in array array['lexica_name(uuid)', 'lexica_race_of(uuid)', 'lexica_race_state(lexica_races)'] loop
+  foreach f in array array['lexica_race_of(uuid)', 'lexica_race_state(lexica_races)'] loop
     execute format('revoke all on function public.%s from public, anon, authenticated', f);
   end loop;
 end $$;

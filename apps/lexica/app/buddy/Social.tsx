@@ -186,7 +186,9 @@ export function GiftsCard({ reloadKey }: { reloadKey: number }) {
 }
 
 /** Under a buddy card: give a word, or pick words to quiz the buddy with. */
-export function GivePanel({ buddy, onDone }: { buddy: BuddyInfo; onDone: () => void }) {
+type GiveMode = 'gift' | 'quiz' | 'ask';
+/** `modes`: which actions to offer. An anonymous buddy gets the quiz only. */
+export function GivePanel({ buddy, onDone, modes = ['gift', 'ask', 'quiz'] }: { buddy: BuddyInfo; onDone: () => void; modes?: GiveMode[] }) {
     const router = useRouter();
     const known = useKnownWords();
     const [mode, setMode] = useState<'gift' | 'quiz' | 'ask' | null>(null);
@@ -246,15 +248,15 @@ export function GivePanel({ buddy, onDone }: { buddy: BuddyInfo; onDone: () => v
     return (
         <div className="mt-2">
             <div className="flex gap-2">
-                <button onClick={() => start('gift')} aria-pressed={mode === 'gift'} className={`h-9 whitespace-nowrap rounded-lg border px-2.5 text-sm flex items-center gap-1.5 ${mode === 'gift' ? 'bg-ink border-ink text-bg font-bold' : 'border-line text-ink-2'}`}>
+                {modes.includes('gift') && <button onClick={() => start('gift')} aria-pressed={mode === 'gift'} className={`h-9 whitespace-nowrap rounded-lg border px-2.5 text-sm flex items-center gap-1.5 ${mode === 'gift' ? 'bg-ink border-ink text-bg font-bold' : 'border-line text-ink-2'}`}>
                     <Gift className="w-4 h-4" /> Tặng từ
-                </button>
-                <button onClick={() => start('ask')} aria-pressed={mode === 'ask'} className={`h-9 whitespace-nowrap rounded-lg border px-2.5 text-sm flex items-center gap-1.5 ${mode === 'ask' ? 'bg-ink border-ink text-bg font-bold' : 'border-line text-ink-2'}`}>
+                </button>}
+                {modes.includes('ask') && <button onClick={() => start('ask')} aria-pressed={mode === 'ask'} className={`h-9 whitespace-nowrap rounded-lg border px-2.5 text-sm flex items-center gap-1.5 ${mode === 'ask' ? 'bg-ink border-ink text-bg font-bold' : 'border-line text-ink-2'}`}>
                     <MessageCircleQuestion className="w-4 h-4" /> Nhờ đặt câu
-                </button>
-                <button onClick={() => start('quiz')} aria-pressed={mode === 'quiz'} className={`h-9 whitespace-nowrap rounded-lg border px-2.5 text-sm flex items-center gap-1.5 ${mode === 'quiz' ? 'bg-ink border-ink text-bg font-bold' : 'border-line text-ink-2'}`}>
+                </button>}
+                {modes.includes('quiz') && <button onClick={() => start('quiz')} aria-pressed={mode === 'quiz'} className={`h-9 whitespace-nowrap rounded-lg border px-2.5 text-sm flex items-center gap-1.5 ${mode === 'quiz' ? 'bg-ink border-ink text-bg font-bold' : 'border-line text-ink-2'}`}>
                     <Swords className="w-4 h-4" /> Đố bạn
-                </button>
+                </button>}
             </div>
             {mode && (
                 <div className="lx-soft mt-2 rounded-xl bg-surface-2 p-3 space-y-2">

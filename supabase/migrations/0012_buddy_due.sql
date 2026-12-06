@@ -11,10 +11,23 @@ create table if not exists lexica_buddy_due (
 alter table lexica_buddy_due enable row level security;
 revoke all on lexica_buddy_due from anon, authenticated;
 
--- Who may play with whom (quiz, race, explanation). Buddies today; migration 0014 adds anonymous study pairs.
+-- Who may play with whom (quiz, race, explanation), and how a person is named and addressed. Buddies today;
+-- migration 0014 redefines these four so an anonymous study buddy works too (alias instead of name, an opaque
+-- handle instead of the real id, which anyone signed in could look up in public_profiles).
 create or replace function public.lexica_can_play(a uuid, b uuid)
 returns boolean language sql stable security definer set search_path = public as $$
   select a is not null and b is not null and a <> b and lexica_duel_is_buddy(a, b);
+$$;
+-- A person as the client names them (a real id, or an anonymous buddy's handle) -> the real id.
+create or replace function public.lexica_resolve(p_id uuid)
+returns uuid language sql stable security definer set search_path = public as $$ select p_id $$;
+-- The id the client may see for another person.
+create or replace function public.lexica_handle(p_id uuid)
+returns uuid language sql stable security definer set search_path = public as $$ select p_id $$;
+-- The name to show for another person.
+create or replace function public.lexica_name(p_other uuid)
+returns text language sql stable security definer set search_path = public as $$
+  select coalesce((select nickname from profiles p where p.id = p_other), 'Bạn học');
 $$;
 
 create or replace function public.buddy_due_set(p_words jsonb)
@@ -36,6 +49,7 @@ create or replace function public.buddy_due_get(p_buddy uuid)
 returns jsonb language plpgsql stable security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception 'not signed in'; end if;
+  p_buddy := lexica_resolve(p_buddy);
   if not lexica_can_play(auth.uid(), p_buddy) then raise exception 'not buddies'; end if;
   return coalesce((
     select d.words from lexica_buddy_due d
@@ -52,7 +66,9 @@ begin
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;
-  revoke all on function public.lexica_can_play(uuid, uuid) from public, anon, authenticated;
+  foreach f in array array['lexica_can_play(uuid, uuid)', 'lexica_resolve(uuid)', 'lexica_handle(uuid)', 'lexica_name(uuid)'] loop
+    execute format('revoke all on function public.%s from public, anon, authenticated', f);
+  end loop;
 end $$;
 
 notify pgrst, 'reload schema';

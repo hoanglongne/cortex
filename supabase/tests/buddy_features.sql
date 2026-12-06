@@ -94,4 +94,112 @@ begin
   perform tests.check('race: at most 3 open to one buddy', (select count(*) from lexica_races) = 3 and res like 'error:%too many open races%', res);
   res := tests.run_as('ann', 'select count(*)::text from lexica_races');
   perform tests.check('race: the table is not readable directly', res like 'error: %' or res = 'ok: 0', res);
+
+  -- #280 anonymous study buddy
+  perform tests.person('dan');
+  perform tests.person('eve');
+  perform tests.person('fay');
+  perform tests.person('gus');
+  update profiles set nickname = 'DanThat' where id = tests.id('dan');
+  update profiles set nickname = 'EveThat' where id = tests.id('eve');
+  update profiles set nickname = 'GusThat' where id = tests.id('gus');
+
+  res := tests.run_as(null, 'select anon_status()::text');
+  perform tests.check('anon: signed out cannot ask', res like 'error: %', res);
+  res := tests.run_as(null, 'select anon_join(3)::text');
+  perform tests.check('anon: signed out cannot join', res like 'error: %', res);
+  res := tests.run_as('dan', 'select anon_status()->>''state''');
+  perform tests.check('anon: off until opted in', res = 'ok: off', res);
+  res := tests.run_as('dan', 'select anon_join(3)->>''state''');
+  perform tests.check('anon: joining with nobody else waits', res = 'ok: waiting', res);
+  res := tests.run_as('fay', 'select anon_join(6)->>''state''');
+  perform tests.check('anon: levels more than one apart are not paired', res = 'ok: waiting', res);
+  res := tests.run_as('eve', 'select anon_join(4)->>''state''');
+  perform tests.check('anon: a similar level is paired at once', res = 'ok: paired', res);
+  res := tests.run_as('dan', 'select anon_status()->>''state''');
+  perform tests.check('anon: the one who waited is paired too', res = 'ok: paired', res);
+  res := tests.run_as('dan', 'select anon_join(3)::text');
+  perform tests.check('anon: cannot join while paired', res like 'error:%already paired%', res);
+
+  perform tests.set_fx('dan_view', tests.value_as('dan', 'select anon_status()::text')::text);
+  perform tests.set_fx('eve_view', tests.value_as('eve', 'select anon_status()::text')::text);
+  perform tests.set_fx('eve_handle', (tests.fx('dan_view')::jsonb)->'pair'->>'partner');   -- how dan addresses eve
+  perform tests.set_fx('dan_handle', (tests.fx('eve_view')::jsonb)->'pair'->>'partner');
+  perform tests.check('anon: the handle is not the real id', tests.fx('eve_handle') <> tests.id('eve')::text and tests.fx('dan_handle') <> tests.id('dan')::text, 'handle equals the real id');
+  perform tests.check('anon: the handle is not a user at all', not exists (select 1 from auth.users where id::text in (tests.fx('eve_handle'), tests.fx('dan_handle'))), 'handle is a user id');
+  perform tests.check('anon: each sees the other alias only', (tests.fx('dan_view')::jsonb)->'pair'->>'alias' <> (tests.fx('eve_view')::jsonb)->'pair'->>'alias'
+    and (tests.fx('dan_view')::jsonb)->'pair'->>'alias' = (tests.fx('eve_view')::jsonb)->'pair'->>'my_alias', 'aliases do not line up');
+  perform tests.check('anon: neither view holds a real id, name or email',
+    tests.fx('dan_view') not like '%' || tests.id('eve')::text || '%' and tests.fx('eve_view') not like '%' || tests.id('dan')::text || '%'
+    and tests.fx('dan_view') not like '%EveThat%' and tests.fx('eve_view') not like '%DanThat%' and tests.fx('dan_view') not like '%@%', tests.fx('dan_view') || tests.fx('eve_view'));
+
+  -- what the pair can do: quiz, race, due words, by handle
+  res := tests.run_as('dan', tests.fill(format($q$select duel_create(%L, '{qs}'::jsonb)::text$q$, tests.fx('eve_handle'))));
+  perform tests.check('anon: quiz the buddy by handle', res like 'ok: %', res);
+  res := tests.run_as('eve', 'select duel_inbox()::text');
+  perform tests.check('anon: the quiz shows the alias, not the name', res like '%' || ((tests.fx('eve_view')::jsonb)->'pair'->>'alias') || '%' and res not like '%DanThat%' and res not like '%' || tests.id('dan')::text || '%', res);
+  res := tests.run_as('dan', tests.fill(format($q$select race_send(%L, '{qs}'::jsonb, '{tl}'::jsonb)::text$q$, tests.fx('eve_handle'))));
+  perform tests.check('anon: race the buddy by handle', res like 'ok: %', res);
+  res := tests.run_as('eve', 'select race_inbox()::text');
+  perform tests.check('anon: the race shows the alias, not the name or id', res like '%' || ((tests.fx('eve_view')::jsonb)->'pair'->>'alias') || '%' and res not like '%DanThat%' and res not like '%' || tests.id('dan')::text || '%', res);
+  perform tests.run_as('eve', $q$select buddy_due_set('["w1"]'::jsonb)::text$q$);
+  res := tests.run_as('dan', format($q$select buddy_due_get(%L)::text$q$, tests.fx('eve_handle')));
+  perform tests.check('anon: the buddy due words are readable by handle', res = 'ok: ["w1"]', res);
+
+  perform tests.check('anon: quizzing and racing keep the pair alive', (select last_action_at > now() - interval '1 minute' from lexica_anon_pairs where ended_at is null and tests.id('dan') in (a, b)), 'last_action_at was not touched');
+
+  -- what the pair cannot do
+  res := tests.run_as('dan', format($q$select gift_send(%L, 'c1', '')::text$q$, tests.fx('eve_handle')));
+  perform tests.check('anon: no gifts', res like 'error: %', res);
+  res := tests.run_as('dan', format($q$select ask_send(%L, 'c1')::text$q$, tests.fx('eve_handle')));
+  perform tests.check('anon: no sentence requests', res like 'error: %', res);
+  res := tests.run_as('cat', tests.fill(format($q$select duel_create(%L, '{qs}'::jsonb)::text$q$, tests.fx('eve_handle'))));
+  perform tests.check('anon: a stranger cannot use someone else handle', res like 'error:%not buddies%', res);
+  res := tests.run_as('cat', 'select count(*)::text from lexica_anon_pairs');
+  perform tests.check('anon: the pairs table is not readable directly', res like 'error: %' or res = 'ok: 0', res);
+
+  -- leaving: the other goes back to waiting; the alias stays on what they did together
+  res := tests.run_as('dan', 'select anon_leave()->>''state''');
+  perform tests.check('anon: leaving turns it off for the leaver', res = 'ok: off', res);
+  res := tests.run_as('eve', 'select anon_status()->>''state''');
+  perform tests.check('anon: the other goes back to waiting', res = 'ok: waiting', res);
+  res := tests.run_as('dan', 'select race_inbox()::text');
+  perform tests.check('anon: after it ended the race still shows the alias', res like '%' || ((tests.fx('dan_view')::jsonb)->'pair'->>'alias') || '%' and res not like '%EveThat%', res);
+  res := tests.run_as('dan', tests.fill(format($q$select duel_create(%L, '{qs}'::jsonb)::text$q$, tests.fx('eve_handle'))));
+  perform tests.check('anon: no quiz after the pair ended', res like 'error:%not buddies%', res);
+  res := tests.run_as('dan', 'select anon_join(3)->>''state''');
+  perform tests.check('anon: the same two are not paired again within 30 days', res = 'ok: waiting', res);
+
+  -- a report ends it and blocks both ways
+  update lexica_anon_pairs set created_at = now() - interval '40 days';   -- the earlier pair is old enough now
+  delete from lexica_anon_queue;
+  perform tests.run_as('eve', 'select anon_join(4)');
+  res := tests.run_as('gus', 'select anon_join(4)->>''state''');
+  perform tests.check('anon: after 30 days they can be paired again', res = 'ok: paired', res);
+  res := tests.run_as('eve', 'select anon_report(''rude'')->>''state''');
+  perform tests.check('anon: a report ends the pair', res = 'ok: off', res);
+  res := tests.run_as('gus', 'select anon_status()->>''state''');
+  perform tests.check('anon: the reported one is not put back to waiting', res = 'ok: off', res);
+  perform tests.check('anon: the report is kept', (select count(*) from lexica_anon_reports where reporter = tests.id('eve') and reported = tests.id('gus') and reason = 'rude') = 1, 'no report row');
+  update lexica_anon_pairs set created_at = now() - interval '40 days';
+  perform tests.run_as('eve', 'select anon_join(4)');
+  res := tests.run_as('gus', 'select anon_join(4)->>''state''');
+  perform tests.check('anon: a block holds, even after 30 days', res = 'ok: waiting', res);
+  res := tests.run_as('cat', 'select anon_report(''x'')::text');
+  perform tests.check('anon: nothing to report without a pair', res like 'error:%no pair%', res);
+
+  -- idle pairs dissolve and both wait again
+  delete from lexica_anon_queue;
+  update lexica_anon_pairs set ended_at = coalesce(ended_at, now());
+  perform tests.person('hal');
+  perform tests.person('ivy');
+  perform tests.run_as('hal', 'select anon_join(2)');
+  perform tests.run_as('ivy', 'select anon_join(2)');
+  perform tests.check('anon: hal and ivy are paired', (select count(*) from lexica_anon_pairs where ended_at is null and tests.id('hal') in (a, b)) = 1, 'not paired');
+  update lexica_anon_pairs set last_action_at = now() - interval '8 days', created_at = now() - interval '9 days' where ended_at is null and tests.id('hal') in (a, b);
+  res := tests.run_as('hal', 'select anon_status()->>''state''');
+  perform tests.check('anon: an idle pair dissolves and the caller waits', res = 'ok: waiting', res);
+  perform tests.check('anon: the idle pair is ended', (select count(*) from lexica_anon_pairs where end_reason = 'idle') = 1, 'not ended');
+  res := tests.run_as('ivy', 'select anon_status()->>''state''');
+  perform tests.check('anon: the other side waits again too', res = 'ok: waiting', res);
 end $$;
