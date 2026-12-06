@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
-import { animate, motion, useMotionValue, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { CountUp } from '../components/Motion';
 import { ArrowLeft, RotateCcw, Trophy } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { capture } from '../lib/productAnalytics';
@@ -36,17 +37,6 @@ export function Bar({ game, title, score, progress, right }: { game: GameId; tit
             )}
         </div>
     );
-}
-
-/** A number that counts up from 0 when it appears. */
-function CountUp({ to }: { to: number }) {
-    const v = useMotionValue(0);
-    const text = useTransform(v, (n) => Math.round(n).toString());
-    useEffect(() => {
-        const a = animate(v, to, { duration: 0.9, ease: 'easeOut' });
-        return () => a.stop();
-    }, [to, v]);
-    return <motion.span>{text}</motion.span>;
 }
 
 /** The end of a game: score, accuracy, and what it did to review. Applies the answers once. */

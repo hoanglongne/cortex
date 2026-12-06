@@ -9,6 +9,10 @@ import { countSteps, STEP_HINT, STEP_LABEL, STEPS, type StepCounts } from '../li
 import { localDate } from '../lib/engagement/ghost';
 import { hardWords } from '../lib/engagement/hard';
 import { hardToSay } from '../lib/pronunciation/drill';
+import { EmptyState } from '../components/ui';
+import { PeekEyes } from '../components/brand/Decor';
+import StatsStory from '../components/StatsStory';
+import { statsStory } from '../lib/statsStory';
 import { actionsByDay, calendar, DAY_LABELS, dueForecast, intensity, stepSeries, weeks } from '../lib/stats';
 
 const CELL = ['bg-surface-2', 'bg-surface-2', 'bg-surface-2', 'bg-surface-2', 'bg-accent'] as const;
@@ -49,6 +53,17 @@ export default function StatsPage() {
     const hard = hardWords(cardProgress).slice(0, 6);
     const hardSay = hardToSay(speakMisses).filter((h) => getCard(h.cardId)).slice(0, 6);
     const empty = Object.keys(journeys).length === 0;
+    const learned = useLexicaStore((s) => s.learnedWords.size);
+    const sum = (r: Record<string, number>) => Object.values(r).reduce((n, x) => n + x, 0);
+    const story = statsStory({
+        reachedNow: sum(week.now.reached),
+        reachedBefore: sum(week.before.reached),
+        activeNow: week.now.activeDays,
+        activeBefore: week.before.activeDays,
+        streak: currentStreak,
+        longest: longestStreak,
+        learned,
+    });
 
     return (
         <div className="min-h-screen bg-bg px-4 py-6">
@@ -62,9 +77,10 @@ export default function StatsPage() {
                 </div>
 
                 {empty ? (
-                    <p className="rounded-2xl border border-dashed border-line-strong p-6 text-center text-sm text-muted">Học vài từ đầu tiên, số liệu của bạn sẽ hiện ở đây.</p>
+                    <EmptyState art={<PeekEyes className="h-10 w-20" />} title="Chưa có số liệu" text="Học vài từ đầu tiên, số liệu của bạn sẽ hiện ở đây." />
                 ) : (
                     <>
+                        <StatsStory story={story} />
                         <Week now={week.now} before={week.before} />
                         <Steps counts={counts} series={series} />
                         <section className="lx-soft rounded-[18px] bg-surface p-4">
