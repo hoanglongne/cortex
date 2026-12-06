@@ -83,7 +83,7 @@ export function TabShell({
 
       <div className="min-w-0 flex-1">
         {/* Phone header */}
-        <header className="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur md:hidden">
+        <header className="sticky top-0 z-20 border-b border-line bg-bg md:hidden">
           <div className="mx-auto flex h-14 max-w-xl items-center justify-between gap-3 px-4">
             <Wordmark />
             {action}
@@ -103,7 +103,7 @@ export function TabShell({
 
       {/* Bottom tabs (phones) */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
         aria-label="Điều hướng chính"
       >
         <div className="mx-auto grid max-w-md grid-cols-5">
@@ -162,7 +162,7 @@ export function FlowShell({
   const BackIcon = close ? X : ArrowLeft;
   return (
     <div data-theme={tone === "dark" ? "dark" : undefined} className="flex min-h-dvh flex-col bg-bg text-ink">
-      <header className="border-b border-line bg-surface/80 backdrop-blur">
+      <header className="border-b border-line bg-surface">
         <div className={cn("mx-auto flex h-16 w-full items-center gap-3 px-4 md:px-8", wide ? "max-w-6xl" : "max-w-2xl")}>
           <div className="w-11 shrink-0">
             {onBack && (
@@ -183,7 +183,7 @@ export function FlowShell({
       </header>
       <main className={cn("mx-auto w-full flex-1 px-4 pb-8 pt-6 md:px-8 md:pt-8", wide ? "max-w-6xl" : "max-w-2xl")}>{children}</main>
       {footer && (
-        <div className="sticky bottom-0 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+        <div className="sticky bottom-0 border-t border-line bg-bg pb-[env(safe-area-inset-bottom)]">
           <div className={cn("mx-auto px-4 py-3 md:px-8", wide ? "max-w-6xl" : "max-w-2xl")}>{footer}</div>
         </div>
       )}
