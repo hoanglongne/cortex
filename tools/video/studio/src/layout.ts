@@ -15,7 +15,7 @@ export function useLayout() {
     const u = Math.min(width, height) / 1080;
     const kind = height > width * 1.2 ? 'portrait' : width > height * 1.2 ? 'landscape' : 'square';
     const regions = {
-        portrait: { tagTop: 170, stage: { top: 330, bottom: 1170, side: 80 }, captionsTop: 1230, labelTop: 1720 },
+        portrait: { tagTop: 230, stage: { top: 400, bottom: 1250, side: 80 }, captionsTop: 1330, labelTop: 1740 },
         landscape: { tagTop: 50, stage: { top: 200, bottom: 770, side: 260 }, captionsTop: 815, labelTop: 1025 },
         square: { tagTop: 50, stage: { top: 195, bottom: 730, side: 80 }, captionsTop: 775, labelTop: 1020 },
     }[kind];

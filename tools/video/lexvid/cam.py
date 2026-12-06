@@ -125,7 +125,7 @@ def build(video: Video, clip: str | Path, out_dir: str | Path, cuts: list[float]
         scene_spans = [(si, a, b) for si, a, b in zip(spoken_idx, starts, [*starts[1:], length])]
 
         # 5. Draw it over the cut clip
-        sp = spec.build(video, scene_spans, [c[:4] for c in cues], length, size=size or video.extra.get('size', '9:16'), tag=video.extra.get('tag', 'câu chêm'), background='cut.mp4', warnings=warnings, spoken=spoken)
+        sp = spec.build(video, scene_spans, [c[:4] for c in cues], length, size=size or video.extra.get('size', '9:16'), tag=video.extra.get('tag', ''), background='cut.mp4', warnings=warnings, spoken=spoken)
         mp4 = out / f'{video.slug}.mp4'
         studio.render(sp, tmp, mp4)
 

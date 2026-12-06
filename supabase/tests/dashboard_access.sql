@@ -97,6 +97,13 @@ begin
   perform tests.check('dash_content: change requests must be a list', res like 'error: %', res);
   res := tests.attempt('dash_other', $q$insert into dash_content (title, brief) values ('x', 'y') returning id::text$q$);
   perform tests.check('dash_content: another account cannot add a brief', res like 'error: %', res);
+  -- Script versions (0009)
+  res := tests.attempt('dash_admin', $q$insert into dash_content (title, format, versions) values ('Versions check', 'video_ngan', '[{"at":"2026-12-06T10:00:00Z","script":"a"}]') returning jsonb_array_length(versions)::text$q$);
+  perform tests.check('dash_content: admin can keep script versions', res = 'ok: 1', res);
+  res := tests.attempt('dash_admin', $q$insert into dash_content (title, versions) values ('x', '[1,2,3,4,5,6]') returning id::text$q$);
+  perform tests.check('dash_content: at most 5 script versions', res like 'error: %', res);
+  res := tests.attempt('dash_other', $q$insert into dash_content (title, versions) values ('x', '[]') returning id::text$q$);
+  perform tests.check('dash_content: another account cannot add versions', res like 'error: %', res);
   -- Video builds (0006): admin adds a job and its files; nobody else sees or adds them
   res := tests.attempt('dash_admin', $q$insert into dash_video_jobs (title, size, recording) values ('Running late', '9:16', 'giong.m4a') returning status$q$);
   perform tests.check('dash_video_jobs: a new build waits', res = 'ok: cho', res);
