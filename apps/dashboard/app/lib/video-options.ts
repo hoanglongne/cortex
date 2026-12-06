@@ -2,12 +2,45 @@
  * Build options set in the dashboard (tab Nội dung → Tuỳ chỉnh dựng). The same names, defaults and
  * limits as tools/video/lexvid/options.py; the video package carries them as "options".
  */
+/** English voices of the Kokoro model, with a label to pick from. Same list as lexvid/options.py. */
+export const VOICES: { id: string; label: string }[] = [
+    { id: 'af_heart', label: 'Heart (nữ Mỹ, mặc định)' },
+    { id: 'af_alloy', label: 'Alloy (nữ Mỹ)' },
+    { id: 'af_aoede', label: 'Aoede (nữ Mỹ)' },
+    { id: 'af_bella', label: 'Bella (nữ Mỹ)' },
+    { id: 'af_jessica', label: 'Jessica (nữ Mỹ)' },
+    { id: 'af_kore', label: 'Kore (nữ Mỹ)' },
+    { id: 'af_nicole', label: 'Nicole (nữ Mỹ)' },
+    { id: 'af_nova', label: 'Nova (nữ Mỹ)' },
+    { id: 'af_river', label: 'River (nữ Mỹ)' },
+    { id: 'af_sarah', label: 'Sarah (nữ Mỹ)' },
+    { id: 'af_sky', label: 'Sky (nữ Mỹ)' },
+    { id: 'am_adam', label: 'Adam (nam Mỹ)' },
+    { id: 'am_echo', label: 'Echo (nam Mỹ)' },
+    { id: 'am_eric', label: 'Eric (nam Mỹ)' },
+    { id: 'am_fenrir', label: 'Fenrir (nam Mỹ)' },
+    { id: 'am_liam', label: 'Liam (nam Mỹ)' },
+    { id: 'am_michael', label: 'Michael (nam Mỹ)' },
+    { id: 'am_onyx', label: 'Onyx (nam Mỹ)' },
+    { id: 'am_puck', label: 'Puck (nam Mỹ)' },
+    { id: 'am_santa', label: 'Santa (nam Mỹ)' },
+    { id: 'bf_alice', label: 'Alice (nữ Anh)' },
+    { id: 'bf_emma', label: 'Emma (nữ Anh)' },
+    { id: 'bf_isabella', label: 'Isabella (nữ Anh)' },
+    { id: 'bf_lily', label: 'Lily (nữ Anh)' },
+    { id: 'bm_daniel', label: 'Daniel (nam Anh)' },
+    { id: 'bm_fable', label: 'Fable (nam Anh)' },
+    { id: 'bm_george', label: 'George (nam Anh)' },
+    { id: 'bm_lewis', label: 'Lewis (nam Anh)' },
+];
 export const ACCENTS = ['lime', 'sky', 'peach', 'mint', 'violet'] as const;
 export const CAPTIONS = ['word', 'line', 'off'] as const;
 export type Accent = (typeof ACCENTS)[number];
 export type CaptionMode = (typeof CAPTIONS)[number];
 
 export type VideoOptions = {
+    /** English voice (an id from VOICES) */
+    voice: string;
     /** English voice speed */
     speed: number;
     /** Seconds between the parts of a scene */
@@ -24,7 +57,7 @@ export type VideoOptions = {
     accent: Accent;
 };
 
-export const DEFAULT_OPTIONS: VideoOptions = { speed: 0.92, gap: 0.15, sceneGap: 0.45, lead: 0.25, captions: 'word', sfx: true, progress: true, aiLabel: true, tag: 'câu chêm', accent: 'lime' };
+export const DEFAULT_OPTIONS: VideoOptions = { voice: 'af_heart', speed: 0.92, gap: 0.15, sceneGap: 0.45, lead: 0.25, captions: 'word', sfx: true, progress: true, aiLabel: true, tag: 'câu chêm', accent: 'lime' };
 
 export const LIMITS = { speed: [0.6, 1.3], gap: [0, 1.5], sceneGap: [0, 2], lead: [0, 2] } as const;
 
@@ -44,6 +77,7 @@ export function normalizeOptions(raw: unknown): VideoOptions {
         if (k in r && Number.isFinite(x)) o[k] = Math.round(Math.min(LIMITS[k][1], Math.max(LIMITS[k][0], x)) * 1000) / 1000;
     }
     if ((CAPTIONS as readonly unknown[]).includes(r.captions)) o.captions = r.captions as CaptionMode;
+    if (VOICES.some(v => v.id === r.voice)) o.voice = r.voice as string;
     if ((ACCENTS as readonly unknown[]).includes(r.accent)) o.accent = r.accent as Accent;
     for (const k of ['sfx', 'progress', 'aiLabel'] as const) if (typeof r[k] === 'boolean') o[k] = r[k];
     if (typeof r.tag === 'string' && r.tag.trim()) o.tag = r.tag.trim().slice(0, 24);

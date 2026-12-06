@@ -699,6 +699,7 @@
   {
    "name": "mọi kiểu cảnh, tuỳ chỉnh",
    "options": {
+    "voice": "bm_george",
     "speed": 0.8,
     "gap": 0.3,
     "sceneGap": 0.8,
