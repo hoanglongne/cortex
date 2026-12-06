@@ -15,6 +15,7 @@ import { Channels } from './Channels';
 import { ContentEditor } from './ContentEditor';
 import { Numbers } from './Numbers';
 import { Quotes } from './Quotes';
+import { SetupCheck } from './SetupCheck';
 
 const TABS = [
     { id: 'ke-hoach', label: 'Kế hoạch' },
@@ -172,6 +173,7 @@ function Guide() {
                         Repo đã có secret <code>SUPABASE_URL</code> và <code>SUPABASE_SERVICE_ROLE_KEY</code> (dùng cho Lexica voices), nên không cần thêm gì ở GitHub.
                     </li>
                 </ol>
+                <SetupCheck />
                 <p className="mt-2 text-sm text-muted">Mỗi video tốn vài phút chạy của GitHub Actions. File nằm trong bucket riêng tư dash-video; xoá lần dựng cũ để đỡ tốn chỗ.</p>
             </Card>
 
