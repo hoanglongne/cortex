@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { activeStyle, DEFAULT_OPTIONS, normalizeOptions, STYLE_PRESETS, THEMES, VOICES } from './video-options';
+import { activeStyle, CAPTION_LOOKS, CAPTION_POS, CAPTION_SIZES, DEFAULT_OPTIONS, normalizeOptions, STYLE_PRESETS, THEMES, VOICES } from './video-options';
 
 describe('video options', () => {
     it('falls back to defaults', () => {
@@ -38,5 +38,24 @@ describe('video options', () => {
         expect(activeStyle({ ...DEFAULT_OPTIONS, ...STYLE_PRESETS[1].options })).toBe('toi');
         expect(activeStyle({ ...DEFAULT_OPTIONS, theme: 'toi', accent: 'sky' })).toBeNull();
         for (const p of STYLE_PRESETS) expect(normalizeOptions(p.options)).toMatchObject(p.options);
+    });
+
+    it('has the same caption looks as the Python tool', () => {
+        const py = readFileSync(resolve(__dirname, '../../../../tools/video/lexvid/options.py'), 'utf8');
+        const list = (name: string) => [...py.match(new RegExp(`${name} = \\(([^)]*)\\)`))![1].matchAll(/'([a-z-]+)'/g)].map(m => m[1]);
+        expect(CAPTION_LOOKS.map(l => l.id)).toEqual(list('CAPTION_LOOKS'));
+        expect(CAPTION_POS.map(l => l.id)).toEqual(list('CAPTION_POS'));
+        expect(CAPTION_SIZES.map(l => l.id)).toEqual(list('CAPTION_SIZES'));
+    });
+    it('cleans the caption options', () => {
+        expect(normalizeOptions({ captionLook: 'neon', captionPos: 'x', captionSize: 'huge', captionWords: 'a' })).toEqual(DEFAULT_OPTIONS);
+        expect(normalizeOptions({ captionLook: 'karaoke', captionPos: 'tren', captionSize: 'lon', captionWords: 4.4 })).toMatchObject({
+            captionLook: 'karaoke',
+            captionPos: 'tren',
+            captionSize: 'lon',
+            captionWords: 4,
+        });
+        expect(normalizeOptions({ captionWords: 2 }).captionWords).toBe(0);
+        expect(normalizeOptions({ captionWords: 99 }).captionWords).toBe(8);
     });
 });

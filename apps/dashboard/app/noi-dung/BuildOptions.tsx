@@ -5,7 +5,22 @@ import { Loader2, RotateCcw, Square, Volume2 } from 'lucide-react';
 import { deleteRow, insertRowId, updateRow, useRows } from '../lib/data';
 import { playSample, stopSample } from '../lib/kokoro-web';
 import { matchesPreset, presetNameError, type Preset } from '../lib/video-presets';
-import { activeStyle, ACCENTS, CAPTIONS, DEFAULT_OPTIONS, STYLE_PRESETS, LIMITS, normalizeOptions, PACES, VOICES, type Accent, type VideoOptions } from '../lib/video-options';
+import {
+    activeStyle,
+    ACCENTS,
+    CAPTION_LOOKS,
+    CAPTION_POS,
+    CAPTION_SIZES,
+    CAPTIONS,
+    DEFAULT_OPTIONS,
+    STYLE_PRESETS,
+    LIMITS,
+    normalizeOptions,
+    PACES,
+    VOICES,
+    type Accent,
+    type VideoOptions,
+} from '../lib/video-options';
 
 const KEY = 'dash-video-options';
 const SWATCH: Record<Accent, string> = { lime: '#C6F432', sky: '#B9D8FF', peach: '#FFB86B', mint: '#B8F0D0', violet: '#D8C8FF' };
@@ -305,6 +320,69 @@ export function BuildOptionsPanel({ options, onChange }: { options: VideoOptions
                         ))}
                     </div>
                 </div>
+                {options.captions !== 'off' && (
+                    <>
+                        <div className={row}>
+                            <span className={label}>Kiểu chữ</span>
+                            <div className="flex gap-1.5 flex-wrap">
+                                {CAPTION_LOOKS.map(l => (
+                                    <button
+                                        key={l.id}
+                                        type="button"
+                                        onClick={() => onChange({ captionLook: l.id })}
+                                        className={`rounded-full border-2 border-ink px-2.5 py-0.5 font-bold ${options.captionLook === l.id ? 'bg-ink text-white' : 'bg-surface'}`}
+                                    >
+                                        {l.label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                        {options.captions === 'line' && (options.captionLook === 'karaoke' || options.captionLook === 'bong-bong') && (
+                            <p className="text-xs text-muted">Kiểu này cần chế độ &quot;Sáng từng chữ&quot;; ở &quot;Cả dòng&quot; nó vẽ như kiểu Khung.</p>
+                        )}
+                        <div className={row}>
+                            <span className={label}>Vị trí, cỡ</span>
+                            <select
+                                value={options.captionPos}
+                                onChange={e => onChange({ captionPos: e.target.value as VideoOptions['captionPos'] })}
+                                className="h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm"
+                            >
+                                {CAPTION_POS.map(p => (
+                                    <option key={p.id} value={p.id}>
+                                        {p.label}
+                                    </option>
+                                ))}
+                            </select>
+                            <div className="flex gap-1.5">
+                                {CAPTION_SIZES.map(z => (
+                                    <button
+                                        key={z.id}
+                                        type="button"
+                                        onClick={() => onChange({ captionSize: z.id })}
+                                        className={`rounded-full border-2 border-ink px-2.5 py-0.5 font-bold ${options.captionSize === z.id ? 'bg-ink text-white' : 'bg-surface'}`}
+                                    >
+                                        {z.label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                        {options.captions === 'word' && (
+                            <label className={row} title="Số chữ tối đa trên một trang phụ đề. Tự động: máy chia theo thời gian.">
+                                <span className={label}>Chữ mỗi trang</span>
+                                <input
+                                    type="range"
+                                    min={2}
+                                    max={8}
+                                    step={1}
+                                    value={options.captionWords || 2}
+                                    onChange={e => onChange({ captionWords: Number(e.target.value) })}
+                                    className="flex-1 min-w-24 accent-ink"
+                                />
+                                <span className="w-14 text-right tabular-nums">{options.captionWords ? options.captionWords : 'tự động'}</span>
+                            </label>
+                        )}
+                    </>
+                )}
                 <div className={row}>
                     <span className={label}>Màu nhấn</span>
                     <div className="flex gap-2">

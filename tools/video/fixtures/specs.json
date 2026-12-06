@@ -710,7 +710,11 @@
     "aiLabel": false,
     "tag": "mẹo tiếng Anh",
     "accent": "sky",
-    "theme": "so-tay"
+    "theme": "so-tay",
+    "captionLook": "karaoke",
+    "captionPos": "giua",
+    "captionSize": "lon",
+    "captionWords": 4
    },
    "title": "mọi kiểu cảnh, tuỳ chỉnh (video ngắn)",
    "hook": null,
@@ -1112,6 +1116,10 @@
     "sfx": false,
     "progress": false,
     "accent": "sky",
+    "captionLook": "karaoke",
+    "captionPos": "giua",
+    "captionSize": "lon",
+    "captionWords": 4,
     "theme": "so-tay",
     "audio": "mix.wav"
    },

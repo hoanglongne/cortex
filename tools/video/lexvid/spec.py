@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from .options import normalize
+from .options import DEFAULTS, normalize
 from .script import Scene, Video
 
 FORMAT = 'lexica-video/2'
@@ -250,6 +250,9 @@ def build(
         out['progress'] = False
     if o['accent'] != 'lime':
         out['accent'] = o['accent']
+    for key in ('captionLook', 'captionPos', 'captionSize', 'captionWords'):
+        if o[key] != DEFAULTS[key]:
+            out[key] = o[key]
     if o['theme'] != 'kem':
         out['theme'] = o['theme']
     if ai_voice and o['aiLabel']:

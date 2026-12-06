@@ -7,6 +7,9 @@ from __future__ import annotations
 VOICES = ('af_heart', 'af_alloy', 'af_aoede', 'af_bella', 'af_jessica', 'af_kore', 'af_nicole', 'af_nova', 'af_river', 'af_sarah', 'af_sky', 'am_adam', 'am_echo', 'am_eric', 'am_fenrir', 'am_liam', 'am_michael', 'am_onyx', 'am_puck', 'am_santa', 'bf_alice', 'bf_emma', 'bf_isabella', 'bf_lily', 'bm_daniel', 'bm_fable', 'bm_george', 'bm_lewis')
 ACCENTS = ('lime', 'sky', 'peach', 'mint', 'violet')
 CAPTIONS = ('word', 'line', 'off')
+CAPTION_LOOKS = ('khung', 'vien-chu', 'karaoke', 'bong-bong', 'toi-gian')
+CAPTION_POS = ('duoi', 'giua', 'tren')
+CAPTION_SIZES = ('nho', 'vua', 'lon')
 THEMES = ('kem', 'toi', 'toi-gian', 'so-tay')
 
 DEFAULTS: dict = {
@@ -21,6 +24,10 @@ DEFAULTS: dict = {
     'aiLabel': True,
     'tag': '',
     'accent': 'lime',
+    'captionLook': 'khung',  # how captions are drawn
+    'captionPos': 'duoi',  # under the scene (duoi), just under it (giua) or at the top (tren)
+    'captionSize': 'vua',
+    'captionWords': 0,  # most words per caption page, 3 to 8; 0 = automatic
     'theme': 'kem',  # the look: kem (default), toi, toi-gian, so-tay
 }
 LIMITS = {'speed': (0.6, 1.3), 'gap': (0.0, 1.5), 'sceneGap': (0.0, 2.0), 'lead': (0.0, 2.0)}
@@ -46,6 +53,15 @@ def normalize(raw: dict | None) -> dict:
         o['captions'] = raw['captions']
     if raw.get('voice') in VOICES:
         o['voice'] = raw['voice']
+    if raw.get('captionLook') in CAPTION_LOOKS:
+        o['captionLook'] = raw['captionLook']
+    if raw.get('captionPos') in CAPTION_POS:
+        o['captionPos'] = raw['captionPos']
+    if raw.get('captionSize') in CAPTION_SIZES:
+        o['captionSize'] = raw['captionSize']
+    n = raw.get('captionWords')
+    if isinstance(n, (int, float)) and not isinstance(n, bool) and n == n:
+        o['captionWords'] = 0 if n < 3 else min(8, int(round(n)))
     if raw.get('theme') in THEMES:
         o['theme'] = raw['theme']
     if raw.get('accent') in ACCENTS:

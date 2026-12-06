@@ -37,8 +37,9 @@ export function wordsOf(cue: Cue): Caption[] {
 }
 
 /** Captions → short pages of words (TikTok style). A page never spans two caption lines. */
-export function pagesOf(cues: Cue[], pageMs = PAGE_MS): Page[] {
+export function pagesOf(cues: Cue[], pageMs = PAGE_MS, maxWords?: number): Page[] {
     return cues.flatMap(cue => {
+        if (maxWords) return fixedPages(cue, maxWords);
         const { pages } = createTikTokStyleCaptions({
             captions: wordsOf(cue),
             combineTokensWithinMilliseconds: pageMs,
@@ -62,4 +63,25 @@ export function pagesOf(cues: Cue[], pageMs = PAGE_MS): Page[] {
             return { ...p, durationMs: end - p.startMs, lang: cue.lang };
         });
     });
+}
+
+/** Pages of at most `maxWords` words, split evenly (never a stray one-word page), each lasting until the next starts */
+function fixedPages(cue: Cue, maxWords: number): Page[] {
+    const ws = wordsOf(cue);
+    if (ws.length === 0) return [];
+    const n = Math.ceil(ws.length / maxWords);
+    // Sizes differ by at most one, the longer pages first: 7 words, at most 3 → 3, 2, 2
+    const out: Page[] = [];
+    for (let i = 0, k = 0; i < ws.length; k++) {
+        const size = Math.floor(ws.length / n) + (k < ws.length % n ? 1 : 0);
+        const chunk = ws.slice(i, i + size);
+        const startMs = chunk[0].startMs;
+        const next = ws[i + size];
+        const endMs = next ? next.startMs : cue.end * 1000;
+        // A page's first word has no leading space
+        const tokens = chunk.map((w, j) => ({ text: j === 0 ? w.text.trimStart() : w.text, fromMs: w.startMs, toMs: w.endMs }));
+        out.push({ text: tokens.map(t => t.text).join(''), startMs, durationMs: endMs - startMs, tokens, lang: cue.lang });
+        i += size;
+    }
+    return out;
 }
