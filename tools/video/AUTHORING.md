@@ -38,6 +38,8 @@ CẢNH: gợi ý cảnh quay (chỉ để người quay xem, máy bỏ qua)
 - `CHỮ:` chữ vẽ lên hình, mỗi dòng một ý. Chữ trên hình có thể là tiếng Việt để giải thích dù lời đọc là tiếng Anh.
 - Mốc giây là ước lượng ban đầu (khoảng 2,5 từ/giây). Độ dài thật lấy theo giọng đọc; mốc giây chỉ quyết định cảnh **không có lời** (như mở đầu) hiện bao lâu (1,5–6 giây). Các mốc nối tiếp nhau, không chồng.
 - Cảnh không ghi `KIỂU:` thì là thẻ chữ.
+- `NHÃN:` (tuỳ chọn, một dòng, tối đa 24 ký tự): nhãn dán nghiêng ở góc trên phải của cảnh, ví dụ `NHÃN: 🔥 Hay dùng`. Không dùng quá 2 cảnh mỗi video. Không phải lời đọc.
+- Nhấn chữ trong dòng `CHỮ:`: `*chữ*` bút dạ quang, `_chữ_` gạch chân, `~chữ~` gạch ngang đỏ. Mỗi dòng nhấn tối đa một cụm; đừng nhấn cả dòng. Dấu phải đóng đủ cặp.
 - Hai câu `{…}` đứng liền nhau gộp thành **một** lần đọc, nên các mục của cảnh hiện đều nhịp, không đúng từng câu. Muốn từng mục hiện đúng lúc nó được đọc thì cần một câu tiếng Việt ngắn xen giữa (nghĩa là có thu giọng).
 
 ## 4. Các KIỂU cảnh và dòng CHỮ cần có
@@ -66,6 +68,21 @@ Một cảnh không đủ dòng cần thiết sẽ bị vẽ thành thẻ chữ 
 - **Chữ trên hình thì ngắn hơn lời đọc** (tối đa khoảng 8 từ mỗi dòng), không lặp nguyên văn dòng phụ đề.
 - Cảnh chỉ có chữ và không lời (mở đầu) tối đa 3 giây.
 - Mỗi lời đọc tiếng Anh là một câu hoàn chỉnh, có dấu câu (giọng AI ngắt theo dấu).
+
+## 5b. Phong cách cảnh (dòng DÁNG)
+
+Mặc định không cần viết gì. Chỉ thêm dòng `DÁNG:` khi muốn một cảnh nổi bật hơn các cảnh còn lại; mỗi video dùng tối đa 2–3 lần.
+
+| Từ khoá | Hiệu ứng |
+|---|---|
+| `tối` | Nền tối cho riêng cảnh này |
+| `nhấn` | Nền màu nhấn |
+| `to` | Chữ to hơn |
+| `nghiêng` | Nội dung nghiêng nhẹ |
+| `nhãn` | Các mục dạng nhãn nhỏ |
+| `thẻ` / `xếp` | Các mục xếp chồng như thẻ |
+
+Có thể ghi nhiều từ khoá, cách nhau bằng dấu phẩy: `DÁNG: tối, to`. Cách chọn phong cách cho cả video nằm ở thanh Phong cách trong tab Nội dung, không viết vào kịch bản.
 
 ## 6. Chống bịa (bắt buộc)
 - **Không bịa số liệu, nghiên cứu, trích dẫn, tên người hay "người dùng nói rằng…".** Cảnh `số` và `trích dẫn` chỉ dùng khi người dùng đưa nguồn hoặc đó là sự thật bạn kiểm được; ghi nguồn ở dòng chú thích. Không có thì đừng dùng hai kiểu đó.

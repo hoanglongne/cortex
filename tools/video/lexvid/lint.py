@@ -33,6 +33,8 @@ def issues(video: Video) -> list[dict]:
         spec_scene(s, s.start, s.end, video.title, warn)
         for w in warn:
             out.append({'scene': i + 1, 'at': at, 'level': 'luu-y', 'text': re.sub(r'^cảnh [\d.]+s: ', '', w)})
+        if len(s.sticker) > 24:
+            out.append({'scene': i + 1, 'at': at, 'level': 'luu-y', 'text': f'NHÃN dài {len(s.sticker)} ký tự; chỉ giữ 24 ký tự đầu.'})
         if s.kind not in SCENE_KINDS:
             continue  # the builder already said so
         for lang, text in s.parts:

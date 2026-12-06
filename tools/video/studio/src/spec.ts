@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import { MOTIONS, TRANSITIONS } from './transitions.ts';
+import { ACCENTS, BACKDROPS, COVER_LAYOUTS, DECORS, LOOKS_OF_SCENE, VARIETIES, FONTS, PROGRESS_STYLES, SCENE_STYLES, SHAPES, THEMES, WATERMARK_POS } from './theme.ts';
+
+const ACCENT_IDS = Object.keys(ACCENTS) as [keyof typeof ACCENTS, ...(keyof typeof ACCENTS)[]];
 
 /**
  * A video is a list of scenes on one timeline, plus captions and sound.
@@ -7,7 +11,7 @@ import { z } from 'zod';
 export const SPEC_FORMAT = 'lexica-video/2';
 
 const mark = z.enum(['wrong', 'right']).optional();
-const base = { start: z.number().min(0), end: z.number().positive(), beats: z.array(z.number()).optional() };
+const base = { start: z.number().min(0), end: z.number().positive(), beats: z.array(z.number()).optional(), sticker: z.string().max(24).optional(), look: z.array(z.enum(LOOKS_OF_SCENE)).optional() };
 
 export const sceneSchema = z.discriminatedUnion('type', [
     z.object({ ...base, type: z.literal('card'), text: z.string() }),
@@ -81,7 +85,7 @@ export const specSchema = z
         /** "word": short pages, the word being said lights up. "line": the whole line at once. "off": none. */
         captionStyle: z.enum(['word', 'line', 'off']).default('word'),
         /** Accent colour (the lime of Style C): lime, sky, peach, mint, violet */
-        accent: z.enum(['lime', 'sky', 'peach', 'mint', 'violet']).default('lime'),
+        accent: z.enum(ACCENT_IDS).default('lime'),
         /** How captions are drawn: khung (default), vien-chu, karaoke, bong-bong, toi-gian */
         captionLook: z.enum(['khung', 'vien-chu', 'karaoke', 'bong-bong', 'toi-gian']).default('khung'),
         /** Where: duoi (under the scene, default), giua (just under it), tren (top of the frame) */
@@ -90,11 +94,39 @@ export const specSchema = z
         /** Most words on one page (3 to 8); 0 = automatic */
         captionWords: z.number().int().min(0).max(8).default(0),
         /** Look: kem (default), toi, toi-gian, so-tay */
-        theme: z.enum(['kem', 'toi', 'toi-gian', 'so-tay']).default('kem'),
+        theme: z.enum(THEMES).default('kem'),
+        transition: z.enum(TRANSITIONS).default('mo'),
+        motion: z.enum(MOTIONS).default('vua'),
+        shape: z.enum(SHAPES).default('auto'),
+        backdrop: z.enum(BACKDROPS).default('doi-mau'),
+        font: z.enum(FONTS).default('inter'),
         /** UI sounds (Kenney, CC0) on scene changes, items and taps */
         sfx: z.boolean().default(true),
         /** Thin bar at the top showing how far into the video we are */
         progress: z.boolean().default(true),
+        /** The progress bar: along the top, a piece per scene, or a dot per scene */
+        progressStyle: z.enum(PROGRESS_STYLES).default('thanh'),
+        /** A "2/5" badge on the content scenes */
+        counter: z.boolean().default(false),
+        /** A corner mark: text, or an image kept as a data URL (drawn only in <img>, never as raw SVG) */
+        watermark: z
+            .object({
+                kind: z.enum(['chu', 'anh']),
+                text: z.string().max(20).default('Lexica'),
+                pos: z.enum(WATERMARK_POS).default('duoi-trai'),
+                opacity: z.number().min(0.4).max(1).default(0.8),
+                image: z
+                    .string()
+                    .max(280_000)
+                    .regex(/^data:image\/(png|svg\+xml|webp);base64,/)
+                    .optional(),
+            })
+            .optional(),
+        coverLayout: z.enum(COVER_LAYOUTS).default('khoi'),
+        drift: z.boolean().default(false),
+        variety: z.enum(VARIETIES).default('tat'),
+        decor: z.enum(DECORS).default('khong'),
+        sceneStyle: z.enum(SCENE_STYLES).default('goc'),
         /** Cover image (thumbnail); defaults to the title */
         cover: z.object({ title: z.string().optional(), sub: z.string().optional() }).optional(),
     })

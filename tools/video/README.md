@@ -179,5 +179,27 @@ Không đưa video, giọng thu hay model vào repo (đã có `.gitignore`).
 ## Phong cách (theme)
 Tuỳ chọn `theme` trong gói dựng (`options.theme`): `kem` (mặc định), `toi`, `toi-gian`, `so-tay`. Trên dashboard: hàng nút "Phong cách:" ngay khu "Làm video". Mỗi phong cách là một bộ màu và hình khối trong `studio/src/theme.ts` (`makeTheme`); thẻ luôn sáng, chữ trên thẻ luôn tối, nên chỉ nền, đường viền và bóng đổi. Thêm một phong cách: xem `.agents/style-video-plan-2026-12.md` mục 0.3. Kế hoạch các phong cách tiếp theo cũng ở file đó.
 
+## Hình khối, nền, font, màu nhấn
+`shape` (`auto` mặc định = theo phong cách, `khoi`, `mem`, `vuong`, `vien`), `backdrop` (`doi-mau` mặc định, `tron`, `cham`, `ke-dong`, `luoi`, `vet-mau`, `hat`; tên khác `background`, là video quay), `font` (`inter` mặc định, `be-vietnam`, `lexend`, `nunito`, `mono`); thêm 5 màu nhấn (`vang`, `cam`, `hong`, `xanh-duong`, `do`) và hai phong cách `pastel`, `tuong-phan`. Nền hoạ tiết vẽ bằng SVG đơn giản (không dùng gradient tròn hay mask vì dựng web không vẽ được). Bản dựng web phải `await loadFont()` trước khi dựng (đã có trong `web/entry.ts`), vì chỉ font đang chọn được nạp.
+
+## Khung, dấu góc, ảnh bìa
+`progressStyle` (`thanh` mặc định, `doan`, `cham`; chỉ có tác dụng khi `progress` bật), `counter` (huy hiệu "2/5" trên các cảnh có nội dung, bỏ title/outro), `watermark` (`khong` mặc định, `chu`, `anh`) kèm `watermarkText`, `watermarkPos`, `watermarkOpacity`, `watermarkImage` (data URL png/svg/webp ≤ 280 000 ký tự; sai thì bỏ, `anh` mà không có ảnh thì thành `chu`), `coverLayout` (`khoi` mặc định, `chu-lon`). Trong spec, dấu góc là một đối tượng `watermark: {kind, text, pos, opacity, image?}`. Logo chỉ vẽ qua `<img>`, không bao giờ chèn SVG thô vào trang. Migration 0011 giới hạn cỡ `dash_video_presets.options` (400 000 byte). Chưa làm: bố cục bìa `khung-hinh`.
+
+## Chi tiết cảnh (`sceneStyle`)
+`goc` (mặc định, hình như cũ từng điểm ảnh) hoặc `dep`: chat có bong bóng "đang gõ…", "Đã xem", giờ gửi, chấm "đang hoạt động"; email có 3 chấm cửa sổ và gõ chữ; dialog làm người nói to hơn, người kia mờ; wrong-right rung dấu ✗ và ghi chú dán; list mờ mục cũ; steps có ✓ ở bước đã qua; compare có mũi tên "→"; quiz nghiêng đáp án sai; number đếm từ 0; quote và title hiện từng chữ; outro có nút "Lưu lại"; card chữ to theo độ dài. Chưa làm: vòng đếm ngược của quiz, vòng tròn tiến độ của number, nút "Gửi" của email, biến thể xếp chồng của list, nền chuyển màu ở outro. Mỗi cảnh đọc `useDep()` (`src/anim.ts`).
+
+## Trang trí, nhấn chữ, nhãn dán
+`decor` (`khong` mặc định, `it`, `nhieu`): hình nhỏ vẽ tay (sao, nét nguệch ngoạc, mũi tên, vòng, dấu +) trong dải quanh khung cảnh (`src/decor/`), cộng vòng khoanh tự vẽ ở cảnh sai-đúng và so sánh. Khi `motion` là `vui`/`manh`, quiz và sai-đúng bắn giấy màu (`Confetti`, công thức theo thời gian nên mọi khung giống nhau). Nhấn chữ trong dòng `CHỮ:` (`*…*`, `_…_`, `~…~`) tách ở bộ vẽ bằng `parseInline` (`src/inline.ts`), luôn bật. Dòng `NHÃN:` của kịch bản thành trường `sticker` của cảnh (≤ 24 ký tự). Chưa làm: nhấn từ khoá trong phụ đề (P3) và phụ đề hai dòng Anh–Việt (P4), vì chạm vào giọng đọc và thời gian phụ đề.
+
+## Chuyển cảnh và độ nảy
+Hai tuỳ chọn `transition` (`mo` mặc định, `truot`, `day-len`, `phong`, `lat`, `quet`, `cat`) và `motion` (`nhe`, `vua` mặc định, `vui`, `manh`); trên dashboard ở mục "Chuyển cảnh" và "Độ nảy" của Làm video. Thời gian từng kiểu nằm trong `studio/src/transitions.ts` (`TIMING`); `motion` đổi độ nảy mọi thứ hiện ra (`studio/src/anim.ts`). Cảnh dùng `usePop()` thay cho hàm `pop` cũ. Kiểu mặc định giữ đúng hình cũ từng điểm ảnh.
+
 ## Phụ đề
 Tuỳ chọn trong gói dựng (`options`): `captionLook` (`khung` mặc định, `vien-chu`, `karaoke`, `bong-bong`, `toi-gian`), `captionPos` (`duoi`, `giua`, `tren`), `captionSize` (`nho`, `vua`, `lon`), `captionWords` (0 = tự động, 3 đến 8 chữ mỗi trang). Ở chế độ phụ đề "Cả dòng", `karaoke` và `bong-bong` vẽ như `khung` vì không có từng chữ để sáng. Vẽ ở `studio/src/ui/Captions.tsx`.
+
+## Biến thể, DÁNG, trôi máy, phong cách dựng sẵn (#270)
+
+- `drift`: camera trôi rất nhẹ trong cảnh. `variety`: `tat` | `tu-dong` (tự đổi dáng xen kẽ giữa các cảnh).
+- Dòng `DÁNG:` trong kịch bản (tối, nhấn, to, nghiêng, nhãn, thẻ/xếp) gán `look` cho một cảnh.
+- Phong cách dựng sẵn nằm ở `STYLE_PRESETS` (dashboard `video-options.ts`); tab Nội dung có lưới xem thử mọi phong cách trên chính kịch bản đang mở.
+- Kiểm thử dựng: `studio/test/render.test.mjs` (4 look); đo tốc độ trình duyệt: `NODE_PATH=$(npm root -g) node scripts/bench-web.mjs --frames 6`.

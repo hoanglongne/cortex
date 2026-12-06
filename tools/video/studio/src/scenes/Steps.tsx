@@ -1,15 +1,17 @@
 import { interpolate } from 'remotion';
-import { pop, useAppear, useTime } from '../anim';
+import { useAppear, useDep, useTime, usePop } from '../anim';
 import { itemTimes } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
 import { edge, shadowOf, type Theme, useTheme } from '../theme';
 import { Stage } from '../ui/Stage';
+import { Inline } from '../ui/Inline';
 
 const dotsOf = (C: Theme) => [C.lime, C.sky, C.pink, C.peach];
 
 /** Numbered steps joined by a line that grows as each step arrives. */
 export function Steps({ scene }: { scene: SceneOf<'steps'> }) {
+    const pop = usePop();
     const C = useTheme();
     const { px, stage } = useLayout();
     const t = useTime();
@@ -27,19 +29,24 @@ export function Steps({ scene }: { scene: SceneOf<'steps'> }) {
                     <div style={{ position: 'absolute', left: dot / 2 - px(3), top: dot / 2, width: px(6), height: `calc((100% - ${dot}px) * ${grow})`, background: C.fg, borderRadius: px(3) }} />
                 )}
                 {scene.steps.map((s, i) => (
-                    <Step key={i} n={i} text={s} at={at[i]} dot={dot} big={big} />
+                    <Step key={i} n={i} text={s} at={at[i]} dot={dot} big={big} nextAt={at[i + 1]} />
                 ))}
             </div>
         </Stage>
     );
 }
 
-function Step({ n, text, at, dot, big }: { n: number; text: string; at: number; dot: number; big: boolean }) {
+function Step({ n, text, at, dot, big, nextAt }: { n: number; text: string; at: number; dot: number; big: boolean; nextAt?: number }) {
+    const dep = useDep();
+    const t = useTime();
+    const past = dep && nextAt !== undefined && t >= nextAt;
+    const now = dep && !past;
+    const pop = usePop();
     const C = useTheme();
     const p = useAppear(at, 16);
     const { px } = useLayout();
     return (
-        <div style={{ display: 'flex', alignItems: 'center', gap: px(28), position: 'relative', ...pop(p) }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: px(28), position: 'relative', ...pop(p), ...(now ? { transform: `${pop(p).transform} scale(1.03)` } : {}) }}>
             <span
                 style={{
                     width: dot,
@@ -56,9 +63,11 @@ function Step({ n, text, at, dot, big }: { n: number; text: string; at: number; 
                     boxShadow: shadowOf(C, px, 4),
                 }}
             >
-                {n + 1}
+                {past ? '✓' : n + 1}
             </span>
-            <span style={{ color: C.fg, fontSize: px(big ? 52 : 44), lineHeight: 1.2, fontWeight: 600 }}>{text}</span>
+            <span style={{ color: C.fg, fontSize: px(big ? 52 : 44), lineHeight: 1.2, fontWeight: 600 }}>
+                <Inline text={text} from={at} />
+            </span>
         </div>
     );
 }

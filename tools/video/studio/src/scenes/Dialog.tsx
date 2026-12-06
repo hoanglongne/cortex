@@ -1,10 +1,11 @@
-import { pop, useAppear } from '../anim';
+import { useAppear, useDep, usePop, useTime } from '../anim';
 import { itemTimes } from '../timing';
 import { useLayout } from '../layout';
 import type { SceneOf } from '../spec';
 import { edge, shadowOf, type Theme, useTheme } from '../theme';
 import { Mark } from '../ui/Box';
 import { Stage, Struck } from '../ui/Stage';
+import { Inline } from '../ui/Inline';
 
 const facesOf = (C: Theme) => [C.sky, C.peach, C.pink];
 
@@ -13,21 +14,42 @@ export function Dialog({ scene }: { scene: SceneOf<'dialog'> }) {
     const { px } = useLayout();
     const who = [...new Set(scene.lines.map(l => l.who))];
     const at = itemTimes(scene);
+    const dep = useDep();
+    const t = useTime();
+    // The one speaking is the latest turn that has started
+    const active = at.filter(a => a <= t).length - 1;
     return (
         <Stage style={{ gap: px(30), alignItems: 'stretch' }}>
             {scene.lines.map((l, i) => (
-                <Turn key={i} line={l} n={who.indexOf(l.who)} right={scene.lines.some(x => x.me) ? !!l.me : who.indexOf(l.who) % 2 === 1} at={at[i]} />
+                <Turn
+                    key={i}
+                    line={l}
+                    n={who.indexOf(l.who)}
+                    right={scene.lines.some(x => x.me) ? !!l.me : who.indexOf(l.who) % 2 === 1}
+                    at={at[i]}
+                    focus={dep ? (i === active ? 'on' : 'off') : undefined}
+                />
             ))}
         </Stage>
     );
 }
 
-function Turn({ line, n, right, at }: { line: SceneOf<'dialog'>['lines'][number]; n: number; right: boolean; at: number }) {
+function Turn({ line, n, right, at, focus }: { line: SceneOf<'dialog'>['lines'][number]; n: number; right: boolean; at: number; focus?: 'on' | 'off' }) {
+    const pop = usePop();
     const C = useTheme();
     const p = useAppear(at, 16);
     const { px } = useLayout();
     return (
-        <div style={{ display: 'flex', flexDirection: right ? 'row-reverse' : 'row', alignItems: 'flex-end', gap: px(18), ...pop(p) }}>
+        <div
+            style={{
+                display: 'flex',
+                flexDirection: right ? 'row-reverse' : 'row',
+                alignItems: 'flex-end',
+                gap: px(18),
+                ...pop(p),
+                ...(focus ? { opacity: Math.min(pop(p).opacity, focus === 'off' ? 0.7 : 1), transform: `${pop(p).transform} scale(${focus === 'on' ? 1.03 : 1})` } : {}),
+            }}
+        >
             <div
                 style={{
                     width: px(96),
@@ -60,7 +82,13 @@ function Turn({ line, n, right, at }: { line: SceneOf<'dialog'>['lines'][number]
                             fontWeight: 600,
                         }}
                     >
-                        {line.mark === 'wrong' ? <Struck at={at + 0.9}>{line.text}</Struck> : line.text}
+                        {line.mark === 'wrong' ? (
+                            <Struck at={at + 0.9}>
+                                <Inline text={line.text} from={at} />
+                            </Struck>
+                        ) : (
+                            <Inline text={line.text} from={at} />
+                        )}
                     </div>
                     <Mark mark={line.mark} />
                 </div>
