@@ -2,38 +2,58 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Flame } from 'lucide-react';
+import { Check, Flame } from 'lucide-react';
 import { finished, newMemory, pairCount, timeBonus, turn, turnBack, type Memory } from '../lib/games/memory';
 import type { GameAnswer, GameCard } from '../lib/games/rounds';
 import { matchBoard } from '../lib/games/rounds';
 import { Bar, Over } from './Shell';
-import { edge, GAME_COLOR, tint } from './theme';
+import { GAME_COLOR, tint } from './theme';
+import TopicIcon from '../components/brand/TopicIcon';
+import { TOPIC_BLOCK } from '../lib/brand';
+import { topicOf } from '../lib/engagement/collection';
 
 const PAIRS = 6;
-const PAIR_HUES = ['var(--color-game-sky)', 'var(--color-game-coral)', 'var(--color-game-mint)', 'var(--color-warning)', 'var(--color-accent)', 'var(--color-game-violet)'];
+/** All cards face up for this long at the start: look, then remember where they are. */
+export const PEEK_MS = 3000;
 
 /**
- * Ghép as a memory game: twelve cards face down, words and meanings mixed in
- * one grid. Turn two; a word and its meaning stay up in their own colour, any
- * other pair turns back. Matches in a row build a combo; a quick board earns
- * a time bonus.
+ * Ghép as a memory game: twelve cards, words and meanings mixed in one grid.
+ * First a three-second look at every card (the board is the same for everyone
+ * who looks closely, so the game is about remembering, not luck). Then they turn
+ * face down; turn two, and a word and its meaning stay up in the word's topic
+ * colour, any other pair turns back. Matches in a row build a combo; a quick
+ * board earns a time bonus. Flat colours like the rest of the app (direction B):
+ * a word is a topic-coloured card with the topic's icon, a meaning is a plain card.
  */
 export default function MatchGame({ cards, onAgain }: { cards: GameCard[]; onAgain: () => void }) {
     const [m, setM] = useState<Memory>(() => newMemory(matchBoard(cards, PAIRS)));
     const [seconds, setSeconds] = useState(0);
+    const [peek, setPeek] = useState(true);
+    const [peekLeft, setPeekLeft] = useState(Math.ceil(PEEK_MS / 1000));
+    const byId = useMemo(() => new Map(cards.map((card) => [card.id, card])), [cards]);
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const order = useMemo(() => [...new Set(m.tiles.map((t) => t.pair))], [m.tiles]);
     const c = GAME_COLOR.match;
     const done = finished(m);
 
     useEffect(() => {
-        if (done) return;
+        if (!peek) return;
+        const end = setTimeout(() => setPeek(false), PEEK_MS);
+        const tick = setInterval(() => setPeekLeft((n) => Math.max(1, n - 1)), 1000);
+        return () => {
+            clearTimeout(end);
+            clearInterval(tick);
+        };
+    }, [peek]);
+    useEffect(() => {
+        if (done || peek) return;
         const t = setInterval(() => setSeconds((s) => s + 1), 1000);
         return () => clearInterval(t);
-    }, [done]);
+    }, [done, peek]);
     useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
     const tap = (key: string) => {
+        if (peek) return;
         const { memory, result } = turn(m, key);
         if (result === 'ignored') return;
         setM(memory);
@@ -64,36 +84,56 @@ export default function MatchGame({ cards, onAgain }: { cards: GameCard[]; onAga
                     </motion.span>
                 )}
             </div>
+            {peek && (
+                <div data-testid="match-peek" className="flex items-center justify-between gap-3 rounded-2xl px-4 py-2 text-sm font-semibold text-on-status" style={{ background: c }}>
+                    <span>Nhìn kỹ và nhớ vị trí… {peekLeft}</span>
+                    <button onClick={() => setPeek(false)} className="rounded-lg bg-black/15 px-3 py-1 text-xs font-bold">
+                        Bắt đầu ngay
+                    </button>
+                </div>
+            )}
             <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
                 {m.tiles.map((t) => {
                     const foundPair = m.found.includes(t.pair);
-                    const up = foundPair || m.open.includes(t.key);
-                    const hue = PAIR_HUES[order.indexOf(t.pair) % PAIR_HUES.length];
+                    const up = peek || foundPair || m.open.includes(t.key);
                     const miss = m.open.length === 2 && m.open.includes(t.key) && !foundPair;
+                    const topic = topicOf(byId.get(t.pair) ?? {});
+                    const block = TOPIC_BLOCK[topic];
+                    const isWord = t.kind === 'word';
                     return (
-                        <button key={t.key} onClick={() => tap(t.key)} disabled={up} aria-label={up ? t.text : 'Thẻ úp'} className="relative aspect-[3/4] [perspective:600px]">
-                            <motion.div className="absolute inset-0 [transform-style:preserve-3d]" animate={{ rotateY: up ? 180 : 0 }} transition={{ duration: 0.35 }}>
-                                {/* Back: the pattern */}
-                                <div className="absolute inset-0 flex items-center justify-center rounded-2xl border [backface-visibility:hidden]" style={{ background: tint(c, 18), borderColor: edge(c, 45) }}>
-                                    <span aria-hidden className="h-8 w-8 rotate-45 rounded-md border-2" style={{ borderColor: edge(c, 70) }} />
+                        <button key={t.key} onClick={() => tap(t.key)} disabled={up} aria-label={up ? t.text : 'Thẻ úp'} className="relative aspect-square sm:aspect-[3/4] [perspective:600px]">
+                            <motion.div
+                                className="absolute inset-0 [transform-style:preserve-3d]"
+                                animate={{ rotateY: up ? 180 : 0, scale: foundPair ? [1, 1.07, 1] : 1 }}
+                                transition={{ rotateY: { duration: 0.35 }, scale: { duration: 0.3, delay: 0.3 } }}
+                            >
+                                {/* Back: a solid card with a mark */}
+                                <div className="lx-hard absolute inset-0 flex items-center justify-center rounded-[18px] [backface-visibility:hidden]" style={{ background: c }}>
+                                    <span aria-hidden className="font-display text-4xl font-extrabold text-on-status opacity-80">?</span>
                                 </div>
-                                {/* Front: the word or its meaning */}
+                                {/* Front: a word in its topic colour with the topic's icon; a meaning on a plain card */}
                                 <div
-                                    className={`absolute inset-0 flex items-center justify-center rounded-2xl border p-2 text-center text-[13px] leading-tight [backface-visibility:hidden] [transform:rotateY(180deg)] ${t.kind === 'word' ? 'font-bold' : ''}`}
+                                    className={`lx-hard absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-[18px] p-2 text-center leading-tight [backface-visibility:hidden] [transform:rotateY(180deg)] ${isWord ? 'font-extrabold text-[var(--on-block)]' : 'font-medium'}`}
                                     style={{
-                                        background: foundPair ? tint(hue, 24) : miss ? 'color-mix(in srgb, var(--color-danger) 16%, var(--color-surface))' : 'var(--color-surface)',
-                                        borderColor: foundPair ? edge(hue, 70) : miss ? 'var(--color-danger)' : 'var(--color-line-strong)',
-                                        color: 'var(--color-ink)',
+                                        background: isWord ? block : foundPair ? tint(block, 30) : miss ? 'color-mix(in srgb, var(--color-danger) 16%, var(--color-surface))' : 'var(--color-surface)',
+                                        color: isWord ? undefined : 'var(--color-ink)',
+                                        borderColor: miss ? 'var(--color-danger)' : undefined,
                                     }}
                                 >
-                                    {t.text}
+                                    {isWord && <TopicIcon topic={topic} className="h-7 w-7" />}
+                                    <span className={`${isWord ? 'text-base lowercase' : 'text-[13px]'} break-words`}>{t.text}</span>
+                                    {foundPair && (
+                                        <span aria-hidden className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-bg">
+                                            <Check className="h-3 w-3" strokeWidth={3} />
+                                        </span>
+                                    )}
                                 </div>
                             </motion.div>
                         </button>
                     );
                 })}
             </div>
-            <p className="text-center text-xs text-subtle">Lật hai thẻ: một từ và nghĩa của nó thì ở lại. Ghép liền nhau thì được combo.</p>
+            <p className="text-center text-xs text-subtle">Nhìn các thẻ vài giây, rồi lật hai thẻ: một từ và nghĩa của nó thì ở lại. Ghép liền nhau thì được combo.</p>
         </div>
     );
 }

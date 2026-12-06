@@ -64,9 +64,47 @@ export function speakWithSystem(text: string, lang: 'en' | 'vi' = 'en', rate = l
     }
     const voice = pickVoice(synth.getVoices(), lang);
     if (voice) utterance.voice = voice;
-    synth.cancel();
-    synth.speak(utterance);
+    // speak() right after cancel() is dropped without a sound by Chrome (Android too) and Safari:
+    // when something is speaking or queued, cancel it and speak a moment later. Otherwise speak at once
+    // (a first speak must stay inside the learner's tap on iOS). resume() wakes a paused queue (Chrome).
+    if (synth.speaking || synth.pending) {
+        synth.cancel();
+        setTimeout(() => {
+            synth.resume();
+            synth.speak(utterance);
+        }, 80);
+    } else {
+        synth.resume();
+        synth.speak(utterance);
+    }
     return true;
+}
+
+let unlocked = false;
+/**
+ * Call inside a tap (before anything is awaited): browsers only let a page make sound after the
+ * learner touched it, and iOS counts a tap for one voice only if that voice started inside it.
+ * A silent clip on the shared audio element and an empty utterance open both for the later,
+ * asynchronous plays (a sentence has no ready-made clip, so it is fetched first).
+ */
+export function unlock(): void {
+    if (unlocked || typeof window === 'undefined') return;
+    unlocked = true;
+    try {
+        const el = audioElement();
+        if (el && !el.src) {
+            el.muted = true;
+            el.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+            void el.play().then(() => { el.pause(); el.muted = false; el.removeAttribute('src'); }).catch(() => { el.muted = false; });
+        }
+        if (speechAvailable()) {
+            const u = new SpeechSynthesisUtterance('');
+            u.volume = 0;
+            window.speechSynthesis.speak(u);
+        }
+    } catch {
+        // No sound available: nothing to open
+    }
 }
 
 /** Bumped by every play and stop, so a slow clip never starts after the learner moved on. */
@@ -76,7 +114,7 @@ let seq = 0;
 function halt() {
     seq++;
     element?.pause();
-    if (speechAvailable()) window.speechSynthesis.cancel();
+    if (speechAvailable() && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) window.speechSynthesis.cancel();
 }
 
 /** Bumped by every real stop and every new sequence, so an old sequence ends at once. */
@@ -207,7 +245,7 @@ export async function speakNatural(text: string, opts: { slow?: boolean; voice?:
     // natural voice is late, the system voice speaks this once and the natural one keeps loading
     // for next time. Slowness never switches the natural voice off: voices changing from one tap
     // to the next sounded broken.
-    const waitMs = text.length <= 40 ? 4500 : 6000 + text.length * 20;
+    const waitMs = text.length <= 40 ? 4500 : Math.min(6500, 3500 + text.length * 15);
     const timeout = new Promise<'timeout'>((r) => setTimeout(() => r('timeout'), waitMs));
     try {
         const started = await Promise.race([el.play().then(() => 'ok' as const), timeout]);
@@ -338,4 +376,4 @@ export function preloadText(texts: readonly { text: string; slow?: boolean; voic
     }
 }
 
-export const AudioService = { play, playText, playSequence, preload, preloadText, stop };
+export const AudioService = { play, playText, playSequence, preload, preloadText, stop, unlock };
