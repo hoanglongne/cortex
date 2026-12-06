@@ -7,6 +7,7 @@ import {
     BACKDROPS,
     COVER_LAYOUTS,
     QUALITIES,
+    MUSIC_LEVELS,
     DECORS,
     IMAGE_MAX,
     PROGRESS_STYLES,
@@ -71,6 +72,8 @@ describe('video options', () => {
     it('keeps the picture quality choice and drops unknown ones', () => {
         expect(normalizeOptions({ quality: 'nhe' }).quality).toBe('nhe');
         expect(normalizeOptions({ quality: '4k' }).quality).toBe('cao');
+        expect(normalizeOptions({ musicLevel: 'to' }).musicLevel).toBe('to');
+        expect(normalizeOptions({ musicLevel: 'max' }).musicLevel).toBe('vua');
     });
 
     it('has the same caption looks as the Python tool', () => {
@@ -109,6 +112,7 @@ describe('video options', () => {
             ['DECORS', DECORS],
             ['VARIETIES', VARIETIES],
             ['QUALITIES', QUALITIES],
+            ['MUSIC_LEVELS', MUSIC_LEVELS],
             ['PROGRESS_STYLES', PROGRESS_STYLES],
             ['WATERMARK_POS', WATERMARK_POS],
             ['COVER_LAYOUTS', COVER_LAYOUTS],

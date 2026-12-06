@@ -23,6 +23,9 @@ class FakeSupabase(job.Supabase):
             self.patches.append(patch)
             self.row.update(patch)
             return b''
+        if p.startswith(f'/storage/v1/object/list/{job.BUCKET}'):
+            prefix = json.loads(body)['prefix']
+            return json.dumps([{'name': n.split('/', 1)[1]} for n in self.files if n.startswith(prefix + '/') and '/' not in n[len(prefix) + 1 :]]).encode()
         name = p.split(f'/storage/v1/object/{job.BUCKET}/', 1)[1]
         if method == 'GET':
             if name not in self.files:
@@ -60,6 +63,17 @@ class TestJob(unittest.TestCase):
         self.assertEqual(db.row['warnings'], ['đoạn 2 hơi ngắn'])
         self.assertEqual(seen, {'size': '16:9', 'recording': 'giong.m4a'})
         self.assertIn('j1/out/running-late.mp4', db.files)
+
+    def test_music_uploaded_with_the_job_is_given_to_the_build(self):
+        db = FakeSupabase({'id': 'j6', 'status': 'cho', 'size': '9:16', 'recording': None}, {'j6/input.video.json': PKG, 'j6/nhac.mp3': b'tune'})
+        seen = {}
+
+        def build(package, recording, out, size, music=None):
+            seen['music'] = (music.name, music.read_bytes())
+            return fake_build(package, recording, out, size)
+
+        self.assertTrue(job.run(db, 'j6', build))
+        self.assertEqual(seen['music'], ('nhac.mp3', b'tune'))
 
     def test_a_failure_reaches_the_dashboard(self):
         db = FakeSupabase({'id': 'j2', 'status': 'cho', 'size': '9:16', 'recording': 'giong.m4a'}, {'j2/input.video.json': PKG})

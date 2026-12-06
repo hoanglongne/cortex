@@ -31,6 +31,8 @@ class Options(unittest.TestCase):
         self.assertEqual(options.normalize({}).get('quality'), 'cao')
         self.assertEqual(options.normalize({'quality': 'nhe'})['quality'], 'nhe')
         self.assertEqual(options.normalize({'quality': '4k'})['quality'], 'cao')
+        self.assertEqual(options.normalize({'musicLevel': 'to'})['musicLevel'], 'to')
+        self.assertEqual(options.normalize({'musicLevel': 'x'})['musicLevel'], 'vua')
 
     def test_progress_counter_cover_and_watermark(self):
         got = options.normalize({'progressStyle': 'cham', 'counter': True, 'coverLayout': 'chu-lon', 'watermark': 'chu', 'watermarkPos': 'tren-phai', 'watermarkOpacity': 9, 'watermarkText': '  Lexica VN '})

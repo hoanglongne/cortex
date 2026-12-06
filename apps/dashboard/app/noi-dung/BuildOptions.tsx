@@ -11,6 +11,7 @@ import {
     CAPTION_LOOKS,
     CAPTION_POS,
     QUALITIES,
+    MUSIC_LEVELS,
     CAPTION_SIZES,
     CAPTIONS,
     DEFAULT_OPTIONS,
@@ -694,6 +695,22 @@ export function BuildOptionsPanel({ options, onChange }: { options: VideoOptions
                         ))}
                     </select>
                     <span className="text-xs text-muted">Bản dựng trên GitHub tự hạ xuống 720p nếu file vượt 45 MB.</span>
+                </div>
+                <div className={row}>
+                    <span className={label}>Độ to nhạc nền</span>
+                    <div className="flex gap-1.5">
+                        {MUSIC_LEVELS.map(m => (
+                            <button
+                                key={m.id}
+                                type="button"
+                                onClick={() => onChange({ musicLevel: m.id })}
+                                className={`rounded-full border-2 border-ink px-2.5 py-0.5 font-bold ${options.musicLevel === m.id ? 'bg-ink text-white' : 'bg-surface'}`}
+                            >
+                                {m.label}
+                            </button>
+                        ))}
+                    </div>
+                    <span className="text-xs text-muted">Chỉ có tác dụng khi bạn chọn file nhạc ở mục &quot;Để máy dựng&quot;; nhạc tự nhỏ lại khi có lời.</span>
                 </div>
                 <div className="flex gap-4 flex-wrap pt-0.5">
                     {toggle('sfx', 'Tiếng động')}

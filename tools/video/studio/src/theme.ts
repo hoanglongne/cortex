@@ -33,6 +33,7 @@ export const LOOKS_OF_SCENE = ['toi', 'nen-nhan', 'to', 'nghieng', 'chip', 'xep'
 export const DECORS = ['khong', 'it', 'nhieu'] as const;
 export const PROGRESS_STYLES = ['thanh', 'doan', 'cham'] as const;
 export const WATERMARK_POS = ['duoi-trai', 'tren-phai', 'tren-trai', 'duoi-phai'] as const;
+export const MUSIC_LEVELS = ['nho', 'vua', 'to'] as const;
 export const QUALITIES = ['cao', 'nhe'] as const;
 export const COVER_LAYOUTS = ['khoi', 'chu-lon'] as const;
 export const FONTS = ['inter', 'be-vietnam', 'lexend', 'nunito', 'mono'] as const;

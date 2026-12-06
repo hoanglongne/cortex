@@ -122,6 +122,12 @@ export const QUALITIES = [
     { id: 'cao', label: 'Nét (1080p)' },
     { id: 'nhe', label: 'Nhẹ (720p, file nhỏ hơn)' },
 ] as const;
+/** How loud the music you add sits under the voice. Same ids as lexvid/options.py (MUSIC_LEVELS). */
+export const MUSIC_LEVELS = [
+    { id: 'nho', label: 'Nhỏ' },
+    { id: 'vua', label: 'Vừa' },
+    { id: 'to', label: 'To' },
+] as const;
 export const COVER_LAYOUTS = [
     { id: 'khoi', label: 'Hai khối nghiêng (mặc định)' },
     { id: 'chu-lon', label: 'Chữ lớn' },
@@ -135,6 +141,7 @@ export type DecorId = (typeof DECORS)[number]['id'];
 export type SceneStyleId = (typeof SCENE_STYLES)[number]['id'];
 export type WatermarkId = (typeof WATERMARKS)[number]['id'];
 export type WatermarkPosId = (typeof WATERMARK_POS)[number]['id'];
+export type MusicLevelId = (typeof MUSIC_LEVELS)[number]['id'];
 export type QualityId = (typeof QUALITIES)[number]['id'];
 export type CoverLayoutId = (typeof COVER_LAYOUTS)[number]['id'];
 export type ShapeId = (typeof SHAPES)[number]['id'];
@@ -202,6 +209,7 @@ export type VideoOptions = {
     watermarkImage: string;
     coverLayout: CoverLayoutId;
     quality: QualityId;
+    musicLevel: MusicLevelId;
     shape: ShapeId;
     backdrop: BackdropId;
     font: FontId;
@@ -240,6 +248,7 @@ export const DEFAULT_OPTIONS: VideoOptions = {
     watermarkImage: '',
     coverLayout: 'khoi',
     quality: 'cao',
+    musicLevel: 'vua',
     shape: 'auto',
     backdrop: 'doi-mau',
     font: 'inter',
@@ -276,6 +285,7 @@ export function normalizeOptions(raw: unknown): VideoOptions {
     if (SCENE_STYLES.some(l => l.id === r.sceneStyle)) o.sceneStyle = r.sceneStyle as SceneStyleId;
     if (WATERMARKS.some(l => l.id === r.watermark)) o.watermark = r.watermark as WatermarkId;
     if (WATERMARK_POS.some(l => l.id === r.watermarkPos)) o.watermarkPos = r.watermarkPos as WatermarkPosId;
+    if (MUSIC_LEVELS.some(l => l.id === r.musicLevel)) o.musicLevel = r.musicLevel as MusicLevelId;
     if (QUALITIES.some(l => l.id === r.quality)) o.quality = r.quality as QualityId;
     if (COVER_LAYOUTS.some(l => l.id === r.coverLayout)) o.coverLayout = r.coverLayout as CoverLayoutId;
     if (typeof r.counter === 'boolean') o.counter = r.counter;

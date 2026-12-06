@@ -80,6 +80,7 @@ export function MachineBuild({
 }) {
     const [jobs, setJobs] = useState<VideoJob[]>([]);
     const [file, setFile] = useState<File | null>(null);
+    const [music, setMusic] = useState<File | null>(null);
     const [size, setSize] = useState<VideoJob['size']>('9:16');
     const [busy, setBusy] = useState('');
     const [error, setError] = useState('');
@@ -87,6 +88,7 @@ export function MachineBuild({
     const [check, setCheck] = useState('');
     const [copied, setCopied] = useState(false);
     const fileRef = useRef<HTMLInputElement>(null);
+    const musicRef = useRef<HTMLInputElement>(null);
 
     const load = useCallback(async () => {
         const { data, error: e } = await db().from('dash_video_jobs').select('*').eq('content_id', contentId).order('created_at', { ascending: false }).limit(5);
@@ -158,11 +160,12 @@ export function MachineBuild({
         if (bad.length) return `Còn ${bad.length} lỗi trong kịch bản (ví dụ cảnh ${bad[0].scene}: ${bad[0].text}). Sửa rồi dựng.`;
         if (pieces > 0 && !recording && !keep) return `Chọn file giọng bạn thu (${pieces} đoạn tiếng Việt) trước.`;
         if (recording && recording.size > 50 * 1024 * 1024) return 'File giọng lớn hơn 50 MB. Xuất lại dạng m4a hoặc mp3.';
+        if (music && music.size > 50 * 1024 * 1024) return 'File nhạc lớn hơn 50 MB. Dùng bản mp3 ngắn hơn (nhạc tự lặp lại cho đủ độ dài video).';
         return '';
     };
 
     /** Start a build. `keep` reuses the voice of an earlier build (path in the bucket) instead of uploading it again. */
-    const launch = async (upload: File | null, keep: { path: string; name: string } | null) => {
+    const launch = async (upload: File | null, keep: { path: string; name: string } | null, keepMusic: string | null = null) => {
         setError('');
         try {
             if ('Notification' in window && Notification.permission === 'default') void Notification.requestPermission();
@@ -191,6 +194,13 @@ export function MachineBuild({
                 if (ce) throw new Error(`Không chép được file giọng cũ (có thể đã bị xoá): ${ce.message}`);
             }
 
+            // Music goes next to the voice as nhac.<ext>; the build looks for that name
+            if (music) await up(`nhac.${(music.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '')}`, music, music.type || 'audio/mpeg');
+            else if (keepMusic) {
+                const { error: me } = await s.storage.from(BUCKET).copy(`${keepMusic.split('/')[0]}/${keepMusic.split('/')[1]}`, `${jobId}/${keepMusic.split('/')[1]}`);
+                if (me) throw new Error(`Không chép được file nhạc cũ: ${me.message}`);
+            }
+
             setBusy('Đang gọi GitHub…');
             const res = await fetch('/api/video', { method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeader()) }, body: JSON.stringify({ jobId }) });
             if (!res.ok) {
@@ -200,6 +210,10 @@ export function MachineBuild({
             if (upload) {
                 setFile(null);
                 if (fileRef.current) fileRef.current.value = '';
+            }
+            if (music) {
+                setMusic(null);
+                if (musicRef.current) musicRef.current.value = '';
             }
         } catch (e) {
             const msg = e instanceof Error ? e.message : String(e);
@@ -212,9 +226,11 @@ export function MachineBuild({
     };
     const start = () => launch(file, null);
     /** "Dựng lại": today's script, the same voice file and frame as the failed build. */
-    const retry = (j: VideoJob) => {
+    const retry = async (j: VideoJob) => {
         setSize(j.size);
-        return launch(null, j.recording ? { path: `${j.id}/${j.recording}`, name: j.recording } : null);
+        const old = await db().storage.from(BUCKET).list(j.id);
+        const tune = old.data?.find(f => f.name.startsWith('nhac.'))?.name;
+        return launch(null, j.recording ? { path: `${j.id}/${j.recording}`, name: j.recording } : null, tune ? `${j.id}/${tune}` : null);
     };
 
     const download = async (path: string) => {
@@ -227,7 +243,8 @@ export function MachineBuild({
     const remove = async (j: VideoJob) => {
         if (!confirm('Xoá lần dựng này và các file của nó?')) return;
         const s = db();
-        const paths = [`${j.id}/input.video.json`, ...(j.recording ? [`${j.id}/${j.recording}`] : []), ...Object.values(j.outputs ?? {})].filter(Boolean) as string[];
+        const tune = (await s.storage.from(BUCKET).list(j.id)).data?.filter(f => f.name.startsWith('nhac.')).map(f => `${j.id}/${f.name}`) ?? [];
+        const paths = [`${j.id}/input.video.json`, ...(j.recording ? [`${j.id}/${j.recording}`] : []), ...tune, ...Object.values(j.outputs ?? {})].filter(Boolean) as string[];
         await s.storage.from(BUCKET).remove(paths);
         const { error: e } = await s.from('dash_video_jobs').delete().eq('id', j.id);
         if (e) setError(e.message);
@@ -264,6 +281,17 @@ export function MachineBuild({
                         />
                     </label>
                 )}
+                <label className="text-xs font-bold">
+                    Nhạc nền (không bắt buộc)
+                    <input
+                        ref={musicRef}
+                        type="file"
+                        accept="audio/*"
+                        onChange={e => setMusic(e.target.files?.[0] ?? null)}
+                        className="mt-1 block w-full text-xs font-normal file:mr-2 file:rounded-lg file:border-2 file:border-ink file:bg-surface file:px-2.5 file:py-1 file:font-bold"
+                    />
+                    <span className="block text-muted font-normal">Chỉ dùng nhạc bạn có quyền dùng. Nhạc tự lặp lại cho đủ độ dài và nhỏ đi khi có lời. Chỉ áp dụng cho bản dựng trên GitHub.</span>
+                </label>
                 <div className="flex gap-2">
                     <select value={size} onChange={e => setSize(e.target.value as VideoJob['size'])} className={`${inputCls} h-9 text-sm`} aria-label="Khung">
                         {SIZES.map(([v, label]) => (

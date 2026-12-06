@@ -53,6 +53,12 @@ class Supabase:
     def download(self, path: str, to: Path) -> None:
         to.write_bytes(self._req('GET', f'/storage/v1/object/{BUCKET}/{urllib.parse.quote(path)}'))
 
+    def list(self, prefix: str) -> list[str]:
+        """File names directly under a folder of the bucket."""
+        body = json.dumps({'prefix': prefix, 'limit': 100}).encode()
+        rows = json.loads(self._req('POST', f'/storage/v1/object/list/{BUCKET}', body, {'content-type': 'application/json'}))
+        return [r['name'] for r in rows if r.get('name')]
+
     def upload(self, path: str, src: Path) -> None:
         kind = mimetypes.guess_type(src.name)[0] or 'application/octet-stream'
         self._req('POST', f'/storage/v1/object/{BUCKET}/{urllib.parse.quote(path)}', src.read_bytes(), {'content-type': kind, 'x-upsert': 'true'})
@@ -69,14 +75,14 @@ def run_url() -> str | None:
     return None
 
 
-def build_video(package: Path, recording: Path | None, out: Path, size: str):
+def build_video(package: Path, recording: Path | None, out: Path, size: str, music: Path | None = None):
     """The same as `lexvid.py faceless`; separate so tests can stand in for it."""
     from lexvid import faceless, script, voices
     from lexvid.options import normalize
 
     video = script.load(package)
     o = normalize(video.extra.get('options'))
-    return faceless.build(video, recording, out, voices.English(o['voice'], o['speed']), size=size)
+    return faceless.build(video, recording, out, voices.English(o['voice'], o['speed']), size=size, music=music)
 
 
 def run(db: Supabase, job_id: str, build=build_video) -> bool:
@@ -97,7 +103,13 @@ def run(db: Supabase, job_id: str, build=build_video) -> bool:
             if job.get('recording'):
                 recording = tmp / Path(job['recording']).name
                 db.download(f'{job_id}/{job["recording"]}', recording)
-            r = build(package, recording, tmp / 'out', job.get('size') or '9:16')
+            # Music, if the dashboard uploaded one: <job id>/nhac.<ext>. No column for it, so look in the folder.
+            extra = {}
+            tune = next((n for n in db.list(job_id) if n.startswith('nhac.')), None)
+            if tune:
+                extra['music'] = tmp / tune
+                db.download(f'{job_id}/{tune}', extra['music'])
+            r = build(package, recording, tmp / 'out', job.get('size') or '9:16', **extra)
             from lexvid import studio
 
             outputs = {}

@@ -734,6 +734,7 @@
     "decor": "it",
     "drift": true,
     "quality": "nhe",
+    "musicLevel": "to",
     "variety": "tu-dong",
     "backdrop": "cham",
     "font": "be-vietnam",
@@ -1164,6 +1165,7 @@
     "decor": "it",
     "variety": "tu-dong",
     "quality": "nhe",
+    "musicLevel": "to",
     "counter": true,
     "drift": true,
     "watermark": {

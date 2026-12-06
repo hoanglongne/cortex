@@ -207,3 +207,7 @@ Tuỳ chọn trong gói dựng (`options`): `captionLook` (`khung` mặc định
 ## Chất lượng hình (#248, mục 1.6)
 
 `quality`: `cao` (mặc định, 1080 cạnh ngắn) hoặc `nhe` (720, file nhỏ hơn). Bản dựng trên GitHub (`studio.render`) tự dựng lại ở 720p nếu mp4 nặng hơn 45 MB (bucket Free giới hạn 50 MB) và ghi một lưu ý vào lần dựng. Bản dựng trong trình duyệt chỉ đổi theo tuỳ chọn, không tự hạ vì file lưu về máy, không qua bucket. Đã thử: cùng một cảnh 4 giây ra 1080×1920 (123 KB) và 720×1280 (84 KB). Chưa làm: bitrate tuỳ chọn; mục 1.2 (thử Kokoro thật trên Chrome/Edge) và 1.3 (nghe chỉnh tiếng động) cần máy và tai người thật.
+
+## Nhạc nền của bạn (#249, mục 3.3)
+
+`python tools/video/lexvid.py faceless goi.video.json giong.m4a --music nhac.mp3`, hoặc chọn file ở ô "Nhạc nền" trong dashboard (lưu cạnh file giọng với tên `nhac.<đuôi>`; `job.py` tự tìm tên đó, không cần cột mới). Nhạc tự lặp cho đủ độ dài, nhỏ đi khi có lời (side-chain compression), rồi cân âm tổng `loudnorm` -14 LUFS. Độ to: tuỳ chọn `musicLevel` (`nho`, `vua` mặc định, `to`). Không đóng gói nhạc sẵn; chỉ dùng nhạc bạn có quyền dùng. Chỉ có ở bản dựng trên GitHub và CLI; bản dựng trong trình duyệt chưa trộn nhạc. Cân âm tổng (loudnorm) đã có từ trước. Chưa làm: 3.1 (phụ đề theo mốc từ: Kokoro ONNX không trả mốc từ trong bản đang dùng, chưa kiểm cách khác), 3.2 (lọc ồn cho bản trình duyệt; bản GitHub đã lọc), 3.4 (khung dọc).
