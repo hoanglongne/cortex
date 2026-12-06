@@ -1,6 +1,8 @@
 'use client';
 
 import { ReviewDone } from './brand/Art';
+import SendRace from './SendRace';
+import { raceFromLog, saveLastRace, type LoggedAnswer } from '../lib/race';
 import { aroundBlank, optionDiff } from '../lib/optionDiff';
 import { feelFor } from '../lib/engagement/answerFeel';
 import { vibrate } from '../lib/engagement/haptics';
@@ -718,6 +720,7 @@ function ResultScreen({
             </div>
 
             {ghostResult && <GhostSummary result={ghostResult} rival={rival} />}
+            {ghostResult && <SendRace />}
 
             {/* Stats row */}
             <div className="grid grid-cols-3 gap-3 mb-5">
@@ -911,6 +914,8 @@ export default function ReviewSession({
     const [showIntro, setShowIntro] = useState(() => !readFlag(INTRO_KEY));
     const [startedAt, setStartedAt] = useState(0);
     const timeline = useRef<[number, 0 | 1][]>([]);
+    // The questions as they were asked and answered, to send as a race to a buddy (#279)
+    const raceLog = useRef<LoggedAnswer[]>([]);
     const editions = useEconomy(s => s.state?.editions);
     const claimReward = useEconomy(s => s.claim);
     const reviewDust = useEconomy(s => s.reviewDust);
@@ -945,6 +950,8 @@ export default function ReviewSession({
             timeline: timeline.current,
         });
         setGhostResult(result);
+        const run = raceFromLog(raceLog.current);
+        if (run) saveLastRace(run, localDate());
         if (result.streakReached) void claimReward('ghost_streak', localDate()).catch(() => undefined);
         // Banked points become Bụi (10 = 1, capped per day on the server).
         void reviewDust(banked.banked).then(setDust);
@@ -972,6 +979,7 @@ export default function ReviewSession({
         submitReviewAnswer(q.cardId, correct, close ? 'hard' : fast ? 'easy' : 'good');
         trackCardEvent(q.cardId, correct ? 'review_correct' : 'review_wrong');
         timeline.current.push([Date.now() - startedAt, correct ? 1 : 0]);
+        raceLog.current.push({ cardId: q.cardId, type: q.type, prompt: q.prompt, options: q.options, answer: q.answer, correct, at: Date.now() - startedAt });
 
         const newStreak = correct ? streak + 1 : 0;
         setStreak(newStreak);
