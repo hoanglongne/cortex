@@ -4,14 +4,12 @@
  * checked against tools/video/fixtures/specs.json so they stay the same.
  */
 import { chunk, type Scene } from './script';
+import { normalizeOptions, type VideoOptions } from './video-options';
 
 export const SPEC_FORMAT = 'lexica-video/2';
 export const AI_LABEL = 'Giọng tiếng Anh: AI';
 export type Size = '9:16' | '16:9' | '1:1';
 
-export const LEAD = 0.25; // quiet before the first word
-export const GAP = 0.15; // between parts of a scene
-export const SCENE_GAP = 0.45; // after each scene
 
 type Mark = 'wrong' | 'right';
 export type SpecScene = { type: string; start: number; end: number; beats?: number[] } & Record<string, unknown>;
@@ -167,12 +165,13 @@ export function spread(start: number, end: number, text: string): { start: numbe
  * Order the sound. durations: seconds of each said part, in script order (your Vietnamese
  * pieces and the English read by the model). Returns where each part goes in the mix too.
  */
-export function timeline(scenes: Scene[], durations: number[]) {
+export function timeline(scenes: Scene[], durations: number[], options?: Partial<VideoOptions>) {
+    const o = normalizeOptions(options);
     const spans: [number, number, number][] = [];
     const cues: Cue[] = [];
     const spoken: Spoken = {};
     const place: { at: number; part: number }[] = [];
-    let t = LEAD;
+    let t = o.lead;
     let k = 0;
     scenes.forEach((scene, si) => {
         const s0 = t;
@@ -189,12 +188,12 @@ export function timeline(scenes: Scene[], durations: number[]) {
             place.push({ at: t, part: k++ });
             (spoken[si] ??= []).push({ lang: p.lang, text: p.text, at: t });
             cues.push(...spread(t, t + dur, p.text).map(c => ({ ...c, lang: p.lang })));
-            t += dur + GAP;
+            t += dur + o.gap;
         }
-        t += SCENE_GAP;
+        t += o.sceneGap;
         spans.push([si, spans.length ? s0 : 0, t]);
     });
-    return { spans, cues, spoken, place, duration: spans.length ? spans[spans.length - 1][2] : LEAD };
+    return { spans, cues, spoken, place, duration: spans.length ? spans[spans.length - 1][2] : o.lead };
 }
 
 /** The whole spec (spec.build). */
@@ -202,7 +201,7 @@ export function buildSpec(
     meta: { title: string; hook?: string | null },
     scenes: Scene[],
     t: ReturnType<typeof timeline>,
-    opts: { size?: Size; audio?: string; aiVoice?: boolean; tag?: string; warnings?: string[] } = {},
+    opts: { size?: Size; audio?: string; aiVoice?: boolean; tag?: string; warnings?: string[]; options?: Partial<VideoOptions> } = {},
 ) {
     const title = shortTitle(meta.title);
     const warn = opts.warnings ?? [];
@@ -215,17 +214,22 @@ export function buildSpec(
         out.push(x);
     }
     const hook = (meta.hook ?? '').trim();
+    const o = normalizeOptions(opts.options);
     return {
         format: SPEC_FORMAT,
         title,
         size: opts.size ?? '9:16',
         fps: 30,
         duration: r3(t.duration),
-        tag: opts.tag ?? 'câu chêm',
+        tag: opts.options?.tag?.trim() ? o.tag : (opts.tag ?? 'câu chêm'),
         scenes: out,
         captions: t.cues.filter(c => c.start < t.duration).map(c => ({ start: r3(c.start), end: r3(Math.min(c.end, t.duration)), text: c.text, lang: c.lang })),
         cover: { title: hook && [...hook].length <= 60 ? hook : title },
-        ...(opts.aiVoice ? { label: AI_LABEL } : {}),
+        ...(o.captions !== 'word' ? { captionStyle: o.captions } : {}),
+        ...(o.sfx ? {} : { sfx: false }),
+        ...(o.progress ? {} : { progress: false }),
+        ...(o.accent !== 'lime' ? { accent: o.accent } : {}),
+        ...(opts.aiVoice && o.aiLabel ? { label: AI_LABEL } : {}),
         ...(opts.audio ? { audio: opts.audio } : {}),
     };
 }

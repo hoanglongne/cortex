@@ -6,7 +6,7 @@ import { useTime } from './anim';
 import { OnVideo } from './layout';
 import { SCENES } from './scenes';
 import type { Spec } from './spec';
-import { C, FONT } from './theme';
+import { applyAccent, C, FONT } from './theme';
 import { Captions } from './ui/Captions';
 import { Chrome } from './ui/Chrome';
 import { Progress, Sfx } from './ui/Extras';
@@ -14,6 +14,7 @@ import { Progress, Sfx } from './ui/Extras';
 const FADE = 0.2;
 
 export function Video({ spec }: { spec: Spec }) {
+    applyAccent(spec.accent);
     const t = useTime();
     const onVideo = !!spec.background;
     // The small title under the tag would repeat a title scene's big one
@@ -36,7 +37,7 @@ export function Video({ spec }: { spec: Spec }) {
                         </AbsoluteFill>
                     );
                 })}
-                <Captions captions={spec.captions} onVideo={onVideo} style={spec.captionStyle} />
+                {spec.captionStyle !== 'off' && <Captions captions={spec.captions} onVideo={onVideo} style={spec.captionStyle === 'line' ? 'line' : 'word'} />}
                 {spec.sfx && <Sfx scenes={spec.scenes} />}
                 {spec.progress && <Progress duration={spec.duration} />}
             </AbsoluteFill>

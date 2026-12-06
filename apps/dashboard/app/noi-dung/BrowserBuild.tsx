@@ -5,12 +5,12 @@ import { Download, Loader2, Monitor, X } from 'lucide-react';
 import { Button, ErrorLine, inputCls } from '../components/ui';
 import { slug, type Scene } from '../lib/script';
 import { SR, decode, mix, normalize, split, trim, wav } from '../lib/video-audio';
+import type { VideoOptions } from '../lib/video-options';
 import { buildSpec, timeline, type Size } from '../lib/video-spec';
 
 const BASE = '/lexvid-web/';
 const KOKORO = 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm';
 const VOICE = 'af_heart';
-const SPEED = 0.92; // the same as tools/video/lexvid/voices.py
 
 type Studio = {
     renderVideo: (spec: unknown, o: { onProgress?: (p: number) => void; signal?: AbortSignal }) => Promise<{ blob: Blob; ext: string }>;
@@ -63,7 +63,7 @@ type Out = { name: string; url: string; label: string };
  * "Dựng ngay trên máy này" (experimental): the same video as the machine build, made in this
  * browser. Voice is read by Kokoro (WASM), the picture drawn by the Remotion web renderer.
  */
-export function BrowserBuild({ title, hook, scenes, pieces }: { title: string; hook: string | null; scenes: Scene[]; pieces: number }) {
+export function BrowserBuild({ title, hook, scenes, pieces, options }: { title: string; hook: string | null; scenes: Scene[]; pieces: number; options: VideoOptions }) {
     const [file, setFile] = useState<File | null>(null);
     const [size, setSize] = useState<Size>('9:16');
     const [status, setStatus] = useState('');
@@ -103,16 +103,16 @@ export function BrowserBuild({ title, hook, scenes, pieces }: { title: string; h
                 if (p.lang === 'vi') audio.push(normalize(vi[v++]));
                 else {
                     setStatus(`Đang đọc tiếng Anh ${++done}/${parts.filter(x => x.lang === 'en').length}…`);
-                    const out = await english!.generate(p.text, { voice: VOICE, speed: SPEED });
+                    const out = await english!.generate(p.text, { voice: VOICE, speed: options.speed });
                     if (out.sampling_rate !== SR) throw new Error(`Giọng đọc ra ${out.sampling_rate} Hz, cần ${SR} Hz.`);
                     audio.push(normalize(trim(out.audio)));
                 }
             }
-            const t = timeline(scenes, audio.map(a => a.length / SR));
+            const t = timeline(scenes, audio.map(a => a.length / SR), options);
             const track = wav(mix(audio, t.place, t.duration));
             const audioUrl = URL.createObjectURL(new Blob([track], { type: 'audio/wav' }));
             urls.push(audioUrl);
-            const spec = buildSpec({ title, hook }, scenes, t, { size, audio: audioUrl, aiVoice: parts.some(p => p.lang === 'en'), warnings: warn });
+            const spec = buildSpec({ title, hook }, scenes, t, { size, audio: audioUrl, aiVoice: parts.some(p => p.lang === 'en'), warnings: warn, options });
             setWarnings(warn);
 
             setStatus('Đang nạp bộ dựng hình…');

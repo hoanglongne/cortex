@@ -1,0 +1,33 @@
+import unittest
+
+from lexvid import options
+from lexvid.script import parse_script, Video
+
+
+class Options(unittest.TestCase):
+    def test_defaults_and_bad_values(self):
+        self.assertEqual(options.normalize(None), options.DEFAULTS)
+        bad = {'speed': 'x', 'captions': 'big', 'accent': 'red', 'sfx': 'yes', 'tag': '  '}
+        self.assertEqual(options.normalize(bad), options.DEFAULTS)
+
+    def test_clamps(self):
+        o = options.normalize({'speed': 5, 'gap': -1, 'tag': ' ' + 'x' * 40})
+        self.assertEqual((o['speed'], o['gap'], len(o['tag'])), (1.3, 0.0, 24))
+
+    def test_slower_options_make_a_longer_video(self):
+        from lexvid import faceless
+
+        class En:
+            def say(self, text):
+                import numpy as np
+
+                return np.zeros(24000, dtype='float32') + 0.1
+
+        v = Video('t', 't', parse_script('[0-3s]\nNÓI: {One.} {Two.}\n\n[3-6s]\nNÓI: {Three.}'))
+        _c, spans, _q, _s = faceless.timeline(v, [], En())
+        _c, slow, _q, _s = faceless.timeline(v, [], En(), {'gap': 0.8, 'sceneGap': 1.5, 'lead': 1})
+        self.assertGreater(slow[-1][2], spans[-1][2] + 2)
+
+
+if __name__ == '__main__':
+    unittest.main()

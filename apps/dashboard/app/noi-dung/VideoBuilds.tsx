@@ -80,6 +80,7 @@ export function MachineBuild({
     const [busy, setBusy] = useState('');
     const [error, setError] = useState('');
     const [configured, setConfigured] = useState<boolean | null>(null);
+    const [check, setCheck] = useState('');
     const [copied, setCopied] = useState(false);
     const fileRef = useRef<HTMLInputElement>(null);
 
@@ -94,9 +95,15 @@ export function MachineBuild({
         void (async () => {
             try {
                 const res = await fetch('/api/video', { headers: await authHeader() });
-                setConfigured(res.ok ? ((await res.json()) as { configured: boolean }).configured : false);
+                if (res.ok) setConfigured(((await res.json()) as { configured: boolean }).configured);
+                else {
+                    // Not the same as "no token": the check itself failed
+                    setConfigured(null);
+                    setCheck(res.status === 403 ? 'Không kiểm tra được cấu hình: trang này chưa nhận ra bạn là admin (thử đăng nhập lại).' : res.status === 404 ? 'Không kiểm tra được cấu hình: bản đang chạy chưa có /api/video (chờ Vercel deploy xong bản mới).' : `Không kiểm tra được cấu hình (lỗi ${res.status}).`);
+                }
             } catch {
-                setConfigured(false);
+                setConfigured(null);
+                setCheck('Không kiểm tra được cấu hình: không gọi được server.');
             }
         })();
     }, [load]);
@@ -182,9 +189,10 @@ export function MachineBuild({
             </ol>
             {configured === false && (
                 <p className="text-xs rounded-lg border-2 border-ink bg-peach px-2.5 py-2">
-                    Server chưa có <code>GITHUB_DISPATCH_TOKEN</code>, nên chưa dựng trên web được. Cách đặt có trong tab Hướng dẫn. Trong lúc chờ, bạn vẫn chạy trên máy được (bên dưới).
+                    Bản đang chạy của trang này chưa thấy <code>GITHUB_DISPATCH_TOKEN</code>. Nếu bạn đã thêm trên Vercel: kiểm tra đúng project của dashboard, có tick môi trường Production, rồi <b>Redeploy</b> (biến mới chỉ có hiệu lực ở bản deploy sau khi thêm). Cách đặt có trong tab Hướng dẫn.
                 </p>
             )}
+            {check && <p className="text-xs rounded-lg border-2 border-ink bg-peach px-2.5 py-2">{check}</p>}
             <div className="flex flex-col gap-2">
                 {pieces > 0 && (
                     <label className="text-xs font-bold">
