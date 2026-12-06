@@ -1,5 +1,5 @@
 /**
- * "Đố đúng lúc sắp quên" (issue #278, supabase/migrations/0012_buddy_due.sql).
+ * "Đố đúng lúc sắp quên" (issue #278, supabase/migrations/0012_buddy_features.sql).
  * Each learner publishes the card ids that fall due in the next 2 days, so a
  * buddy who sets a quiz can pick those: asking from memory right before a word
  * fades is what keeps it longest. Only ids leave the device. Pure, unit tested.

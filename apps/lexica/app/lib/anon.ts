@@ -1,5 +1,5 @@
 /**
- * "Bạn học ẩn danh" (issue #280, supabase/migrations/0014_buddy_anon.sql):
+ * "Bạn học ẩn danh" (issue #280, supabase/migrations/0012_buddy_features.sql):
  * a learner with no buddy is paired with a stranger of a similar level. Each
  * sees only an alias; the other side is addressed by a handle that exists for
  * this pair only. No chat: quizzes and races. This file: the calls and the

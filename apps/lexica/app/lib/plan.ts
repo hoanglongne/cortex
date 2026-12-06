@@ -1,5 +1,5 @@
 /**
- * "Kế hoạch nếu… thì…" (issue #283, supabase/migrations/0017_buddy_plan.sql).
+ * "Kế hoạch nếu… thì…" (issue #283, supabase/migrations/0012_buddy_features.sql).
  * I name when I will study ("sau bữa tối, 20:30") and may pick one buddy as my
  * watcher. If I skip two full days, the watcher can send me one nudge a day;
  * I can mute nudges. This file: the calls and the pure parts. Unit tested.

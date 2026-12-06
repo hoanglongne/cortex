@@ -1,5 +1,5 @@
 /**
- * "Mẹo nhớ của người học" (issue #282, supabase/migrations/0016_buddy_mnemonics.sql).
+ * "Mẹo nhớ của người học" (issue #282, supabase/migrations/0012_buddy_features.sql).
  * A learner writes one short memory trick for a word; others press "Giúp mình"
  * when it helps; the most helpful show on the word's card. Authors are never
  * shown. This file: the calls and the pure parts. Unit tested.

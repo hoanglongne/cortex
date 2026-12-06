@@ -1,5 +1,5 @@
 /**
- * "Giải thích cho bạn" (issue #281, supabase/migrations/0015_buddy_explain.sql).
+ * "Giải thích cho bạn" (issue #281, supabase/migrations/0012_buddy_features.sql).
  * When a buddy keeps missing a word I already know, I am invited to write one
  * short sentence that explains it (learning by teaching); they see it on the
  * word at their next review and say whether it helped. This file: the calls

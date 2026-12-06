@@ -1,5 +1,5 @@
 /**
- * "Đua bản ghi" (issue #279, supabase/migrations/0013_buddy_race.sql). A
+ * "Đua bản ghi" (issue #279, supabase/migrations/0012_buddy_features.sql). A
  * learner sends one of their review sessions (the questions they were asked
  * and when each was answered) to a buddy. The buddy plays the same questions
  * in their own time, watching the sender's progress run alongside; the server
