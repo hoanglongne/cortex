@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { BarChart3, ChevronRight, Compass, Gauge, MessageSquareHeart, Route, School, Settings, Sparkles, Swords, Users } from 'lucide-react';
+import { BarChart3, ChevronRight, Compass, Gauge, GraduationCap, LayoutGrid, MessageSquareHeart, Route, School, Settings, Sparkles, Swords, Users } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { hardWords } from '../lib/engagement/hard';
+import { levelDef } from '../lib/levels';
 import { CORTEX_HUB_URL } from '../lib/cortexConfig';
 import StepNumbers from '../components/StepNumbers';
 import AccountCard from '../components/AccountCard';
@@ -20,6 +21,7 @@ import { readCachedClasses } from '../lib/classes';
 export default function MePage() {
     const cardProgress = useLexicaStore((s) => s.cardProgress);
     const hardCount = hardWords(cardProgress).length;
+    const level = useLexicaStore((s) => s.selectedLevel);
     const lastScore = useLexicaStore((s) => s.placements[s.placements.length - 1]?.score ?? null);
     // Rows appear by feature tier (lib/tiers.ts); a class joined by code shows at once
     const { tier, days, words } = useFeatureTier();
@@ -47,9 +49,11 @@ export default function MePage() {
                 )}
 
                 <section className="lx-soft rounded-[18px] bg-surface divide-y divide-line">
+                    <Row href="/level-select" icon={<GraduationCap className="w-4 h-4" />} title="Trình độ" hint={level && level !== 'all' ? `${levelDef(level).label} · ${levelDef(level).cefr}` : 'Mọi trình độ'} />
                     {tier >= 1 && <Row href="/path" icon={<Route className="w-4 h-4" />} title="Lộ trình 30 ngày" color="var(--color-game-mint)" />}
                     {tier >= 1 && <Row href="/score" icon={<Gauge className="w-4 h-4" />} title="Điểm từ vựng" color="var(--color-game-sky)" hint={lastScore ? String(lastScore) : 'Chưa thi'} />}
                     {(tier >= 2 || inClass) && <Row href="/class" icon={<School className="w-4 h-4" />} title="Lớp học" color="var(--color-game-violet)" />}
+                    {tier >= 2 && <Row href="/album" icon={<LayoutGrid className="w-4 h-4" />} title="Album" color="var(--color-game-sky)" hint="Bộ sưu tập thẻ" />}
                     {tier >= 2 && <Row href="/buddy" icon={<Users className="w-4 h-4" />} title="Bạn học" color="var(--color-game-coral)" />}
                     {tier >= 1 && hardCount > 0 && <Row href="/review?hard=1" icon={<Swords className="w-4 h-4" />} title="Từ khó của bạn" color="var(--color-game-coral)" hint={`${hardCount} từ`} />}
                     <Row href="/guide" icon={<Compass className="w-4 h-4" />} title="Lexica có gì" />

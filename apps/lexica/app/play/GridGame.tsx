@@ -23,7 +23,8 @@ const HINT_COST = 15;
  */
 export default function GridGame({ cards, onAgain }: { cards: GameCard[]; onAgain: () => void }) {
     const [round, setRound] = useState(0);
-    const board = useMemo(() => makeBoard(cards, Math.min(WORDS + round, 6)), [cards, round]);
+    const seen = useRef(new Set<string>());
+    const board = useMemo(() => makeBoard(cards, Math.min(WORDS + round, 6), Math.random, seen.current), [cards, round]);
     const [past, setPast] = useState<GameAnswer[]>([]);
     const [cleared, setCleared] = useState(0);
     const [path, setPath] = useState<number[]>([]);
@@ -35,7 +36,7 @@ export default function GridGame({ cards, onAgain }: { cards: GameCard[]; onAgai
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const c = GAME_COLOR.grid;
     const all = board.placed.length;
-    const finished = left <= 0 || (all === 0 && round > 0);
+    const finished = left <= 0 || all === 0;
     const done = all > 0 && found.length === all;
 
     useEffect(() => {
@@ -50,6 +51,7 @@ export default function GridGame({ cards, onAgain }: { cards: GameCard[]; onAgai
         // Board cleared: bank its words, add time, deal the next board
         const t = setTimeout(() => {
             setPast((a) => [...a, ...board.placed.map((p) => ({ cardId: p.cardId, correct: true }))]);
+            board.placed.forEach((p) => seen.current.add(p.word));
             setCleared((n) => n + 1);
             setLeft((l) => l + BONUS_SECONDS);
             setScore((s) => s + 50);

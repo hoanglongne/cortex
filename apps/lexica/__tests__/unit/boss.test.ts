@@ -103,6 +103,20 @@ describe('letter grid', () => {
         expect(matchPlaced(b, p.path.slice(0, 2), new Set())).toBeNull();
     });
 
+    it('places a spelling once, so every clue can be cleared', () => {
+        const twins: GameCard[] = ['plan', 'plan', 'brief'].map((w, i) => ({ id: `t${i}`, word: w, translationHint: `nghĩa ${i}` }));
+        const b = makeBoard(twins, 3, () => 0.4);
+        expect(new Set(b.placed.map((p) => p.word)).size).toBe(b.placed.length);
+    });
+
+    it('prefers words not on an earlier board', () => {
+        const seen = new Set(['plan', 'brief', 'dense']);
+        for (let i = 0; i < 20; i++) {
+            const [first] = makeBoard(cards, 1, Math.random, seen).placed;
+            expect(seen.has(first.word)).toBe(false);
+        }
+    });
+
     it('longer words are worth much more', () => {
         expect(wordPoints('abcdef')).toBeGreaterThan(wordPoints('abc') * 3);
     });

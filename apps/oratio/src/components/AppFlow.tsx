@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect, lazy, Suspense } from "react";
+import { useState, useCallback, useEffect, useRef, lazy, Suspense } from "react";
 import HomeScreen from "./HomeScreen";
 import AuthScreen from "./AuthScreen";
 import LoadingSpinner from "./LoadingSpinner";
@@ -47,6 +47,9 @@ type Screen =
   | "review"
   | "class"
   | "onboarding";
+
+/** Screens Back and Forward may land on; the rest need a live match or call, so a link or Back goes Home instead. */
+const BROWSE_SCREENS: ReadonlySet<string> = new Set(["home", "leaderboard", "progress", "partners", "me", "history", "solo", "review", "class", "onboarding"]);
 
 /** Tabs map to screens; "practice" is Home. */
 const TAB_SCREEN: Record<Tab, Screen> = { practice: "home", review: "review", history: "history", progress: "progress", me: "me" };
@@ -375,6 +378,32 @@ export default function AppFlow() {
   const handleBackToHome = useCallback(() => {
     setCurrentScreen("home");
   }, []);
+
+  // Back and Forward move between screens (#home, #solo, ...) instead of leaving the app
+  const screenRef = useRef(currentScreen);
+  const firstScreen = useRef(true);
+  useEffect(() => {
+    screenRef.current = currentScreen;
+    const first = firstScreen.current;
+    firstScreen.current = false;
+    if (window.location.hash.slice(1) === currentScreen) return;
+    // The first screen replaces the entry the page loaded with; later ones add one
+    if (first) window.history.replaceState(null, "", `#${currentScreen}`);
+    else window.history.pushState(null, "", `#${currentScreen}`);
+  }, [currentScreen]);
+  useEffect(() => {
+    const onPop = () => {
+      const cur = screenRef.current;
+      if (cur === "auth") return;
+      // Mid-call or mid-rating Back must not drop the call or the feedback: stay here
+      if (cur === "in-call" || cur === "rating") return window.history.pushState(null, "", `#${cur}`);
+      if (cur === "matchmaking") return void handleCancelMatching();
+      const target = window.location.hash.slice(1);
+      setCurrentScreen(BROWSE_SCREENS.has(target) ? (target as Screen) : "home");
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [handleCancelMatching]);
 
   switch (currentScreen) {
     case "auth":

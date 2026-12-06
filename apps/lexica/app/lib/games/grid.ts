@@ -62,15 +62,22 @@ function walk(word: string, taken: ReadonlySet<number>, rand: Rand): number[] | 
 
 const FILLER = 'eeeaaiioonnrrttlsdcumpbhgy';
 
-/** A board with up to `n` of the cards' words placed, paths never sharing a cell. */
-export function makeBoard(cards: readonly GameCard[], n: number, rand: Rand = Math.random): Board {
-    const usable = cards.filter((c) => /^[a-z]+$/i.test(c.word.trim()) && c.word.trim().length >= MIN_LEN && c.word.trim().length <= MAX_LEN);
+/**
+ * A board with up to `n` of the cards' words placed, paths never sharing a cell.
+ * A word is placed once (two cards spelling it alike would leave a clue nobody can clear),
+ * and words in `seen` (earlier boards) come last, so boards do not repeat while others remain.
+ */
+export function makeBoard(cards: readonly GameCard[], n: number, rand: Rand = Math.random, seen: ReadonlySet<string> = new Set()): Board {
+    const fits = cards.filter((c) => /^[a-z]+$/i.test(c.word.trim()) && c.word.trim().length >= MIN_LEN && c.word.trim().length <= MAX_LEN);
+    const fresh = fits.filter((c) => !seen.has(c.word.trim().toLowerCase()));
+    const usable = [...shuffle(fresh, rand), ...shuffle(fits.filter((c) => !fresh.includes(c)), rand)];
     const cells: string[] = Array(SIZE * SIZE).fill('');
     const taken = new Set<number>();
     const placed: Placed[] = [];
-    for (const c of shuffle(usable, rand)) {
+    for (const c of usable) {
         if (placed.length >= n) break;
         const word = c.word.trim().toLowerCase();
+        if (placed.some((p) => p.word === word)) continue;
         const path = walk(word, taken, rand);
         if (!path) continue;
         path.forEach((cell, k) => {
