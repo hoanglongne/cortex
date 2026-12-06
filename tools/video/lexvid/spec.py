@@ -253,9 +253,16 @@ def build(
     for key in ('captionLook', 'captionPos', 'captionSize', 'captionWords'):
         if o[key] != DEFAULTS[key]:
             out[key] = o[key]
-    for key in ('transition', 'motion', 'shape', 'backdrop', 'font'):
+    for key in ('transition', 'motion', 'shape', 'backdrop', 'font', 'progressStyle', 'coverLayout'):
         if o[key] != DEFAULTS[key]:
             out[key] = o[key]
+    if o['counter']:
+        out['counter'] = True
+    if o['watermark'] != 'khong':
+        mark = {'kind': o['watermark'], 'text': o['watermarkText'], 'pos': o['watermarkPos'], 'opacity': o['watermarkOpacity']}
+        if o['watermark'] == 'anh':
+            mark['image'] = o['watermarkImage']
+        out['watermark'] = mark
     if o['theme'] != 'kem':
         out['theme'] = o['theme']
     if ai_voice and o['aiLabel']:

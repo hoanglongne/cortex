@@ -182,6 +182,9 @@ Tuỳ chọn `theme` trong gói dựng (`options.theme`): `kem` (mặc định),
 ## Hình khối, nền, font, màu nhấn
 `shape` (`auto` mặc định = theo phong cách, `khoi`, `mem`, `vuong`, `vien`), `backdrop` (`doi-mau` mặc định, `tron`, `cham`, `ke-dong`, `luoi`, `vet-mau`, `hat`; tên khác `background`, là video quay), `font` (`inter` mặc định, `be-vietnam`, `lexend`, `nunito`, `mono`); thêm 5 màu nhấn (`vang`, `cam`, `hong`, `xanh-duong`, `do`) và hai phong cách `pastel`, `tuong-phan`. Nền hoạ tiết vẽ bằng SVG đơn giản (không dùng gradient tròn hay mask vì dựng web không vẽ được). Bản dựng web phải `await loadFont()` trước khi dựng (đã có trong `web/entry.ts`), vì chỉ font đang chọn được nạp.
 
+## Khung, dấu góc, ảnh bìa
+`progressStyle` (`thanh` mặc định, `doan`, `cham`; chỉ có tác dụng khi `progress` bật), `counter` (huy hiệu "2/5" trên các cảnh có nội dung, bỏ title/outro), `watermark` (`khong` mặc định, `chu`, `anh`) kèm `watermarkText`, `watermarkPos`, `watermarkOpacity`, `watermarkImage` (data URL png/svg/webp ≤ 280 000 ký tự; sai thì bỏ, `anh` mà không có ảnh thì thành `chu`), `coverLayout` (`khoi` mặc định, `chu-lon`). Trong spec, dấu góc là một đối tượng `watermark: {kind, text, pos, opacity, image?}`. Logo chỉ vẽ qua `<img>`, không bao giờ chèn SVG thô vào trang. Migration 0011 giới hạn cỡ `dash_video_presets.options` (400 000 byte). Chưa làm: bố cục bìa `khung-hinh`.
+
 ## Chuyển cảnh và độ nảy
 Hai tuỳ chọn `transition` (`mo` mặc định, `truot`, `day-len`, `phong`, `lat`, `quet`, `cat`) và `motion` (`nhe`, `vua` mặc định, `vui`, `manh`); trên dashboard ở mục "Chuyển cảnh" và "Độ nảy" của Làm video. Thời gian từng kiểu nằm trong `studio/src/transitions.ts` (`TIMING`); `motion` đổi độ nảy mọi thứ hiện ra (`studio/src/anim.ts`). Cảnh dùng `usePop()` thay cho hàm `pop` cũ. Kiểu mặc định giữ đúng hình cũ từng điểm ảnh.
 

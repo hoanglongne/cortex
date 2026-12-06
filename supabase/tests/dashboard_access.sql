@@ -111,6 +111,10 @@ begin
   perform tests.check('dash_video_presets: a name is used once per product', res like 'error: %', res);
   res := tests.attempt('dash_admin', $q$insert into dash_video_presets (name, options) values ('x', '[1]') returning id::text$q$);
   perform tests.check('dash_video_presets: options must be an object', res like 'error: %', res);
+  res := tests.attempt('dash_admin', $q$insert into dash_video_presets (name, options) values ('Có logo', jsonb_build_object('watermarkImage', 'data:image/png;base64,' || repeat('A', 100000))) returning name$q$);
+  perform tests.check('dash_video_presets: a preset with a logo of ordinary size is saved', res = 'ok: Có logo', res);
+  res := tests.attempt('dash_admin', $q$insert into dash_video_presets (name, options) values ('Quá lớn', jsonb_build_object('x', (select string_agg(md5(i::text), '') from generate_series(1, 20000) i))) returning name$q$);
+  perform tests.check('dash_video_presets: an oversize options object is refused', res like 'error: %', res);
   res := tests.attempt('dash_other', $q$insert into dash_video_presets (name) values ('y') returning id::text$q$);
   perform tests.check('dash_video_presets: another account cannot add one', res like 'error: %', res);
   res := tests.attempt('dash_admin', $q$with p as (insert into dash_video_presets (name) values ('Tạm') returning id), c as (insert into dash_content (title, preset_id) select 'Dùng mẫu', id from p returning id, preset_id), d as (delete from dash_video_presets where id = (select id from p) returning id) select (select count(*) from c)::text$q$);

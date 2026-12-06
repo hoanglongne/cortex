@@ -28,6 +28,8 @@ export function Preview({ title, hook, scenes, options }: { title: string; hook:
     const [size, setSize] = useState<Size>('9:16');
     const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
     const [problem, setProblem] = useState('');
+    // Only in this preview: shade where the TikTok buttons and caption cover a 9:16 video
+    const [safe, setSafe] = useState(false);
 
     // Stop the player when the panel closes
     useEffect(() => () => handle.current?.destroy(), []);
@@ -85,7 +87,20 @@ export function Preview({ title, hook, scenes, options }: { title: string; hook:
                 </p>
             )}
             {problem && <p className="rounded-lg border-2 border-ink bg-peach px-2.5 py-1.5">{problem}</p>}
-            <div ref={box} className={size === '16:9' ? 'max-w-xl' : size === '1:1' ? 'max-w-sm' : 'max-w-[300px]'} />
+            {size === '9:16' && (
+                <label className="inline-flex items-center gap-1.5 font-bold">
+                    <input type="checkbox" checked={safe} onChange={e => setSafe(e.target.checked)} className="accent-ink w-4 h-4" /> Hiện vùng nút TikTok
+                </label>
+            )}
+            <div className="relative max-w-[300px]" style={size === '9:16' ? undefined : { display: 'contents' }}>
+                <div ref={box} className={size === '16:9' ? 'max-w-xl' : size === '1:1' ? 'max-w-sm' : 'max-w-[300px]'} />
+                {safe && size === '9:16' && (
+                    <div aria-hidden className="pointer-events-none absolute inset-0">
+                        <div className="absolute right-0 top-[52%] h-[36%] w-[14%] bg-danger/30 border-2 border-dashed border-danger" />
+                        <div className="absolute bottom-0 left-0 h-[12%] w-full bg-danger/30 border-2 border-dashed border-danger" />
+                    </div>
+                )}
+            </div>
         </div>
     );
 }

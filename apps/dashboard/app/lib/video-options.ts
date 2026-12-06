@@ -87,6 +87,34 @@ export const FONTS = [
     { id: 'nunito', label: 'Nunito' },
     { id: 'mono', label: 'JetBrains Mono' },
 ] as const;
+/** The progress bar, the corner mark and the cover. Same ids as lexvid/options.py and the studio spec. */
+export const PROGRESS_STYLES = [
+    { id: 'thanh', label: 'Thanh trên cùng (mặc định)' },
+    { id: 'doan', label: 'Chia đoạn theo cảnh' },
+    { id: 'cham', label: 'Chấm theo cảnh' },
+] as const;
+export const WATERMARKS = [
+    { id: 'khong', label: 'Không có (mặc định)' },
+    { id: 'chu', label: 'Chữ' },
+    { id: 'anh', label: 'Logo ảnh' },
+] as const;
+export const WATERMARK_POS = [
+    { id: 'duoi-trai', label: 'Dưới trái' },
+    { id: 'tren-phai', label: 'Trên phải' },
+    { id: 'tren-trai', label: 'Trên trái' },
+    { id: 'duoi-phai', label: 'Dưới phải' },
+] as const;
+export const COVER_LAYOUTS = [
+    { id: 'khoi', label: 'Hai khối nghiêng (mặc định)' },
+    { id: 'chu-lon', label: 'Chữ lớn' },
+] as const;
+/** A logo is kept inside the options as a data URL: only these kinds, at most this long (about 200 KB of file) */
+export const IMAGE_PREFIXES = ['data:image/png;base64,', 'data:image/svg+xml;base64,', 'data:image/webp;base64,'] as const;
+export const IMAGE_MAX = 280_000;
+export type ProgressStyleId = (typeof PROGRESS_STYLES)[number]['id'];
+export type WatermarkId = (typeof WATERMARKS)[number]['id'];
+export type WatermarkPosId = (typeof WATERMARK_POS)[number]['id'];
+export type CoverLayoutId = (typeof COVER_LAYOUTS)[number]['id'];
 export type ShapeId = (typeof SHAPES)[number]['id'];
 export type BackdropId = (typeof BACKDROPS)[number]['id'];
 export type FontId = (typeof FONTS)[number]['id'];
@@ -137,6 +165,16 @@ export type VideoOptions = {
     theme: ThemeId;
     transition: TransitionId;
     motion: MotionId;
+    progressStyle: ProgressStyleId;
+    counter: boolean;
+    watermark: WatermarkId;
+    watermarkText: string;
+    watermarkPos: WatermarkPosId;
+    /** 0.4 to 1 */
+    watermarkOpacity: number;
+    /** A data URL (png, svg or webp), only used when watermark is `anh` */
+    watermarkImage: string;
+    coverLayout: CoverLayoutId;
     shape: ShapeId;
     backdrop: BackdropId;
     font: FontId;
@@ -162,6 +200,14 @@ export const DEFAULT_OPTIONS: VideoOptions = {
     theme: 'kem',
     transition: 'mo',
     motion: 'vua',
+    progressStyle: 'thanh',
+    counter: false,
+    watermark: 'khong',
+    watermarkText: 'Lexica',
+    watermarkPos: 'duoi-trai',
+    watermarkOpacity: 0.8,
+    watermarkImage: '',
+    coverLayout: 'khoi',
     shape: 'auto',
     backdrop: 'doi-mau',
     font: 'inter',
@@ -191,6 +237,16 @@ export function normalizeOptions(raw: unknown): VideoOptions {
     if ((CAPTIONS as readonly unknown[]).includes(r.captions)) o.captions = r.captions as CaptionMode;
     if (VOICES.some(v => v.id === r.voice)) o.voice = r.voice as string;
     if (TRANSITIONS.some(l => l.id === r.transition)) o.transition = r.transition as TransitionId;
+    if (PROGRESS_STYLES.some(l => l.id === r.progressStyle)) o.progressStyle = r.progressStyle as ProgressStyleId;
+    if (WATERMARKS.some(l => l.id === r.watermark)) o.watermark = r.watermark as WatermarkId;
+    if (WATERMARK_POS.some(l => l.id === r.watermarkPos)) o.watermarkPos = r.watermarkPos as WatermarkPosId;
+    if (COVER_LAYOUTS.some(l => l.id === r.coverLayout)) o.coverLayout = r.coverLayout as CoverLayoutId;
+    if (typeof r.counter === 'boolean') o.counter = r.counter;
+    if (typeof r.watermarkText === 'string' && r.watermarkText.trim()) o.watermarkText = [...r.watermarkText.trim()].slice(0, 20).join('');
+    if (typeof r.watermarkOpacity === 'number' && Number.isFinite(r.watermarkOpacity)) o.watermarkOpacity = Math.round(Math.min(1, Math.max(0.4, r.watermarkOpacity)) * 100) / 100;
+    if (typeof r.watermarkImage === 'string' && r.watermarkImage.length <= IMAGE_MAX && IMAGE_PREFIXES.some(p => (r.watermarkImage as string).startsWith(p))) o.watermarkImage = r.watermarkImage;
+    // No picture to show: fall back to the text
+    if (o.watermark === 'anh' && !o.watermarkImage) o.watermark = 'chu';
     if (SHAPES.some(l => l.id === r.shape)) o.shape = r.shape as ShapeId;
     if (BACKDROPS.some(l => l.id === r.backdrop)) o.backdrop = r.backdrop as BackdropId;
     if (FONTS.some(l => l.id === r.font)) o.font = r.font as FontId;

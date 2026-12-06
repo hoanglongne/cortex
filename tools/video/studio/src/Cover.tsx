@@ -2,7 +2,8 @@ import { AbsoluteFill } from 'remotion';
 import { useLayout } from './layout';
 import type { Spec } from './spec';
 import { useFont } from './fonts';
-import { edge, makeTheme, shadowOf } from './theme';
+import { edge, makeTheme, shadowOf, ThemeProvider } from './theme';
+import { Watermark } from './ui/Watermark';
 
 /**
  * The cover image (thumbnail): the tag, a big title and an optional line under it.
@@ -10,6 +11,81 @@ import { edge, makeTheme, shadowOf } from './theme';
  */
 export function Cover({ spec }: { spec: Spec }) {
     useFont(spec.font);
+    const C = makeTheme(spec);
+    return (
+        <ThemeProvider value={C}>
+            {spec.coverLayout === 'chu-lon' ? <BigTitle spec={spec} /> : <Blocks spec={spec} />}
+            {spec.watermark && <Watermark mark={spec.watermark} />}
+        </ThemeProvider>
+    );
+}
+
+/** Words of a title, with the one to stress: the one in *stars*, else the longest */
+function stress(title: string): { words: string[]; at: number } {
+    const words = title.split(/\s+/).filter(Boolean);
+    const star = words.findIndex(w => /^\*.+\*[.,!?]*$/.test(w));
+    const clean = words.map(w => w.replace(/\*/g, ''));
+    if (star >= 0) return { words: clean, at: star };
+    let at = 0;
+    clean.forEach((w, i) => {
+        if (w.length > clean[at].length) at = i;
+    });
+    return { words: clean, at };
+}
+
+/** The cover with a huge title: it fills most of the frame and one word is lit in the accent colour. */
+function BigTitle({ spec }: { spec: Spec }) {
+    const C = makeTheme(spec);
+    const { px, kind } = useLayout();
+    const { words, at } = stress(spec.cover?.title ?? spec.title);
+    const total = words.join(' ').length;
+    const size = kind === 'landscape' ? (total > 40 ? 120 : 170) : total > 40 ? 140 : total > 24 ? 190 : 240;
+    return (
+        <AbsoluteFill style={{ background: C.bg, fontFamily: C.font, color: C.fg, alignItems: 'center', justifyContent: 'center', padding: px(kind === 'landscape' ? 120 : 80) }}>
+            {spec.tag && (
+                <div
+                    style={{
+                        position: 'absolute',
+                        top: px(kind === 'landscape' ? 60 : 200),
+                        background: C.lime,
+                        color: C.ink,
+                        border: edge(C, px, 6),
+                        borderRadius: px(48),
+                        boxShadow: shadowOf(C, px, 6),
+                        padding: `${px(10)}px ${px(40)}px`,
+                        fontSize: px(48),
+                        fontWeight: 800,
+                    }}
+                >
+                    {spec.tag}
+                </div>
+            )}
+            <div
+                style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: `0 ${px(size * 0.22)}px`,
+                    justifyContent: 'center',
+                    textAlign: 'center',
+                    fontSize: px(size),
+                    lineHeight: 1.08,
+                    fontWeight: 800,
+                    letterSpacing: -px(size * 0.03),
+                }}
+            >
+                {words.map((w, i) => (
+                    <span key={i} style={i === at ? { background: C.lime, color: C.ink, borderRadius: px(size * 0.16), padding: `0 ${px(size * 0.14)}px` } : undefined}>
+                        {w}
+                    </span>
+                ))}
+            </div>
+            {spec.cover?.sub && <div style={{ position: 'absolute', bottom: px(kind === 'landscape' ? 60 : 220), fontSize: px(52), fontWeight: 700, color: C.fgMuted }}>{spec.cover.sub}</div>}
+        </AbsoluteFill>
+    );
+}
+
+/** The default cover: two tilted colour blocks behind the title card. */
+function Blocks({ spec }: { spec: Spec }) {
     const C = makeTheme(spec);
     const { px, kind, width } = useLayout();
     const title = spec.cover?.title ?? spec.title;

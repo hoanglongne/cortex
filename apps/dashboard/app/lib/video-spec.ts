@@ -262,6 +262,12 @@ export function buildSpec(
         ...(o.captionPos !== DEFAULT_OPTIONS.captionPos ? { captionPos: o.captionPos } : {}),
         ...(o.captionSize !== DEFAULT_OPTIONS.captionSize ? { captionSize: o.captionSize } : {}),
         ...(o.captionWords !== DEFAULT_OPTIONS.captionWords ? { captionWords: o.captionWords } : {}),
+        ...(o.progressStyle !== DEFAULT_OPTIONS.progressStyle ? { progressStyle: o.progressStyle } : {}),
+        ...(o.coverLayout !== DEFAULT_OPTIONS.coverLayout ? { coverLayout: o.coverLayout } : {}),
+        ...(o.counter ? { counter: true } : {}),
+        ...(o.watermark !== 'khong'
+            ? { watermark: { kind: o.watermark, text: o.watermarkText, pos: o.watermarkPos, opacity: o.watermarkOpacity, ...(o.watermark === 'anh' ? { image: o.watermarkImage } : {}) } }
+            : {}),
         ...(o.shape !== DEFAULT_OPTIONS.shape ? { shape: o.shape } : {}),
         ...(o.backdrop !== DEFAULT_OPTIONS.backdrop ? { backdrop: o.backdrop } : {}),
         ...(o.font !== DEFAULT_OPTIONS.font ? { font: o.font } : {}),

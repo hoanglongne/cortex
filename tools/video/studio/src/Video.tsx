@@ -12,7 +12,8 @@ import { Chrome } from './ui/Chrome';
 import { Backdrop } from './ui/Backdrop';
 import { Paper } from './ui/Paper';
 import { useFont } from './fonts';
-import { Progress, Sfx } from './ui/Extras';
+import { Counter, Progress, Sfx } from './ui/Extras';
+import { Watermark } from './ui/Watermark';
 import { enterProgress, exitProgress, layerStyle, TIMING, wipePosition } from './transitions';
 
 export function Video({ spec }: { spec: Spec }) {
@@ -28,6 +29,10 @@ export function Video({ spec }: { spec: Spec }) {
         spec.scenes.findIndex((s, i) => t >= s.start && t < Math.max(s.end, spec.scenes[i + 1]?.start ?? spec.duration)),
     );
     const titleOn = spec.scenes.some((s, i) => s.type === 'title' && t >= s.start && t < Math.max(s.end, spec.scenes[i + 1]?.start ?? spec.duration));
+    // The "2/5" badge counts the scenes that carry content (not the title or the outro)
+    const content = spec.scenes.map((s, i) => (s.type === 'title' || s.type === 'outro' ? -1 : i)).filter(i => i >= 0);
+    const rank = content.indexOf(current);
+    const counter = spec.counter && rank >= 0 ? { n: rank + 1, of: content.length } : null;
     return (
         <ThemeProvider value={C}>
             <MotionProvider value={spec.motion}>
@@ -63,7 +68,9 @@ export function Video({ spec }: { spec: Spec }) {
                             />
                         )}
                         {spec.sfx && <Sfx scenes={spec.scenes} />}
-                        {spec.progress && <Progress duration={spec.duration} />}
+                        {spec.progress && <Progress duration={spec.duration} style={spec.progressStyle} scenes={spec.scenes} />}
+                        {counter && <Counter n={counter.n} of={counter.of} />}
+                        {spec.watermark && <Watermark mark={spec.watermark} lift={!!counter && spec.watermark.pos === 'tren-trai'} />}
                     </AbsoluteFill>
                 </OnVideo.Provider>
             </MotionProvider>

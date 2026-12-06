@@ -25,6 +25,9 @@ export const SHAPES = ['auto', 'khoi', 'mem', 'vuong', 'vien'] as const;
 export type Shape = (typeof SHAPES)[number];
 export const BACKDROPS = ['doi-mau', 'tron', 'cham', 'ke-dong', 'luoi', 'vet-mau', 'hat'] as const;
 export type Backdrop = (typeof BACKDROPS)[number];
+export const PROGRESS_STYLES = ['thanh', 'doan', 'cham'] as const;
+export const WATERMARK_POS = ['duoi-trai', 'tren-phai', 'tren-trai', 'duoi-phai'] as const;
+export const COVER_LAYOUTS = ['khoi', 'chu-lon'] as const;
 export const FONTS = ['inter', 'be-vietnam', 'lexend', 'nunito', 'mono'] as const;
 export type FontId = (typeof FONTS)[number];
 /** CSS family of each font, with the fallback */

@@ -5,6 +5,10 @@ import {
     activeStyle,
     ACCENTS,
     BACKDROPS,
+    COVER_LAYOUTS,
+    IMAGE_MAX,
+    PROGRESS_STYLES,
+    WATERMARK_POS,
     CAPTION_LOOKS,
     CAPTION_POS,
     CAPTION_SIZES,
@@ -85,6 +89,12 @@ describe('video options', () => {
             ['SHAPES', SHAPES],
             ['BACKDROPS', BACKDROPS],
             ['FONTS', FONTS],
+            ['PROGRESS_STYLES', PROGRESS_STYLES],
+            ['WATERMARK_POS', WATERMARK_POS],
+            ['COVER_LAYOUTS', COVER_LAYOUTS],
+            ['PROGRESS_STYLES', PROGRESS_STYLES],
+            ['WATERMARK_POS', WATERMARK_POS],
+            ['COVER_LAYOUTS', COVER_LAYOUTS],
         ] as const) {
             const mine = list.map(l => l.id);
             expect(mine).toEqual(ids(py, new RegExp(`${name} = \\(([^)]*)\\)`)));
@@ -94,6 +104,19 @@ describe('video options', () => {
         for (const a of ACCENTS) expect(theme).toContain(a.includes('-') ? `'${a}':` : `${a}:`);
         expect(normalizeOptions({ shape: 'mem', backdrop: 'cham', font: 'lexend', accent: 'do' })).toMatchObject({ shape: 'mem', backdrop: 'cham', font: 'lexend', accent: 'do' });
         expect(normalizeOptions({ shape: 'x', backdrop: 'y', font: 'z', accent: 'w' })).toEqual(DEFAULT_OPTIONS);
+    });
+    it('keeps a logo only when it is a small png, svg or webp data URL', () => {
+        const png = 'data:image/png;base64,iVBORw0KGgo=';
+        expect(normalizeOptions({ watermark: 'anh', watermarkImage: png })).toMatchObject({ watermark: 'anh', watermarkImage: png });
+        // No picture: the text mark instead
+        expect(normalizeOptions({ watermark: 'anh' }).watermark).toBe('chu');
+        expect(normalizeOptions({ watermark: 'anh', watermarkImage: 'https://x.test/a.png' })).toMatchObject({ watermark: 'chu', watermarkImage: '' });
+        expect(normalizeOptions({ watermark: 'anh', watermarkImage: 'data:text/html;base64,AAAA' }).watermarkImage).toBe('');
+        expect(normalizeOptions({ watermark: 'anh', watermarkImage: 'data:image/png;base64,' + 'A'.repeat(IMAGE_MAX) }).watermarkImage).toBe('');
+        expect(normalizeOptions({ watermarkOpacity: 5 }).watermarkOpacity).toBe(1);
+        expect(normalizeOptions({ watermarkOpacity: 0 }).watermarkOpacity).toBe(0.4);
+        expect(normalizeOptions({ watermarkText: '  Lexica VN  ' }).watermarkText).toBe('Lexica VN');
+        expect(normalizeOptions({ watermarkText: 'x'.repeat(50) }).watermarkText).toHaveLength(20);
     });
     it('cleans the caption options', () => {
         expect(normalizeOptions({ captionLook: 'neon', captionPos: 'x', captionSize: 'huge', captionWords: 'a' })).toEqual(DEFAULT_OPTIONS);

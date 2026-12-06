@@ -109,7 +109,7 @@ CHỮ: chỉ một dòng
 
 
 # Every option set to something else than its default
-OPTIONS = {'voice': 'bm_george', 'speed': 0.8, 'gap': 0.3, 'sceneGap': 0.8, 'lead': 0.5, 'captions': 'line', 'sfx': False, 'progress': False, 'aiLabel': False, 'tag': 'mẹo tiếng Anh', 'accent': 'sky', 'theme': 'so-tay', 'transition': 'truot', 'motion': 'vui', 'shape': 'mem', 'backdrop': 'cham', 'font': 'be-vietnam', 'captionLook': 'karaoke', 'captionPos': 'giua', 'captionSize': 'lon', 'captionWords': 4}
+OPTIONS = {'voice': 'bm_george', 'speed': 0.8, 'gap': 0.3, 'sceneGap': 0.8, 'lead': 0.5, 'captions': 'line', 'sfx': False, 'progress': True, 'aiLabel': False, 'tag': 'mẹo tiếng Anh', 'accent': 'sky', 'theme': 'so-tay', 'transition': 'truot', 'motion': 'vui', 'shape': 'mem', 'progressStyle': 'doan', 'counter': True, 'watermark': 'chu', 'watermarkText': 'Lexica', 'watermarkPos': 'tren-phai', 'watermarkOpacity': 0.7, 'coverLayout': 'chu-lon', 'backdrop': 'cham', 'font': 'be-vietnam', 'captionLook': 'karaoke', 'captionPos': 'giua', 'captionSize': 'lon', 'captionWords': 4}
 
 
 def length(lang: str, text: str) -> float:

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { MOTIONS, TRANSITIONS } from './transitions.ts';
-import { ACCENTS, BACKDROPS, FONTS, SHAPES, THEMES } from './theme.ts';
+import { ACCENTS, BACKDROPS, COVER_LAYOUTS, FONTS, PROGRESS_STYLES, SHAPES, THEMES, WATERMARK_POS } from './theme.ts';
 
 const ACCENT_IDS = Object.keys(ACCENTS) as [keyof typeof ACCENTS, ...(keyof typeof ACCENTS)[]];
 
@@ -104,6 +104,25 @@ export const specSchema = z
         sfx: z.boolean().default(true),
         /** Thin bar at the top showing how far into the video we are */
         progress: z.boolean().default(true),
+        /** The progress bar: along the top, a piece per scene, or a dot per scene */
+        progressStyle: z.enum(PROGRESS_STYLES).default('thanh'),
+        /** A "2/5" badge on the content scenes */
+        counter: z.boolean().default(false),
+        /** A corner mark: text, or an image kept as a data URL (drawn only in <img>, never as raw SVG) */
+        watermark: z
+            .object({
+                kind: z.enum(['chu', 'anh']),
+                text: z.string().max(20).default('Lexica'),
+                pos: z.enum(WATERMARK_POS).default('duoi-trai'),
+                opacity: z.number().min(0.4).max(1).default(0.8),
+                image: z
+                    .string()
+                    .max(280_000)
+                    .regex(/^data:image\/(png|svg\+xml|webp);base64,/)
+                    .optional(),
+            })
+            .optional(),
+        coverLayout: z.enum(COVER_LAYOUTS).default('khoi'),
         /** Cover image (thumbnail); defaults to the title */
         cover: z.object({ title: z.string().optional(), sub: z.string().optional() }).optional(),
     })

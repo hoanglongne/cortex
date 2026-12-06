@@ -13,6 +13,12 @@ CAPTION_SIZES = ('nho', 'vua', 'lon')
 THEMES = ('kem', 'toi', 'toi-gian', 'so-tay', 'pastel', 'tuong-phan')
 SHAPES = ('auto', 'khoi', 'mem', 'vuong', 'vien')
 BACKDROPS = ('doi-mau', 'tron', 'cham', 'ke-dong', 'luoi', 'vet-mau', 'hat')
+PROGRESS_STYLES = ('thanh', 'doan', 'cham')
+WATERMARKS = ('khong', 'chu', 'anh')
+WATERMARK_POS = ('duoi-trai', 'tren-phai', 'tren-trai', 'duoi-phai')
+COVER_LAYOUTS = ('khoi', 'chu-lon')
+IMAGE_PREFIXES = ('data:image/png;base64,', 'data:image/svg+xml;base64,', 'data:image/webp;base64,')
+IMAGE_MAX = 280_000  # characters of data URL, about 200 KB of file
 FONTS = ('inter', 'be-vietnam', 'lexend', 'nunito', 'mono')
 TRANSITIONS = ('mo', 'truot', 'day-len', 'phong', 'lat', 'quet', 'cat')
 MOTIONS = ('nhe', 'vua', 'vui', 'manh')
@@ -38,6 +44,14 @@ DEFAULTS: dict = {
     'shape': 'auto',  # shape of blocks: auto (the look decides), khoi, mem, vuong, vien
     'backdrop': 'doi-mau',  # background: doi-mau (changes with the scene), tron, cham, ke-dong, luoi, vet-mau, hat
     'font': 'inter',  # inter, be-vietnam, lexend, nunito, mono
+    'progressStyle': 'thanh',  # the progress bar: thanh (along the top), doan (a piece per scene), cham (a dot per scene)
+    'counter': False,  # a "2/5" badge on the content scenes
+    'watermark': 'khong',  # a corner mark: khong, chu (text) or anh (an image)
+    'watermarkText': 'Lexica',
+    'watermarkPos': 'duoi-trai',
+    'watermarkOpacity': 0.8,  # 0.4 to 1
+    'watermarkImage': '',  # a data URL (png, svg or webp), only with watermark = anh
+    'coverLayout': 'khoi',  # the cover: khoi (two tilted blocks), chu-lon (huge title)
     'motion': 'vua',  # how bouncy things appear: nhe, vua, vui, manh
 }
 LIMITS = {'speed': (0.6, 1.3), 'gap': (0.0, 1.5), 'sceneGap': (0.0, 2.0), 'lead': (0.0, 2.0)}
@@ -77,6 +91,22 @@ def normalize(raw: dict | None) -> dict:
     for k, allowed in (('transition', TRANSITIONS), ('motion', MOTIONS), ('shape', SHAPES), ('backdrop', BACKDROPS), ('font', FONTS)):
         if raw.get(k) in allowed:
             o[k] = raw[k]
+    for k, allowed in (('progressStyle', PROGRESS_STYLES), ('watermark', WATERMARKS), ('watermarkPos', WATERMARK_POS), ('coverLayout', COVER_LAYOUTS)):
+        if raw.get(k) in allowed:
+            o[k] = raw[k]
+    if isinstance(raw.get('counter'), bool):
+        o['counter'] = raw['counter']
+    wt = raw.get('watermarkText')
+    if isinstance(wt, str) and wt.strip():
+        o['watermarkText'] = wt.strip()[:20]
+    wo = raw.get('watermarkOpacity')
+    if isinstance(wo, (int, float)) and not isinstance(wo, bool) and wo == wo:
+        o['watermarkOpacity'] = round(min(1.0, max(0.4, float(wo))), 2)
+    wi = raw.get('watermarkImage')
+    if isinstance(wi, str) and len(wi) <= IMAGE_MAX and wi.startswith(IMAGE_PREFIXES):
+        o['watermarkImage'] = wi
+    if o['watermark'] == 'anh' and not o['watermarkImage']:
+        o['watermark'] = 'chu'  # no picture to show: fall back to the text
     if raw.get('accent') in ACCENTS:
         o['accent'] = raw['accent']
     for k in ('sfx', 'progress', 'aiLabel'):
