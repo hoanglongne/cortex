@@ -53,6 +53,14 @@ async function authHeader(): Promise<Record<string, string>> {
     return data.session ? { authorization: `Bearer ${data.session.access_token}` } : {};
 }
 
+/** How long the build took on GitHub (from start to finish), e.g. "4 phút 12 giây"; empty while it runs or without both times */
+export function took(j: Pick<VideoJob, 'started_at' | 'finished_at' | 'status'>): string {
+    if (j.status !== 'xong' || !j.started_at || !j.finished_at) return '';
+    const sec = Math.round((Date.parse(j.finished_at) - Date.parse(j.started_at)) / 1000);
+    if (!(sec >= 0)) return '';
+    return sec >= 60 ? `${Math.floor(sec / 60)} phút ${sec % 60} giây` : `${sec} giây`;
+}
+
 const clock = (iso: string) => new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 
 /**
@@ -357,6 +365,7 @@ function JobRow({ j, onDownload, onRemove, onRetry }: { j: VideoJob; onDownload:
                 <span className="text-muted">
                     {shortDate(j.created_at.slice(0, 10))} {clock(j.created_at)} · {j.size}
                     {j.seconds ? ` · ${Math.round(j.seconds)} giây` : ''}
+                    {took(j) ? ` · dựng mất ${took(j)}` : ''}
                 </span>
                 <span className="ml-auto flex items-center gap-1">
                     {j.run_url && (
