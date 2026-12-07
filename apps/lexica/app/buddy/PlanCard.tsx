@@ -113,7 +113,7 @@ export default function PlanCard({ buddies, reloadKey }: { buddies: BuddyInfo[];
             {editing && (
                 <div className="mt-3 space-y-2 text-sm">
                     <label className="flex items-center gap-2">
-                        <span className="w-14 text-muted">Nếu</span>
+                        <span className="w-24 shrink-0 whitespace-nowrap text-muted">Nếu</span>
                         <select value={cue} onChange={(e) => { const c = e.target.value as Cue; setCue(c); setTime(CUES.find((x) => x.id === c)?.time ?? time); }} className="lx-soft h-9 flex-1 rounded-lg bg-surface-2 px-2 text-ink">
                             {CUES.map((c) => (
                                 <option key={c.id} value={c.id}>
@@ -123,11 +123,11 @@ export default function PlanCard({ buddies, reloadKey }: { buddies: BuddyInfo[];
                         </select>
                     </label>
                     <label className="flex items-center gap-2">
-                        <span className="w-14 text-muted">Thì học lúc</span>
+                        <span className="w-24 shrink-0 whitespace-nowrap text-muted">Thì học lúc</span>
                         <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="lx-soft h-9 flex-1 rounded-lg bg-surface-2 px-2 text-ink" />
                     </label>
                     <label className="flex items-center gap-2">
-                        <span className="w-14 text-muted">Theo dõi</span>
+                        <span className="w-24 shrink-0 whitespace-nowrap text-muted">Theo dõi</span>
                         <select value={watcher} onChange={(e) => setWatcher(e.target.value)} className="lx-soft h-9 flex-1 rounded-lg bg-surface-2 px-2 text-ink">
                             <option value="">Không ai</option>
                             {buddies.map((b) => (
