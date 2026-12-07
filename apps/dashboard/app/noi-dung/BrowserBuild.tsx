@@ -131,7 +131,7 @@ export function BrowserBuild({ title, hook, scenes, pieces, options }: { title: 
         <div className="space-y-2 text-xs text-ink-2">
             <p>
                 Dựng ngay trong trình duyệt này, không cần GitHub. <b>Thử nghiệm</b>: dùng Chrome hoặc Edge bản mới trên máy tính, giữ tab mở và đừng chuyển tab khi đang dựng. Chậm hơn máy dựng. Giọng
-                bạn thu chỉ được lọc ồn nhẹ (bỏ ù thấp, hạ tiếng xì giữa các câu); "Để máy dựng" lọc kỹ hơn.
+                bạn thu chỉ được lọc ồn nhẹ (bỏ ù thấp, hạ tiếng xì giữa các câu); &quot;Để máy dựng&quot; lọc kỹ hơn.
             </p>
             {pieces > 0 && (
                 <label className="block font-bold">
