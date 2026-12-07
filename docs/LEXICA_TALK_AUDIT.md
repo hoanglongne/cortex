@@ -1,0 +1,58 @@
+# Giao tiếp: rà lại danh sách thẻ (issue #218)
+
+Ngày rà: 2026-12-07. Phạm vi: bộ Giao tiếp đi kèm app (lúc rà 40 thẻ, nay đã 182) (`apps/lexica/app/data/talkCards.ts`). Thẻ Studio xuất bản qua gói `talk` (manifest) không đếm được từ repo; chủ dự án cần kéo số từ Studio để cộng vào.
+
+## Kết luận ngắn
+1. **Chưa đủ.** 40 thẻ ≈ **4 ngày** học ở nhịp 10 từ/ngày. Lộ trình là 30 ngày, tức cần khoảng **300 thẻ**.
+2. **Rủi ro lớn hơn #178 nghĩ:** onboarding mặc định xếp người mới vào **Giao tiếp** (`OnboardingFlow.tsx`: `readBranchPick() ?? 'talk'`), và `generateInitialDeck` chỉ chia thẻ mới **của đúng nhánh** (không lùi sang Chứng chỉ). Người mới không chọn gì sẽ hết thẻ mới sau khoảng 4 ngày, đúng lúc quyết định ở lại hay bỏ.
+3. **Chất lượng 40 thẻ hiện có tốt.** Mọi thẻ có câu dùng đúng cụm, có tình huống để nói và câu mẫu, nghĩa tiếng Việt, mức độ khớp elo (kiểm bằng `__tests__/unit/talkDeck.test.ts`). Vấn đề là **số lượng và độ phủ chủ đề**, không phải chất lượng.
+
+## Độ phủ theo chủ đề (40 thẻ)
+Gán tay theo nghĩa chính của từng cụm.
+
+| Chủ đề | Số thẻ | Thẻ | Đánh giá |
+|---|---|---|---|
+| Công việc, họp, email | 12 | follow up, touch base, heads up, on the same page, get back to, out of office, work from home, push back, wrap up, bring up, on short notice, fill out | Thừa so với phần còn lại |
+| Giải quyết vấn đề, thói quen | 10 | figure out, deal with, sort out, come up with, run out of, fall through, cut corners, get used to, get the hang of, give it a try | Đủ cho giai đoạn đầu |
+| Gặp gỡ, nói chuyện thường ngày | 5 | catch up, hang out, no worries, take your time, look forward to | Thiếu: chào hỏi, giới thiệu, small talk |
+| Đi lại, du lịch | 4 | on my way, running late, check in, pick up | Thiếu: hỏi đường, sân bay, khách sạn, taxi |
+| Ý kiến, giao tiếp | 5 | make sense, keep in mind, point out, turn down, show up | Thiếu: bày tỏ ý kiến, đồng ý, từ chối lịch sự |
+| Mua sắm, ăn uống | 3 | sold out, on sale, to go | Thiếu: gọi món, trả giá, thanh toán, đổi trả |
+| Xin lỗi, cảm ơn, nhờ vả | 0 (1 phần) | — | **Trống**, và là nhóm hay dùng nhất |
+| Sức khoẻ, khám bệnh | 0 | — | Trống |
+| Điện thoại, hẹn gặp, tin nhắn | 0 | — | Trống |
+| Phỏng vấn, xin việc | 0 | — | Trống |
+| Nhà ở, thuê nhà, dịch vụ | 0 | — | Trống |
+| Công nghệ, đồ điện tử | 0 | — | Trống |
+| Phàn nàn, phản hồi dịch vụ | 0 | — | Trống |
+
+Mức độ: 16 Cơ bản, 16 Trung cấp, 8 Nâng cao. Người mới chỉ có 16 thẻ Cơ bản (1,6 ngày).
+
+## Mục tiêu đề xuất
+| Mốc | Số thẻ | Ý nghĩa |
+|---|---|---|
+| Tối thiểu để mở lại làm nhánh mặc định | **150** | 15 ngày, đủ nửa lộ trình, đủ để thấy giá trị trước khi hết thẻ |
+| Đủ lộ trình 30 ngày | **300** | 10 thẻ/ngày × 30 ngày; có ôn lại thì dư |
+| Cân bằng mức độ | 40% Cơ bản, 40% Trung cấp, 20% Nâng cao | Hiện 40/40/20 trên 40 thẻ, giữ tỉ lệ này |
+| Số thẻ mỗi chủ đề | 12–20 | 15–20 chủ đề, mỗi chủ đề một "tuần" nhỏ |
+
+Thứ tự sản xuất theo mức hay dùng: (1) xin lỗi, cảm ơn, nhờ vả, đồng ý/từ chối; (2) chào hỏi, giới thiệu, small talk; (3) ăn uống, mua sắm, thanh toán; (4) đi lại, sân bay, khách sạn, hỏi đường; (5) điện thoại, hẹn gặp, tin nhắn; (6) sức khoẻ; (7) phỏng vấn; (8) phàn nàn, phản hồi; (9) nhà ở, công nghệ. Công việc/họp đã đủ, chưa cần thêm.
+
+## Tiêu chí chất lượng cho mỗi thẻ
+Đã kiểm tự động cho thẻ đi kèm app (`talkDeck.test.ts`), và là chuẩn khi duyệt thẻ Studio:
+1. Id duy nhất, cụm không trùng thẻ khác.
+2. **Câu dùng thật** bằng tiếng Việt chêm tiếng Anh, chứa đúng cụm, nói chuyện tự nhiên (không phải câu sách giáo khoa).
+3. **Tình huống để nói** (`situation.prompt`) và **câu mẫu** (`situation.model`) có chứa cụm.
+4. Nghĩa tiếng Việt ngắn, đúng nghĩa trong ngữ cảnh.
+5. Mức độ và elo khớp nhau (Cơ bản 800–899, Trung cấp 900–1199, Nâng cao 1100–1500).
+6. **Có audio** cho cụm và câu (theo `docs/LEXICA_AUDIO_SPEC.md`). Chưa kiểm được từ repo: cần xem gói `talk` đã xuất bản.
+7. Người bản ngữ hoặc giáo viên duyệt lại cụm có ghi chú sắc thái (ví dụ *touch base* mang giọng công sở Mỹ).
+
+## Đã chọn hướng B (cập nhật)
+- **Thẻ**: bộ đi kèm app nay có **182 thẻ** (80 Cơ bản / 73 Trung cấp / 29 Nâng cao), vượt mốc 150 tối thiểu, phủ các chủ đề thiếu: xin lỗi và cảm ơn, nhờ vả, chào hỏi, gọi món, mua sắm, thanh toán, sân bay, khách sạn, điện thoại, hẹn lịch, sức khỏe, phỏng vấn, khiếu nại, nhà ở, công nghệ. `talkDeck.test.ts` kiểm cụm xuất hiện đủ trong câu và câu mẫu.
+- **Đường lùi**: khi người học Giao tiếp đã bắt đầu hết mọi cụm ở mức của mình, Home hiện thẻ đề nghị chuyển sang Chứng chỉ (`TalkRanOutCard`, sự kiện `talk_ran_out_switch`).
+
+## Còn lại (chưa làm được từ repo)
+- 142 thẻ mới do AI soạn, **chưa có người bản ngữ duyệt** sắc thái nghĩa. Nên duyệt trước khi kéo người dùng mới.
+- Âm thanh cho thẻ mới chưa kiểm.
+- Gói `talk` từ Studio không đếm được từ repo; còn thiếu so với mục tiêu 300 để phủ trọn 30 ngày ở nhịp 10 từ/ngày.

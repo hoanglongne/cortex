@@ -1,7 +1,7 @@
 /**
  * Help that comes when it is useful (docs/FEEDBACK_PLAN.md, Đợt 5):
  *
- * - the first-week checklist: seven small firsts that show what Lexica can
+ * - the first-week checklist: small firsts that show what Lexica can
  *   do, each ticked by what the learner actually did;
  * - one timely tip at a time on Home, when the learner's own numbers say a
  *   feature would help now.
@@ -33,6 +33,8 @@ export interface GuideFacts {
     daysSinceStart: number | null;
     /** A sound group to practise (lib/pronunciation/soundLog.ts practiceSuggestion), with its label. */
     sound?: { kind: string; label: string } | null;
+    /** Blend was opened and tried on this device (lib/dial/seen.ts). */
+    blendTried?: boolean;
     /** Feature tier (lib/tiers.ts): items and tips about places not open yet wait. Defaults to all. */
     tier?: number;
 }
@@ -49,6 +51,7 @@ export function checklist(f: GuideFacts): ChecklistItem[] {
     const items: (ChecklistItem & { need?: number })[] = [
         { id: 'learn', title: 'Học 10 từ đầu tiên', hint: 'Lật thẻ, đọc câu, chọn nghĩa đúng.', href: '/', done: f.words >= 10 },
         { id: 'review', title: 'Ôn lại một từ', hint: 'Từ đến hạn ôn nằm trong phiên Hôm nay.', href: '/review', done: f.recalls > 0 },
+        { id: 'blend', need: 1, title: 'Đọc một đoạn có từ của bạn chêm vào', hint: 'Dán đoạn tiếng Việt vào Blend, từ bạn học hiện ngay trong câu.', href: '/blend?from=guide', done: Boolean(f.blendTried) },
         { id: 'speak', title: 'Nói một từ cho máy nghe', hint: 'Máy nghe rõ là từ lên bước Dùng.', href: '/speak', done: f.spoken > 0 },
         { id: 'write', need: 2, title: 'Viết một câu của bạn', hint: 'Một câu thật về hôm nay, có từ vừa học.', href: '/journal', done: f.sentences > 0 },
         { id: 'spot', need: 2, title: 'Bắt gặp một từ ngoài app', hint: 'Dán đoạn bạn đọc được, hoặc săn từ của tuần.', href: '/spot', done: f.sightings > 0 || f.met > 0 },
