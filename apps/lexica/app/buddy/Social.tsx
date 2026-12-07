@@ -7,6 +7,7 @@ import { getCard, getDeckCards } from '../lib/content/repository';
 import { useLexicaStore } from '../store/lexicaStore';
 import { capture } from '../lib/productAnalytics';
 import { DUEL_MAX, DUEL_MIN, duelCreate, duelGameQuestions } from '../lib/duels';
+import { quizPicks } from '../lib/buddyDue';
 import type { BuddyInfo } from '../lib/buddy';
 import {
     buddyHideWords,
@@ -25,7 +26,12 @@ import {
     giftOpen,
     giftReport,
     giftSend,
+    ASK_FLAGS,
     askAnswer,
+    askRate,
+    askVerdict,
+    type AskFlag,
+    buddyDueGet,
     askInbox,
     askReport,
     askSend,
@@ -184,7 +190,9 @@ export function GiftsCard({ reloadKey }: { reloadKey: number }) {
 }
 
 /** Under a buddy card: give a word, or pick words to quiz the buddy with. */
-export function GivePanel({ buddy, onDone }: { buddy: BuddyInfo; onDone: () => void }) {
+type GiveMode = 'gift' | 'quiz' | 'ask';
+/** `modes`: which actions to offer. An anonymous buddy gets the quiz only. */
+export function GivePanel({ buddy, onDone, modes = ['gift', 'ask', 'quiz'] }: { buddy: BuddyInfo; onDone: () => void; modes?: GiveMode[] }) {
     const router = useRouter();
     const known = useKnownWords();
     const [mode, setMode] = useState<'gift' | 'quiz' | 'ask' | null>(null);
@@ -193,6 +201,17 @@ export function GivePanel({ buddy, onDone }: { buddy: BuddyInfo; onDone: () => v
     const [busy, setBusy] = useState(false);
     const [msg, setMsg] = useState('');
     const choices = useMemo(() => known.filter((id) => wordOf(id)).slice(0, 24), [known]);
+    // The words this buddy has due soon (#278): asking them right before they fade
+    const [due, setDue] = useState<string[] | null>(null);
+    useEffect(() => {
+        if (mode !== 'quiz' || due !== null) return;
+        let live = true;
+        buddyDueGet(buddy.id).then((ids) => live && setDue(quizPicks(ids, (id) => Boolean(wordOf(id)), DUEL_MAX - 2)), () => live && setDue([]));
+        return () => {
+            live = false;
+        };
+    }, [mode, due, buddy.id]);
+    const shown = useMemo(() => [...new Set([...(due ?? []).filter((id) => picked.includes(id)), ...choices])], [due, picked, choices]);
     const pick = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : mode === 'gift' || mode === 'ask' ? [id] : p.length < DUEL_MAX - 2 ? [...p, id] : p));
     const start = (m: 'gift' | 'quiz' | 'ask') => {
         setMode(m);
@@ -219,7 +238,7 @@ export function GivePanel({ buddy, onDone }: { buddy: BuddyInfo; onDone: () => v
                 const qs = duelGameQuestions('words', picked, getDeckCards(), picked.length);
                 if (qs.length < DUEL_MIN) throw new Error(`Chọn thêm từ: mới ra được ${qs.length} câu, cần ít nhất ${DUEL_MIN}.`);
                 const r = await duelCreate(buddy.id, qs);
-                capture('buddy_quiz_sent', { words: picked.length });
+                capture('buddy_quiz_sent', { words: picked.length, due: picked.filter((id) => due?.includes(id)).length });
                 router.push(`/buddy/duel?id=${encodeURIComponent(r.id)}`);
             }
         } catch (e) {
@@ -233,24 +252,29 @@ export function GivePanel({ buddy, onDone }: { buddy: BuddyInfo; onDone: () => v
     return (
         <div className="mt-2">
             <div className="flex gap-2">
-                <button onClick={() => start('gift')} aria-pressed={mode === 'gift'} className={`h-9 whitespace-nowrap rounded-lg border px-2.5 text-sm flex items-center gap-1.5 ${mode === 'gift' ? 'bg-ink border-ink text-bg font-bold' : 'border-line text-ink-2'}`}>
+                {modes.includes('gift') && <button onClick={() => start('gift')} aria-pressed={mode === 'gift'} className={`h-9 whitespace-nowrap rounded-lg border px-2.5 text-sm flex items-center gap-1.5 ${mode === 'gift' ? 'bg-ink border-ink text-bg font-bold' : 'border-line text-ink-2'}`}>
                     <Gift className="w-4 h-4" /> Tặng từ
-                </button>
-                <button onClick={() => start('ask')} aria-pressed={mode === 'ask'} className={`h-9 whitespace-nowrap rounded-lg border px-2.5 text-sm flex items-center gap-1.5 ${mode === 'ask' ? 'bg-ink border-ink text-bg font-bold' : 'border-line text-ink-2'}`}>
+                </button>}
+                {modes.includes('ask') && <button onClick={() => start('ask')} aria-pressed={mode === 'ask'} className={`h-9 whitespace-nowrap rounded-lg border px-2.5 text-sm flex items-center gap-1.5 ${mode === 'ask' ? 'bg-ink border-ink text-bg font-bold' : 'border-line text-ink-2'}`}>
                     <MessageCircleQuestion className="w-4 h-4" /> Nhờ đặt câu
-                </button>
-                <button onClick={() => start('quiz')} aria-pressed={mode === 'quiz'} className={`h-9 whitespace-nowrap rounded-lg border px-2.5 text-sm flex items-center gap-1.5 ${mode === 'quiz' ? 'bg-ink border-ink text-bg font-bold' : 'border-line text-ink-2'}`}>
+                </button>}
+                {modes.includes('quiz') && <button onClick={() => start('quiz')} aria-pressed={mode === 'quiz'} className={`h-9 whitespace-nowrap rounded-lg border px-2.5 text-sm flex items-center gap-1.5 ${mode === 'quiz' ? 'bg-ink border-ink text-bg font-bold' : 'border-line text-ink-2'}`}>
                     <Swords className="w-4 h-4" /> Đố bạn
-                </button>
+                </button>}
             </div>
             {mode && (
                 <div className="lx-soft mt-2 rounded-xl bg-surface-2 p-3 space-y-2">
                     <p className="text-xs text-muted">{mode === 'gift' ? 'Chọn một từ bạn đã học để tặng.' : mode === 'ask' ? `Chọn một từ bạn muốn thấy ${buddy.nickname} đặt câu.` : `Chọn ${DUEL_MIN} đến ${DUEL_MAX - 2} từ để ra đề cho ${buddy.nickname}.`}</p>
-                    {choices.length === 0 ? (
+                    {mode === 'quiz' && due && due.length > 0 && (
+                        <button onClick={() => setPicked(due)} data-testid="quiz-due" className="lx-soft h-9 w-full rounded-lg bg-surface px-3 text-left text-sm text-ink">
+                            <span className="font-semibold">Từ sắp quên của {buddy.nickname}</span> <span className="text-muted">({due.length}). Chạm để chọn</span>
+                        </button>
+                    )}
+                    {shown.length === 0 ? (
                         <p className="text-xs text-warning">Bạn chưa học từ nào. Học vài từ rồi quay lại nhé.</p>
                     ) : (
                         <div className="flex flex-wrap gap-1.5">
-                            {choices.map((id) => (
+                            {shown.map((id) => (
                                 <button key={id} onClick={() => pick(id)} aria-pressed={picked.includes(id)} lang="en" className={`rounded-lg border px-2 py-1 text-sm ${picked.includes(id) ? '!border-ink bg-ink text-bg' : 'border-line text-ink-2'}`}>
                                     {wordOf(id)}
                                 </button>
@@ -482,12 +506,26 @@ export function AsksCard({ reloadKey }: { reloadKey: number }) {
     const [box, setBox] = useState<AsksBox | null>(null);
     const [text, setText] = useState<Record<string, string>>({});
     const [msg, setMsg] = useState('');
+    const [rating, setRating] = useState<Record<string, AskFlag[]>>({});
     const load = useCallback(() => askInbox().then(setBox, () => setBox({ to_answer: [], answers: [], waiting: 0 })), []);
     useEffect(() => {
         const t = setTimeout(() => void load(), 0);
         return () => clearTimeout(t);
     }, [load, reloadKey]);
-    if (!box || (box.to_answer.length === 0 && box.answers.length === 0 && box.waiting === 0)) return null;
+    if (!box || (box.to_answer.length === 0 && box.answers.length === 0 && (box.rated ?? []).length === 0 && box.waiting === 0)) return null;
+    // Each tap saves the new set of marks; the server keeps the last one
+    const rate = async (id: string, flag: AskFlag, saved: AskFlag[] | null | undefined) => {
+        const now = rating[id] ?? saved ?? [];
+        const next = now.includes(flag) ? now.filter((f) => f !== flag) : [...now, flag];
+        setRating((r) => ({ ...r, [id]: next }));
+        try {
+            await askRate(id, next);
+            capture('buddy_ask_rated', { verdict: askVerdict(next), flags: next.length });
+        } catch (e) {
+            setRating((r) => ({ ...r, [id]: now }));
+            setMsg(errText(e));
+        }
+    };
     const answer = async (id: string) => {
         const t = text[id] ?? '';
         const problem = noteProblem(t);
@@ -526,9 +564,27 @@ export function AsksCard({ reloadKey }: { reloadKey: number }) {
                             {a.from_name ?? 'Bạn học'} đặt câu với <span lang="en">{wordOf(a.card_id) ?? '...'}</span>:
                         </p>
                         <p lang="en" className="mt-0.5 text-sm text-ink">“{a.answer}”</p>
-                        <button onClick={() => void askReport(a.id).then(load)} className="mt-1 text-[11px] text-subtle hover:text-danger">
-                            Báo cáo
-                        </button>
+                        <div role="group" aria-label="Chấm câu này" className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                            {ASK_FLAGS.map((f) => {
+                                const on = (rating[a.id] ?? a.rating ?? []).includes(f.id);
+                                return (
+                                    <button key={f.id} aria-pressed={on} onClick={() => void rate(a.id, f.id, a.rating)} className={`h-7 rounded-md border px-2.5 text-xs ${on ? (f.good ? 'border-accent text-accent' : 'border-danger text-danger') : 'border-line text-ink-2'}`}>
+                                        {f.label}
+                                    </button>
+                                );
+                            })}
+                            <button onClick={() => void askReport(a.id).then(load)} className="h-7 px-1.5 text-[11px] text-subtle hover:text-danger">
+                                Báo cáo
+                            </button>
+                        </div>
+                    </li>
+                ))}
+                {(box.rated ?? []).slice(0, 3).map((r) => (
+                    <li key={'r' + r.id} data-testid="ask-verdict" className="py-2.5 text-sm">
+                        <p className="text-xs text-muted">
+                            {r.from_name ?? 'Bạn học'} chấm câu của bạn với <span lang="en">{wordOf(r.card_id) ?? '...'}</span>:
+                        </p>
+                        <p className="mt-0.5 text-ink">{askVerdict(r.rating)}</p>
                     </li>
                 ))}
             </ul>

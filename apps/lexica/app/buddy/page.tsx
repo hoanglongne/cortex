@@ -28,6 +28,10 @@ import { upsertProfile } from '../lib/auth';
 import { localDate } from '../lib/engagement/ghost';
 import { DUEL_GAMES, duelInbox, type DuelGame } from '../lib/duels';
 import DuelsSection, { useStartDuel } from './DuelsSection';
+import RacesSection from './RacesSection';
+import AnonCard from './AnonCard';
+import PlanCard from './PlanCard';
+import ExplainSection from './ExplainSection';
 import { CheerButtons, CheersBanner } from './TeamCard';
 import { cheersToday, type CheerKind, type CheersToday } from '../lib/cheers';
 import { askInbox, buddyBlock, dateList, dateStatus, giftInbox, questWeek, shiftDate, shieldsTeam, weekDates, weekStart, type Quest, type Shield } from '../lib/buddySocial';
@@ -96,6 +100,7 @@ function Buddy() {
     const [social, setSocial] = useState(0);
     const [tab, setTab] = useState<'friends' | 'inbox' | 'week'>('friends');
     const [waiting, setWaiting] = useState(0);
+    const [anonPaired, setAnonPaired] = useState(false);
 
     const load = useCallback(async (userId: string) => {
         setLoading(true);
@@ -247,10 +252,13 @@ function Buddy() {
                     <div className="space-y-4">
                         <CheersBanner cheers={cheers} />
                         <PushCard />
-                        {buddies.length > 0 && <DuelsSection reloadKey={buddies.length + social} startError={duel.error} />}
+                        {(buddies.length > 0 || anonPaired) && <DuelsSection reloadKey={buddies.length + social} startError={duel.error} />}
                         {buddies.length > 0 && <GiftsCard reloadKey={buddies.length + social} />}
+                        {(buddies.length > 0 || anonPaired) && <RacesSection reloadKey={buddies.length + social} />}
+                        {(buddies.length > 0 || anonPaired) && <ExplainSection reloadKey={buddies.length + social + (anonPaired ? 1000 : 0)} />}
                         {buddies.length > 0 && <AsksCard reloadKey={buddies.length + social} />}
                         <DatesCard buddies={buddies} reloadKey={buddies.length} />
+                        {buddies.length > 0 && <PlanCard buddies={buddies} reloadKey={buddies.length + social} />}
                         {buddies.length > 0 && <TodayWordsCard reloadKey={buddies.length + social} />}
                     </div>
                 )}
@@ -343,6 +351,7 @@ function Buddy() {
                         ))}
                     </div>
                 )}
+                <AnonCard hasBuddies={buddies.length > 0} onChange={setAnonPaired} />
                     </div>
                 )}
             </div>
