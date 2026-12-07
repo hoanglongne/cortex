@@ -1,0 +1,54 @@
+name: Video dry run
+
+# Runs the whole video path for real (Kokoro voice, Remotion picture, ffmpeg, the job queue code of
+# tools/video/job.py against a stand-in Supabase), so a break shows here and not when you press
+# "Dựng video". Only when the video tool or its workflows change; it takes a few minutes.
+on:
+  pull_request:
+    paths:
+      - "tools/video/**"
+      - ".github/workflows/video*.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: video-dryrun-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  dryrun:
+    name: Video dry run
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: tools/video/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      # Same caches as video.yml: node_modules holds Remotion's own Chrome
+      - uses: actions/cache@v4
+        id: studio
+        with:
+          path: tools/video/studio/node_modules
+          key: video-studio-${{ runner.os }}-${{ hashFiles('tools/video/studio/package-lock.json') }}
+      - if: steps.studio.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
+        working-directory: tools/video/studio
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/lexvid
+          key: lexvid-models-v1.0
+      - run: pip install -q numpy soundfile kokoro-onnx
+      - run: python tools/video/lexvid.py setup
+      - name: Build a video through job.py
+        working-directory: tools/video
+        run: python -m unittest tests.test_job_e2e tests.test_e2e
