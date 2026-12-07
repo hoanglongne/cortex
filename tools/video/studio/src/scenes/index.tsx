@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import type { Scene } from '../spec';
 import { Card } from './Card';
 import { Chat } from './Chat';
+import { Clip } from './Clip';
 import { Compare } from './Compare';
 import { Dialog } from './Dialog';
 import { Email } from './Email';
@@ -36,5 +37,6 @@ export const SCENES: Partial<Record<Scene['type'], ComponentType<{ scene: any }>
     quote: Quote,
     phone: Phone,
     illustration: Illustration,
+    clip: Clip,
     outro: Outro,
 };

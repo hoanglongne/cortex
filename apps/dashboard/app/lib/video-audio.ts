@@ -1,7 +1,7 @@
 /**
  * Sound for a video built in the browser. A port of tools/video/lexvid/audio.py (find the pauses
  * in your recording, cut it into the pieces the script expects) plus a WAV writer and the mix.
- * No noise filter here (the machine build runs ffmpeg for that).
+ * `denoise` is a light filter (rumble + a gate for the pauses); the machine build runs ffmpeg's FFT denoiser, which cleans more.
  */
 export const SR = 24000;
 export const FRAME = 0.02;
@@ -114,7 +114,9 @@ export function boundaries(a: Float32Array, n: number, what = 'đoạn'): { at: 
         const weakest = ranked[n - 2];
         const next = ranked[n - 1];
         if (weakest.length < next.length * 1.3) {
-            warnings.push(`Chỗ nghỉ ở giây ${weakest.mid.toFixed(1)} (${weakest.length.toFixed(2)}s) gần bằng chỗ nghỉ trong câu ở giây ${next.mid.toFixed(1)} (${next.length.toFixed(2)}s); nghe lại video, nếu tách sai thì thu lại với chỗ nghỉ dài hơn.`);
+            warnings.push(
+                `Chỗ nghỉ ở giây ${weakest.mid.toFixed(1)} (${weakest.length.toFixed(2)}s) gần bằng chỗ nghỉ trong câu ở giây ${next.mid.toFixed(1)} (${next.length.toFixed(2)}s); nghe lại video, nếu tách sai thì thu lại với chỗ nghỉ dài hơn.`,
+            );
         }
     }
     return { at: chosen.map(g => g.mid), warnings };
@@ -127,6 +129,62 @@ export function split(a: Float32Array, n: number) {
     const pieces = edges.slice(0, -1).map((s, i) => tighten(trim(a.slice(Math.floor(s * SR), Math.floor(edges[i + 1] * SR)))));
     return { pieces, at, warnings };
 }
+
+/** Second-order high-pass (Butterworth, Q = 0.707) at `hz`: takes out rumble and mains hum below the voice. */
+export function highpass(a: Float32Array, hz = 80, sr = SR): Float32Array {
+    const w = (2 * Math.PI * hz) / sr;
+    const alpha = Math.sin(w) / (2 * Math.SQRT1_2);
+    const c = Math.cos(w);
+    const a0 = 1 + alpha;
+    const b0 = (1 + c) / 2 / a0;
+    const b1 = -(1 + c) / a0;
+    const a1 = (-2 * c) / a0;
+    const a2 = (1 - alpha) / a0;
+    const out = new Float32Array(a.length);
+    let x1 = 0;
+    let x2 = 0;
+    let y1 = 0;
+    let y2 = 0;
+    for (let i = 0; i < a.length; i++) {
+        const x = a[i];
+        const y = b0 * x + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2;
+        x2 = x1;
+        x1 = x;
+        y2 = y1;
+        y1 = y;
+        out[i] = y;
+    }
+    return out;
+}
+
+/**
+ * Quiet the background hiss between words: the noise floor is the quietest tenth of the recording; parts within
+ * `margin` dB of it are turned down by `depth` dB, with a quick attack and a slow release so speech is never chopped.
+ * Does nothing when the speech is not clearly louder than the floor (nothing to tell them apart by).
+ */
+export function gate(a: Float32Array, margin = 8, depth = 12): Float32Array {
+    const db = frameDb(a);
+    const floor = percentile(db, 10);
+    if (percentile(db, 95) - floor < 15) return a;
+    const n = Math.floor(FRAME * SR);
+    const down = 10 ** (-depth / 20);
+    const attack = 1 - Math.exp(-1 / (0.01 * SR));
+    const release = 1 - Math.exp(-1 / (0.08 * SR));
+    const out = new Float32Array(a.length);
+    let g = 1;
+    for (let i = 0; i < a.length; i++) {
+        // The frame this sample is in, looking one frame ahead so the gate opens before the word starts
+        const f = Math.min(db.length - 1, Math.floor(i / n) + (i % n > n / 2 ? 1 : 0));
+        const quiet = Math.max(db[f], db[Math.min(db.length - 1, f + 1)]) < floor + margin;
+        const target = quiet ? down : 1;
+        g += (target - g) * (target > g ? attack : release);
+        out[i] = a[i] * g;
+    }
+    return out;
+}
+
+/** Light clean-up for a recording made in the browser: rumble out, hiss between words down. */
+export const denoise = (a: Float32Array) => gate(highpass(a));
 
 export function normalize(a: Float32Array, targetDb = -19): Float32Array {
     let sum = 0;

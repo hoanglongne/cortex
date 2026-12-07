@@ -92,6 +92,7 @@ SCENE_KINDS: dict[str, list[str]] = {
     'number': ['số', 'so', 'con số', 'con so', 'số lớn', 'so lon'],
     'quote': ['trích dẫn', 'trich dan', 'câu nói', 'cau noi'],
     'illustration': ['hình', 'hinh', 'minh hoạ', 'minh họa', 'minh hoa'],
+    'clip': ['clip', 'quay', 'cảnh quay', 'canh quay', 'video quay'],
     'outro': ['kết', 'ket', 'kết thúc', 'ket thuc'],
 }
 

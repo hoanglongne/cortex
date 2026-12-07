@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Loader2, RotateCcw, Square, Volume2 } from 'lucide-react';
+import { CLIP_EXT, EVENT as CLIPS_EVENT, clipName, deleteClip, loadClips, putClip } from '../lib/clips';
 import { EVENT as IMAGES_EVENT, getImages, imageName, readImage, saveImages, type ImageMap } from '../lib/images';
 import { deleteRow, insertRowId, updateRow, useRows } from '../lib/data';
 import { playSample, stopSample } from '../lib/kokoro-web';
@@ -195,6 +196,67 @@ export function ImageLibrary() {
                                 }}
                                 className="px-1 font-bold"
                             >
+                                ×
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
+    );
+}
+
+/** "Clip của tôi": clips you filmed for the `clip` scene, kept in this browser (lib/clips.ts). Use one with "CHỮ: ten-file.mp4". */
+export function ClipLibrary() {
+    const [clips, setClips] = useState<{ name: string; size: number }[]>([]);
+    const [error, setError] = useState('');
+    const [busy, setBusy] = useState(false);
+    useEffect(() => {
+        const load = () => void loadClips().then(setClips);
+        load();
+        window.addEventListener(CLIPS_EVENT, load);
+        return () => window.removeEventListener(CLIPS_EVENT, load);
+    }, []);
+    const add = async (file: File) => {
+        const name = clipName(file.name);
+        if (!name || !CLIP_EXT.test(name)) return setError('Tên file chỉ dùng chữ không dấu, số, gạch ngang hoặc chấm (ví dụ canh-quay.mp4), đuôi mp4, mov, webm hoặc m4v.');
+        setError((await putClip(name, file)) ?? '');
+    };
+    return (
+        <div className="space-y-1.5">
+            <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-bold">Clip của tôi</span>
+                <label className="cursor-pointer rounded-full border-2 border-ink bg-surface px-3 py-0.5 font-bold">
+                    {busy ? 'Đang lưu…' : 'Thêm clip…'}
+                    <input
+                        type="file"
+                        accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm,.m4v"
+                        multiple
+                        disabled={busy}
+                        className="sr-only"
+                        onChange={async e => {
+                            const files = [...(e.target.files ?? [])];
+                            e.target.value = '';
+                            setBusy(true);
+                            for (const f of files) await add(f);
+                            setBusy(false);
+                        }}
+                    />
+                </label>
+                {error && <span className="text-danger font-bold">{error}</span>}
+            </div>
+            <p className="text-muted">
+                Trong kịch bản: <code>KIỂU: clip</code> và <code>CHỮ: ten-file.mp4</code> (dòng CHỮ còn lại là chú thích). Clip phát từ đầu trong lúc cảnh chạy (lặp lại nếu cảnh dài hơn), tắt tiếng
+                của clip; lời nói là giọng bạn thu hoặc giọng AI. Mỗi clip tối đa 40 MB, nên quay ngắn (khoảng 10 giây). Clip lưu trong trình duyệt này; dựng trên GitHub sẽ tải lên đúng những clip
+                kịch bản dùng. Chỉ dùng hình ảnh bạn có quyền dùng.
+            </p>
+            {clips.length > 0 && (
+                <ul className="flex gap-2 flex-wrap">
+                    {clips.map(c => (
+                        <li key={c.name} className="flex items-center gap-1 rounded-lg border-2 border-ink bg-surface px-2 py-1">
+                            <code>{c.name}</code>
+                            <span className="text-muted">{(c.size / 1024 / 1024).toFixed(1)} MB</span>
+                            <button type="button" aria-label={`Xoá clip ${c.name}`} onClick={() => void deleteClip(c.name)} className="px-1 font-bold">
                                 ×
                             </button>
                         </li>

@@ -4,7 +4,8 @@ import { useRef, useState } from 'react';
 import { Download, Loader2, Monitor, X } from 'lucide-react';
 import { Button, ErrorLine, inputCls } from '../components/ui';
 import { slug, type Scene } from '../lib/script';
-import { SR, decode, mix, normalize, split, trim, wav } from '../lib/video-audio';
+import { SR, decode, denoise, mix, normalize, split, trim, wav } from '../lib/video-audio';
+import { loadClips } from '../lib/clips';
 import { loadStudio } from '../lib/lexvid-web';
 import type { VideoOptions } from '../lib/video-options';
 import { buildSpec, timeline, type Size } from '../lib/video-spec';
@@ -46,6 +47,7 @@ type Out = { name: string; url: string; label: string };
 export function BrowserBuild({ title, hook, scenes, pieces, options }: { title: string; hook: string | null; scenes: Scene[]; pieces: number; options: VideoOptions }) {
     const [file, setFile] = useState<File | null>(null);
     const [size, setSize] = useState<Size>('9:16');
+    const [clean, setClean] = useState(true);
     const [status, setStatus] = useState('');
     const [error, setError] = useState('');
     const [warnings, setWarnings] = useState<string[]>([]);
@@ -66,10 +68,12 @@ export function BrowserBuild({ title, hook, scenes, pieces, options }: { title: 
         const urls: string[] = [];
         try {
             const warn: string[] = [];
+            await loadClips(); // the clips a script names are played from the saved ones
             let vi: Float32Array[] = [];
             if (pieces > 0 && file) {
                 setStatus('Đang nghe file giọng và tách các đoạn…');
-                const r = split(await decode(file), pieces);
+                const heard = await decode(file);
+                const r = split(clean ? denoise(heard) : heard, pieces);
                 vi = r.pieces;
                 warn.push(...r.warnings);
             }
@@ -88,7 +92,11 @@ export function BrowserBuild({ title, hook, scenes, pieces, options }: { title: 
                     audio.push(normalize(trim(out.audio)));
                 }
             }
-            const t = timeline(scenes, audio.map(a => a.length / SR), options);
+            const t = timeline(
+                scenes,
+                audio.map(a => a.length / SR),
+                options,
+            );
             const track = wav(mix(audio, t.place, t.duration));
             const audioUrl = URL.createObjectURL(new Blob([track], { type: 'audio/wav' }));
             urls.push(audioUrl);
@@ -105,7 +113,11 @@ export function BrowserBuild({ title, hook, scenes, pieces, options }: { title: 
             const name = slug(title) || 'video';
             const srt = t.cues.map((c, i) => `${i + 1}\n${srtTime(c.start)} --> ${srtTime(Math.min(c.end, t.duration))}\n${c.text}\n`).join('\n');
             const mk = (file: string, blob: Blob, label: string): Out => ({ name: file, url: URL.createObjectURL(blob), label });
-            setOuts([mk(`${name}.${video.ext}`, video.blob, `Video (${video.ext})`), mk(`${name}.srt`, new Blob([srt], { type: 'application/x-subrip' }), 'Phụ đề (.srt)'), mk(`${name}.cover.png`, cover, 'Ảnh bìa')]);
+            setOuts([
+                mk(`${name}.${video.ext}`, video.blob, `Video (${video.ext})`),
+                mk(`${name}.srt`, new Blob([srt], { type: 'application/x-subrip' }), 'Phụ đề (.srt)'),
+                mk(`${name}.cover.png`, cover, 'Ảnh bìa'),
+            ]);
         } catch (e) {
             setError(e instanceof Error ? e.message : String(e));
         } finally {
@@ -118,12 +130,23 @@ export function BrowserBuild({ title, hook, scenes, pieces, options }: { title: 
     return (
         <div className="space-y-2 text-xs text-ink-2">
             <p>
-                Dựng ngay trong trình duyệt này, không cần GitHub. <b>Thử nghiệm</b>: dùng Chrome hoặc Edge bản mới trên máy tính, giữ tab mở và đừng chuyển tab khi đang dựng. Chậm hơn máy dựng, và chưa lọc ồn giọng bạn thu.
+                Dựng ngay trong trình duyệt này, không cần GitHub. <b>Thử nghiệm</b>: dùng Chrome hoặc Edge bản mới trên máy tính, giữ tab mở và đừng chuyển tab khi đang dựng. Chậm hơn máy dựng. Giọng
+                bạn thu chỉ được lọc ồn nhẹ (bỏ ù thấp, hạ tiếng xì giữa các câu); &quot;Để máy dựng&quot; lọc kỹ hơn.
             </p>
             {pieces > 0 && (
                 <label className="block font-bold">
                     File giọng (m4a, mp3, wav…)
-                    <input type="file" accept="audio/*,.m4a" onChange={e => setFile(e.target.files?.[0] ?? null)} className="mt-1 block w-full text-xs file:mr-2 file:rounded-lg file:border-2 file:border-ink file:bg-surface file:px-2.5 file:py-1 file:font-bold" />
+                    <input
+                        type="file"
+                        accept="audio/*,.m4a"
+                        onChange={e => setFile(e.target.files?.[0] ?? null)}
+                        className="mt-1 block w-full text-xs file:mr-2 file:rounded-lg file:border-2 file:border-ink file:bg-surface file:px-2.5 file:py-1 file:font-bold"
+                    />
+                </label>
+            )}
+            {pieces > 0 && (
+                <label className="flex items-center gap-1.5 font-bold">
+                    <input type="checkbox" checked={clean} onChange={e => setClean(e.target.checked)} disabled={busy} className="accent-ink" /> Lọc ồn nhẹ giọng thu
                 </label>
             )}
             <div className="flex gap-2">

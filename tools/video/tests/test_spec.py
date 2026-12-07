@@ -56,6 +56,24 @@ class Scenes(unittest.TestCase):
         self.assertGreater(b[2], b[1])
         self.assertEqual(b, sorted(b))
 
+    def test_a_clip_is_copied_next_to_the_spec(self):
+        import tempfile
+        from pathlib import Path
+
+        s = script.parse_script('KIỂU: clip\nCHỮ: canh-quay.MP4\nCHỮ: Ở quán cà phê')[0]
+        self.assertEqual(spec.scene(s, 0, 3), {'start': 0, 'end': 3, 'type': 'clip', 'src': 'canh-quay.MP4', 'caption': 'Ở quán cà phê'})
+        warnings: list[str] = []
+        self.assertEqual(spec.scene(script.parse_script('KIỂU: clip\nCHỮ: chỉ chữ')[0], 0, 3, warnings=warnings)['type'], 'card')
+        self.assertTrue(any('KIỂU clip cần một dòng' in w for w in warnings))
+        with tempfile.TemporaryDirectory() as d:
+            v = script.Video('x', 'x', [s], extra={'base': d})
+            with self.assertRaisesRegex(ValueError, 'Không thấy file clip'):
+                spec.build(v, [(0, 0, 3)], [], 3)
+            (Path(d) / 'canh-quay.MP4').write_bytes(b'x')
+            out = spec.build(v, [(0, 0, 3)], [], 3)
+            self.assertEqual(out['scenes'][0]['src'], 'clip-0-canh-quay.MP4')
+            self.assertEqual(list(out['_files']), ['clip-0-canh-quay.MP4'])
+
     def test_a_picture_file_and_a_picture_inside_the_package(self):
         s = script.parse_script('KIỂU: hình\nCHỮ: Cat-Meo.PNG\nCHỮ: Con mèo')[0]
         x = spec.scene(s, 0, 3)
