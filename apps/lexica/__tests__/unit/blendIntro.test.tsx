@@ -66,3 +66,15 @@ describe('BlendCard', () => {
         expect(screen.queryByTestId('blend-card')).toBeNull();
     });
 });
+
+import { checklist } from '../../app/lib/guide';
+
+describe('first-week checklist (issue #221)', () => {
+    const facts = { words: 12, recalls: 0, remembered: 0, met: 0, spoken: 0, sentences: 0, sightings: 0, pledged: false, lived: 0, daysStudied: 1, due: 0, hard: 0, hunt: null, weekday: 1, daysSinceStart: 1, tier: 1 };
+    it('asks to try Blend, and ticks it once it was tried', () => {
+        const item = (f: typeof facts & { blendTried?: boolean }) => checklist(f).find((i) => i.id === 'blend');
+        expect(item(facts)?.done).toBe(false);
+        expect(item(facts)?.href).toBe('/blend?from=guide');
+        expect(item({ ...facts, blendTried: true })?.done).toBe(true);
+    });
+});

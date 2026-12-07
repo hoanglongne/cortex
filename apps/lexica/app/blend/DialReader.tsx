@@ -42,7 +42,7 @@ export default function DialReader() {
     // Where people come from, and whether they try it (issue #221); `blend_tried` is sent once per device
     useEffect(() => {
         const from = new URLSearchParams(location.search).get('from');
-        capture('blend_open', { from: from === 'home' || from === 'practice' ? from : 'other' });
+        capture('blend_open', { from: from === 'home' || from === 'practice' || from === 'guide' ? from : 'other' });
     }, []);
     const tried = useCallback((how: 'demo' | 'article') => {
         if (markBlendTried()) capture('blend_tried', { how });

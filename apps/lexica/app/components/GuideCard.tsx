@@ -2,13 +2,14 @@
 
 import { useFeatureTier } from '../hooks/useFeatureTier';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Check, Lightbulb, X } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { getProgressStats } from '../lib/eloAlgorithm';
 import { hardWords } from '../lib/engagement/hard';
 import { localDate } from '../lib/engagement/ghost';
 import { sameWordIds } from '../lib/content/repository';
+import { blendTried } from '../lib/dial/seen';
 import { checklist, nextTip, showChecklist, type GuideFacts } from '../lib/guide';
 import { practiceSuggestion } from '../lib/pronunciation/soundLog';
 import { SOUND_LABEL } from '@cortex/classroom-lexica';
@@ -35,6 +36,12 @@ export default function GuideCard() {
     const hideChecklist = useLexicaStore((s) => s.hideChecklist);
     const [now] = useState(() => Date.now());
     const today = localDate(now);
+    // Read after mount: localStorage is not there on the server
+    const [blend, setBlend] = useState(false);
+    useEffect(() => {
+        const t = setTimeout(() => setBlend(blendTried()), 0);
+        return () => clearTimeout(t);
+    }, []);
 
     const { tier } = useFeatureTier();
     const facts = useMemo<GuideFacts>(() => {
@@ -62,8 +69,9 @@ export default function GuideCard() {
                 return kind ? { kind, label: SOUND_LABEL[kind] } : null;
             })(),
             tier,
+            blendTried: blend,
         };
-    }, [journeys, mySentences, sightings, pledge, studyHistory, cardProgress, hunt, today, now, soundLog, tier]);
+    }, [blend, journeys, mySentences, sightings, pledge, studyHistory, cardProgress, hunt, today, now, soundLog, tier]);
 
     if (showChecklist(facts, checklistHidden)) {
         const items = checklist(facts);

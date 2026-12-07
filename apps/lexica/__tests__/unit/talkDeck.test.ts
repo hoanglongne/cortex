@@ -13,7 +13,7 @@ describe('bundled Giao tiếp deck', () => {
     });
 
     it('uses the phrase in its own sentence', () => {
-        const missing = TALK_CARDS.filter((c) => !c.scenario.toLowerCase().includes(c.word.toLowerCase())).map((c) => c.id);
+        const missing = TALK_CARDS.filter((c) => !(c.scenario ?? '').toLowerCase().includes(c.word.toLowerCase())).map((c) => c.id);
         expect(missing).toEqual([]);
     });
 
