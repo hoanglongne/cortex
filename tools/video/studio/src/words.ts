@@ -11,14 +11,32 @@ export type Page = TikTokPage & { lang: Cue['lang'] };
 /** How long one page of words may cover before a new page starts (ms). */
 export const PAGE_MS = 1600;
 
+/** Syllables of an English word, estimated by groups of vowels (a silent final "e" does not count). */
+export function syllables(word: string): number {
+    const w = word.toLowerCase().replace(/[^a-z]/g, '');
+    if (!w) return 1;
+    const groups = w.replace(/e$/, '').match(/[aeiouy]+/g)?.length ?? 0;
+    return Math.max(1, groups);
+}
+
 /**
- * Word timings for one caption line. We only know when the whole line is said, so each
- * word gets a share of the line's time by its length (approximate, but close for speech).
+ * Relative time a word takes. A Vietnamese word is one syllable whatever its letters, so every word weighs about the
+ * same; an English word weighs by its syllables. A comma or full stop at the end adds the pause the voice makes there.
+ */
+export function weightOf(word: string, lang: Cue['lang']): number {
+    const base = lang === 'vi' ? 3 : 1.2 + 1.8 * syllables(word);
+    const pause = /[.!?…]$/.test(word) ? 3 : /[,;:]$/.test(word) ? 1.5 : 0;
+    return base + pause;
+}
+
+/**
+ * Word timings for one caption line. We only know when the whole line is said, so each word gets a share of the
+ * line's time by its estimated syllables and the pauses at punctuation (an estimate; the voice engine gives no word times).
  */
 export function wordsOf(cue: Cue): Caption[] {
     const words = cue.text.split(/\s+/).filter(Boolean);
     if (words.length === 0) return [];
-    const weight = words.map(w => w.length + 2);
+    const weight = words.map(w => weightOf(w, cue.lang));
     const total = weight.reduce((a, b) => a + b, 0);
     const span = (cue.end - cue.start) * 1000;
     let at = cue.start * 1000;

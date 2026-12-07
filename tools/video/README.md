@@ -227,3 +227,8 @@ Cảnh `hình`: `KIỂU: hình` + một dòng `CHỮ: ten-file.png` (png, jpg, w
 - Tuỳ chọn `transition: tu-dong`: mỗi lần cắt dùng một kiểu khác, lần lượt trượt → đẩy lên → phóng → quét rồi lặp, không bao giờ hai lần liền cùng kiểu.
 - Dòng `CHUYỂN:` trong kịch bản (mờ, trượt, đẩy lên, phóng, lật, quét, cắt) gán kiểu cho **cảnh đó vào** (cảnh đầu bỏ qua). Cảnh có `CHUYỂN:` không chiếm lượt trong vòng tự đổi. Cảnh liền trước rời bằng cùng kiểu nên hai bên chỗ cắt luôn khớp. Spec: `scenes[i].transition`. Từ khoá sai thì bị bỏ qua và có lưu ý.
 - Logic chọn kiểu nằm ở `studio/src/transitions.ts` (`resolveTransitions`, có test).
+
+## Thời gian dựng và nhịp chữ (#249 mục 3.1 một phần, #251 mục 5.3 một phần)
+
+- Hàng lần dựng trong dashboard hiện "dựng mất N phút" (từ lúc bắt đầu đến lúc xong, theo giờ của GitHub), nên thấy ngay lần dựng chậm bất thường. Chưa có biểu đồ theo thời gian.
+- Chữ sáng từng từ (`captions: word`, kiểu karaoke, bong bóng) chia thời gian theo **âm tiết** (tiếng Anh) hoặc đều từng từ (tiếng Việt, mỗi từ một âm tiết) cộng quãng nghỉ ở dấu phẩy, dấu chấm, thay vì theo số chữ cái. Đây vẫn là ước lượng: Kokoro không trả mốc từ nên chưa đạt tiêu chí "lệch >0,3 giây dưới 10%" và chưa có số liệu chấm tay.
