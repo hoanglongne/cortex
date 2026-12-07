@@ -3,6 +3,7 @@
  * browser. A port of tools/video/lexvid/spec.py and the timeline in faceless.py; both are
  * checked against tools/video/fixtures/specs.json so they stay the same.
  */
+import { CLIP_EXT, clipName, getClipUrls, type ClipMap } from './clips';
 import { getImages, IMAGE_EXT, imageName, type ImageMap } from './images';
 import { chunk, lookIds, transitionId, type Scene } from './script';
 import { DEFAULT_OPTIONS, normalizeOptions, type VideoOptions } from './video-options';
@@ -45,7 +46,7 @@ const marked = <T extends Record<string, unknown>>(d: T, mark?: Mark) => (mark ?
 /** Longest sticker (NHÃN:), in characters */
 export const STICKER_MAX = 24;
 
-export function sceneOf(s: Scene, start: number, end: number, title: string, warn: string[], library: ImageMap = getImages()): SpecScene | null {
+export function sceneOf(s: Scene, start: number, end: number, title: string, warn: string[], library: ImageMap = getImages(), clips: ClipMap = getClipUrls()): SpecScene | null {
     const src = s.screen.length ? s.screen : [s.onScreen];
     const lines = src.flatMap(x =>
         x
@@ -59,6 +60,18 @@ export function sceneOf(s: Scene, start: number, end: number, title: string, war
     for (const w of lookIds(s.look).unknown) warn.push(`${where}: DÁNG không có từ khoá "${w}". Có: tối, nhấn, to, nghiêng, nhãn, thẻ.`);
 
     if (s.transition && !transitionId(s.transition)) warn.push(`${where}: CHUYỂN không có từ khoá "${s.transition}". Có: mờ, trượt, đẩy lên, phóng, lật, quét, cắt.`);
+    if (kind === 'clip') {
+        const file = lines.find(x => CLIP_EXT.test(x.trim()));
+        if (!file) warn.push(`${where}: KIỂU clip cần một dòng "CHỮ: ten-file.mp4" (mp4, mov hoặc webm); vẽ thành thẻ chữ.`);
+        else {
+            const url = clips[clipName(file) ?? ''];
+            if (!url) warn.push(`${where}: chưa có clip "${file}" trong mục "Clip của tôi" (thêm ở phần Tuỳ chỉnh dựng); vẽ thành thẻ chữ.`);
+            else {
+                const caption = lines.filter(x => x !== file).join(' ');
+                return { ...base, type: 'clip', src: url, ...(caption ? { caption } : {}) };
+            }
+        }
+    }
     if (kind === 'illustration') {
         const file = lines.find(x => IMAGE_EXT.test(x.trim()));
         if (!file) warn.push(`${where}: KIỂU hình cần một dòng "CHỮ: ten-file.png" (png, jpg, webp hoặc svg); vẽ thành thẻ chữ.`);
@@ -252,9 +265,10 @@ export function buildSpec(
     const title = shortTitle(meta.title);
     const warn = opts.warnings ?? [];
     const library = getImages();
+    const clips = getClipUrls();
     const out: SpecScene[] = [];
     for (const [si, a, b] of t.spans) {
-        const x = sceneOf(scenes[si], a, Math.min(b, t.duration), title, warn, library);
+        const x = sceneOf(scenes[si], a, Math.min(b, t.duration), title, warn, library, clips);
         if (!x) continue;
         const { ids } = lookIds(scenes[si].look ?? []);
         if (ids.length) x.look = ids;

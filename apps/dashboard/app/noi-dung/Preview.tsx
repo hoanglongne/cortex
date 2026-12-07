@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { loadStudio, type PreviewHandle } from '../lib/lexvid-web';
+import { EVENT as CLIPS_EVENT, loadClips } from '../lib/clips';
 import { EVENT as IMAGES_EVENT } from '../lib/images';
 import { inputCls } from '../components/ui';
 import type { Scene } from '../lib/script';
@@ -41,7 +42,13 @@ export function Preview({ title, hook, scenes, options, onApply }: { title: stri
     useEffect(() => {
         const bump = () => setImagesRev(n => n + 1);
         window.addEventListener(IMAGES_EVENT, bump);
-        return () => window.removeEventListener(IMAGES_EVENT, bump);
+        window.addEventListener(CLIPS_EVENT, bump);
+        // The clips are in IndexedDB: read them once, then draw again with their URLs
+        void loadClips().then(c => c.length && bump());
+        return () => {
+            window.removeEventListener(IMAGES_EVENT, bump);
+            window.removeEventListener(CLIPS_EVENT, bump);
+        };
     }, []);
 
     useEffect(() => {

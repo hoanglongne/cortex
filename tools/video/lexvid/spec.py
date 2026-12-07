@@ -49,6 +49,7 @@ def _marked(d: dict, mark: str | None) -> dict:
     return d
 
 
+CLIP_EXT = ('.mp4', '.mov', '.webm', '.m4v')
 PICTURE_EXT = ('.svg', '.png', '.jpg', '.jpeg', '.webp')
 STICKER_MAX = 24  # characters
 
@@ -67,6 +68,12 @@ def scene(s: Scene, start: float, end: float, title: str = '', warnings: list[st
 
     if s.transition and transition_id(s.transition) is None:
         warn.append(f'{where}: CHUYỂN không có từ khoá "{s.transition}". Có: mờ, trượt, đẩy lên, phóng, lật, quét, cắt.')
+    if kind == 'clip':
+        clip = next((x for x in lines if x.lower().endswith(CLIP_EXT)), None)
+        if clip:
+            caption = ' '.join(x for x in lines if x is not clip)
+            return {**base, 'type': 'clip', 'src': clip, **({'caption': caption} if caption else {})}
+        warn.append(f'{where}: KIỂU clip cần một dòng "CHỮ: ten-file.mp4" (mp4, mov, webm); vẽ thành thẻ chữ.')
     if kind == 'illustration':
         svg = next((x for x in lines if x.lower().endswith(PICTURE_EXT)), None)
         if svg:
@@ -247,6 +254,14 @@ def build(
                 name = f'hinh-{len(files)}-{src.name}'
                 files[name] = src
                 x['svg'] = name
+        if x['type'] == 'clip':
+            # A filmed clip is copied next to the spec like a picture, and named by its file name
+            src = Path(video.extra.get('base', '.')) / x['src']
+            if not src.exists():
+                raise ValueError(f'Không thấy file clip {x["src"]} (tìm ở {src.parent}).')
+            name = f'clip-{len(files)}-{src.name}'
+            files[name] = src
+            x['src'] = name
         texts = _items(x)
         if texts and spoken and spoken.get(si):
             x['beats'] = beats(texts, x['start'], x['end'], spoken[si])

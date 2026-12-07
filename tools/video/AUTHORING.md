@@ -57,6 +57,7 @@ CẢNH: gợi ý cảnh quay (chỉ để người quay xem, máy bỏ qua)
 | `số` | Một con số có thật cần nhấn | Dòng 1 con số, dòng 2 nhãn, dòng 3 chú thích nguồn |
 | `trích dẫn` | Một câu đáng nhớ | Dòng 1 câu, dòng 2 là người nói (có thể bắt đầu `—`) |
 | `kết` | Cảnh cuối | Dòng 1 câu chốt, dòng 2 phụ |
+| `clip` | Clip người dùng tự quay (mp4, mov, webm), phát trong khung, tắt tiếng clip | Một dòng `ten-file.mp4` (không dấu; người dùng phải thêm file đó ở mục "Clip của tôi" trước), các dòng CHỮ còn lại là chú thích. Clip ngắn (~10 giây, tối đa 40 MB), phát từ đầu và lặp nếu cảnh dài hơn. Không tự đặt tên clip khi chưa biết người dùng có file đó |
 | `hình` | Hình do người dùng tải lên (png, jpg, webp, svg) | Một dòng `ten-file.png` (chữ không dấu, người dùng phải thêm file đó ở mục "Hình của tôi" trước), các dòng CHỮ còn lại là chú thích. Không tự đặt tên hình khi chưa biết người dùng có file đó |
 Một cảnh không đủ dòng cần thiết sẽ bị vẽ thành thẻ chữ kèm cảnh báo: coi đó là lỗi.
 
