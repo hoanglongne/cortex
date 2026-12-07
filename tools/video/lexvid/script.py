@@ -11,7 +11,7 @@ from pathlib import Path
 PACKAGE_FORMAT = 'lexica-video/1'
 WORDS_PER_SEC = 2.5
 TIME = re.compile(r'^\[\s*(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*s?\s*\]', re.I)
-FIELD = re.compile(r'^(NÓI|NOI|CHỮ|CHU|CẢNH|CANH|KIỂU|KIEU|NHÃN|NHAN|DÁNG|DANG)\s*:\s*(.*)$', re.I)
+FIELD = re.compile(r'^(NÓI|NOI|CHỮ|CHU|CẢNH|CANH|KIỂU|KIEU|NHÃN|NHAN|DÁNG|DANG|CHUYỂN|CHUYEN)\s*:\s*(.*)$', re.I)
 BRACES = re.compile(r'\{([^{}]*)\}')
 
 
@@ -27,6 +27,7 @@ class Scene:
     screen: list[str] = field(default_factory=list)  # each CHỮ line
     look: list[str] = field(default_factory=list)  # DÁNG: words (see LOOK_WORDS), as written
     sticker: str = ''  # NHÃN: a small tilted sticker in the corner of the scene
+    transition: str = ''  # CHUYỂN: how this scene arrives (see TRANSITION_WORDS), as written
 
 
 # DÁNG: keywords per look id. Same as LOOK_WORDS in apps/dashboard/app/lib/script.ts
@@ -38,6 +39,26 @@ LOOK_WORDS: dict[str, list[str]] = {
     'chip': ['nhãn', 'nhan'],
     'xep': ['thẻ', 'the', 'xếp', 'xep'],
 }
+
+
+# CHUYỂN: keywords per transition id. Same as TRANSITION_WORDS in apps/dashboard/app/lib/script.ts
+TRANSITION_WORDS: dict[str, list[str]] = {
+    'mo': ['mờ', 'mo', 'mờ dần', 'mo dan'],
+    'truot': ['trượt', 'truot'],
+    'day-len': ['đẩy lên', 'day len', 'đẩy', 'day'],
+    'phong': ['phóng', 'phong', 'phóng to', 'phong to', 'zoom'],
+    'lat': ['lật', 'lat', 'lật thẻ', 'lat the'],
+    'quet': ['quét', 'quet', 'quét màu', 'quet mau'],
+    'cat': ['cắt', 'cat', 'cắt thẳng', 'cat thang'],
+}
+
+
+def transition_id(word: str) -> str | None:
+    """CHUYỂN: word → transition id, or None when it matches nothing."""
+    import unicodedata
+
+    n = _space(unicodedata.normalize('NFC', word).lower())
+    return next((k for k, al in TRANSITION_WORDS.items() if n in al), None)
 
 
 def look_ids(words: list[str]) -> tuple[list[str], list[str]]:
@@ -160,6 +181,9 @@ def parse_script(script: str | None) -> list[Scene]:
         if key.startswith('K'):
             cur['kind'] = f.group(2)
             continue
+        if key.startswith('CHUY'):
+            cur['transition'] = _space(f.group(2))
+            continue
         if key.startswith('NH'):
             cur['sticker'] = _space(f.group(2))
             continue
@@ -179,7 +203,7 @@ def parse_script(script: str | None) -> list[Scene]:
         end = r.get('end')
         if end is None or end <= start:
             end = start + _estimate(say or ' '.join(r['scr']))
-        scenes.append(Scene(start, end, say, parts, ' / '.join(r['scr']), ' / '.join(r['shot']), scene_kind(r.get('kind', '')), list(r['scr']), r.get('look', []), r.get('sticker', '')))
+        scenes.append(Scene(start, end, say, parts, ' / '.join(r['scr']), ' / '.join(r['shot']), scene_kind(r.get('kind', '')), list(r['scr']), r.get('look', []), r.get('sticker', ''), r.get('transition', '')))
         clock = end
     return [s for s in scenes if s.say or s.on_screen or s.shot]
 
@@ -221,6 +245,7 @@ def load(path: str | Path) -> Video:
                 list(s['screen']) if 'screen' in s else [x.strip() for x in s.get('onScreen', '').split(' / ') if x.strip()],
                 list(s.get('look') or []),
                 s.get('sticker') or '',
+                s.get('transition') or '',
             )
             for s in data['scenes']
         ]

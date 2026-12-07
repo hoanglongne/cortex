@@ -11,6 +11,14 @@ describe('lintScript: sticker', () => {
     });
 });
 
+describe('lintScript: transition', () => {
+    it('flags a CHUYỂN word that matches nothing', () => {
+        const scenes = parseScript('[0-4s]\nNÓI: Một.\n\n[4-8s]\nNÓI: Hai.\nCHUYỂN: bay');
+        expect(lintScript(scenes).some(i => i.text.includes('CHUYỂN không có từ khoá "bay"'))).toBe(true);
+        expect(lintScript(parseScript('[0-4s]\nNÓI: Một.\n\n[4-8s]\nNÓI: Hai.\nCHUYỂN: lật')).some(i => i.text.includes('CHUYỂN'))).toBe(false);
+    });
+});
+
 describe('lintScript: pictures', () => {
     const scene = (screen: string[]) => ({ ...parseScript('KIỂU: hình\nCHỮ: x.png\nNÓI: Xin chào.')[0], screen });
     it('asks for a picture line, and for a picture that was not added', () => {

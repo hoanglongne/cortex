@@ -4,7 +4,7 @@
  * checked against tools/video/fixtures/specs.json so they stay the same.
  */
 import { getImages, IMAGE_EXT, imageName, type ImageMap } from './images';
-import { chunk, lookIds, type Scene } from './script';
+import { chunk, lookIds, transitionId, type Scene } from './script';
 import { DEFAULT_OPTIONS, normalizeOptions, type VideoOptions } from './video-options';
 
 export const SPEC_FORMAT = 'lexica-video/2';
@@ -58,6 +58,7 @@ export function sceneOf(s: Scene, start: number, end: number, title: string, war
     const kind = s.kind;
     for (const w of lookIds(s.look).unknown) warn.push(`${where}: DÁNG không có từ khoá "${w}". Có: tối, nhấn, to, nghiêng, nhãn, thẻ.`);
 
+    if (s.transition && !transitionId(s.transition)) warn.push(`${where}: CHUYỂN không có từ khoá "${s.transition}". Có: mờ, trượt, đẩy lên, phóng, lật, quét, cắt.`);
     if (kind === 'illustration') {
         const file = lines.find(x => IMAGE_EXT.test(x.trim()));
         if (!file) warn.push(`${where}: KIỂU hình cần một dòng "CHỮ: ten-file.png" (png, jpg, webp hoặc svg); vẽ thành thẻ chữ.`);
@@ -257,6 +258,8 @@ export function buildSpec(
         if (!x) continue;
         const { ids } = lookIds(scenes[si].look ?? []);
         if (ids.length) x.look = ids;
+        const tid = scenes[si].transition ? transitionId(scenes[si].transition) : null;
+        if (tid && si > 0) x.transition = tid;
         const sticker = [...(scenes[si].sticker ?? '')].slice(0, STICKER_MAX).join('').trim();
         if (sticker) x.sticker = sticker;
         const texts = itemsOf(x);

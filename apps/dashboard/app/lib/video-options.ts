@@ -53,6 +53,7 @@ export const TRANSITIONS = [
     { id: 'lat', label: 'Lật thẻ' },
     { id: 'quet', label: 'Quét màu' },
     { id: 'cat', label: 'Cắt thẳng' },
+    { id: 'tu-dong', label: 'Tự đổi xen kẽ' },
 ] as const;
 /** How bouncy things appear. Same ids as lexvid/options.py (MOTIONS) and the studio (anim.ts). */
 export const MOTIONS = [

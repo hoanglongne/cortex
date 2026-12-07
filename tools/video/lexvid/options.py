@@ -25,7 +25,7 @@ COVER_LAYOUTS = ('khoi', 'chu-lon')
 IMAGE_PREFIXES = ('data:image/png;base64,', 'data:image/svg+xml;base64,', 'data:image/webp;base64,')
 IMAGE_MAX = 280_000  # characters of data URL, about 200 KB of file
 FONTS = ('inter', 'be-vietnam', 'lexend', 'nunito', 'mono')
-TRANSITIONS = ('mo', 'truot', 'day-len', 'phong', 'lat', 'quet', 'cat')
+TRANSITIONS = ('mo', 'truot', 'day-len', 'phong', 'lat', 'quet', 'cat', 'tu-dong')
 MOTIONS = ('nhe', 'vua', 'vui', 'manh')
 
 DEFAULTS: dict = {
@@ -45,7 +45,7 @@ DEFAULTS: dict = {
     'captionSize': 'vua',
     'captionWords': 0,  # most words per caption page, 3 to 8; 0 = automatic
     'theme': 'kem',  # the look: kem (default), toi, toi-gian, so-tay
-    'transition': 'mo',  # between scenes: mo (fade), truot, day-len, phong, lat, quet, cat
+    'transition': 'mo',  # between scenes: mo (fade), truot, day-len, phong, lat, quet, cat; tu-dong changes kind at every cut
     'shape': 'auto',  # shape of blocks: auto (the look decides), khoi, mem, vuong, vien
     'backdrop': 'doi-mau',  # background: doi-mau (changes with the scene), tron, cham, ke-dong, luoi, vet-mau, hat
     'font': 'inter',  # inter, be-vietnam, lexend, nunito, mono

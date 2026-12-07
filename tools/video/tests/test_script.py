@@ -29,6 +29,19 @@ class SharedFixtures(unittest.TestCase):
                         self.assertEqual(s.screen, want['screen'])
 
 
+class Transition(unittest.TestCase):
+    def test_chuyen_line_is_the_way_a_scene_arrives(self):
+        a, b = script.parse_script('[0-4s]\nNÓI: Một.\n\n[4-8s]\nNÓI: Hai.\nCHUYỂN: Lật\nCHỮ: Hai')
+        self.assertEqual((a.transition, b.transition, b.on_screen, b.say), ('', 'Lật', 'Hai', 'Hai.'))
+        self.assertEqual(script.parse_script('[0-4s]\nNOI: x\nCHUYEN: day len')[0].transition, 'day len')
+        self.assertEqual([script.transition_id(w) for w in ('Đẩy lên', 'QUÉT MÀU', 'bay')], ['day-len', 'quet', None])
+
+    def test_every_transition_has_words_and_they_match_the_studio(self):
+        from lexvid import options
+
+        self.assertEqual(list(script.TRANSITION_WORDS), [t for t in options.TRANSITIONS if t != 'tu-dong'])
+
+
 class Sticker(unittest.TestCase):
     def test_nhan_line_is_a_sticker_not_speech(self):
         (s,) = script.parse_script('[0-4s]\nNÓI: Nói một câu.\nNHÃN:   🔥  Hay dùng\nKIỂU: thẻ\nCHỮ: Một dòng')

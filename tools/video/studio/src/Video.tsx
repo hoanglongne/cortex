@@ -15,14 +15,15 @@ import { Counter, Progress, Sfx } from './ui/Extras';
 import { SceneLayer } from './SceneLayer';
 import { Watermark } from './ui/Watermark';
 import { Decor } from './decor/Decor';
-import { enterProgress, exitProgress, layerStyle, TIMING, wipePosition } from './transitions';
+import { enterProgress, exitProgress, layerStyle, resolveTransitions, TIMING, wipePosition } from './transitions';
 
 export function Video({ spec }: { spec: Spec }) {
     const C = useMemo(() => makeTheme(spec), [spec]);
     useFont(spec.font);
     const t = useTime();
     const { width, height } = useVideoConfig();
-    const kind = spec.transition;
+    // kinds[i]: how scene i arrives (and so how scene i-1 leaves)
+    const kinds = useMemo(() => resolveTransitions(spec.transition, spec.scenes), [spec.transition, spec.scenes]);
     const onVideo = !!spec.background;
     // The small title under the tag would repeat a title scene's big one
     const current = Math.max(
@@ -48,11 +49,14 @@ export function Video({ spec }: { spec: Spec }) {
                                 {spec.scenes.map((scene, i) => {
                                     // Each scene stays until the next one starts, then leaves the way the transition says
                                     const until = Math.max(scene.end, spec.scenes[i + 1]?.start ?? spec.duration);
-                                    if (t < scene.start || t >= until + TIMING[kind].exit) return null;
-                                    const style = layerStyle(kind, enterProgress(kind, t, scene.start, i === 0), exitProgress(kind, t, until), width, height);
+                                    const leaving = kinds[i + 1] ?? 'mo';
+                                    if (t < scene.start || t >= until + TIMING[leaving].exit) return null;
+                                    // Leaving takes over from arriving: the two parts of a scene's life use the kind of their own cut
+                                    const x = exitProgress(leaving, t, until);
+                                    const style = x > 0 ? layerStyle(leaving, 1, x, width, height) : layerStyle(kinds[i], enterProgress(kinds[i], t, scene.start, i === 0), 0, width, height);
                                     return <SceneLayer key={i} scene={scene} index={i} spec={spec} style={style} />;
                                 })}
-                                {kind === 'quet' && spec.scenes.slice(1).map(s => <Wipe key={s.start} at={s.start} t={t} />)}
+                                {spec.scenes.map((s, i) => (i > 0 && kinds[i] === 'quet' ? <Wipe key={s.start} at={s.start} t={t} /> : null))}
                                 {spec.decor !== 'khong' && !onVideo && current >= 0 && spec.scenes[current].type !== 'illustration' && (
                                     <Decor key={current} index={current} start={spec.scenes[current].start} n={spec.decor === 'nhieu' ? 5 : 2} />
                                 )}

@@ -221,3 +221,9 @@ Tuỳ chọn trong gói dựng (`options`): `captionLook` (`khung` mặc định
 ## Hình của bạn (#250, mục 4.2)
 
 Cảnh `hình`: `KIỂU: hình` + một dòng `CHỮ: ten-file.png` (png, jpg, webp hoặc svg), các dòng CHỮ còn lại là chú thích. Trong dashboard, mục **Hình của tôi** (trong "Tuỳ chỉnh dựng") thêm file: ảnh được thu nhỏ còn tối đa 1080 px và lưu trong trình duyệt (khoảng 3 MB tổng, mỗi hình ≤ 600 000 ký tự data URL). Xem trước và dựng trên máy này dùng thẳng; gói `.video.json` mang theo **chỉ những hình kịch bản nhắc tới** (`images`), nên dựng trên GitHub cũng thấy. Trên dòng lệnh vẫn đặt file cạnh gói như trước. SVG vẽ dần từng nét và đổi sang bảng màu; png/jpg/webp hiện nguyên bản. Hình chỉ lưu trong trình duyệt nên đổi máy phải thêm lại. Chưa làm: 4.3 (chèn clip quay trong cảnh: bộ dựng trên trình duyệt chưa chắc dựng được video lồng, chưa thử).
+
+## Chuyển cảnh tự đổi và CHUYỂN: (hai việc sau #276)
+
+- Tuỳ chọn `transition: tu-dong`: mỗi lần cắt dùng một kiểu khác, lần lượt trượt → đẩy lên → phóng → quét rồi lặp, không bao giờ hai lần liền cùng kiểu.
+- Dòng `CHUYỂN:` trong kịch bản (mờ, trượt, đẩy lên, phóng, lật, quét, cắt) gán kiểu cho **cảnh đó vào** (cảnh đầu bỏ qua). Cảnh có `CHUYỂN:` không chiếm lượt trong vòng tự đổi. Cảnh liền trước rời bằng cùng kiểu nên hai bên chỗ cắt luôn khớp. Spec: `scenes[i].transition`. Từ khoá sai thì bị bỏ qua và có lưu ý.
+- Logic chọn kiểu nằm ở `studio/src/transitions.ts` (`resolveTransitions`, có test).

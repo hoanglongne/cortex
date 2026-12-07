@@ -1,8 +1,28 @@
 import type { CSSProperties } from 'react';
 
 /** How one scene leaves and the next arrives. Same ids as lexvid/options.py (TRANSITIONS) and the dashboard. */
-export const TRANSITIONS = ['mo', 'truot', 'day-len', 'phong', 'lat', 'quet', 'cat'] as const;
-export type Transition = (typeof TRANSITIONS)[number];
+export const TRANSITIONS = ['mo', 'truot', 'day-len', 'phong', 'lat', 'quet', 'cat', 'tu-dong'] as const;
+/** One concrete kind, as a single scene can name (tu-dong, which changes kind at every cut, is only an option for the whole video) */
+export const KINDS = ['mo', 'truot', 'day-len', 'phong', 'lat', 'quet', 'cat'] as const;
+export type Transition = (typeof KINDS)[number];
+export type TransitionOption = (typeof TRANSITIONS)[number];
+
+/** What tu-dong cycles through: lively but not dizzy, never the same kind twice in a row */
+export const AUTO_CYCLE: readonly Transition[] = ['truot', 'day-len', 'phong', 'quet'];
+
+/**
+ * The kind used at each scene's arrival (index 0 is the first scene: nothing arrives). A scene that names its own
+ * kind (CHUYỂN:) uses it; otherwise the video's choice, where tu-dong walks AUTO_CYCLE over the scenes that did not choose.
+ * The scene before leaves with the same kind, so both sides of a cut agree.
+ */
+export function resolveTransitions(mode: TransitionOption, scenes: readonly { transition?: Transition }[]): Transition[] {
+    let n = 0;
+    return scenes.map((s, i) => {
+        if (i === 0) return 'mo';
+        if (s.transition) return s.transition;
+        return mode === 'tu-dong' ? AUTO_CYCLE[n++ % AUTO_CYCLE.length] : mode;
+    });
+}
 
 /** How bouncy things appear. Same ids as lexvid/options.py (MOTIONS) and the dashboard. */
 export const MOTIONS = ['nhe', 'vua', 'vui', 'manh'] as const;

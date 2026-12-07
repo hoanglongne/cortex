@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 from .options import DEFAULTS, normalize
-from .script import Scene, Video, look_ids
+from .script import Scene, Video, look_ids, transition_id
 
 FORMAT = 'lexica-video/2'
 SIZES = ('9:16', '16:9', '1:1')
@@ -65,6 +65,8 @@ def scene(s: Scene, start: float, end: float, title: str = '', warnings: list[st
     for w in unknown_look:
         warn.append(f'{where}: DÁNG không có từ khoá "{w}". Có: tối, nhấn, to, nghiêng, nhãn, thẻ.')
 
+    if s.transition and transition_id(s.transition) is None:
+        warn.append(f'{where}: CHUYỂN không có từ khoá "{s.transition}". Có: mờ, trượt, đẩy lên, phóng, lật, quét, cắt.')
     if kind == 'illustration':
         svg = next((x for x in lines if x.lower().endswith(PICTURE_EXT)), None)
         if svg:
@@ -226,6 +228,9 @@ def build(
         ids, _ = look_ids(video.scenes[si].look)
         if ids:
             x['look'] = ids
+        tid = transition_id(video.scenes[si].transition) if video.scenes[si].transition else None
+        if tid and si > 0:
+            x['transition'] = tid
         sticker = video.scenes[si].sticker[:STICKER_MAX].strip()
         if sticker:
             x['sticker'] = sticker

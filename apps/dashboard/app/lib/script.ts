@@ -36,6 +36,8 @@ export interface Scene {
     look: string[];
     /** A small tilted sticker in the corner of the scene (NHÃN:); empty when not given */
     sticker: string;
+    /** CHUYỂN: how this scene arrives, as written (see TRANSITION_WORDS); empty when not given */
+    transition: string;
 }
 
 /** DÁNG: keywords per look id. Same as LOOK_WORDS in tools/video/lexvid/script.py */
@@ -47,6 +49,23 @@ export const LOOK_WORDS: Record<string, string[]> = {
     chip: ['nhãn', 'nhan'],
     xep: ['thẻ', 'the', 'xếp', 'xep'],
 };
+
+/** CHUYỂN: keywords per transition id. Same as TRANSITION_WORDS in tools/video/lexvid/script.py */
+export const TRANSITION_WORDS: Record<string, string[]> = {
+    mo: ['mờ', 'mo', 'mờ dần', 'mo dan'],
+    truot: ['trượt', 'truot'],
+    'day-len': ['đẩy lên', 'day len', 'đẩy', 'day'],
+    phong: ['phóng', 'phong', 'phóng to', 'phong to', 'zoom'],
+    lat: ['lật', 'lat', 'lật thẻ', 'lat the'],
+    quet: ['quét', 'quet', 'quét màu', 'quet mau'],
+    cat: ['cắt', 'cat', 'cắt thẳng', 'cat thang'],
+};
+
+/** CHUYỂN: word → transition id, or null when it matches nothing. */
+export function transitionId(word: string): string | null {
+    const n = word.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
+    return Object.keys(TRANSITION_WORDS).find(k => TRANSITION_WORDS[k].includes(n)) ?? null;
+}
 
 /** DÁNG: words → look ids in order, plus the words that match nothing. */
 export function lookIds(words: string[]): { ids: string[]; unknown: string[] } {
@@ -92,7 +111,7 @@ const WORDS_PER_SEC = 2.5;
 const estimate = (text: string) => Math.max(1.5, text.split(/\s+/).filter(Boolean).length / WORDS_PER_SEC);
 
 const TIME = /^\[\s*(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*s?\s*\]/i;
-const FIELD = /^(NÓI|NOI|CHỮ|CHU|CẢNH|CANH|KIỂU|KIEU|NHÃN|NHAN|DÁNG|DANG)\s*:\s*(.*)$/i;
+const FIELD = /^(NÓI|NOI|CHỮ|CHU|CẢNH|CANH|KIỂU|KIEU|NHÃN|NHAN|DÁNG|DANG|CHUYỂN|CHUYEN)\s*:\s*(.*)$/i;
 const space = (t: string) => t.replace(/\s+/g, ' ').trim();
 
 /** Split "Vietnamese {English} Vietnamese" into parts. A lone brace is kept as text. */
@@ -117,7 +136,7 @@ export function splitParts(text: string): Part[] {
 
 export function parseScript(script: string | null | undefined): Scene[] {
     if (!script?.trim()) return [];
-    const raw: { start?: number; end?: number; say: string[]; onScreen: string[]; shot: string[]; kind?: string; sticker?: string; look?: string[] }[] = [];
+    const raw: { start?: number; end?: number; say: string[]; onScreen: string[]; shot: string[]; kind?: string; sticker?: string; look?: string[]; transition?: string }[] = [];
     let cur: (typeof raw)[number] | null = null;
     for (const line of script.split(/\r?\n/)) {
         const t = line.trim();
@@ -144,6 +163,10 @@ export function parseScript(script: string | null | undefined): Scene[] {
             continue;
         }
         const key = f[1].toUpperCase();
+        if (key.startsWith('CHUY')) {
+            cur.transition = f[2].replace(/\s+/g, ' ').trim();
+            continue;
+        }
         if (key.startsWith('K')) {
             cur.kind = f[2];
             continue;
@@ -181,6 +204,7 @@ export function parseScript(script: string | null | undefined): Scene[] {
             kind: sceneKind(r.kind ?? ''),
             look: r.look ?? [],
             sticker: r.sticker ?? '',
+            transition: r.transition ?? '',
         });
         clock = end;
     }
@@ -294,6 +318,7 @@ export function videoPackage(meta: { title: string; pillar?: string | null; hook
             kind: s.kind,
             ...(s.look.length ? { look: s.look } : {}),
             ...(s.sticker ? { sticker: s.sticker } : {}),
+            ...(s.transition ? { transition: s.transition } : {}),
         })),
     };
 }

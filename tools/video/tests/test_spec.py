@@ -71,6 +71,17 @@ class Scenes(unittest.TestCase):
         self.assertEqual(list(got), ['a.png'])
         self.assertEqual(script._images('nope'), {})
 
+    def test_a_scene_can_name_its_own_transition(self):
+        warnings: list[str] = []
+        s = [script.parse_script('[0-3s]\nNÓI: Một.\nCHỮ: Một')[0], script.parse_script('[3-6s]\nNÓI: Hai.\nCHỮ: Hai\nCHUYỂN: lật')[0], script.parse_script('[6-9s]\nNÓI: Ba.\nCHỮ: Ba\nCHUYỂN: bay')[0]]
+        v = script.Video('x', 'x', s)
+        out = spec.build(v, [(0, 0, 3), (1, 3, 6), (2, 6, 9)], [], 9, warnings=warnings)
+        self.assertEqual([x.get('transition') for x in out['scenes']], [None, 'lat', None])
+        self.assertTrue(any('CHUYỂN không có từ khoá "bay"' in w for w in warnings))
+        # The first scene does not arrive from anywhere, so a CHUYỂN there is dropped
+        first = script.parse_script('[0-3s]\nNÓI: Một.\nCHỮ: Một\nCHUYỂN: lật')[0]
+        self.assertNotIn('transition', spec.build(script.Video('x', 'x', [first]), [(0, 0, 3)], [], 3)['scenes'][0])
+
     def test_illustration(self):
         import tempfile
         from pathlib import Path

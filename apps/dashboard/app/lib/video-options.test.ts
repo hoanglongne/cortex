@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { TRANSITION_WORDS } from './script';
 import {
     activeStyle,
     ACCENTS,
@@ -69,6 +70,10 @@ describe('video options', () => {
         for (const p of STYLE_PRESETS) expect(normalizeOptions(p.options)).toMatchObject(p.options);
     });
 
+    it('knows tu-dong as a transition and the words of CHUYỂN match the transitions', () => {
+        expect(normalizeOptions({ transition: 'tu-dong' }).transition).toBe('tu-dong');
+        expect(Object.keys(TRANSITION_WORDS)).toEqual(TRANSITIONS.map(t => t.id).filter(id => id !== 'tu-dong'));
+    });
     it('keeps the picture quality choice and drops unknown ones', () => {
         expect(normalizeOptions({ quality: 'nhe' }).quality).toBe('nhe');
         expect(normalizeOptions({ quality: '4k' }).quality).toBe('cao');
