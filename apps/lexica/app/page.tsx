@@ -15,6 +15,7 @@ import WelcomeBackCard from './components/WelcomeBackCard';
 import { StepLine } from './components/StepNumbers';
 import PaceCard from './components/PaceCard';
 import PaceNudge from './components/PaceNudge';
+import BlendCard from './components/BlendCard';
 import LevelHintCard from './components/LevelHintCard';
 import RetakeCard from './components/RetakeCard';
 import RecentWords from './components/RecentWords';
@@ -496,6 +497,7 @@ function HomeContent() {
               <PaceNudge />
               <TierNote />
               <GuideCard />
+              <BlendCard />
               <LevelHintCard />
               <RetakeCard />
             </div>
