@@ -27,6 +27,24 @@ class Options(unittest.TestCase):
         self.assertEqual((got['shape'], got['backdrop'], got['font'], got['accent']), ('mem', 'hat', 'nunito', 'do'))
         self.assertEqual(options.normalize({'shape': 'x', 'backdrop': 'y', 'font': 'z'}), options.normalize({}))
 
+    def test_every_option_is_in_the_shared_fixture(self):
+        # A new option must be added to fixtures/make_specs.py (OPTIONS) so Python and the dashboard are compared on it
+        import sys
+        from pathlib import Path
+
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'fixtures'))
+        import make_specs
+
+        # watermarkImage is a picture, checked on its own
+        self.assertEqual(sorted(set(options.DEFAULTS) - set(make_specs.OPTIONS) - {'watermarkImage'}), [])
+
+    def test_quality(self):
+        self.assertEqual(options.normalize({}).get('quality'), 'cao')
+        self.assertEqual(options.normalize({'quality': 'nhe'})['quality'], 'nhe')
+        self.assertEqual(options.normalize({'quality': '4k'})['quality'], 'cao')
+        self.assertEqual(options.normalize({'musicLevel': 'to'})['musicLevel'], 'to')
+        self.assertEqual(options.normalize({'musicLevel': 'x'})['musicLevel'], 'vua')
+
     def test_progress_counter_cover_and_watermark(self):
         got = options.normalize({'progressStyle': 'cham', 'counter': True, 'coverLayout': 'chu-lon', 'watermark': 'chu', 'watermarkPos': 'tren-phai', 'watermarkOpacity': 9, 'watermarkText': '  Lexica VN '})
         self.assertEqual((got['progressStyle'], got['counter'], got['coverLayout'], got['watermarkPos'], got['watermarkOpacity'], got['watermarkText']), ('cham', True, 'chu-lon', 'tren-phai', 1.0, 'Lexica VN'))

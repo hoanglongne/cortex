@@ -57,7 +57,7 @@ CẢNH: gợi ý cảnh quay (chỉ để người quay xem, máy bỏ qua)
 | `số` | Một con số có thật cần nhấn | Dòng 1 con số, dòng 2 nhãn, dòng 3 chú thích nguồn |
 | `trích dẫn` | Một câu đáng nhớ | Dòng 1 câu, dòng 2 là người nói (có thể bắt đầu `—`) |
 | `kết` | Cảnh cuối | Dòng 1 câu chốt, dòng 2 phụ |
-| `hình` | Hình SVG có sẵn | Một dòng `tên-file.svg`. **Chỉ dựng được bằng công cụ trên máy, không dùng khi người dùng dựng trên web** |
+| `hình` | Hình do người dùng tải lên (png, jpg, webp, svg) | Một dòng `ten-file.png` (chữ không dấu, người dùng phải thêm file đó ở mục "Hình của tôi" trước), các dòng CHỮ còn lại là chú thích. Không tự đặt tên hình khi chưa biết người dùng có file đó |
 Một cảnh không đủ dòng cần thiết sẽ bị vẽ thành thẻ chữ kèm cảnh báo: coi đó là lỗi.
 
 ## 5. Viết cho hay
@@ -82,7 +82,23 @@ Mặc định không cần viết gì. Chỉ thêm dòng `DÁNG:` khi muốn m�
 | `nhãn` | Các mục dạng nhãn nhỏ |
 | `thẻ` / `xếp` | Các mục xếp chồng như thẻ |
 
-Có thể ghi nhiều từ khoá, cách nhau bằng dấu phẩy: `DÁNG: tối, to`. Cách chọn phong cách cho cả video nằm ở thanh Phong cách trong tab Nội dung, không viết vào kịch bản.
+Có thể ghi nhiều từ khoá, cách nhau bằng dấu phẩy: `DÁNG: tối, to`.
+
+### Chuyển cảnh riêng cho một cảnh (dòng CHUYỂN)
+
+Mặc định cả video dùng một kiểu chuyển cảnh do người dùng chọn (có thể là "Tự đổi xen kẽ"), nên thường không cần viết gì. Chỉ thêm `CHUYỂN:` khi một cảnh cần vào bằng kiểu riêng, ví dụ cảnh đổi ý hoặc cảnh chốt. Dòng này nói cảnh **đó vào** bằng kiểu nào; cảnh đầu tiên bỏ qua.
+
+| Từ khoá | Kiểu |
+|---|---|
+| `mờ` | Mờ dần |
+| `trượt` | Trượt ngang |
+| `đẩy lên` | Đẩy từ dưới lên |
+| `phóng` | Phóng to |
+| `lật` | Lật thẻ |
+| `quét` | Quét một dải màu qua |
+| `cắt` | Cắt thẳng |
+
+Một video chỉ nên có 1–3 lần `CHUYỂN:`; dùng nhiều thì mất tác dụng nhấn. Cách chọn phong cách cho cả video nằm ở thanh Phong cách trong tab Nội dung, không viết vào kịch bản.
 
 ## 6. Chống bịa (bắt buộc)
 - **Không bịa số liệu, nghiên cứu, trích dẫn, tên người hay "người dùng nói rằng…".** Cảnh `số` và `trích dẫn` chỉ dùng khi người dùng đưa nguồn hoặc đó là sự thật bạn kiểm được; ghi nguồn ở dòng chú thích. Không có thì đừng dùng hai kiểu đó.
@@ -122,4 +138,4 @@ Một kịch bản đầy đủ, chạy qua kiểm lỗi, toàn giọng AI, có 
 | `so sánh` thiếu dòng tiêu đề `A \| B` | Vẽ thành thẻ chữ | Dòng đầu là hai tiêu đề |
 | KIỂU viết sai ("tin nhan 2") | Báo "chưa có KIỂU" | Dùng tên ở mục 4 |
 | Bịa số liệu ở cảnh `số` | Nội dung sai sự thật | Bỏ cảnh hoặc có nguồn |
-| Cảnh `hình` khi dựng trên web | Vẽ thành thẻ chữ | Dùng kiểu khác |
+| Cảnh `hình` mà người dùng chưa thêm file | Vẽ thành thẻ chữ, kèm lưu ý | Hỏi người dùng có hình chưa, hoặc dùng kiểu khác |

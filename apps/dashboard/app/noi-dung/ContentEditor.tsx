@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Captions, Check, Copy, CopyPlus, ExternalLink, MonitorPlay, Plus, Trash2 } from 'lucide-react';
+import { getImages } from '../lib/images';
 import { deleteRow, insertRow, insertRowId, updateRow } from '../lib/data';
 import { DURATION_HINT, SCRIPT_TEMPLATE, SRC, isVideo, newChecklist, progress } from '../lib/content';
 import { CONTENT_STATUS, FORMAT, PLATFORM } from '../lib/labels';
@@ -11,7 +12,7 @@ import { Teleprompter } from './Teleprompter';
 import { BrowserBuild } from './BrowserBuild';
 import { AiAssist } from './AiAssist';
 import { Preview } from './Preview';
-import { BuildOptionsPanel, PresetBar, StyleBar, useBuildOptions } from './BuildOptions';
+import { BuildOptionsPanel, ImageLibrary, PresetBar, StyleBar, useBuildOptions } from './BuildOptions';
 import type { Revision } from '../lib/ai-brief';
 import { pushVersion, versionSummary } from '../lib/script-versions';
 import type { VideoOptions } from '../lib/video-options';
@@ -91,7 +92,7 @@ export function ContentEditor({
         URL.revokeObjectURL(a.href);
     };
     const downloadSrt = () => download(toSrt(scenes), 'application/x-subrip;charset=utf-8', 'srt');
-    const packageText = (o?: VideoOptions) => JSON.stringify(videoPackage({ title: f.title, pillar: f.pillar || null, hook: f.hook || null }, scenes, o), null, 2);
+    const packageText = (o?: VideoOptions) => JSON.stringify(videoPackage({ title: f.title, pillar: f.pillar || null, hook: f.hook || null }, scenes, o, getImages()), null, 2);
     const downloadPackage = (o?: VideoOptions) => download(packageText(o), 'application/json', 'video.json');
     const pieces = recordPieces(scenes).length;
     const mine = posts.filter(p => p.content_id === content.id).sort((a, b) => a.posted_at.localeCompare(b.posted_at));
@@ -573,6 +574,7 @@ function Exports({
                 <div className="mt-2 space-y-3">
                     <PresetBar product={build.product} presetId={presetId} options={options} onApply={setOptions} onLink={onLink} />
                     <BuildOptionsPanel options={options} onChange={setOptions} />
+                    <ImageLibrary />
                 </div>
             </details>
             <div className="mt-2 grid md:grid-cols-2 gap-3">

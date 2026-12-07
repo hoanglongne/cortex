@@ -66,6 +66,7 @@ def main(argv=None) -> int:
     f = sub.add_parser('faceless', help='bạn thu tiếng Việt, máy đọc câu tiếng Anh')
     common(f)
     f.add_argument('recording', nargs='?', help='file giọng (m4a, mp3, wav…); bỏ trống nếu kịch bản chỉ có tiếng Anh')
+    f.add_argument('--music', help='file nhạc nền (bạn có quyền dùng): nhỏ lại khi có lời nói')
     f.add_argument('--en-voice', default=None, help='giọng Kokoro cho câu tiếng Anh (mặc định: giọng chọn trong gói dựng, không có thì af_heart)')
 
     c = sub.add_parser('cam', help='video bạn quay cả kịch bản')
@@ -110,7 +111,7 @@ def main(argv=None) -> int:
             from lexvid import faceless, options, voices
 
             print(f'{video.title}: {len(video.scenes)} cảnh, {len(video.vi_pieces)} đoạn tiếng Việt cần thu')
-            r = faceless.build(video, a.recording, a.out, voices.English(a.en_voice or options.normalize(video.extra.get('options'))['voice'], options.normalize(video.extra.get('options'))['speed']), a.cuts, a.denoise == 'deep', a.size)
+            r = faceless.build(video, a.recording, a.out, voices.English(a.en_voice or options.normalize(video.extra.get('options'))['voice'], options.normalize(video.extra.get('options'))['speed']), a.cuts, a.denoise == 'deep', a.size, music=a.music)
             report(r, video, 'đoạn')
         else:
             from lexvid import cam

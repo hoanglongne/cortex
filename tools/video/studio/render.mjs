@@ -37,12 +37,15 @@ export async function render({ specPath, spec: given, out, assets, still, cover 
         await renderStill({ serveUrl, composition, inputProps, output: out, frame: Math.min(composition.durationInFrames - 1, Math.round(still * composition.fps)), browserExecutable, logLevel, scale });
     } else {
         let last = -1;
+        // quality "nhe": 720 on the short side (the layout scales with it), a smaller file
+        const mediaScale = spec.quality === 'nhe' ? 2 / 3 : 1;
         await renderMedia({
             serveUrl,
             composition,
             inputProps,
             codec: 'h264',
             crf: 20,
+            scale: mediaScale,
             pixelFormat: 'yuv420p',
             audioCodec: 'aac',
             outputLocation: out,

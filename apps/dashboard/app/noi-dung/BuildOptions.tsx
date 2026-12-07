@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Loader2, RotateCcw, Square, Volume2 } from 'lucide-react';
+import { EVENT as IMAGES_EVENT, getImages, imageName, readImage, saveImages, type ImageMap } from '../lib/images';
 import { deleteRow, insertRowId, updateRow, useRows } from '../lib/data';
 import { playSample, stopSample } from '../lib/kokoro-web';
 import { matchesPreset, presetNameError, type Preset } from '../lib/video-presets';
@@ -10,6 +11,8 @@ import {
     ACCENTS,
     CAPTION_LOOKS,
     CAPTION_POS,
+    QUALITIES,
+    MUSIC_LEVELS,
     CAPTION_SIZES,
     CAPTIONS,
     DEFAULT_OPTIONS,
@@ -128,6 +131,76 @@ function LogoPicker({ options, onChange }: { options: VideoOptions; onChange: (p
             )}
             {error && <span className="text-danger font-bold">{error}</span>}
             <span className="w-full text-muted">PNG, SVG hoặc WebP, tối đa 200 KB. Logo được lưu cùng các tuỳ chọn này.</span>
+        </div>
+    );
+}
+
+/** "Hình của tôi": pictures for the `hình` scene, kept in this browser (lib/images.ts). Use one with "CHỮ: ten-file.png". */
+export function ImageLibrary() {
+    const [images, setImages] = useState<ImageMap>({});
+    const [error, setError] = useState('');
+    useEffect(() => {
+        const load = () => setImages(getImages());
+        load();
+        window.addEventListener(IMAGES_EVENT, load);
+        return () => window.removeEventListener(IMAGES_EVENT, load);
+    }, []);
+    const add = async (file: File) => {
+        const name = imageName(file.name);
+        if (!name) return setError('Tên file chỉ dùng chữ không dấu, số, gạch ngang hoặc chấm (ví dụ cat-meo.png), đuôi png, jpg, webp hoặc svg.');
+        const r = await readImage(file);
+        if (!r.ok) return setError(r.error);
+        const e = saveImages({ ...getImages(), [name]: r.url });
+        setError(e ?? '');
+    };
+    const names = Object.keys(images);
+    return (
+        <div className="space-y-1.5">
+            <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-bold">Hình của tôi</span>
+                <label className="cursor-pointer rounded-full border-2 border-ink bg-surface px-3 py-0.5 font-bold">
+                    Thêm hình…
+                    <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                        multiple
+                        className="sr-only"
+                        onChange={async e => {
+                            const files = [...(e.target.files ?? [])];
+                            e.target.value = '';
+                            for (const f of files) await add(f);
+                        }}
+                    />
+                </label>
+                {error && <span className="text-danger font-bold">{error}</span>}
+            </div>
+            <p className="text-muted">
+                Trong kịch bản: <code>KIỂU: hình</code> và <code>CHỮ: ten-file.png</code> (dòng CHỮ còn lại là chú thích). Hình được thu nhỏ và lưu trong trình duyệt này, chỉ những hình kịch bản dùng
+                mới gửi đi dựng. Chỉ dùng hình bạn có quyền dùng.
+            </p>
+            {names.length > 0 && (
+                <ul className="flex gap-2 flex-wrap">
+                    {names.map(n => (
+                        <li key={n} className="flex items-center gap-1 rounded-lg border-2 border-ink bg-surface p-1">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={images[n]} alt={n} className="h-8 w-8 object-contain" />
+                            <code>{n}</code>
+                            <button
+                                type="button"
+                                aria-label={`Xoá hình ${n}`}
+                                onClick={() => {
+                                    const m = getImages();
+                                    delete m[n];
+                                    saveImages(m);
+                                }}
+                                className="px-1 font-bold"
+                            >
+                                ×
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            )}
         </div>
     );
 }
@@ -679,6 +752,37 @@ export function BuildOptionsPanel({ options, onChange }: { options: VideoOptions
                         </div>
                     </>
                 )}
+                <div className={row}>
+                    <span className={label}>Chất lượng hình</span>
+                    <select
+                        value={options.quality}
+                        onChange={e => onChange({ quality: e.target.value as VideoOptions['quality'] })}
+                        className="h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm"
+                    >
+                        {QUALITIES.map(q => (
+                            <option key={q.id} value={q.id}>
+                                {q.label}
+                            </option>
+                        ))}
+                    </select>
+                    <span className="text-xs text-muted">Bản dựng trên GitHub tự hạ xuống 720p nếu file vượt 45 MB.</span>
+                </div>
+                <div className={row}>
+                    <span className={label}>Độ to nhạc nền</span>
+                    <div className="flex gap-1.5">
+                        {MUSIC_LEVELS.map(m => (
+                            <button
+                                key={m.id}
+                                type="button"
+                                onClick={() => onChange({ musicLevel: m.id })}
+                                className={`rounded-full border-2 border-ink px-2.5 py-0.5 font-bold ${options.musicLevel === m.id ? 'bg-ink text-white' : 'bg-surface'}`}
+                            >
+                                {m.label}
+                            </button>
+                        ))}
+                    </div>
+                    <span className="text-xs text-muted">Chỉ có tác dụng khi bạn chọn file nhạc ở mục &quot;Để máy dựng&quot;; nhạc tự nhỏ lại khi có lời.</span>
+                </div>
                 <div className="flex gap-4 flex-wrap pt-0.5">
                     {toggle('sfx', 'Tiếng động')}
                     {toggle('progress', 'Thanh tiến trình')}

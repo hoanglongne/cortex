@@ -1,11 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { TRANSITION_WORDS } from './script';
 import {
     activeStyle,
     ACCENTS,
     BACKDROPS,
     COVER_LAYOUTS,
+    QUALITIES,
+    MUSIC_LEVELS,
     DECORS,
     IMAGE_MAX,
     PROGRESS_STYLES,
@@ -67,6 +70,17 @@ describe('video options', () => {
         for (const p of STYLE_PRESETS) expect(normalizeOptions(p.options)).toMatchObject(p.options);
     });
 
+    it('knows tu-dong as a transition and the words of CHUYỂN match the transitions', () => {
+        expect(normalizeOptions({ transition: 'tu-dong' }).transition).toBe('tu-dong');
+        expect(Object.keys(TRANSITION_WORDS)).toEqual(TRANSITIONS.map(t => t.id).filter(id => id !== 'tu-dong'));
+    });
+    it('keeps the picture quality choice and drops unknown ones', () => {
+        expect(normalizeOptions({ quality: 'nhe' }).quality).toBe('nhe');
+        expect(normalizeOptions({ quality: '4k' }).quality).toBe('cao');
+        expect(normalizeOptions({ musicLevel: 'to' }).musicLevel).toBe('to');
+        expect(normalizeOptions({ musicLevel: 'max' }).musicLevel).toBe('vua');
+    });
+
     it('has the same caption looks as the Python tool', () => {
         const py = readFileSync(resolve(__dirname, '../../../../tools/video/lexvid/options.py'), 'utf8');
         const list = (name: string) => [...py.match(new RegExp(`${name} = \\(([^)]*)\\)`))![1].matchAll(/'([a-z-]+)'/g)].map(m => m[1]);
@@ -102,6 +116,8 @@ describe('video options', () => {
             ['SCENE_STYLES', SCENE_STYLES],
             ['DECORS', DECORS],
             ['VARIETIES', VARIETIES],
+            ['QUALITIES', QUALITIES],
+            ['MUSIC_LEVELS', MUSIC_LEVELS],
             ['PROGRESS_STYLES', PROGRESS_STYLES],
             ['WATERMARK_POS', WATERMARK_POS],
             ['COVER_LAYOUTS', COVER_LAYOUTS],

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { enterProgress, exitProgress, layerStyle, TIMING, TRANSITIONS, wipePosition } from '../src/transitions.ts';
+import { AUTO_CYCLE, enterProgress, exitProgress, KINDS, layerStyle, resolveTransitions, TIMING, wipePosition } from '../src/transitions.ts';
 
 test('every transition has its timing', () => {
-    for (const k of TRANSITIONS) assert.ok(TIMING[k]);
+    for (const k of KINDS) assert.ok(TIMING[k]);
 });
 test('the first scene and instant transitions arrive finished', () => {
     assert.equal(enterProgress('truot', 0, 0, true), 1);
@@ -30,4 +30,18 @@ test('the colour band only shows near the cut', () => {
     assert.equal(wipePosition(0, 10), null);
     assert.ok(Math.abs(wipePosition(10, 10) as number) < 1e-9);
     assert.equal(wipePosition(11, 10), null);
+});
+test('one kind for the whole video, or its own kind per scene', () => {
+    const scenes = [{}, {}, { transition: 'lat' as const }, {}];
+    assert.deepEqual(resolveTransitions('truot', scenes), ['mo', 'truot', 'lat', 'truot']);
+    assert.deepEqual(resolveTransitions('mo', [{}]), ['mo']);
+});
+test('tu-dong walks the cycle over the scenes that did not choose, never twice in a row', () => {
+    const scenes = Array.from({ length: 9 }, () => ({}) as { transition?: 'lat' });
+    const k = resolveTransitions('tu-dong', scenes);
+    assert.equal(k[0], 'mo');
+    assert.deepEqual(k.slice(1, 5), [...AUTO_CYCLE]);
+    for (let i = 2; i < k.length; i++) assert.notEqual(k[i], k[i - 1]);
+    // A scene that chose does not use up a turn of the cycle
+    assert.deepEqual(resolveTransitions('tu-dong', [{}, {}, { transition: 'cat' }, {}]), ['mo', AUTO_CYCLE[0], 'cat', AUTO_CYCLE[1]]);
 });

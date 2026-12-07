@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { chunk, parseScript, recordPieces, scriptLength, slug, splitParts, toSrt, videoPackage } from './script';
+import { chunk, parseScript, transitionId, recordPieces, scriptLength, slug, splitParts, toSrt, videoPackage } from './script';
 
 // Same cases as the Python video tool (tools/video), so both read scripts alike
 const FIXTURES = JSON.parse(readFileSync(resolve(__dirname, '../../../../tools/video/fixtures/scripts.json'), 'utf8')) as {
@@ -62,9 +62,20 @@ describe('parseScript', () => {
             kind: 'card',
             look: [],
             sticker: '',
+            transition: '',
         });
         expect(s[1].start).toBe(4);
         expect(scriptLength(s)).toBe(12);
+    });
+
+    it('reads a CHUYỂN line as the way a scene arrives, not as on-screen text or speech', () => {
+        const [a, b] = parseScript('[0-4s]\nNÓI: Một.\n\n[4-8s]\nNÓI: Hai.\nCHUYỂN: Lật\nCHỮ: Hai');
+        expect(a.transition).toBe('');
+        expect(b).toMatchObject({ say: 'Hai.', transition: 'Lật', onScreen: 'Hai' });
+        expect(parseScript('[0-4s]\nNOI: x\nCHUYEN: day len')[0]).toMatchObject({ say: 'x', transition: 'day len' });
+        expect(transitionId('Đẩy lên')).toBe('day-len');
+        expect(transitionId('QUÉT MÀU')).toBe('quet');
+        expect(transitionId('bay')).toBeNull();
     });
 
     it('reads an NHÃN line as a sticker, not as speech', () => {
@@ -119,5 +130,11 @@ describe('video package', () => {
         const pkg = videoPackage({ title: 'Running late (video ngắn)', pillar: 'Công việc' }, scenes);
         expect(pkg).toMatchObject({ format: 'lexica-video/1', slug: 'running-late-video-ngan', record: 3, pillar: 'Công việc', hook: null });
         expect(pkg.scenes[1].parts[1]).toEqual({ lang: 'en', text: 'Running late, be there in 15.' });
+    });
+    it('carries only the pictures a hình scene names', () => {
+        const scenes = parseScript('KIỂU: hình\nCHỮ: Cat Meo.png\nNÓI: Xin chào.\n\nKIỂU: thẻ\nCHỮ: dog.png\nNÓI: Hi.');
+        const lib = { 'cat-meo.png': 'data:image/png;base64,AAAA', 'dog.png': 'data:image/png;base64,BBBB' };
+        expect(videoPackage({ title: 'T' }, scenes, undefined, lib).images).toEqual({ 'cat-meo.png': 'data:image/png;base64,AAAA' });
+        expect(videoPackage({ title: 'T' }, scenes).images).toBeUndefined();
     });
 });

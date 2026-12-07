@@ -1,10 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Download, ExternalLink, FileDown, Loader2, Play, Trash2 } from 'lucide-react';
+import { Download, ExternalLink, FileDown, Loader2, Play, RotateCw, Trash2 } from 'lucide-react';
 import { getSupabase } from '../lib/supabase';
 import { shortDate } from '../lib/week';
 import { Button, ErrorLine, inputCls } from '../components/ui';
+import type { Scene } from '../lib/script';
+import { lintScript } from '../lib/script-lint';
 
 const BUCKET = 'dash-video';
 const POLL_MS = 8000;
@@ -63,6 +65,7 @@ export function MachineBuild({
     title,
     name,
     pieces,
+    scenes,
     packageText,
     onPackage,
 }: {
@@ -71,11 +74,13 @@ export function MachineBuild({
     title: string;
     name: string;
     pieces: number;
+    scenes: Scene[];
     packageText: () => string;
     onPackage: () => void;
 }) {
     const [jobs, setJobs] = useState<VideoJob[]>([]);
     const [file, setFile] = useState<File | null>(null);
+    const [music, setMusic] = useState<File | null>(null);
     const [size, setSize] = useState<VideoJob['size']>('9:16');
     const [busy, setBusy] = useState('');
     const [error, setError] = useState('');
@@ -83,6 +88,7 @@ export function MachineBuild({
     const [check, setCheck] = useState('');
     const [copied, setCopied] = useState(false);
     const fileRef = useRef<HTMLInputElement>(null);
+    const musicRef = useRef<HTMLInputElement>(null);
 
     const load = useCallback(async () => {
         const { data, error: e } = await db().from('dash_video_jobs').select('*').eq('content_id', contentId).order('created_at', { ascending: false }).limit(5);
@@ -99,7 +105,13 @@ export function MachineBuild({
                 else {
                     // Not the same as "no token": the check itself failed
                     setConfigured(null);
-                    setCheck(res.status === 403 ? 'Không kiểm tra được cấu hình: trang này chưa nhận ra bạn là admin (thử đăng nhập lại).' : res.status === 404 ? 'Không kiểm tra được cấu hình: bản đang chạy chưa có /api/video (chờ Vercel deploy xong bản mới).' : `Không kiểm tra được cấu hình (lỗi ${res.status}).`);
+                    setCheck(
+                        res.status === 403
+                            ? 'Không kiểm tra được cấu hình: trang này chưa nhận ra bạn là admin (thử đăng nhập lại).'
+                            : res.status === 404
+                              ? 'Không kiểm tra được cấu hình: bản đang chạy chưa có /api/video (chờ Vercel deploy xong bản mới).'
+                              : `Không kiểm tra được cấu hình (lỗi ${res.status}).`,
+                    );
                 }
             } catch {
                 setConfigured(null);
@@ -107,6 +119,31 @@ export function MachineBuild({
             }
         })();
     }, [load]);
+
+    // Tell the user when a build ends: tab title always, a browser notification if they allowed it
+    const seen = useRef<Record<string, VideoJob['status']>>({});
+    useEffect(() => {
+        const prev = seen.current;
+        for (const j of jobs) {
+            const was = prev[j.id];
+            if ((was === 'cho' || was === 'dang_dung') && (j.status === 'xong' || j.status === 'loi')) {
+                const msg = j.status === 'xong' ? `Video xong: ${j.title}` : `Video lỗi: ${j.title}`;
+                const old = document.title;
+                document.title = `${j.status === 'xong' ? '✓' : '✗'} ${msg}`;
+                const back = () => {
+                    document.title = old;
+                    window.removeEventListener('focus', back);
+                };
+                window.addEventListener('focus', back);
+                try {
+                    if ('Notification' in window && Notification.permission === 'granted') new Notification(msg);
+                } catch {
+                    // Ignore: the tab title already says it.
+                }
+            }
+            prev[j.id] = j.status;
+        }
+    }, [jobs]);
 
     // Ask again every few seconds while a build is waiting or running
     const active = jobs.some(j => j.status === 'cho' || j.status === 'dang_dung');
@@ -116,22 +153,33 @@ export function MachineBuild({
         return () => clearInterval(t);
     }, [active, load]);
 
-    const start = async () => {
+    /** Checks before anything is uploaded, so a mistake shows now and not after minutes of waiting. */
+    const problem = (recording: File | null, keep: string | null) => {
+        if (scenes.length === 0) return 'Kịch bản đang rỗng: thêm ít nhất một cảnh trước khi dựng.';
+        const bad = lintScript(scenes, title).filter(i => i.level === 'loi');
+        if (bad.length) return `Còn ${bad.length} lỗi trong kịch bản (ví dụ cảnh ${bad[0].scene}: ${bad[0].text}). Sửa rồi dựng.`;
+        if (pieces > 0 && !recording && !keep) return `Chọn file giọng bạn thu (${pieces} đoạn tiếng Việt) trước.`;
+        if (recording && recording.size > 50 * 1024 * 1024) return 'File giọng lớn hơn 50 MB. Xuất lại dạng m4a hoặc mp3.';
+        if (music && music.size > 50 * 1024 * 1024) return 'File nhạc lớn hơn 50 MB. Dùng bản mp3 ngắn hơn (nhạc tự lặp lại cho đủ độ dài video).';
+        return '';
+    };
+
+    /** Start a build. `keep` reuses the voice of an earlier build (path in the bucket) instead of uploading it again. */
+    const launch = async (upload: File | null, keep: { path: string; name: string } | null, keepMusic: string | null = null) => {
         setError('');
-        if (pieces > 0 && !file) {
-            setError(`Chọn file giọng bạn thu (${pieces} đoạn tiếng Việt) trước.`);
-            return;
+        try {
+            if ('Notification' in window && Notification.permission === 'default') void Notification.requestPermission();
+        } catch {
+            // Ignore.
         }
-        if (file && file.size > 50 * 1024 * 1024) {
-            setError('File giọng lớn hơn 50 MB. Xuất lại dạng m4a hoặc mp3.');
-            return;
-        }
+        const why = problem(upload, keep?.path ?? null);
+        if (why) return setError(why);
         const s = db();
         let jobId = '';
         try {
             setBusy('Đang tải lên…');
-            const ext = file ? (file.name.split('.').pop() || 'm4a').toLowerCase().replace(/[^a-z0-9]/g, '') : '';
-            const recording = file ? `giong.${ext}` : null;
+            const ext = upload ? (upload.name.split('.').pop() || 'm4a').toLowerCase().replace(/[^a-z0-9]/g, '') : keep ? (keep.name.split('.').pop() ?? 'm4a') : '';
+            const recording = upload || keep ? `giong.${ext}` : null;
             const { data, error: e } = await s.from('dash_video_jobs').insert({ product, content_id: contentId, title, size, recording }).select('id').single();
             if (e) throw new Error(e.message);
             jobId = (data as { id: string }).id;
@@ -140,7 +188,18 @@ export function MachineBuild({
                 if (ue) throw new Error(`Không tải lên được ${path}: ${ue.message}`);
             };
             await up('input.video.json', new Blob([packageText()], { type: 'application/json' }), 'application/json');
-            if (file && recording) await up(recording, file, file.type || 'audio/mp4');
+            if (upload && recording) await up(recording, upload, upload.type || 'audio/mp4');
+            else if (keep && recording) {
+                const { error: ce } = await s.storage.from(BUCKET).copy(keep.path, `${jobId}/${recording}`);
+                if (ce) throw new Error(`Không chép được file giọng cũ (có thể đã bị xoá): ${ce.message}`);
+            }
+
+            // Music goes next to the voice as nhac.<ext>; the build looks for that name
+            if (music) await up(`nhac.${(music.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '')}`, music, music.type || 'audio/mpeg');
+            else if (keepMusic) {
+                const { error: me } = await s.storage.from(BUCKET).copy(`${keepMusic.split('/')[0]}/${keepMusic.split('/')[1]}`, `${jobId}/${keepMusic.split('/')[1]}`);
+                if (me) throw new Error(`Không chép được file nhạc cũ: ${me.message}`);
+            }
 
             setBusy('Đang gọi GitHub…');
             const res = await fetch('/api/video', { method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeader()) }, body: JSON.stringify({ jobId }) });
@@ -148,8 +207,14 @@ export function MachineBuild({
                 const body = (await res.json().catch(() => ({}))) as { error?: string };
                 throw new Error(body.error || `Lỗi ${res.status}`);
             }
-            setFile(null);
-            if (fileRef.current) fileRef.current.value = '';
+            if (upload) {
+                setFile(null);
+                if (fileRef.current) fileRef.current.value = '';
+            }
+            if (music) {
+                setMusic(null);
+                if (musicRef.current) musicRef.current.value = '';
+            }
         } catch (e) {
             const msg = e instanceof Error ? e.message : String(e);
             setError(msg);
@@ -158,6 +223,14 @@ export function MachineBuild({
             setBusy('');
             void load();
         }
+    };
+    const start = () => launch(file, null);
+    /** "Dựng lại": today's script, the same voice file and frame as the failed build. */
+    const retry = async (j: VideoJob) => {
+        setSize(j.size);
+        const old = await db().storage.from(BUCKET).list(j.id);
+        const tune = old.data?.find(f => f.name.startsWith('nhac.'))?.name;
+        return launch(null, j.recording ? { path: `${j.id}/${j.recording}`, name: j.recording } : null, tune ? `${j.id}/${tune}` : null);
     };
 
     const download = async (path: string) => {
@@ -170,7 +243,8 @@ export function MachineBuild({
     const remove = async (j: VideoJob) => {
         if (!confirm('Xoá lần dựng này và các file của nó?')) return;
         const s = db();
-        const paths = [`${j.id}/input.video.json`, ...(j.recording ? [`${j.id}/${j.recording}`] : []), ...Object.values(j.outputs ?? {})].filter(Boolean) as string[];
+        const tune = (await s.storage.from(BUCKET).list(j.id)).data?.filter(f => f.name.startsWith('nhac.')).map(f => `${j.id}/${f.name}`) ?? [];
+        const paths = [`${j.id}/input.video.json`, ...(j.recording ? [`${j.id}/${j.recording}`] : []), ...tune, ...Object.values(j.outputs ?? {})].filter(Boolean) as string[];
         await s.storage.from(BUCKET).remove(paths);
         const { error: e } = await s.from('dash_video_jobs').delete().eq('id', j.id);
         if (e) setError(e.message);
@@ -189,7 +263,8 @@ export function MachineBuild({
             </ol>
             {configured === false && (
                 <p className="text-xs rounded-lg border-2 border-ink bg-peach px-2.5 py-2">
-                    Bản đang chạy của trang này chưa thấy <code>GITHUB_DISPATCH_TOKEN</code>. Nếu bạn đã thêm trên Vercel: kiểm tra đúng project của dashboard, có tick môi trường Production, rồi <b>Redeploy</b> (biến mới chỉ có hiệu lực ở bản deploy sau khi thêm). Cách đặt có trong tab Hướng dẫn.
+                    Bản đang chạy của trang này chưa thấy <code>GITHUB_DISPATCH_TOKEN</code>. Nếu bạn đã thêm trên Vercel: kiểm tra đúng project của dashboard, có tick môi trường Production, rồi{' '}
+                    <b>Redeploy</b> (biến mới chỉ có hiệu lực ở bản deploy sau khi thêm). Cách đặt có trong tab Hướng dẫn.
                 </p>
             )}
             {check && <p className="text-xs rounded-lg border-2 border-ink bg-peach px-2.5 py-2">{check}</p>}
@@ -197,9 +272,26 @@ export function MachineBuild({
                 {pieces > 0 && (
                     <label className="text-xs font-bold">
                         File giọng (m4a, mp3, wav…)
-                        <input ref={fileRef} type="file" accept="audio/*,.m4a" onChange={e => setFile(e.target.files?.[0] ?? null)} className="mt-1 block w-full text-xs file:mr-2 file:rounded-lg file:border-2 file:border-ink file:bg-surface file:px-2.5 file:py-1 file:font-bold" />
+                        <input
+                            ref={fileRef}
+                            type="file"
+                            accept="audio/*,.m4a"
+                            onChange={e => setFile(e.target.files?.[0] ?? null)}
+                            className="mt-1 block w-full text-xs file:mr-2 file:rounded-lg file:border-2 file:border-ink file:bg-surface file:px-2.5 file:py-1 file:font-bold"
+                        />
                     </label>
                 )}
+                <label className="text-xs font-bold">
+                    Nhạc nền (không bắt buộc)
+                    <input
+                        ref={musicRef}
+                        type="file"
+                        accept="audio/*"
+                        onChange={e => setMusic(e.target.files?.[0] ?? null)}
+                        className="mt-1 block w-full text-xs font-normal file:mr-2 file:rounded-lg file:border-2 file:border-ink file:bg-surface file:px-2.5 file:py-1 file:font-bold"
+                    />
+                    <span className="block text-muted font-normal">Chỉ dùng nhạc bạn có quyền dùng. Nhạc tự lặp lại cho đủ độ dài và nhỏ đi khi có lời. Chỉ áp dụng cho bản dựng trên GitHub.</span>
+                </label>
                 <div className="flex gap-2">
                     <select value={size} onChange={e => setSize(e.target.value as VideoJob['size'])} className={`${inputCls} h-9 text-sm`} aria-label="Khung">
                         {SIZES.map(([v, label]) => (
@@ -218,7 +310,7 @@ export function MachineBuild({
             {jobs.length > 0 && (
                 <ul className="space-y-2">
                     {jobs.map(j => (
-                        <JobRow key={j.id} j={j} onDownload={p => void download(p)} onRemove={() => void remove(j)} />
+                        <JobRow key={j.id} j={j} onDownload={p => void download(p)} onRemove={() => void remove(j)} onRetry={busy ? undefined : () => void retry(j)} />
                     ))}
                 </ul>
             )}
@@ -247,7 +339,7 @@ export function MachineBuild({
     );
 }
 
-function JobRow({ j, onDownload, onRemove }: { j: VideoJob; onDownload: (path: string) => void; onRemove: () => void }) {
+function JobRow({ j, onDownload, onRemove, onRetry }: { j: VideoJob; onDownload: (path: string) => void; onRemove: () => void; onRetry?: () => void }) {
     const s = STATUS[j.status];
     const busy = j.status === 'cho' || j.status === 'dang_dung';
     const files: [keyof VideoJob['outputs'], string][] = [
@@ -271,6 +363,15 @@ function JobRow({ j, onDownload, onRemove }: { j: VideoJob; onDownload: (path: s
                         <a href={j.run_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 underline underline-offset-2" title="Xem log trên GitHub">
                             log <ExternalLink className="w-3 h-3" />
                         </a>
+                    )}
+                    {j.status === 'loi' && onRetry && (
+                        <button
+                            onClick={onRetry}
+                            className="inline-flex items-center gap-1 h-6 px-2 rounded-lg border-2 border-ink bg-surface font-bold"
+                            title="Dựng lại bằng kịch bản hiện tại và file giọng cũ"
+                        >
+                            <RotateCw className="w-3 h-3" /> Dựng lại
+                        </button>
                     )}
                     {!busy && (
                         <button onClick={onRemove} className="p-1 rounded hover:bg-surface-2" aria-label="Xoá lần dựng">

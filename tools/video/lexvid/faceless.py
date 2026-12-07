@@ -59,7 +59,7 @@ def timeline(video: Video, pieces: list[np.ndarray], english, options: dict | No
     return chunks, spans, cues, spoken
 
 
-def build(video: Video, recording: str | Path | None, out_dir: str | Path, english, cuts: list[float] | None = None, deep: bool = False, size: str | None = None, options: dict | None = None) -> Result:
+def build(video: Video, recording: str | Path | None, out_dir: str | Path, english, cuts: list[float] | None = None, deep: bool = False, size: str | None = None, options: dict | None = None, music: str | Path | None = None) -> Result:
     options = options if options is not None else video.extra.get('options')
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -83,7 +83,9 @@ def build(video: Video, recording: str | Path | None, out_dir: str | Path, engli
         ai = any(lang == 'en' for s in video.scenes for lang, _ in s.parts)
         sp = spec.build(video, spans, cues, seconds, size=size or video.extra.get('size', '9:16'), tag=video.extra.get('tag', ''), audio='mix.wav', ai_voice=ai, warnings=warnings, spoken=spoken, options=options)
         mp4 = out / f'{video.slug}.mp4'
-        studio.render(sp, tmp, mp4)
+        note = studio.render(sp, tmp, mp4, music=music)
+        if note:
+            warnings.append(note)
     srt = out / f'{video.slug}.srt'
     srt.write_text(subs.srt([c[:3] for c in cues]), encoding='utf-8')
     return Result(mp4, srt, seconds, at, warnings)

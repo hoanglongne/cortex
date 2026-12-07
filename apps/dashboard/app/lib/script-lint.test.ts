@@ -11,6 +11,22 @@ describe('lintScript: sticker', () => {
     });
 });
 
+describe('lintScript: transition', () => {
+    it('flags a CHUYỂN word that matches nothing', () => {
+        const scenes = parseScript('[0-4s]\nNÓI: Một.\n\n[4-8s]\nNÓI: Hai.\nCHUYỂN: bay');
+        expect(lintScript(scenes).some(i => i.text.includes('CHUYỂN không có từ khoá "bay"'))).toBe(true);
+        expect(lintScript(parseScript('[0-4s]\nNÓI: Một.\n\n[4-8s]\nNÓI: Hai.\nCHUYỂN: lật')).some(i => i.text.includes('CHUYỂN'))).toBe(false);
+    });
+});
+
+describe('lintScript: pictures', () => {
+    const scene = (screen: string[]) => ({ ...parseScript('KIỂU: hình\nCHỮ: x.png\nNÓI: Xin chào.')[0], screen });
+    it('asks for a picture line, and for a picture that was not added', () => {
+        expect(lintScript([scene(['Chú thích'])]).some(i => i.text.includes('ten-file.png'))).toBe(true);
+        expect(lintScript([scene(['chua-co.png'])]).some(i => i.text.includes('Hình của tôi'))).toBe(true);
+    });
+});
+
 describe('lintScript', () => {
     it('flags English left outside braces', () => {
         const issues = lintScript(parseScript('[0-5s]\nNÓI: Number one. Your boss asks where you are.\nKIỂU: tin nhắn\nCHỮ: Sếp: Where?'));

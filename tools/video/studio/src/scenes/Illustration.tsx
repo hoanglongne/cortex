@@ -58,8 +58,33 @@ function prepare(svg: string, recolor: boolean, C: Theme): string {
     return new XMLSerializer().serializeToString(root);
 }
 
-/** An SVG drawing (made by hand, from an icon set, or traced from a picture), drawn line by line. */
+const RASTER = /^data:image\/(png|jpeg|webp)|\.(png|jpe?g|webp)$/i;
+
+/** A picture file (png, jpg, webp): shown as it is, popping in; there are no lines to draw. */
+function Picture({ scene }: { scene: SceneOf<'illustration'> }) {
+    const pop = usePop();
+    const C = useTheme();
+    const { px, stage } = useLayout();
+    const p = useAppear(scene.start);
+    const cap = useAppear(scene.start + 0.4);
+    const side = Math.min(stage.width, stage.height * (scene.caption ? 0.78 : 0.95));
+    return (
+        <Stage style={{ gap: px(30) }}>
+            <Box style={{ width: side, height: side, padding: px(24), boxSizing: 'border-box', ...pop(p) }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={asset(scene.svg)} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: px(18) }} />
+            </Box>
+            {scene.caption && <div style={{ color: C.fg, fontSize: px(54), fontWeight: 700, textAlign: 'center', lineHeight: 1.2, ...pop(cap) }}>{scene.caption}</div>}
+        </Stage>
+    );
+}
+
+/** An SVG drawing (made by hand, from an icon set, or traced from a picture), drawn line by line; or a picture file. */
 export function Illustration({ scene }: { scene: SceneOf<'illustration'> }) {
+    return RASTER.test(scene.svg) ? <Picture scene={scene} /> : <Drawing scene={scene} />;
+}
+
+function Drawing({ scene }: { scene: SceneOf<'illustration'> }) {
     const pop = usePop();
     const C = useTheme();
     const { px, stage } = useLayout();

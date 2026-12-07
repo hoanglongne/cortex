@@ -203,3 +203,27 @@ Tuỳ chọn trong gói dựng (`options`): `captionLook` (`khung` mặc định
 - Dòng `DÁNG:` trong kịch bản (tối, nhấn, to, nghiêng, nhãn, thẻ/xếp) gán `look` cho một cảnh.
 - Phong cách dựng sẵn nằm ở `STYLE_PRESETS` (dashboard `video-options.ts`); tab Nội dung có lưới xem thử mọi phong cách trên chính kịch bản đang mở.
 - Kiểm thử dựng: `studio/test/render.test.mjs` (4 look); đo tốc độ trình duyệt: `NODE_PATH=$(npm root -g) node scripts/bench-web.mjs --frames 6`.
+
+## Chất lượng hình (#248, mục 1.6)
+
+`quality`: `cao` (mặc định, 1080 cạnh ngắn) hoặc `nhe` (720, file nhỏ hơn). Bản dựng trên GitHub (`studio.render`) tự dựng lại ở 720p nếu mp4 nặng hơn 45 MB (bucket Free giới hạn 50 MB) và ghi một lưu ý vào lần dựng. Bản dựng trong trình duyệt chỉ đổi theo tuỳ chọn, không tự hạ vì file lưu về máy, không qua bucket. Đã thử: cùng một cảnh 4 giây ra 1080×1920 (123 KB) và 720×1280 (84 KB). Chưa làm: bitrate tuỳ chọn; mục 1.2 (thử Kokoro thật trên Chrome/Edge) và 1.3 (nghe chỉnh tiếng động) cần máy và tai người thật.
+
+## Nhạc nền của bạn (#249, mục 3.3)
+
+`python tools/video/lexvid.py faceless goi.video.json giong.m4a --music nhac.mp3`, hoặc chọn file ở ô "Nhạc nền" trong dashboard (lưu cạnh file giọng với tên `nhac.<đuôi>`; `job.py` tự tìm tên đó, không cần cột mới). Nhạc tự lặp cho đủ độ dài, nhỏ đi khi có lời (side-chain compression), rồi cân âm tổng `loudnorm` -14 LUFS. Độ to: tuỳ chọn `musicLevel` (`nho`, `vua` mặc định, `to`). Không đóng gói nhạc sẵn; chỉ dùng nhạc bạn có quyền dùng. Chỉ có ở bản dựng trên GitHub và CLI; bản dựng trong trình duyệt chưa trộn nhạc. Cân âm tổng (loudnorm) đã có từ trước. Chưa làm: 3.1 (phụ đề theo mốc từ: Kokoro ONNX không trả mốc từ trong bản đang dùng, chưa kiểm cách khác), 3.2 (lọc ồn cho bản trình duyệt; bản GitHub đã lọc), 3.4 (khung dọc).
+
+## Độ bền (#251)
+
+- CI có job **Video tool** (`.github/workflows/ci.yml`): test Python (options, spec, lint, script, audio, job) và test của studio (không gồm `render.test.mjs`, cần Chrome nên chạy trên máy). Test `test_every_option_is_in_the_shared_fixture` báo ngay nếu thêm tuỳ chọn mà quên đưa vào `fixtures/make_specs.py`.
+- Dọn bucket (5.4): workflow **Video cleanup** (chạy tay, mặc định chỉ liệt kê). `python tools/video/job.py --cleanup 30 [--apply]` xoá lần dựng xong/lỗi cũ hơn N ngày cùng file của chúng; lần đang chờ hoặc đang chạy không bao giờ bị đụng.
+- Chưa làm: 5.1 (chạy thử cả đường Actions với Supabase local; `test_job` đã thử job.py với Supabase giả), 5.3 (ghi thời gian dựng thật vào dashboard; số giây của từng lần dựng đã hiện ở hàng lần dựng).
+
+## Hình của bạn (#250, mục 4.2)
+
+Cảnh `hình`: `KIỂU: hình` + một dòng `CHỮ: ten-file.png` (png, jpg, webp hoặc svg), các dòng CHỮ còn lại là chú thích. Trong dashboard, mục **Hình của tôi** (trong "Tuỳ chỉnh dựng") thêm file: ảnh được thu nhỏ còn tối đa 1080 px và lưu trong trình duyệt (khoảng 3 MB tổng, mỗi hình ≤ 600 000 ký tự data URL). Xem trước và dựng trên máy này dùng thẳng; gói `.video.json` mang theo **chỉ những hình kịch bản nhắc tới** (`images`), nên dựng trên GitHub cũng thấy. Trên dòng lệnh vẫn đặt file cạnh gói như trước. SVG vẽ dần từng nét và đổi sang bảng màu; png/jpg/webp hiện nguyên bản. Hình chỉ lưu trong trình duyệt nên đổi máy phải thêm lại. Chưa làm: 4.3 (chèn clip quay trong cảnh: bộ dựng trên trình duyệt chưa chắc dựng được video lồng, chưa thử).
+
+## Chuyển cảnh tự đổi và CHUYỂN: (hai việc sau #276)
+
+- Tuỳ chọn `transition: tu-dong`: mỗi lần cắt dùng một kiểu khác, lần lượt trượt → đẩy lên → phóng → quét rồi lặp, không bao giờ hai lần liền cùng kiểu.
+- Dòng `CHUYỂN:` trong kịch bản (mờ, trượt, đẩy lên, phóng, lật, quét, cắt) gán kiểu cho **cảnh đó vào** (cảnh đầu bỏ qua). Cảnh có `CHUYỂN:` không chiếm lượt trong vòng tự đổi. Cảnh liền trước rời bằng cùng kiểu nên hai bên chỗ cắt luôn khớp. Spec: `scenes[i].transition`. Từ khoá sai thì bị bỏ qua và có lưu ý.
+- Logic chọn kiểu nằm ở `studio/src/transitions.ts` (`resolveTransitions`, có test).

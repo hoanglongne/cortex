@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 from .options import DEFAULTS, normalize
-from .script import Scene, Video, look_ids
+from .script import Scene, Video, look_ids, transition_id
 
 FORMAT = 'lexica-video/2'
 SIZES = ('9:16', '16:9', '1:1')
@@ -49,6 +49,7 @@ def _marked(d: dict, mark: str | None) -> dict:
     return d
 
 
+PICTURE_EXT = ('.svg', '.png', '.jpg', '.jpeg', '.webp')
 STICKER_MAX = 24  # characters
 
 
@@ -64,12 +65,14 @@ def scene(s: Scene, start: float, end: float, title: str = '', warnings: list[st
     for w in unknown_look:
         warn.append(f'{where}: DÁNG không có từ khoá "{w}". Có: tối, nhấn, to, nghiêng, nhãn, thẻ.')
 
+    if s.transition and transition_id(s.transition) is None:
+        warn.append(f'{where}: CHUYỂN không có từ khoá "{s.transition}". Có: mờ, trượt, đẩy lên, phóng, lật, quét, cắt.')
     if kind == 'illustration':
-        svg = next((x for x in lines if x.lower().endswith('.svg')), None)
+        svg = next((x for x in lines if x.lower().endswith(PICTURE_EXT)), None)
         if svg:
             caption = ' '.join(x for x in lines if x is not svg)
-            return {**base, 'type': 'illustration', 'svg': svg, 'recolor': True, **({'caption': caption} if caption else {})}
-        warn.append(f'{where}: KIỂU hình cần một dòng "CHỮ: tên-file.svg"; vẽ thành thẻ chữ.')
+            return {**base, 'type': 'illustration', 'svg': svg, 'recolor': svg.lower().endswith('.svg'), **({'caption': caption} if caption else {})}
+        warn.append(f'{where}: KIỂU hình cần một dòng "CHỮ: tên-file.png" (png, jpg, webp hoặc svg); vẽ thành thẻ chữ.')
     if kind == 'title':
         return {**base, 'type': 'title', 'title': lines[0] if lines else title, **({'subtitle': lines[1]} if len(lines) > 1 else {})}
     if kind == 'outro':
@@ -225,17 +228,25 @@ def build(
         ids, _ = look_ids(video.scenes[si].look)
         if ids:
             x['look'] = ids
+        tid = transition_id(video.scenes[si].transition) if video.scenes[si].transition else None
+        if tid and si > 0:
+            x['transition'] = tid
         sticker = video.scenes[si].sticker[:STICKER_MAX].strip()
         if sticker:
             x['sticker'] = sticker
         if x['type'] == 'illustration':
             # The file is copied next to the spec (studio.render); the spec names it by its file name
-            src = Path(video.extra.get('base', '.')) / x['svg']
-            if not src.exists():
-                raise ValueError(f'Không thấy file hình {x["svg"]} (tìm ở {src.parent}).')
-            name = f'hinh-{len(files)}-{src.name}'
-            files[name] = src
-            x['svg'] = name
+            # A picture that came inside the package (dashboard "Hình của tôi") goes into the spec as a data URL
+            embedded = (video.extra.get('images') or {}).get(x['svg'].strip().lower().replace(' ', '-'))
+            if embedded:
+                x['svg'] = embedded
+            else:
+                src = Path(video.extra.get('base', '.')) / x['svg']
+                if not src.exists():
+                    raise ValueError(f'Không thấy file hình {x["svg"]} (tìm ở {src.parent}).')
+                name = f'hinh-{len(files)}-{src.name}'
+                files[name] = src
+                x['svg'] = name
         texts = _items(x)
         if texts and spoken and spoken.get(si):
             x['beats'] = beats(texts, x['start'], x['end'], spoken[si])
@@ -265,7 +276,7 @@ def build(
     for key in ('captionLook', 'captionPos', 'captionSize', 'captionWords'):
         if o[key] != DEFAULTS[key]:
             out[key] = o[key]
-    for key in ('transition', 'motion', 'shape', 'backdrop', 'font', 'progressStyle', 'coverLayout', 'sceneStyle', 'decor', 'variety'):
+    for key in ('transition', 'motion', 'shape', 'backdrop', 'font', 'progressStyle', 'coverLayout', 'sceneStyle', 'decor', 'variety', 'quality', 'musicLevel'):
         if o[key] != DEFAULTS[key]:
             out[key] = o[key]
     if o['counter']:

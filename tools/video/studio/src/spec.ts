@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { MOTIONS, TRANSITIONS } from './transitions.ts';
-import { ACCENTS, BACKDROPS, COVER_LAYOUTS, DECORS, LOOKS_OF_SCENE, VARIETIES, FONTS, PROGRESS_STYLES, SCENE_STYLES, SHAPES, THEMES, WATERMARK_POS } from './theme.ts';
+import { KINDS, MOTIONS, TRANSITIONS } from './transitions.ts';
+import { ACCENTS, BACKDROPS, COVER_LAYOUTS, DECORS, QUALITIES, MUSIC_LEVELS, LOOKS_OF_SCENE, VARIETIES, FONTS, PROGRESS_STYLES, SCENE_STYLES, SHAPES, THEMES, WATERMARK_POS } from './theme.ts';
 
 const ACCENT_IDS = Object.keys(ACCENTS) as [keyof typeof ACCENTS, ...(keyof typeof ACCENTS)[]];
 
@@ -11,7 +11,7 @@ const ACCENT_IDS = Object.keys(ACCENTS) as [keyof typeof ACCENTS, ...(keyof type
 export const SPEC_FORMAT = 'lexica-video/2';
 
 const mark = z.enum(['wrong', 'right']).optional();
-const base = { start: z.number().min(0), end: z.number().positive(), beats: z.array(z.number()).optional(), sticker: z.string().max(24).optional(), look: z.array(z.enum(LOOKS_OF_SCENE)).optional() };
+const base = { start: z.number().min(0), end: z.number().positive(), beats: z.array(z.number()).optional(), sticker: z.string().max(24).optional(), look: z.array(z.enum(LOOKS_OF_SCENE)).optional(), transition: z.enum(KINDS).optional() };
 
 export const sceneSchema = z.discriminatedUnion('type', [
     z.object({ ...base, type: z.literal('card'), text: z.string() }),
@@ -47,7 +47,7 @@ export const sceneSchema = z.discriminatedUnion('type', [
     z.object({
         ...base,
         type: z.literal('illustration'),
-        /** SVG file in the assets folder */
+        /** SVG, PNG, JPG or WebP file in the assets folder, or the same as a data: URL */
         svg: z.string(),
         caption: z.string().optional(),
         /** Draw the lines in, then fade the colours in */
@@ -106,6 +106,10 @@ export const specSchema = z
         progress: z.boolean().default(true),
         /** The progress bar: along the top, a piece per scene, or a dot per scene */
         progressStyle: z.enum(PROGRESS_STYLES).default('thanh'),
+        /** Picture size of the mp4: cao = 1080 on the short side, nhe = 720 (a smaller file) */
+        quality: z.enum(QUALITIES).default('cao'),
+        /** How loud the user's own music sits under the voice; the mix itself is done by the Python tool (ffmpeg), the studio only carries the choice */
+        musicLevel: z.enum(MUSIC_LEVELS).default('vua'),
         /** A "2/5" badge on the content scenes */
         counter: z.boolean().default(false),
         /** A corner mark: text, or an image kept as a data URL (drawn only in <img>, never as raw SVG) */
