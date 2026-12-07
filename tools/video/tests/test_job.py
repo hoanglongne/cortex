@@ -95,6 +95,17 @@ class TestJob(unittest.TestCase):
         self.assertEqual(list(db.files), ['new/input.video.json'])
         self.assertEqual(db.deleted, ['old1'])
 
+    def test_clips_uploaded_with_the_job_are_saved_under_their_own_names(self):
+        db = FakeSupabase({'id': 'j7', 'status': 'cho', 'size': '9:16', 'recording': None}, {'j7/input.video.json': PKG, 'j7/clip-canh-quay.mp4': b'film'})
+        seen = {}
+
+        def build(package, recording, out, size, **kw):
+            seen['clip'] = (package.parent / 'canh-quay.mp4').read_bytes()
+            return fake_build(package, recording, out, size)
+
+        self.assertTrue(job.run(db, 'j7', build))
+        self.assertEqual(seen['clip'], b'film')
+
     def test_a_failure_reaches_the_dashboard(self):
         db = FakeSupabase({'id': 'j2', 'status': 'cho', 'size': '9:16', 'recording': 'giong.m4a'}, {'j2/input.video.json': PKG})
         self.assertFalse(job.run(db, 'j2', fake_build))

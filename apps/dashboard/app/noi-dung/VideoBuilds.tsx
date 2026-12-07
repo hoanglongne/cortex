@@ -5,6 +5,7 @@ import { Download, ExternalLink, FileDown, Loader2, Play, RotateCw, Trash2 } fro
 import { getSupabase } from '../lib/supabase';
 import { shortDate } from '../lib/week';
 import { Button, ErrorLine, inputCls } from '../components/ui';
+import { clipName, CLIP_EXT, getClipBlob } from '../lib/clips';
 import type { Scene } from '../lib/script';
 import { lintScript } from '../lib/script-lint';
 
@@ -161,6 +162,13 @@ export function MachineBuild({
         return () => clearInterval(t);
     }, [active, load]);
 
+    /** The clips the script names: [stored name, saved or not] */
+    const clipsUsed = () => {
+        const names = new Set<string>();
+        for (const sc of scenes) if (sc.kind === 'clip') for (const line of sc.screen) if (CLIP_EXT.test(line.trim())) names.add(clipName(line) ?? line.trim());
+        return [...names];
+    };
+
     /** Checks before anything is uploaded, so a mistake shows now and not after minutes of waiting. */
     const problem = (recording: File | null, keep: string | null) => {
         if (scenes.length === 0) return 'Kịch bản đang rỗng: thêm ít nhất một cảnh trước khi dựng.';
@@ -202,6 +210,12 @@ export function MachineBuild({
                 if (ce) throw new Error(`Không chép được file giọng cũ (có thể đã bị xoá): ${ce.message}`);
             }
 
+            // Clips: <job id>/clip-<name>; the build saves them under <name> where the script looks
+            for (const n of clipsUsed()) {
+                const blob = await getClipBlob(n);
+                if (!blob) throw new Error(`Chưa có clip "${n}" trong mục "Clip của tôi" (thêm ở phần Tuỳ chỉnh dựng).`);
+                await up(`clip-${n}`, blob, blob.type || 'video/mp4');
+            }
             // Music goes next to the voice as nhac.<ext>; the build looks for that name
             if (music) await up(`nhac.${(music.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '')}`, music, music.type || 'audio/mpeg');
             else if (keepMusic) {
@@ -251,7 +265,7 @@ export function MachineBuild({
     const remove = async (j: VideoJob) => {
         if (!confirm('Xoá lần dựng này và các file của nó?')) return;
         const s = db();
-        const tune = (await s.storage.from(BUCKET).list(j.id)).data?.filter(f => f.name.startsWith('nhac.')).map(f => `${j.id}/${f.name}`) ?? [];
+        const tune = (await s.storage.from(BUCKET).list(j.id)).data?.filter(f => f.name.startsWith('nhac.') || f.name.startsWith('clip-')).map(f => `${j.id}/${f.name}`) ?? [];
         const paths = [`${j.id}/input.video.json`, ...(j.recording ? [`${j.id}/${j.recording}`] : []), ...tune, ...Object.values(j.outputs ?? {})].filter(Boolean) as string[];
         await s.storage.from(BUCKET).remove(paths);
         const { error: e } = await s.from('dash_video_jobs').delete().eq('id', j.id);

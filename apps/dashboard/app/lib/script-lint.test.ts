@@ -19,6 +19,14 @@ describe('lintScript: transition', () => {
     });
 });
 
+describe('lintScript: clips', () => {
+    it('asks for a clip line, and for a clip that was not added', () => {
+        const scene = (screen: string[]) => ({ ...parseScript('KIỂU: clip\nCHỮ: x.mp4\nNÓI: Xin chào.')[0], screen });
+        expect(lintScript([scene(['Chú thích'])]).some(i => i.text.includes('ten-file.mp4'))).toBe(true);
+        expect(lintScript([scene(['chua-co.mp4'])]).some(i => i.text.includes('Clip của tôi'))).toBe(true);
+    });
+});
+
 describe('lintScript: pictures', () => {
     const scene = (screen: string[]) => ({ ...parseScript('KIỂU: hình\nCHỮ: x.png\nNÓI: Xin chào.')[0], screen });
     it('asks for a picture line, and for a picture that was not added', () => {

@@ -12,7 +12,7 @@ import { Teleprompter } from './Teleprompter';
 import { BrowserBuild } from './BrowserBuild';
 import { AiAssist } from './AiAssist';
 import { Preview } from './Preview';
-import { BuildOptionsPanel, ImageLibrary, PresetBar, StyleBar, useBuildOptions } from './BuildOptions';
+import { BuildOptionsPanel, ClipLibrary, ImageLibrary, PresetBar, StyleBar, useBuildOptions } from './BuildOptions';
 import type { Revision } from '../lib/ai-brief';
 import { pushVersion, versionSummary } from '../lib/script-versions';
 import type { VideoOptions } from '../lib/video-options';
@@ -575,6 +575,7 @@ function Exports({
                     <PresetBar product={build.product} presetId={presetId} options={options} onApply={setOptions} onLink={onLink} />
                     <BuildOptionsPanel options={options} onChange={setOptions} />
                     <ImageLibrary />
+                    <ClipLibrary />
                 </div>
             </details>
             <div className="mt-2 grid md:grid-cols-2 gap-3">

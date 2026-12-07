@@ -3,6 +3,7 @@
  * that only show after a build (English left outside { }, so the tool asks for a recording).
  * Also the scene templates the "Chèn cảnh" buttons add.
  */
+import { getClipUrls } from './clips';
 import { getImages } from './images';
 import { SCENE_KINDS, type Scene } from './script';
 import { sceneOf } from './video-spec';
@@ -17,10 +18,11 @@ export const looksEnglish = (text: string) => !VI.test(text) && /[a-z]/i.test(te
 export function lintScript(scenes: Scene[], title = 'Video'): Issue[] {
     const out: Issue[] = [];
     const library = getImages();
+    const clips = getClipUrls();
     scenes.forEach((s, i) => {
         const at = Math.round(s.start);
         const warn: string[] = [];
-        sceneOf(s, s.start, s.end, title, warn, library);
+        sceneOf(s, s.start, s.end, title, warn, library, clips);
         for (const w of warn) out.push({ scene: i + 1, at, level: 'luu-y', text: w.replace(/^cảnh [\d.]+s: /, '') });
         if ([...s.sticker].length > 24) out.push({ scene: i + 1, at, level: 'luu-y', text: `NHÃN dài ${[...s.sticker].length} ký tự; chỉ giữ 24 ký tự đầu.` });
         if (!SCENE_KINDS[s.kind]) return; // already said by sceneOf

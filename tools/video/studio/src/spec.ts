@@ -44,6 +44,8 @@ export const sceneSchema = z.discriminatedUnion('type', [
             .array(z.object({ at: z.number(), label: z.string(), x: z.number().min(0).max(1).optional(), y: z.number().min(0).max(1).optional(), zoom: z.number().min(1).max(3).optional() }))
             .default([]),
     }),
+    /** A clip you filmed (mp4, mov, webm): a file in the assets folder, or a blob:/data: URL when built in the browser */
+    z.object({ ...base, type: z.literal('clip'), src: z.string(), caption: z.string().optional(), fit: z.enum(['cover', 'contain']).default('cover'), trim: z.number().min(0).optional() }),
     z.object({
         ...base,
         type: z.literal('illustration'),

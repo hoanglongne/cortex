@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseScript } from './script';
-import { buildSpec, item, timeline } from './video-spec';
+import { buildSpec, item, sceneOf, timeline } from './video-spec';
 
 const FIXTURES = JSON.parse(readFileSync(resolve(__dirname, '../../../../tools/video/fixtures/specs.json'), 'utf8')) as {
     cases: { name: string; options?: Record<string, unknown>; title: string; hook: string | null; script: string; durations: number[]; spec: Record<string, unknown>; warnings: string[] }[];
@@ -22,7 +22,13 @@ describe('video spec: same as lexvid (Python)', () => {
             const scenes = parseScript(c.script);
             const t = timeline(scenes, c.durations, c.options);
             const warnings: string[] = [];
-            const spec = buildSpec({ title: c.title, hook: c.hook }, scenes, t, { size: '9:16', audio: 'mix.wav', aiVoice: scenes.some(s => s.parts.some(p => p.lang === 'en')), warnings, options: c.options });
+            const spec = buildSpec({ title: c.title, hook: c.hook }, scenes, t, {
+                size: '9:16',
+                audio: 'mix.wav',
+                aiVoice: scenes.some(s => s.parts.some(p => p.lang === 'en')),
+                warnings,
+                options: c.options,
+            });
             expect(round(spec)).toEqual(round(c.spec));
             expect(warnings).toEqual(c.warnings);
         });
@@ -34,5 +40,19 @@ describe('item', () => {
         expect(item('✗ Minh: Hello there')).toEqual({ mark: 'wrong', who: 'Minh', text: 'Hello there' });
         expect(item('✓ Sorry for the delay.')).toEqual({ mark: 'right', text: 'Sorry for the delay.' });
         expect(item('Nhớ là bốn chữ: x').who).toBeUndefined(); // more than 3 words before the colon: not a name
+    });
+});
+
+describe('clip scene', () => {
+    const [sc] = parseScript('[0-6s]\nKIỂU: clip\nCHỮ: Canh Quay.MP4\nCHỮ: Ở quán cà phê\nNÓI: Xin chào.');
+    it('plays the saved clip by its blob URL, with the other lines as the caption', () => {
+        const warn: string[] = [];
+        expect(sceneOf(sc, 0, 6, 'T', warn, {}, { 'canh-quay.mp4': 'blob:x' })).toMatchObject({ type: 'clip', src: 'blob:x', caption: 'Ở quán cà phê' });
+        expect(warn).toEqual([]);
+    });
+    it('says so, and draws a card, when the clip was not added', () => {
+        const warn: string[] = [];
+        expect(sceneOf(sc, 0, 6, 'T', warn, {}, {})?.type).toBe('card');
+        expect(warn.join(' ')).toContain('Clip của tôi');
     });
 });

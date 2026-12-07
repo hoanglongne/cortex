@@ -122,6 +122,10 @@ def run(db: Supabase, job_id: str, build=build_video) -> bool:
             if tune:
                 extra['music'] = tmp / tune
                 db.download(f'{job_id}/{tune}', extra['music'])
+            # Clips: <job id>/clip-<name>, saved next to the package under <name> so the script finds them by its own words
+            for n in db.list(job_id):
+                if n.startswith('clip-'):
+                    db.download(f'{job_id}/{n}', tmp / n[len('clip-') :])
             r = build(package, recording, tmp / 'out', job.get('size') or '9:16', **extra)
             from lexvid import studio
 
