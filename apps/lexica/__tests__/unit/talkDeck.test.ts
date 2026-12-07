@@ -6,6 +6,20 @@ import { TALK_CARDS } from '../../app/data/talkCards';
  * The same bar applies to cards Studio publishes in the talk pack.
  */
 describe('bundled Giao tiếp deck', () => {
+    it('is big enough for half the 30-day path, with room for the three levels', () => {
+        expect(TALK_CARDS.length).toBeGreaterThanOrEqual(150);
+        for (const level of ['beginner', 'intermediate', 'advanced']) expect(TALK_CARDS.filter((c) => c.level === level).length).toBeGreaterThanOrEqual(20);
+        // A new learner takes 10 words a day: the beginner cards alone should last more than a week
+        expect(TALK_CARDS.filter((c) => c.level === 'beginner').length).toBeGreaterThanOrEqual(70);
+    });
+
+    it('covers the everyday topics the audit found empty', () => {
+        const words = TALK_CARDS.map((c) => c.word.toLowerCase());
+        const has = (w: string) => expect(words, w).toContain(w);
+        // sorry / thanks / favours, greetings, food, shopping, travel, phone, health, interview, complaints, home and tech
+        ['sorry about that', 'thanks a lot', 'could you', 'nice to meet you', "i'll have", 'how much is', 'excuse me', 'boarding pass', 'let me know', 'i have a fever', 'my strengths', "i'd like a refund", 'log in'].forEach(has);
+    });
+
     it('has unique ids and phrases', () => {
         expect(new Set(TALK_CARDS.map((c) => c.id)).size).toBe(TALK_CARDS.length);
         expect(new Set(TALK_CARDS.map((c) => c.word.toLowerCase())).size).toBe(TALK_CARDS.length);
@@ -18,7 +32,7 @@ describe('bundled Giao tiếp deck', () => {
     });
 
     it('gives every card a situation to say it in, with a model answer that uses the phrase', () => {
-        const bad = TALK_CARDS.filter((c) => !c.situation.prompt.trim() || !c.situation.model.trim() || !c.situation.model.toLowerCase().includes(c.word.toLowerCase().split(' ')[0])).map((c) => c.id);
+        const bad = TALK_CARDS.filter((c) => !c.situation.prompt.trim() || !c.situation.model.trim() || !c.situation.model.toLowerCase().includes(c.word.toLowerCase())).map((c) => c.id);
         expect(bad).toEqual([]);
     });
 

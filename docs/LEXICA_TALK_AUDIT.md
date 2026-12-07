@@ -1,6 +1,6 @@
 # Giao tiếp: rà lại danh sách thẻ (issue #218)
 
-Ngày rà: 2026-12-07. Phạm vi: 40 thẻ Giao tiếp đi kèm app (`apps/lexica/app/data/talkCards.ts`). Thẻ Studio xuất bản qua gói `talk` (manifest) không đếm được từ repo; chủ dự án cần kéo số từ Studio để cộng vào.
+Ngày rà: 2026-12-07. Phạm vi: bộ Giao tiếp đi kèm app (lúc rà 40 thẻ, nay đã 182) (`apps/lexica/app/data/talkCards.ts`). Thẻ Studio xuất bản qua gói `talk` (manifest) không đếm được từ repo; chủ dự án cần kéo số từ Studio để cộng vào.
 
 ## Kết luận ngắn
 1. **Chưa đủ.** 40 thẻ ≈ **4 ngày** học ở nhịp 10 từ/ngày. Lộ trình là 30 ngày, tức cần khoảng **300 thẻ**.
@@ -48,9 +48,11 @@ Thứ tự sản xuất theo mức hay dùng: (1) xin lỗi, cảm ơn, nhờ v�
 6. **Có audio** cho cụm và câu (theo `docs/LEXICA_AUDIO_SPEC.md`). Chưa kiểm được từ repo: cần xem gói `talk` đã xuất bản.
 7. Người bản ngữ hoặc giáo viên duyệt lại cụm có ghi chú sắc thái (ví dụ *touch base* mang giọng công sở Mỹ).
 
-## Cần chủ dự án quyết
-Hai hướng; mình nghiêng về **B**:
-- **A. Ẩn Giao tiếp khỏi onboarding** (mặc định về Chứng chỉ) cho tới khi đủ 150 thẻ. An toàn nhất, nhưng trái với việc coi Giao tiếp là ưu tiên giai đoạn đầu.
-- **B. Giữ Giao tiếp mặc định, nhưng sản xuất thẻ trước khi kéo người dùng mới**: 110 thẻ đầu (đến 150) theo thứ tự ở trên, và thêm đường lùi: khi hết thẻ Giao tiếp mới thì app đề nghị Chứng chỉ thay vì dừng. Đường lùi là việc code nhỏ, làm được ngay sau khi chủ dự án đồng ý.
+## Đã chọn hướng B (cập nhật)
+- **Thẻ**: bộ đi kèm app nay có **182 thẻ** (80 Cơ bản / 73 Trung cấp / 29 Nâng cao), vượt mốc 150 tối thiểu, phủ các chủ đề thiếu: xin lỗi và cảm ơn, nhờ vả, chào hỏi, gọi món, mua sắm, thanh toán, sân bay, khách sạn, điện thoại, hẹn lịch, sức khỏe, phỏng vấn, khiếu nại, nhà ở, công nghệ. `talkDeck.test.ts` kiểm cụm xuất hiện đủ trong câu và câu mẫu.
+- **Đường lùi**: khi người học Giao tiếp đã bắt đầu hết mọi cụm ở mức của mình, Home hiện thẻ đề nghị chuyển sang Chứng chỉ (`TalkRanOutCard`, sự kiện `talk_ran_out_switch`).
 
-Việc sản xuất thẻ (qua Studio) cần chủ dự án hoặc người duyệt nội dung; mình có thể soạn bản nháp từng chủ đề cho duyệt nếu muốn.
+## Còn lại (chưa làm được từ repo)
+- 142 thẻ mới do AI soạn, **chưa có người bản ngữ duyệt** sắc thái nghĩa. Nên duyệt trước khi kéo người dùng mới.
+- Âm thanh cho thẻ mới chưa kiểm.
+- Gói `talk` từ Studio không đếm được từ repo; còn thiếu so với mục tiêu 300 để phủ trọn 30 ngày ở nhịp 10 từ/ngày.
