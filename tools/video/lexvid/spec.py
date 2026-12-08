@@ -50,6 +50,8 @@ def _marked(d: dict, mark: str | None) -> dict:
 
 
 CLIP_EXT = ('.mp4', '.mov', '.webm', '.m4v')
+# "ten-file.mp4" or "ten-file.mp4 @2.5" (start playing 2.5 s into the clip)
+CLIP_LINE = re.compile(r'^(.+?\.(?:mp4|mov|webm|m4v))(?:\s*@\s*(\d+(?:[.,]\d+)?))?$', re.I)
 PICTURE_EXT = ('.svg', '.png', '.jpg', '.jpeg', '.webp')
 STICKER_MAX = 24  # characters
 
@@ -69,10 +71,12 @@ def scene(s: Scene, start: float, end: float, title: str = '', warnings: list[st
     if s.transition and transition_id(s.transition) is None:
         warn.append(f'{where}: CHUYỂN không có từ khoá "{s.transition}". Có: mờ, trượt, đẩy lên, phóng, lật, quét, cắt.')
     if kind == 'clip':
-        clip = next((x for x in lines if x.lower().endswith(CLIP_EXT)), None)
-        if clip:
-            caption = ' '.join(x for x in lines if x is not clip)
-            return {**base, 'type': 'clip', 'src': clip, **({'caption': caption} if caption else {})}
+        hit = next(((x, m) for x in lines if (m := CLIP_LINE.match(x.strip()))), None)
+        if hit:
+            line, m = hit
+            trim = float(m.group(2).replace(',', '.')) if m.group(2) else 0.0
+            caption = ' '.join(x for x in lines if x is not line)
+            return {**base, 'type': 'clip', 'src': m.group(1).strip(), **({'caption': caption} if caption else {}), **({'trim': trim} if trim > 0 else {})}
         warn.append(f'{where}: KIỂU clip cần một dòng "CHỮ: ten-file.mp4" (mp4, mov, webm); vẽ thành thẻ chữ.')
     if kind == 'illustration':
         svg = next((x for x in lines if x.lower().endswith(PICTURE_EXT)), None)
@@ -108,6 +112,16 @@ def scene(s: Scene, start: float, end: float, title: str = '', warnings: list[st
         warn.append(f'{where}: KIỂU hỏi đáp cần dòng đầu là câu hỏi, các dòng sau là lựa chọn (đánh ✓ ở đáp án đúng); vẽ thành thẻ chữ.')
     if kind == 'number' and lines:
         return {**base, 'type': 'number', 'value': lines[0], **({'label': lines[1]} if len(lines) > 1 else {}), **({'sub': ' '.join(lines[2:])} if len(lines) > 2 else {})}
+    if kind == 'chart' and lines:
+        head = lines[0][:-1].strip() if lines[0].endswith(':') else None
+        bars = []
+        for x in lines[1:] if head else lines:
+            m = re.match(r'^(.+?)\s*[:|]\s*([-+]?\d.*)$', x.strip())
+            if m:
+                bars.append({'label': m.group(1).strip(), 'value': float(re.match(r'[-+]?\d+(?:[.,]\d+)?', m.group(2)).group().replace(',', '.')), 'text': m.group(2).strip()})
+        if len(bars) >= 2:
+            return {**base, 'type': 'chart', 'bars': bars, **({'title': head} if head else {})}
+        warn.append(f'{where}: KIỂU biểu đồ cần ít nhất hai dòng "CHỮ: Nhãn: số" (ví dụ "Tháng 1: 40%"), dòng đầu có thể là tiêu đề kết thúc bằng ":"; vẽ thành thẻ chữ.')
     if kind == 'quote' and lines:
         by = lines[1].lstrip('—–- ').strip() if len(lines) > 1 else ''
         return {**base, 'type': 'quote', 'text': lines[0], **({'by': by} if by else {})}
@@ -152,7 +166,7 @@ def scene(s: Scene, start: float, end: float, title: str = '', warnings: list[st
             note = ' '.join(t for m, _w, t in got if not m)
             return {**base, 'type': 'wrong-right', 'wrong': wrong, 'right': right, **({'note': note} if note else {})}
         warn.append(f'{where}: KIỂU sai đúng cần một dòng "CHỮ: ✗ …" và một dòng "CHỮ: ✓ …"; vẽ thành thẻ chữ.')
-    elif kind not in ('card', 'title', 'outro', 'list', 'chat', 'dialog', 'email', 'illustration', 'compare', 'steps', 'quiz', 'number', 'quote'):
+    elif kind not in ('card', 'title', 'outro', 'list', 'chat', 'dialog', 'email', 'illustration', 'compare', 'steps', 'quiz', 'number', 'quote', 'chart'):
         warn.append(f'{where}: chưa có KIỂU "{kind}"; vẽ thành thẻ chữ.')
     text = '\n'.join(lines)
     if not text:

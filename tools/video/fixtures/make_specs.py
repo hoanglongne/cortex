@@ -108,6 +108,14 @@ CHỮ: — Lexica
 [63-66s]
 KIỂU: so sánh
 CHỮ: chỉ một dòng
+
+[66-72s]
+KIỂU: biểu đồ
+NÓI: {Short messages get answered faster.}
+CHỮ: Ví dụ minh hoạ:
+CHỮ: Tin dài: 40%
+CHỮ: Tin vừa: 55%
+CHỮ: Tin ngắn: 75%
 """
 
 

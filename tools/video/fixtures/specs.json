@@ -295,7 +295,7 @@
    "name": "mọi kiểu cảnh",
    "title": "mọi kiểu cảnh (video ngắn)",
    "hook": "Kẹt xe nhắn sếp 2 câu là đủ",
-   "script": "[0-2s]\nKIỂU: mở đầu\nCHỮ: Kẹt xe, nhắn sếp sao?\nCHỮ: 2 câu là đủ\n\n[2-8s]\nKIỂU: tin nhắn\nNHÃN: 🔥 Hay dùng\nNÓI: Nhắn sếp vầy nè: {Running late, be there in 15.} Sếp rep: {No worries.}\nCHỮ: Mình: Running late, be there in 15.\nCHỮ: Sếp: No worries.\n\n[8-14s]\nKIỂU: sai đúng\nNÓI: Đừng viết {I'm so sorry for the inconvenience.} Viết {Sorry for the delay.}\nCHỮ: ✗ I'm so sorry for the inconvenience.\nCHỮ: ✓ Sorry for the delay.\nCHỮ: ngắn, đủ ý\n\n[14-20s]\nKIỂU: thư\nNÓI: Mở thư thế này: {Hi Anna,} rồi {Quick update on the report.}\nCHỮ: Tới: Anna\nCHỮ: Tiêu đề: Report\nCHỮ: Hi Anna,\nCHỮ: Quick update on the report.\n\n[20-26s]\nKIỂU: hội thoại\nNÓI: Khách hỏi {Can we meet Friday?} Bạn đáp {Friday works.}\nCHỮ: Khách: Can we meet Friday?\nCHỮ: Tôi: Friday works.\nCHỮ: ✓ Great.\n\n[26-32s]\nKIỂU: danh sách\nDÁNG: nhãn, nghiêng\nNÓI: Ba câu nhớ nhanh.\nCHỮ: Nhớ nhanh:\nCHỮ: Running late\nCHỮ: Heads up\nCHỮ: No worries\n\n[32-35s]\nKIỂU: kết\nDÁNG: tối, bay lượn\nNÓI: Lưu lại nha.\nCHỮ: Lưu lại\nCHỮ: theo dõi để học tiếp\n\n[35-41s]\nKIỂU: so sánh\nNÓI: Trước thì {I will discuss about it.} Sau thì {I will discuss it.}\nCHỮ: Trước | Sau\nCHỮ: discuss about it | discuss it\nCHỮ: I will discuss about it. | I will discuss it.\n\n[41-47s]\nKIỂU: các bước\nNÓI: Ba bước. {Say hi.} {Ask clearly.} {Say thanks.}\nCHỮ: Viết thư trong 3 bước:\nCHỮ: Say hi.\nCHỮ: Ask clearly.\nCHỮ: Say thanks.\n\n[47-53s]\nKIỂU: hỏi đáp\nNÓI: Chọn câu đúng. {Running late.} {I am sorry for everything.}\nCHỮ: Câu nào tự nhiên hơn?\nCHỮ: ✓ Running late.\nCHỮ: I am sorry for everything.\n\n[53-58s]\nKIỂU: số\nCHỮ: 87%\nCHỮ: người đi làm dùng câu ngắn\nCHỮ: theo khảo sát tự bịa để thử\n\n[58-63s]\nKIỂU: trích dẫn\nNÓI: {Short sentences sound confident.}\nCHỮ: Short sentences sound confident.\nCHỮ: — Lexica\n\n[63-66s]\nKIỂU: so sánh\nCHỮ: chỉ một dòng\n",
+   "script": "[0-2s]\nKIỂU: mở đầu\nCHỮ: Kẹt xe, nhắn sếp sao?\nCHỮ: 2 câu là đủ\n\n[2-8s]\nKIỂU: tin nhắn\nNHÃN: 🔥 Hay dùng\nNÓI: Nhắn sếp vầy nè: {Running late, be there in 15.} Sếp rep: {No worries.}\nCHỮ: Mình: Running late, be there in 15.\nCHỮ: Sếp: No worries.\n\n[8-14s]\nKIỂU: sai đúng\nNÓI: Đừng viết {I'm so sorry for the inconvenience.} Viết {Sorry for the delay.}\nCHỮ: ✗ I'm so sorry for the inconvenience.\nCHỮ: ✓ Sorry for the delay.\nCHỮ: ngắn, đủ ý\n\n[14-20s]\nKIỂU: thư\nNÓI: Mở thư thế này: {Hi Anna,} rồi {Quick update on the report.}\nCHỮ: Tới: Anna\nCHỮ: Tiêu đề: Report\nCHỮ: Hi Anna,\nCHỮ: Quick update on the report.\n\n[20-26s]\nKIỂU: hội thoại\nNÓI: Khách hỏi {Can we meet Friday?} Bạn đáp {Friday works.}\nCHỮ: Khách: Can we meet Friday?\nCHỮ: Tôi: Friday works.\nCHỮ: ✓ Great.\n\n[26-32s]\nKIỂU: danh sách\nDÁNG: nhãn, nghiêng\nNÓI: Ba câu nhớ nhanh.\nCHỮ: Nhớ nhanh:\nCHỮ: Running late\nCHỮ: Heads up\nCHỮ: No worries\n\n[32-35s]\nKIỂU: kết\nDÁNG: tối, bay lượn\nNÓI: Lưu lại nha.\nCHỮ: Lưu lại\nCHỮ: theo dõi để học tiếp\n\n[35-41s]\nKIỂU: so sánh\nNÓI: Trước thì {I will discuss about it.} Sau thì {I will discuss it.}\nCHỮ: Trước | Sau\nCHỮ: discuss about it | discuss it\nCHỮ: I will discuss about it. | I will discuss it.\n\n[41-47s]\nKIỂU: các bước\nNÓI: Ba bước. {Say hi.} {Ask clearly.} {Say thanks.}\nCHỮ: Viết thư trong 3 bước:\nCHỮ: Say hi.\nCHỮ: Ask clearly.\nCHỮ: Say thanks.\n\n[47-53s]\nKIỂU: hỏi đáp\nNÓI: Chọn câu đúng. {Running late.} {I am sorry for everything.}\nCHỮ: Câu nào tự nhiên hơn?\nCHỮ: ✓ Running late.\nCHỮ: I am sorry for everything.\n\n[53-58s]\nKIỂU: số\nCHỮ: 87%\nCHỮ: người đi làm dùng câu ngắn\nCHỮ: theo khảo sát tự bịa để thử\n\n[58-63s]\nKIỂU: trích dẫn\nNÓI: {Short sentences sound confident.}\nCHỮ: Short sentences sound confident.\nCHỮ: — Lexica\n\n[63-66s]\nKIỂU: so sánh\nCHỮ: chỉ một dòng\n\n[66-72s]\nKIỂU: biểu đồ\nNÓI: {Short messages get answered faster.}\nCHỮ: Ví dụ minh hoạ:\nCHỮ: Tin dài: 40%\nCHỮ: Tin vừa: 55%\nCHỮ: Tin ngắn: 75%\n",
    "durations": [
     1.42,
     2.04,
@@ -323,14 +323,15 @@
     2.2199583333333335,
     1.28,
     2.6999583333333335,
-    2.2199583333333335
+    2.2199583333333335,
+    2.4
    ],
    "spec": {
     "format": "lexica-video/2",
     "title": "mọi kiểu cảnh",
     "size": "9:16",
     "fps": 30,
-    "duration": 55.04,
+    "duration": 58.04,
     "tag": "",
     "scenes": [
      {
@@ -528,6 +529,29 @@
       "end": 55.04,
       "type": "card",
       "text": "chỉ một dòng"
+     },
+     {
+      "start": 55.04,
+      "end": 58.04,
+      "type": "chart",
+      "bars": [
+       {
+        "label": "Tin dài",
+        "value": 40.0,
+        "text": "40%"
+       },
+       {
+        "label": "Tin vừa",
+        "value": 55.0,
+        "text": "55%"
+       },
+       {
+        "label": "Tin ngắn",
+        "value": 75.0,
+        "text": "75%"
+       }
+      ],
+      "title": "Ví dụ minh hoạ"
      }
     ],
     "captions": [
@@ -692,6 +716,12 @@
       "end": 51.44,
       "text": "Short sentences sound confident.",
       "lang": "en"
+     },
+     {
+      "start": 55.04,
+      "end": 57.44,
+      "text": "Short messages get answered faster.",
+      "lang": "en"
      }
     ],
     "cover": {
@@ -746,7 +776,7 @@
    },
    "title": "mọi kiểu cảnh, tuỳ chỉnh (video ngắn)",
    "hook": null,
-   "script": "[0-2s]\nKIỂU: mở đầu\nCHỮ: Kẹt xe, nhắn sếp sao?\nCHỮ: 2 câu là đủ\n\n[2-8s]\nKIỂU: tin nhắn\nNHÃN: 🔥 Hay dùng\nNÓI: Nhắn sếp vầy nè: {Running late, be there in 15.} Sếp rep: {No worries.}\nCHỮ: Mình: Running late, be there in 15.\nCHỮ: Sếp: No worries.\n\n[8-14s]\nKIỂU: sai đúng\nNÓI: Đừng viết {I'm so sorry for the inconvenience.} Viết {Sorry for the delay.}\nCHỮ: ✗ I'm so sorry for the inconvenience.\nCHỮ: ✓ Sorry for the delay.\nCHỮ: ngắn, đủ ý\n\n[14-20s]\nKIỂU: thư\nNÓI: Mở thư thế này: {Hi Anna,} rồi {Quick update on the report.}\nCHỮ: Tới: Anna\nCHỮ: Tiêu đề: Report\nCHỮ: Hi Anna,\nCHỮ: Quick update on the report.\n\n[20-26s]\nKIỂU: hội thoại\nNÓI: Khách hỏi {Can we meet Friday?} Bạn đáp {Friday works.}\nCHỮ: Khách: Can we meet Friday?\nCHỮ: Tôi: Friday works.\nCHỮ: ✓ Great.\n\n[26-32s]\nKIỂU: danh sách\nDÁNG: nhãn, nghiêng\nNÓI: Ba câu nhớ nhanh.\nCHỮ: Nhớ nhanh:\nCHỮ: Running late\nCHỮ: Heads up\nCHỮ: No worries\n\n[32-35s]\nKIỂU: kết\nDÁNG: tối, bay lượn\nNÓI: Lưu lại nha.\nCHỮ: Lưu lại\nCHỮ: theo dõi để học tiếp\n\n[35-41s]\nKIỂU: so sánh\nNÓI: Trước thì {I will discuss about it.} Sau thì {I will discuss it.}\nCHỮ: Trước | Sau\nCHỮ: discuss about it | discuss it\nCHỮ: I will discuss about it. | I will discuss it.\n\n[41-47s]\nKIỂU: các bước\nNÓI: Ba bước. {Say hi.} {Ask clearly.} {Say thanks.}\nCHỮ: Viết thư trong 3 bước:\nCHỮ: Say hi.\nCHỮ: Ask clearly.\nCHỮ: Say thanks.\n\n[47-53s]\nKIỂU: hỏi đáp\nNÓI: Chọn câu đúng. {Running late.} {I am sorry for everything.}\nCHỮ: Câu nào tự nhiên hơn?\nCHỮ: ✓ Running late.\nCHỮ: I am sorry for everything.\n\n[53-58s]\nKIỂU: số\nCHỮ: 87%\nCHỮ: người đi làm dùng câu ngắn\nCHỮ: theo khảo sát tự bịa để thử\n\n[58-63s]\nKIỂU: trích dẫn\nNÓI: {Short sentences sound confident.}\nCHỮ: Short sentences sound confident.\nCHỮ: — Lexica\n\n[63-66s]\nKIỂU: so sánh\nCHỮ: chỉ một dòng\n",
+   "script": "[0-2s]\nKIỂU: mở đầu\nCHỮ: Kẹt xe, nhắn sếp sao?\nCHỮ: 2 câu là đủ\n\n[2-8s]\nKIỂU: tin nhắn\nNHÃN: 🔥 Hay dùng\nNÓI: Nhắn sếp vầy nè: {Running late, be there in 15.} Sếp rep: {No worries.}\nCHỮ: Mình: Running late, be there in 15.\nCHỮ: Sếp: No worries.\n\n[8-14s]\nKIỂU: sai đúng\nNÓI: Đừng viết {I'm so sorry for the inconvenience.} Viết {Sorry for the delay.}\nCHỮ: ✗ I'm so sorry for the inconvenience.\nCHỮ: ✓ Sorry for the delay.\nCHỮ: ngắn, đủ ý\n\n[14-20s]\nKIỂU: thư\nNÓI: Mở thư thế này: {Hi Anna,} rồi {Quick update on the report.}\nCHỮ: Tới: Anna\nCHỮ: Tiêu đề: Report\nCHỮ: Hi Anna,\nCHỮ: Quick update on the report.\n\n[20-26s]\nKIỂU: hội thoại\nNÓI: Khách hỏi {Can we meet Friday?} Bạn đáp {Friday works.}\nCHỮ: Khách: Can we meet Friday?\nCHỮ: Tôi: Friday works.\nCHỮ: ✓ Great.\n\n[26-32s]\nKIỂU: danh sách\nDÁNG: nhãn, nghiêng\nNÓI: Ba câu nhớ nhanh.\nCHỮ: Nhớ nhanh:\nCHỮ: Running late\nCHỮ: Heads up\nCHỮ: No worries\n\n[32-35s]\nKIỂU: kết\nDÁNG: tối, bay lượn\nNÓI: Lưu lại nha.\nCHỮ: Lưu lại\nCHỮ: theo dõi để học tiếp\n\n[35-41s]\nKIỂU: so sánh\nNÓI: Trước thì {I will discuss about it.} Sau thì {I will discuss it.}\nCHỮ: Trước | Sau\nCHỮ: discuss about it | discuss it\nCHỮ: I will discuss about it. | I will discuss it.\n\n[41-47s]\nKIỂU: các bước\nNÓI: Ba bước. {Say hi.} {Ask clearly.} {Say thanks.}\nCHỮ: Viết thư trong 3 bước:\nCHỮ: Say hi.\nCHỮ: Ask clearly.\nCHỮ: Say thanks.\n\n[47-53s]\nKIỂU: hỏi đáp\nNÓI: Chọn câu đúng. {Running late.} {I am sorry for everything.}\nCHỮ: Câu nào tự nhiên hơn?\nCHỮ: ✓ Running late.\nCHỮ: I am sorry for everything.\n\n[53-58s]\nKIỂU: số\nCHỮ: 87%\nCHỮ: người đi làm dùng câu ngắn\nCHỮ: theo khảo sát tự bịa để thử\n\n[58-63s]\nKIỂU: trích dẫn\nNÓI: {Short sentences sound confident.}\nCHỮ: Short sentences sound confident.\nCHỮ: — Lexica\n\n[63-66s]\nKIỂU: so sánh\nCHỮ: chỉ một dòng\n\n[66-72s]\nKIỂU: biểu đồ\nNÓI: {Short messages get answered faster.}\nCHỮ: Ví dụ minh hoạ:\nCHỮ: Tin dài: 40%\nCHỮ: Tin vừa: 55%\nCHỮ: Tin ngắn: 75%\n",
    "durations": [
     1.42,
     2.04,
@@ -774,14 +804,15 @@
     2.2199583333333335,
     1.28,
     2.6999583333333335,
-    2.2199583333333335
+    2.2199583333333335,
+    2.4
    ],
    "spec": {
     "format": "lexica-video/2",
     "title": "mọi kiểu cảnh, tuỳ chỉnh",
     "size": "9:16",
     "fps": 30,
-    "duration": 62.84,
+    "duration": 66.34,
     "tag": "mẹo tiếng Anh",
     "scenes": [
      {
@@ -979,6 +1010,29 @@
       "end": 62.84,
       "type": "card",
       "text": "chỉ một dòng"
+     },
+     {
+      "start": 62.84,
+      "end": 66.34,
+      "type": "chart",
+      "bars": [
+       {
+        "label": "Tin dài",
+        "value": 40.0,
+        "text": "40%"
+       },
+       {
+        "label": "Tin vừa",
+        "value": 55.0,
+        "text": "55%"
+       },
+       {
+        "label": "Tin ngắn",
+        "value": 75.0,
+        "text": "75%"
+       }
+      ],
+      "title": "Ví dụ minh hoạ"
      }
     ],
     "captions": [
@@ -1142,6 +1196,12 @@
       "start": 56.52,
       "end": 58.74,
       "text": "Short sentences sound confident.",
+      "lang": "en"
+     },
+     {
+      "start": 62.84,
+      "end": 65.24,
+      "text": "Short messages get answered faster.",
       "lang": "en"
      }
     ],

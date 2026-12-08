@@ -242,3 +242,9 @@ Cảnh `hình`: `KIỂU: hình` + một dòng `CHỮ: ten-file.png` (png, jpg, w
 ## Đầy khung (#250, mục 3.4)
 
 `fill`: `chuan` (mặc định, như cũ) hoặc `day`. Chỉ có tác dụng ở khung dọc 9:16 (không khi cảnh nằm trên clip quay): vùng nội dung cao hơn (340–1300 thay vì 400–1250), phụ đề lùi xuống, và nội dung mỗi cảnh phóng to tới ~90% vùng đó (tối đa 1,5 lần; quá cao thì thu nhỏ). Đã thử trên 13 cảnh mẫu qua bản dựng trình duyệt: chiều cao nội dung tăng từ 231–703 lên 344–867 (đơn vị khung 1920), không cảnh nào bị cắt cạnh. Chưa nghe/duyệt bằng mắt trên bản Node render.
+
+## Cảnh biểu đồ (#250, mục 5.3)
+
+`KIỂU: biểu đồ`: cột ngang để so 2–6 con số. Dòng đầu kết thúc `:` là tiêu đề (tuỳ chọn); mỗi dòng sau là `Nhãn: số` hoặc `Nhãn | số`, số có thể kèm đơn vị (`40%`). Cột dài nhất tô màu nhấn, các cột hiện lần lượt cùng nhịp với lời. Ít hơn hai dòng đúng dạng thì vẽ thành thẻ chữ kèm cảnh báo. Máy không bịa số: số nào lên hình là số bạn viết, nên ghi "ví dụ minh hoạ" nếu chưa có số thật. Đã thử qua bản dựng trình duyệt (3 cột, cột 75% tô nhấn). Chưa làm: biểu đồ đường/tròn, trục số.
+
+Clip có thể bắt đầu giữa chừng: dòng `CHỮ: ten-file.mp4 @2,5` phát từ giây 2,5 của clip (chỉ điểm bắt đầu; chưa có điểm kết thúc, vì cảnh dài bao nhiêu thì clip phát bấy nhiêu, lặp nếu hết). Chưa làm: clip làm nền sau chữ.

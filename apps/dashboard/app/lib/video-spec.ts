@@ -3,7 +3,7 @@
  * browser. A port of tools/video/lexvid/spec.py and the timeline in faceless.py; both are
  * checked against tools/video/fixtures/specs.json so they stay the same.
  */
-import { CLIP_EXT, clipName, getClipUrls, type ClipMap } from './clips';
+import { clipName, getClipUrls, type ClipMap } from './clips';
 import { getImages, IMAGE_EXT, imageName, type ImageMap } from './images';
 import { chunk, lookIds, transitionId, type Scene } from './script';
 import { DEFAULT_OPTIONS, normalizeOptions, type VideoOptions } from './video-options';
@@ -23,6 +23,8 @@ export function shortTitle(title: string): string {
     return title.replace(/\s*\([^)]*\)\s*$/, '').trim() || title;
 }
 
+// "ten-file.mp4" or "ten-file.mp4 @2.5" (start playing 2.5 s into the clip). Same as CLIP_LINE in tools/video/lexvid/spec.py
+const CLIP_LINE = /^(.+?\.(?:mp4|mov|webm|m4v))(?:\s*@\s*(\d+(?:[.,]\d+)?))?$/i;
 const WRONG = ['✗', '✘', '❌'];
 const RIGHT = ['✓', '✔', '✅'];
 const ME = new Set(['tôi', 'mình', 'bạn', 'me', 'i', 'em', 'anh', 'chị']);
@@ -61,14 +63,16 @@ export function sceneOf(s: Scene, start: number, end: number, title: string, war
 
     if (s.transition && !transitionId(s.transition)) warn.push(`${where}: CHUYỂN không có từ khoá "${s.transition}". Có: mờ, trượt, đẩy lên, phóng, lật, quét, cắt.`);
     if (kind === 'clip') {
-        const file = lines.find(x => CLIP_EXT.test(x.trim()));
+        const hit = lines.map(x => ({ x, m: x.trim().match(CLIP_LINE) })).find(h => h.m);
+        const file = hit?.m?.[1].trim();
         if (!file) warn.push(`${where}: KIỂU clip cần một dòng "CHỮ: ten-file.mp4" (mp4, mov hoặc webm); vẽ thành thẻ chữ.`);
         else {
             const url = clips[clipName(file) ?? ''];
             if (!url) warn.push(`${where}: chưa có clip "${file}" trong mục "Clip của tôi" (thêm ở phần Tuỳ chỉnh dựng); vẽ thành thẻ chữ.`);
             else {
-                const caption = lines.filter(x => x !== file).join(' ');
-                return { ...base, type: 'clip', src: url, ...(caption ? { caption } : {}) };
+                const caption = lines.filter(x => x !== hit?.x).join(' ');
+                const trim = hit?.m?.[2] ? parseFloat(hit.m[2].replace(',', '.')) : 0;
+                return { ...base, type: 'clip', src: url, ...(caption ? { caption } : {}), ...(trim > 0 ? { trim } : {}) };
             }
         }
     }
@@ -112,6 +116,16 @@ export function sceneOf(s: Scene, start: number, end: number, title: string, war
     }
     if (kind === 'number' && lines.length)
         return { ...base, type: 'number', value: lines[0], ...(lines.length > 1 ? { label: lines[1] } : {}), ...(lines.length > 2 ? { sub: lines.slice(2).join(' ') } : {}) };
+    if (kind === 'chart' && lines.length) {
+        const head = lines[0].endsWith(':') ? lines[0].slice(0, -1).trim() : null;
+        const bars: { label: string; value: number; text: string }[] = [];
+        for (const x of head ? lines.slice(1) : lines) {
+            const m = x.trim().match(/^(.+?)\s*[:|]\s*([-+]?\d.*)$/);
+            if (m) bars.push({ label: m[1].trim(), value: parseFloat((m[2].match(/^[-+]?\d+(?:[.,]\d+)?/) as RegExpMatchArray)[0].replace(',', '.')), text: m[2].trim() });
+        }
+        if (bars.length >= 2) return { ...base, type: 'chart', bars, ...(head ? { title: head } : {}) };
+        warn.push(`${where}: KIỂU biểu đồ cần ít nhất hai dòng "CHỮ: Nhãn: số" (ví dụ "Tháng 1: 40%"), dòng đầu có thể là tiêu đề kết thúc bằng ":"; vẽ thành thẻ chữ.`);
+    }
     if (kind === 'quote' && lines.length) {
         const by = lines.length > 1 ? lines[1].replace(/^[—–\- ]+/, '').trim() : '';
         return { ...base, type: 'quote', text: lines[0], ...(by ? { by } : {}) };
@@ -160,7 +174,7 @@ export function sceneOf(s: Scene, start: number, end: number, title: string, war
             return { ...base, type: 'wrong-right', wrong, right, ...(note ? { note } : {}) };
         }
         warn.push(`${where}: KIỂU sai đúng cần một dòng "CHỮ: ✗ …" và một dòng "CHỮ: ✓ …"; vẽ thành thẻ chữ.`);
-    } else if (!['card', 'title', 'outro', 'list', 'chat', 'dialog', 'email', 'illustration', 'compare', 'steps', 'quiz', 'number', 'quote'].includes(kind)) {
+    } else if (!['card', 'title', 'outro', 'list', 'chat', 'dialog', 'email', 'illustration', 'compare', 'steps', 'quiz', 'number', 'quote', 'chart'].includes(kind)) {
         warn.push(`${where}: chưa có KIỂU "${kind}"; vẽ thành thẻ chữ.`);
     }
     const text = lines.join('\n');

@@ -94,6 +94,7 @@ export const SCENE_KINDS: Record<string, { label: string; aliases: string[] }> =
     quiz: { label: 'Hỏi đáp', aliases: ['hỏi đáp', 'hoi dap', 'câu hỏi', 'cau hoi'] },
     number: { label: 'Số lớn', aliases: ['số', 'so', 'con số', 'con so', 'số lớn', 'so lon'] },
     quote: { label: 'Trích dẫn', aliases: ['trích dẫn', 'trich dan', 'câu nói', 'cau noi'] },
+    chart: { label: 'Biểu đồ cột', aliases: ['biểu đồ', 'bieu do', 'đồ thị', 'do thi', 'cột', 'cot'] },
     clip: { label: 'Clip quay', aliases: ['clip', 'quay', 'cảnh quay', 'canh quay', 'video quay'] },
     illustration: { label: 'Hình minh hoạ', aliases: ['hình', 'hinh', 'minh hoạ', 'minh họa', 'minh hoa'] },
     outro: { label: 'Kết', aliases: ['kết', 'ket', 'kết thúc', 'ket thuc'] },
