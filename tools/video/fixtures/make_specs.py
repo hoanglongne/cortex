@@ -112,7 +112,7 @@ CHỮ: chỉ một dòng
 
 
 # Every option set to something else than its default
-OPTIONS = {'voice': 'bm_george', 'speed': 0.8, 'gap': 0.3, 'sceneGap': 0.8, 'lead': 0.5, 'captions': 'line', 'sfx': False, 'progress': True, 'aiLabel': False, 'tag': 'mẹo tiếng Anh', 'accent': 'sky', 'theme': 'so-tay', 'transition': 'tu-dong', 'motion': 'vui', 'shape': 'mem', 'progressStyle': 'doan', 'counter': True, 'watermark': 'chu', 'watermarkText': 'Lexica', 'watermarkPos': 'tren-phai', 'watermarkOpacity': 0.7, 'coverLayout': 'chu-lon', 'sceneStyle': 'dep', 'decor': 'it', 'drift': True, 'quality': 'nhe', 'musicLevel': 'to', 'variety': 'tu-dong', 'backdrop': 'cham', 'font': 'be-vietnam', 'captionLook': 'karaoke', 'captionPos': 'giua', 'captionSize': 'lon', 'captionWords': 4}
+OPTIONS = {'voice': 'bm_george', 'speed': 0.8, 'gap': 0.3, 'sceneGap': 0.8, 'lead': 0.5, 'captions': 'line', 'sfx': False, 'progress': True, 'aiLabel': False, 'tag': 'mẹo tiếng Anh', 'accent': 'sky', 'theme': 'so-tay', 'transition': 'tu-dong', 'motion': 'vui', 'shape': 'mem', 'progressStyle': 'doan', 'counter': True, 'watermark': 'chu', 'watermarkText': 'Lexica', 'watermarkPos': 'tren-phai', 'watermarkOpacity': 0.7, 'coverLayout': 'chu-lon', 'sceneStyle': 'dep', 'decor': 'it', 'drift': True, 'quality': 'nhe', 'musicLevel': 'to', 'fill': 'day', 'variety': 'tu-dong', 'backdrop': 'cham', 'font': 'be-vietnam', 'captionLook': 'karaoke', 'captionPos': 'giua', 'captionSize': 'lon', 'captionWords': 4}
 
 
 def length(lang: str, text: str) -> float:

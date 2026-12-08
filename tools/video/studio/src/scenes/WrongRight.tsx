@@ -13,7 +13,7 @@ import { Inline } from '../ui/Inline';
 export function WrongRight({ scene }: { scene: SceneOf<'wrong-right'> }) {
     const pop = usePop();
     const C = useTheme();
-    const { px, stage } = useLayout();
+    const { px, stage, fw } = useLayout();
     const [tw, tr, tn] = itemTimes(scene);
     const a = useAppear(tw);
     const b = useAppear(tr);
@@ -24,7 +24,7 @@ export function WrongRight({ scene }: { scene: SceneOf<'wrong-right'> }) {
     const t = useTime();
     // The cross shakes sideways three times as it lands
     const shake = dep && t >= tw && t < tw + 0.5 ? Math.sin(((t - tw) / 0.5) * Math.PI * 6) * px(14) * (1 - (t - tw) / 0.5) : 0;
-    const row = { display: 'flex', alignItems: 'center', gap: px(20), padding: `${px(30)}px ${px(36)}px`, fontSize: px(56), lineHeight: 1.2, fontWeight: 700, width: Math.min(stage.width, px(900)) };
+    const row = { display: 'flex', alignItems: 'center', gap: px(20), padding: `${px(30)}px ${px(36)}px`, fontSize: px(56), lineHeight: 1.2, fontWeight: 700, width: fw(900) };
     return (
         <>
             <Stage style={{ gap: px(40) }}>

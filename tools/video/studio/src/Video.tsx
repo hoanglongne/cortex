@@ -3,7 +3,7 @@ import { AbsoluteFill, OffthreadVideo, useVideoConfig } from 'remotion';
 import { Audio } from '@remotion/media';
 import { asset } from './asset';
 import { DecorProvider, DepProvider, MotionProvider, useTime } from './anim';
-import { OnVideo } from './layout';
+import { FillCtx, OnVideo } from './layout';
 import type { Spec } from './spec';
 import { makeTheme, ThemeProvider, useTheme } from './theme';
 import { Captions } from './ui/Captions';
@@ -41,6 +41,7 @@ export function Video({ spec }: { spec: Spec }) {
                 <DecorProvider value={spec.decor !== 'khong'}>
                     <DepProvider value={spec.sceneStyle === 'dep'}>
                         <OnVideo.Provider value={onVideo}>
+                            <FillCtx.Provider value={spec.fill === 'day'}>
                             <AbsoluteFill style={{ background: onVideo ? C.bg : spec.backdrop === 'doi-mau' ? C.tints[current % C.tints.length] : C.bg, fontFamily: C.font, color: C.ink }}>
                                 {spec.background && <OffthreadVideo src={asset(spec.background.video)} muted={spec.background.muted} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                                 {!onVideo && (spec.backdrop === 'doi-mau' ? C.paper && <Paper /> : spec.backdrop !== 'tron' && <Backdrop kind={spec.backdrop} />)}
@@ -77,6 +78,7 @@ export function Video({ spec }: { spec: Spec }) {
                                 {counter && <Counter n={counter.n} of={counter.of} />}
                                 {spec.watermark && <Watermark mark={spec.watermark} lift={!!counter && spec.watermark.pos === 'tren-trai'} />}
                             </AbsoluteFill>
+                            </FillCtx.Provider>
                         </OnVideo.Provider>
                     </DepProvider>
                 </DecorProvider>

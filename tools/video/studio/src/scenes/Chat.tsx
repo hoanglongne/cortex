@@ -13,13 +13,13 @@ type Msg = SceneOf<'chat'>['messages'][number];
 export function Chat({ scene }: { scene: SceneOf<'chat'> }) {
     const pop = usePop();
     const C = useTheme();
-    const { px, stage } = useLayout();
+    const { px, stage, fw } = useLayout();
     const at = itemTimes(scene);
     const frame = useAppear(scene.start);
     const dep = useDep();
     return (
         <Stage>
-            <Box fill={C.surface2} style={{ width: Math.min(stage.width, px(860)), padding: px(28), display: 'flex', flexDirection: 'column', gap: px(22), ...pop(frame) }}>
+            <Box fill={C.surface2} style={{ width: fw(860), padding: px(28), display: 'flex', flexDirection: 'column', gap: px(22), ...pop(frame) }}>
                 {scene.header && (
                     <div style={{ textAlign: 'center', fontSize: px(36), fontWeight: 700, color: C.muted, paddingBottom: px(8), borderBottom: edge(C, px, 3) }}>
                         {scene.header}

@@ -14,6 +14,7 @@ import {
     CAPTION_POS,
     QUALITIES,
     MUSIC_LEVELS,
+    FILLS,
     CAPTION_SIZES,
     CAPTIONS,
     DEFAULT_OPTIONS,
@@ -828,6 +829,17 @@ export function BuildOptionsPanel({ options, onChange }: { options: VideoOptions
                         ))}
                     </select>
                     <span className="text-xs text-muted">Bản dựng trên GitHub tự hạ xuống 720p nếu file vượt 45 MB.</span>
+                </div>
+                <div className={row}>
+                    <span className={label}>Khung dọc</span>
+                    <select value={options.fill} onChange={e => onChange({ fill: e.target.value as VideoOptions['fill'] })} className="h-8 rounded-lg border-2 border-ink bg-surface px-2 text-sm">
+                        {FILLS.map(q => (
+                            <option key={q.id} value={q.id}>
+                                {q.label}
+                            </option>
+                        ))}
+                    </select>
+                    <span className="text-xs text-muted">Chỉ khung 9:16: vùng nội dung cao hơn, chữ và thẻ to ra cho đỡ trống.</span>
                 </div>
                 <div className={row}>
                     <span className={label}>Độ to nhạc nền</span>
