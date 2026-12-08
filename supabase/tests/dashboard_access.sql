@@ -71,7 +71,7 @@ declare
   c uuid;
 begin
   res := tests.run_as('dash_admin', $q$select count(*)::text from dash_content where status = 'cho_duyet' and format = 'bai_viet'$q$);
-  perform tests.check('dash_content: the 6 drafts are seeded for review', res = 'ok: 6', res);
+  perform tests.check('dash_content: the 12 drafts (6 from 0005, 6 text posts from 0013) are seeded for review', res = 'ok: 12', res);
   res := tests.run_as('dash_admin', $q$select count(*)::text from dash_content v join dash_content p on p.id = v.parent_id where v.format = 'video_ngan' and v.script like '[0-%' $q$);
   perform tests.check('dash_content: 6 video scripts are seeded, each linked to its post', res = 'ok: 6', res);
   res := tests.attempt('dash_admin', $q$insert into dash_content (title, format, checklist) values ('Clip check in', 'video_ngan', '[{"label":"Quay","done":false}]') returning format$q$);
