@@ -65,6 +65,7 @@ export const sceneSchema = z.discriminatedUnion('type', [
     z.object({ ...base, type: z.literal('quiz'), question: z.string(), options: z.array(z.object({ text: z.string(), mark })).min(1) }),
     /** One big figure with a label under it */
     z.object({ ...base, type: z.literal('number'), value: z.string(), label: z.string().optional(), sub: z.string().optional() }),
+    z.object({ ...base, type: z.literal('chart'), title: z.string().optional(), bars: z.array(z.object({ label: z.string(), value: z.number(), text: z.string() })) }),
     z.object({ ...base, type: z.literal('quote'), text: z.string(), by: z.string().optional() }),
     z.object({ ...base, type: z.literal('outro'), text: z.string(), sub: z.string().optional() }),
 ]);

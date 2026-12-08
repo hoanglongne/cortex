@@ -13,6 +13,7 @@ import { Outro } from './Outro';
 import { Phone } from './Phone';
 import { Quiz } from './Quiz';
 import { Quote } from './Quote';
+import { Chart } from './Chart';
 import { Steps } from './Steps';
 import { Title } from './Title';
 import { WrongRight } from './WrongRight';
@@ -35,6 +36,7 @@ export const SCENES: Partial<Record<Scene['type'], ComponentType<{ scene: any }>
     quiz: Quiz,
     number: NumberScene,
     quote: Quote,
+    chart: Chart,
     phone: Phone,
     illustration: Illustration,
     clip: Clip,

@@ -56,8 +56,9 @@ CẢNH: gợi ý cảnh quay (chỉ để người quay xem, máy bỏ qua)
 | `hỏi đáp` | Đố người xem | Dòng đầu là câu hỏi; các dòng sau là lựa chọn; đánh `✓` ở đáp án đúng |
 | `số` | Một con số có thật cần nhấn | Dòng 1 con số, dòng 2 nhãn, dòng 3 chú thích nguồn |
 | `trích dẫn` | Một câu đáng nhớ | Dòng 1 câu, dòng 2 là người nói (có thể bắt đầu `—`) |
+| `biểu đồ` | So 2–6 con số (cột ngang) | Dòng đầu kết thúc `:` là tiêu đề (tuỳ chọn), mỗi dòng sau `Nhãn: số` (số có thể kèm đơn vị, ví dụ `Tháng 1: 40%`). Cột dài nhất tô màu nhấn. Chỉ dùng số **có thật** hoặc ghi rõ "ví dụ minh hoạ" ở tiêu đề |
 | `kết` | Cảnh cuối | Dòng 1 câu chốt, dòng 2 phụ |
-| `clip` | Clip người dùng tự quay (mp4, mov, webm), phát trong khung, tắt tiếng clip | Một dòng `ten-file.mp4` (không dấu; người dùng phải thêm file đó ở mục "Clip của tôi" trước), các dòng CHỮ còn lại là chú thích. Clip ngắn (~10 giây, tối đa 40 MB), phát từ đầu và lặp nếu cảnh dài hơn. Không tự đặt tên clip khi chưa biết người dùng có file đó |
+| `clip` | Clip người dùng tự quay (mp4, mov, webm), phát trong khung, tắt tiếng clip | Một dòng `ten-file.mp4` (thêm ` @2,5` để bắt đầu phát từ giây 2,5 của clip; không dấu; người dùng phải thêm file đó ở mục "Clip của tôi" trước), các dòng CHỮ còn lại là chú thích. Clip ngắn (~10 giây, tối đa 40 MB), phát từ đầu và lặp nếu cảnh dài hơn. Không tự đặt tên clip khi chưa biết người dùng có file đó |
 | `hình` | Hình do người dùng tải lên (png, jpg, webp, svg) | Một dòng `ten-file.png` (chữ không dấu, người dùng phải thêm file đó ở mục "Hình của tôi" trước), các dòng CHỮ còn lại là chú thích. Không tự đặt tên hình khi chưa biết người dùng có file đó |
 Một cảnh không đủ dòng cần thiết sẽ bị vẽ thành thẻ chữ kèm cảnh báo: coi đó là lỗi.
 
@@ -82,6 +83,8 @@ Mặc định không cần viết gì. Chỉ thêm dòng `DÁNG:` khi muốn m�
 | `nghiêng` | Nội dung nghiêng nhẹ |
 | `nhãn` | Các mục dạng nhãn nhỏ |
 | `thẻ` / `xếp` | Các mục xếp chồng như thẻ |
+| `thật` | Vẽ như app thật: tin nhắn kiểu app nhắn tin, thư kiểu app mail (chỉ cho cảnh tin nhắn và thư) |
+| `trần` | Không hộp, không viền: chữ, đường kẻ và màu (sai đúng, thẻ chữ, trích dẫn, danh sách, các bước, so sánh, số, hỏi đáp, biểu đồ, hội thoại) |
 
 Có thể ghi nhiều từ khoá, cách nhau bằng dấu phẩy: `DÁNG: tối, to`.
 
