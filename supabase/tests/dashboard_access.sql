@@ -73,7 +73,7 @@ begin
   res := tests.run_as('dash_admin', $q$select count(*)::text from dash_content where status = 'cho_duyet' and format = 'bai_viet'$q$);
   perform tests.check('dash_content: the 16 drafts (6 from 0005, 10 text posts from 0013-0014) are seeded for review', res = 'ok: 16', res);
   res := tests.run_as('dash_admin', $q$select count(*)::text from dash_content v join dash_content p on p.id = v.parent_id where v.format = 'video_ngan' and v.script like '[0-%' $q$);
-  perform tests.check('dash_content: 6 video scripts are seeded, each linked to its post', res = 'ok: 6', res);
+  perform tests.check('dash_content: 12 video scripts are seeded (6 from 0005, 6 from 0015), each linked to its post', res = 'ok: 12', res);
   res := tests.attempt('dash_admin', $q$insert into dash_content (title, format, checklist) values ('Clip check in', 'video_ngan', '[{"label":"Quay","done":false}]') returning format$q$);
   perform tests.check('dash_content: admin can add a short video', res = 'ok: video_ngan', res);
   res := tests.attempt('dash_admin', $q$insert into dash_content (title, format) values ('x', 'podcast') returning id::text$q$);
