@@ -116,6 +116,45 @@ describe('cloud sync across devices', { timeout: 20_000 }, () => {
         expect(Object.keys(b.store.getState().cardProgress)).toEqual(['v001']);
     });
 
+    it('merges two devices on one account that both learned since their last sync', async () => {
+        const card = (id: string) => ({ cardId: id, lastReviewedAt: 1 }) as never;
+        const dump = () => Object.fromEntries(Object.entries(localStorage));
+        const load = (d: Record<string, string>) => {
+            localStorage.clear();
+            for (const [k, v] of Object.entries(d)) localStorage.setItem(k, v);
+        };
+
+        // A learns v001 and backs up; B restores it
+        const a = await bootDevice();
+        a.store.setState({ cardProgress: { v001: card('v001') } });
+        await a.sync.syncNow();
+        const aDump = dump();
+        localStorage.clear();
+        const b = await bootDevice();
+        await b.sync.syncNow();
+        const bDump = dump();
+
+        // A learns v002 and syncs (cloud: v001+v002)
+        load(aDump);
+        const a2 = await bootDevice();
+        a2.sync.startCloudSync();
+        a2.store.setState({ cardProgress: { v001: card('v001'), v002: card('v002') } });
+        await Promise.resolve();
+        await a2.sync.syncNow();
+
+        // B, still on the old copy, learns v003: it must not overwrite v002
+        load(bDump);
+        const b2 = await bootDevice();
+        b2.sync.startCloudSync();
+        b2.store.setState({ cardProgress: { v001: card('v001'), v003: card('v003') } });
+        await Promise.resolve();
+        await b2.sync.syncNow();
+
+        const cloud = (server.get(USER) as { state: { state: { cardProgress: object } } }).state.state.cardProgress;
+        expect(Object.keys(cloud).sort()).toEqual(['v001', 'v002', 'v003']);
+        expect(Object.keys(b2.store.getState().cardProgress).sort()).toEqual(['v001', 'v002', 'v003']);
+    });
+
     it('keeps a 100-word account when a new phone with 4 words signs in (data-loss bug)', async () => {
         const ids = Array.from({ length: 100 }, (_, i) => `w${String(i).padStart(3, '0')}`);
         const card = (cardId: string, lastReviewedAt: number) => ({ cardId, state: 'sprout', lastReviewedAt, nextReviewAt: 0, reviewCount: 2, wrongCount: 0 });

@@ -5,7 +5,7 @@
  *
  * The backup is the exact zustand-persisted blob in localStorage
  * ('lexica-storage'), so no store fields need to be mapped by hand.
- * Conflicts are last-write-wins on the client-side save time.
+ * A conflict (both sides changed) is merged, see mergeStates.
  */
 
 import { useSyncExternalStore } from 'react';
@@ -103,9 +103,8 @@ export function decideSync(input: {
 
     const remoteChangedElsewhere = t(remoteSavedAt) > t(meta.lastSyncedAt);
     if (remoteChangedElsewhere && !localDirty) return 'restore';
-    if (remoteChangedElsewhere && localDirty) {
-        return t(remoteSavedAt) > t(meta.localModifiedAt) ? 'restore' : 'upload';
-    }
+    // Both sides changed since the last sync (two devices on one account): keep both, never pick a winner.
+    if (remoteChangedElsewhere && localDirty) return 'merge';
     return localDirty ? 'upload' : 'none';
 }
 
@@ -219,13 +218,13 @@ async function getTarget(): Promise<Target | null> {
 }
 
 /**
- * A change made here is uploaded only once this device has synced with the account at least once:
- * before that the cloud may hold more (a failed first sync must not let the next edit overwrite it).
- * `syncNow` decides, and uploads if that is right.
+ * A change made here goes through `syncNow`, which reads the cloud copy first: another device may
+ * have saved since, and a blind upload would overwrite its progress. A closing page can't wait for
+ * that read, so it uploads directly, but only if this device has synced with the account before.
  */
 async function uploadChange(target: Target, opts: { keepalive?: boolean } = {}): Promise<void> {
-    if (readMeta().userId !== target.userId) return syncNow();
-    return upload(target, opts);
+    if (opts.keepalive && readMeta().userId === target.userId) return upload(target, opts);
+    return syncNow();
 }
 
 async function upload(target: Target, opts: { keepalive?: boolean } = {}): Promise<void> {
@@ -339,12 +338,16 @@ export function startCloudSync(): () => void {
     lastFingerprint = progressFingerprint(read(STORE_KEY));
     const unsubscribe = useLexicaStore.subscribe(() => {
         if (applyingRemote) return;
-        // persist middleware has already written the new state synchronously
-        const fingerprint = progressFingerprint(read(STORE_KEY));
-        if (fingerprint === lastFingerprint) return;
-        lastFingerprint = fingerprint;
-        writeMeta({ ...readMeta(), localModifiedAt: new Date().toISOString() });
-        scheduleUpload();
+        // zustand persist notifies listeners before it writes localStorage; wait a microtask so the
+        // fingerprint sees this change, not the previous one (else a single last change never uploads)
+        queueMicrotask(() => {
+            if (applyingRemote) return;
+            const fingerprint = progressFingerprint(read(STORE_KEY));
+            if (fingerprint === lastFingerprint) return;
+            lastFingerprint = fingerprint;
+            writeMeta({ ...readMeta(), localModifiedAt: new Date().toISOString() });
+            scheduleUpload();
+        });
     });
 
     const onVisibility = () => {

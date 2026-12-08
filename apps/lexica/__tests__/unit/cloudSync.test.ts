@@ -72,24 +72,14 @@ describe('decideSync', () => {
         ).toBe('none');
     });
 
-    it('resolves a conflict by the newer save', () => {
+    it('merges when both sides changed since the last sync', () => {
         const base = { lastSyncedAt: '2026-10-01T00:00:00Z' };
-        expect(
-            decideSync({
-                userId: U,
-                remoteSavedAt: '2026-10-05T00:00:00Z',
-                meta: meta({ ...base, localModifiedAt: '2026-10-03T00:00:00Z' }),
-                localHasProgress: true,
-            }),
-        ).toBe('restore');
-        expect(
-            decideSync({
-                userId: U,
-                remoteSavedAt: '2026-10-03T00:00:00Z',
-                meta: meta({ ...base, localModifiedAt: '2026-10-05T00:00:00Z' }),
-                localHasProgress: true,
-            }),
-        ).toBe('upload');
+        for (const [remoteSavedAt, localModifiedAt] of [
+            ['2026-10-05T00:00:00Z', '2026-10-03T00:00:00Z'],
+            ['2026-10-03T00:00:00Z', '2026-10-05T00:00:00Z'],
+        ]) {
+            expect(decideSync({ userId: U, remoteSavedAt, meta: meta({ ...base, localModifiedAt }), localHasProgress: true })).toBe('merge');
+        }
     });
 
     it("never pushes another account's local progress over this account's backup", () => {
