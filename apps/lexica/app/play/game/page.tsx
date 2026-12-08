@@ -16,6 +16,8 @@ import RunGame from '../RunGame';
 import MatchGame from '../MatchGame';
 import McqGame, { type McqMode } from '../McqGame';
 import SpellGame from '../SpellGame';
+import MarketGame from '../MarketGame';
+import type { MarketSource } from '../../lib/games/market';
 import { MIN_WORDS, usePool } from '../usePool';
 import { blockedReason } from '../../lib/games/playable';
 import { leaveGame, startGame } from '../../lib/games/session';
@@ -32,7 +34,7 @@ const MCQ: Record<McqMode, { make: Make; n: number }> = {
     cloze: { make: (k, b, n) => clozeRounds(k, b, sentencesOf(getPassages().filter((p) => p.kind !== 'dialogue').map((p) => p.text)), n), n: 8 },
     upgrade: { make: (k, _b, n) => upgradeRounds(k, n), n: 8 },
 };
-const IDS = ['run', 'rain', 'boss', 'grid', 'blitz', 'detective', 'liar', 'listen', 'cloze', 'upgrade', 'match', 'spell', 'chain', 'dictate', 'fill', 'linked'];
+const IDS = ['market', 'run', 'rain', 'boss', 'grid', 'blitz', 'detective', 'liar', 'listen', 'cloze', 'upgrade', 'match', 'spell', 'chain', 'dictate', 'fill', 'linked'];
 
 export default function GameRoute() {
     return <QueryPage><GamePage /></QueryPage>;
@@ -96,6 +98,9 @@ function Play({ game }: { game: string }) {
         body = <FillGame key={round} rounds={fills} onAgain={again} />;
     } else if (game === 'linked') {
         body = <LinkedGame key={round} rounds={linked} onAgain={again} />;
+    } else if (game === 'market') {
+        // usePool gives whole content cards; the market reads their level and situation too.
+        body = <MarketGame key={round} cards={known as unknown as MarketSource[]} bank={bank as unknown as MarketSource[]} onAgain={again} />;
     } else if (game === 'run') {
         body = <RunGame key={round} cards={known} bank={bank} sentences={sentencesOf(getPassages().filter((p) => p.kind !== 'dialogue').map((p) => p.text))} onAgain={again} />;
     } else if (game === 'rain') {

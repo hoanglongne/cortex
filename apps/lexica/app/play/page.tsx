@@ -15,6 +15,7 @@ import { GAME_COLOR, type GameId } from './theme';
 
 /** Games built on something other than picking one of four. */
 const FEATURED: { id: GameId; name: string; hint: string; tag: string }[] = [
+    { id: 'market', name: 'Chợ Đêm', hint: 'Bày sạp bằng chính từ của bạn. Khách hỏi mua, bạn nhớ ra từ để bán. Từ sắp quên bán giá cao nhất', tag: 'Thử' },
     { id: 'run', name: 'Hành trình', hint: 'Bảy tầng, mỗi tầng chọn một trong hai cánh cửa: chiến đấu, kho báu, nghỉ chân. Tim không tự hồi', tag: 'Mới' },
     { id: 'rain', name: 'Mưa từ', hint: 'Nghĩa rơi từ trên xuống, gõ từ tiếng Anh để phá trước khi chạm đất', tag: 'Mới' },
     { id: 'boss', name: 'Trùm cuối', hint: 'Đánh bại trùm bằng cả 12 câu: đúng nhanh gây đau, đúng liền là đòn mạnh, sai mất tim', tag: 'Mới' },

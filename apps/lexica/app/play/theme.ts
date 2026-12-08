@@ -1,5 +1,5 @@
 /** Each game has one hue (app/globals.css, --color-game-*); the page and the game both read it from here. */
-export type GameId = 'boss' | 'grid' | 'rain' | 'run' | 'blitz' | 'detective' | 'liar' | 'listen' | 'cloze' | 'upgrade' | 'match' | 'spell' | 'chain' | 'dictate' | 'fill' | 'linked';
+export type GameId = 'market' | 'boss' | 'grid' | 'rain' | 'run' | 'blitz' | 'detective' | 'liar' | 'listen' | 'cloze' | 'upgrade' | 'match' | 'spell' | 'chain' | 'dictate' | 'fill' | 'linked';
 
 const HUE = {
     amber: 'var(--color-warning)',
@@ -11,6 +11,7 @@ const HUE = {
 } as const;
 
 export const GAME_COLOR: Record<GameId, string> = {
+    market: HUE.amber,
     boss: 'var(--color-danger)',
     rain: HUE.sky,
     run: HUE.violet,

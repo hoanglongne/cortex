@@ -305,3 +305,19 @@ Dòng cuối là chốt chặn của nguyên tắc "không vui thay cho học": 
 - Tên "Chợ Đêm" và giọng khách (đùa đến mức nào là vừa).
 - Khách quen: chọn 3 nhân vật đầu tiên, và ai viết chuyện của họ.
 - Có cho Chợ Đêm vào app giáo viên làm bài tập ở nhà không (điểm đổ về lớp như Đấu trường).
+
+---
+
+## 9. P1 "Đêm thử": đã làm (2026-12-08)
+
+- **Luật:** `apps/lexica/app/lib/games/market.ts` (thuần, 12 test trong `__tests__/unit/market.test.ts`). **Màn:** `app/play/MarketGame.tsx`, mở ở `/play/game?g=market`, có ô "Chợ Đêm" (nhãn Thử) đầu nhóm Thử thách và trong vòng xoay "Thử thách hôm nay".
+- **Có:** bộ hàng 20 thẻ theo độ nhớ, tay 5 thẻ, khách hỏi theo chủ đề (1 hoặc 2 món) hoặc hỏi một món (trên tay, hoặc "nói thẳng" từ trí nhớ ×2), chứng minh bằng chọn nghĩa hoặc gõ, hàng non, combo đồng màu, 6 bùa, dọn sạp và nhập thêm, 3 phiên và khách khó tính, Uy tín. Khách nói câu chêm của thẻ ở phiên 1, nghĩa tiếng Việt ở phiên 2, câu tiếng Anh ở phiên 3 (nếu thẻ có).
+- **Ghi ôn ngay từng câu** (`submitReviewAnswer`), nên rời giữa đêm vẫn giữ kết quả. Hết đêm chỉ cộng một ván vào mục tiêu ngày.
+- **Khác bản thiết kế, để P1 nhỏ:**
+  - Khách khó tính là 3 câu gõ từ trí nhớ, lấy từ yếu nhất còn lại (Bà thám tử không chạy được với cụm Giao tiếp, để P2).
+  - Chưa có tiền boa: nhập hàng là chọn miễn phí 1 trong 3.
+  - Mặt thẻ: thẻ ở trạng thái "gold" hoặc "mastered" lật mặt Việt (chưa dùng tầng "tự nhớ lại" của mô hình người học, vì tầng đó mở rất chậm).
+  - Chưa có ấn bản (Holo...), họ từ, đúng cặp, khách quen, mở luật dần, phiên chợ chung.
+- **Mức doanh thu** tính theo giá gốc trung bình của sạp (6,5 / 8 / 9 lần, khách khó tính 6,5 lần), chỉnh bằng mô phỏng 200 đêm: người bán đúng hết trụ được khoảng 95% số đêm, đúng 90% trụ được khoảng 85–90%, đúng 40% chỉ trụ được khoảng 15–20%. Người chơi thật có chiến thuật nên sẽ dễ hơn mô phỏng; cần số liệu thật để chỉnh tiếp.
+- **Đã chạy thử trên trình duyệt** (Playwright, máy 390 px): 7 đêm trọn vẹn với người học Giao tiếp và Chứng chỉ, không lỗi console sau khi sửa hai lỗi tìm thấy (bùa bị lấy hai lần khi bấm nhanh; phiên kết thúc bằng "Mời khách khác" thì không hiện hàng để nhập).
+- **Đo:** `market_night_start`, `market_session_end`, `market_pick`, `market_night_end`, cùng `game_start`/`game_finish`/`game_abandon` (`docs/EVENTS.md`). Tiêu chí ở mục 5.

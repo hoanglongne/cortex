@@ -5,11 +5,11 @@
  */
 import type { Branch } from '../journey/path';
 
-export type PickId = 'boss' | 'grid' | 'rain' | 'run' | 'blitz' | 'detective' | 'liar' | 'listen' | 'cloze' | 'upgrade' | 'match' | 'spell' | 'chain' | 'dictate' | 'fill' | 'linked';
+export type PickId = 'market' | 'boss' | 'grid' | 'rain' | 'run' | 'blitz' | 'detective' | 'liar' | 'listen' | 'cloze' | 'upgrade' | 'match' | 'spell' | 'chain' | 'dictate' | 'fill' | 'linked';
 
 export interface Pick { id: PickId; why: string }
 
-const CHALLENGE: PickId[] = ['run', 'rain', 'boss', 'grid'];
+const CHALLENGE: PickId[] = ['market', 'run', 'rain', 'boss', 'grid'];
 const FOR_BRANCH: Record<Branch | 'none', PickId[]> = {
     cert: ['cloze', 'upgrade', 'fill', 'dictate'],
     talk: ['linked', 'listen', 'dictate', 'chain'],
