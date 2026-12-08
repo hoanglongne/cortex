@@ -1,6 +1,6 @@
 # Giao tiếp: rà lại danh sách thẻ (issue #218)
 
-Ngày rà: 2026-12-07. Phạm vi: bộ Giao tiếp đi kèm app (lúc rà 40 thẻ, nay đã 182) (`apps/lexica/app/data/talkCards.ts`). Thẻ Studio xuất bản qua gói `talk` (manifest) không đếm được từ repo; chủ dự án cần kéo số từ Studio để cộng vào.
+Ngày rà: 2026-12-07. Phạm vi: bộ Giao tiếp đi kèm app (lúc rà 40 thẻ, nay đã 324) (`apps/lexica/app/data/talkCards.ts`). Thẻ Studio xuất bản qua gói `talk` (manifest) không đếm được từ repo; chủ dự án cần kéo số từ Studio để cộng vào.
 
 ## Kết luận ngắn
 1. **Chưa đủ.** 40 thẻ ≈ **4 ngày** học ở nhịp 10 từ/ngày. Lộ trình là 30 ngày, tức cần khoảng **300 thẻ**.
@@ -49,10 +49,10 @@ Thứ tự sản xuất theo mức hay dùng: (1) xin lỗi, cảm ơn, nhờ v�
 7. Người bản ngữ hoặc giáo viên duyệt lại cụm có ghi chú sắc thái (ví dụ *touch base* mang giọng công sở Mỹ).
 
 ## Đã chọn hướng B (cập nhật)
-- **Thẻ**: bộ đi kèm app nay có **182 thẻ** (80 Cơ bản / 73 Trung cấp / 29 Nâng cao), vượt mốc 150 tối thiểu, phủ các chủ đề thiếu: xin lỗi và cảm ơn, nhờ vả, chào hỏi, gọi món, mua sắm, thanh toán, sân bay, khách sạn, điện thoại, hẹn lịch, sức khỏe, phỏng vấn, khiếu nại, nhà ở, công nghệ. `talkDeck.test.ts` kiểm cụm xuất hiện đủ trong câu và câu mẫu.
+- **Thẻ**: bộ đi kèm app nay có **324 thẻ** (140 Cơ bản / 138 Trung cấp / 46 Nâng cao), vượt mốc 300 để phủ 30 ngày ở nhịp 10 từ/ngày, phủ các chủ đề thiếu: công việc, tiền và ngân hàng, thời tiết, sở thích, gia đình và quan hệ, học tập, cảm xúc, khẩn cấp, tiệc tùng, chỉ đường, việc nhà, nối ý khi nói, xin lỗi và cảm ơn, nhờ vả, chào hỏi, gọi món, mua sắm, thanh toán, sân bay, khách sạn, điện thoại, hẹn lịch, sức khỏe, phỏng vấn, khiếu nại, nhà ở, công nghệ. `talkDeck.test.ts` kiểm cụm xuất hiện đủ trong câu và câu mẫu.
 - **Đường lùi**: khi người học Giao tiếp đã bắt đầu hết mọi cụm ở mức của mình, Home hiện thẻ đề nghị chuyển sang Chứng chỉ (`TalkRanOutCard`, sự kiện `talk_ran_out_switch`).
 
 ## Còn lại (chưa làm được từ repo)
-- 142 thẻ mới do AI soạn, **chưa có người bản ngữ duyệt** sắc thái nghĩa. Nên duyệt trước khi kéo người dùng mới.
+- 284 thẻ mới do AI soạn, **chưa có người bản ngữ duyệt** sắc thái nghĩa. Nên duyệt trước khi kéo người dùng mới.
 - Âm thanh cho thẻ mới chưa kiểm.
-- Gói `talk` từ Studio không đếm được từ repo; còn thiếu so với mục tiêu 300 để phủ trọn 30 ngày ở nhịp 10 từ/ngày.
+- Gói `talk` từ Studio không đếm được từ repo; số này cộng thêm vào 324 thẻ đi kèm.

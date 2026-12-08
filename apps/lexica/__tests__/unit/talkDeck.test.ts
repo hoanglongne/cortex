@@ -7,7 +7,7 @@ import { TALK_CARDS } from '../../app/data/talkCards';
  */
 describe('bundled Giao tiếp deck', () => {
     it('is big enough for half the 30-day path, with room for the three levels', () => {
-        expect(TALK_CARDS.length).toBeGreaterThanOrEqual(150);
+        expect(TALK_CARDS.length).toBeGreaterThanOrEqual(300);
         for (const level of ['beginner', 'intermediate', 'advanced']) expect(TALK_CARDS.filter((c) => c.level === level).length).toBeGreaterThanOrEqual(20);
         // A new learner takes 10 words a day: the beginner cards alone should last more than a week
         expect(TALK_CARDS.filter((c) => c.level === 'beginner').length).toBeGreaterThanOrEqual(70);
