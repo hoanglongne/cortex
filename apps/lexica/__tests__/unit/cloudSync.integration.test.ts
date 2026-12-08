@@ -116,6 +116,33 @@ describe('cloud sync across devices', { timeout: 20_000 }, () => {
         expect(Object.keys(b.store.getState().cardProgress)).toEqual(['v001']);
     });
 
+    it('keeps a 100-word account when a new phone with 4 words signs in (data-loss bug)', async () => {
+        const ids = Array.from({ length: 100 }, (_, i) => `w${String(i).padStart(3, '0')}`);
+        const card = (cardId: string, lastReviewedAt: number) => ({ cardId, state: 'sprout', lastReviewedAt, nextReviewAt: 0, reviewCount: 2, wrongCount: 0 });
+        server.set(USER, {
+            savedAt: '2026-10-01T00:00:00Z', // weeks ago: older than anything done on the new phone
+            state: { state: { cardProgress: Object.fromEntries(ids.map((id) => [id, card(id, 1)])), learnedWords: ids }, version: 0 },
+        });
+
+        // New phone, signed out: the person tries 4 words
+        session = null;
+        const phone = await bootDevice();
+        const stop = phone.sync.startCloudSync();
+        const four = ['n1', 'n2', 'n3', 'n4'];
+        phone.store.setState({ cardProgress: Object.fromEntries(four.map((id) => [id, card(id, Date.now())] as const)) as never, learnedWords: new Set(four) });
+
+        // ...then signs in to the 100-word account
+        session = { userId: USER, token: 'token-for-user' };
+        await phone.sync.syncNow();
+        stop();
+
+        const cloud = server.get(USER) as { state: { state: { learnedWords: string[]; cardProgress: object } } };
+        expect(cloud.state.state.learnedWords).toHaveLength(104); // nothing of the account was lost
+        expect(Object.keys(cloud.state.state.cardProgress)).toHaveLength(104);
+        expect(phone.store.getState().learnedWords.size).toBe(104);
+        expect(Object.keys(phone.store.getState().cardProgress)).toHaveLength(104);
+    });
+
     it('does not upload when only non-progress state changes', async () => {
         server.set(USER, {
             savedAt: '2099-01-01T00:00:00Z',
