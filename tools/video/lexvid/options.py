@@ -9,6 +9,7 @@ ACCENTS = ('lime', 'sky', 'peach', 'mint', 'violet', 'vang', 'cam', 'hong', 'xan
 CAPTIONS = ('word', 'line', 'off')
 CAPTION_LOOKS = ('khung', 'vien-chu', 'karaoke', 'bong-bong', 'toi-gian')
 CAPTION_POS = ('duoi', 'giua', 'tren')
+FILLS = ('chuan', 'day')  # portrait layout: as it was, or a taller stage with content grown to fill it
 MUSIC_LEVELS = ('nho', 'vua', 'to')  # how loud the music you add sits under the voice
 QUALITIES = ('cao', 'nhe')  # 1080 on the short side, or 720 (a smaller file)
 CAPTION_SIZES = ('nho', 'vua', 'lon')
@@ -50,6 +51,7 @@ DEFAULTS: dict = {
     'backdrop': 'doi-mau',  # background: doi-mau (changes with the scene), tron, cham, ke-dong, luoi, vet-mau, hat
     'font': 'inter',  # inter, be-vietnam, lexend, nunito, mono
     'progressStyle': 'thanh',  # the progress bar: thanh (along the top), doan (a piece per scene), cham (a dot per scene)
+    'fill': 'chuan',  # chuan, or day: portrait only
     'musicLevel': 'vua',  # only matters when a music file is given
     'quality': 'cao',  # picture size of the mp4: cao (1080) or nhe (720, about half the file)
     'counter': False,  # a "2/5" badge on the content scenes
@@ -102,7 +104,7 @@ def normalize(raw: dict | None) -> dict:
     for k, allowed in (('transition', TRANSITIONS), ('motion', MOTIONS), ('shape', SHAPES), ('backdrop', BACKDROPS), ('font', FONTS)):
         if raw.get(k) in allowed:
             o[k] = raw[k]
-    for k, allowed in (('progressStyle', PROGRESS_STYLES), ('watermark', WATERMARKS), ('watermarkPos', WATERMARK_POS), ('coverLayout', COVER_LAYOUTS), ('sceneStyle', SCENE_STYLES), ('decor', DECORS), ('variety', VARIETIES), ('quality', QUALITIES), ('musicLevel', MUSIC_LEVELS)):
+    for k, allowed in (('progressStyle', PROGRESS_STYLES), ('watermark', WATERMARKS), ('watermarkPos', WATERMARK_POS), ('coverLayout', COVER_LAYOUTS), ('sceneStyle', SCENE_STYLES), ('decor', DECORS), ('variety', VARIETIES), ('quality', QUALITIES), ('musicLevel', MUSIC_LEVELS), ('fill', FILLS)):
         if raw.get(k) in allowed:
             o[k] = raw[k]
     for k in ('counter', 'drift'):

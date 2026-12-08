@@ -12,14 +12,14 @@ import { Inline } from '../ui/Inline';
 export function Quote({ scene }: { scene: SceneOf<'quote'> }) {
     const pop = usePop();
     const C = useTheme();
-    const { px, stage } = useLayout();
+    const { px, stage, fw } = useLayout();
     const dep = useDep();
     const a = useAppear(scene.start + 0.1);
     const b = useAppear(scene.start + 0.7);
     const size = scene.text.length > 90 ? 50 : scene.text.length > 50 ? 58 : 68;
     return (
         <Stage style={{ gap: px(30) }}>
-            <Box fill={C.surface} style={{ position: 'relative', padding: `${px(70)}px ${px(48)}px ${px(44)}px`, width: Math.min(stage.width, px(960)), ...pop(a) }}>
+            <Box fill={C.surface} style={{ position: 'relative', padding: `${px(70)}px ${px(48)}px ${px(44)}px`, width: fw(960), ...pop(a) }}>
                 <span
                     style={{
                         position: 'absolute',

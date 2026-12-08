@@ -1,20 +1,41 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { interpolate } from 'remotion';
 import { useTime } from '../anim';
-import { useLayout } from '../layout';
+import { FILL_MAX, FILL_TARGET, useLayout } from '../layout';
 import { useTheme } from '../theme';
+
+/**
+ * Scale for content in the `fill` layout, measured from the base width every time (so it does not depend on the last
+ * frame): small content grows towards FILL_TARGET of the stage (at most FILL_MAX), large content shrinks to fit.
+ * The content is laid out at width W / scale, so text keeps its visual width and wraps as it would at a larger size;
+ * that changes its height, so the scale is found by a few damped steps.
+ */
+export function fitScale(el: HTMLElement, width: number, height: number): number {
+    const target = height * FILL_TARGET;
+    let s = 1;
+    for (let i = 0; i < 8; i++) {
+        el.style.width = `${width / s}px`;
+        const want = Math.min(FILL_MAX, Math.max(0.3, target / el.scrollHeight), el.scrollWidth > el.clientWidth + 1 ? Math.max(0.3, (el.clientWidth / el.scrollWidth) * s) : Infinity);
+        if (Math.abs(want - s) < 0.01) break;
+        s = (s + want) / 2;
+    }
+    el.style.width = `${width / s}px`;
+    const h = el.scrollHeight;
+    return h * s > height ? height / h : s;
+}
 
 /** The scene area between the title and the captions, content centred. Content that is too tall shrinks to fit. */
 export function Stage({ children, style }: { children: ReactNode; style?: CSSProperties }) {
-    const { stage } = useLayout();
+    const { stage, fill } = useLayout();
     const inner = useRef<HTMLDivElement>(null);
     const [scale, setScale] = useState(1);
     useLayoutEffect(() => {
         const el = inner.current;
         if (!el) return;
+        if (fill) return setScale(fitScale(el, stage.width, stage.height));
         const h = el.scrollHeight;
         setScale(h > stage.height ? stage.height / h : 1);
-    }, [stage.height, children]);
+    }, [stage.height, stage.width, fill, children]);
     return (
         <div style={{ position: 'absolute', top: stage.top, left: stage.left, width: stage.width, height: stage.height, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <div

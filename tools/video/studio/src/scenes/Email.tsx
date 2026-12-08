@@ -12,7 +12,7 @@ import { Inline } from '../ui/Inline';
 export function Email({ scene }: { scene: SceneOf<'email'> }) {
     const pop = usePop();
     const C = useTheme();
-    const { px, stage } = useLayout();
+    const { px, stage, fw } = useLayout();
     const p = useAppear(scene.start);
     const at = itemTimes(scene);
     const dep = useDep();
@@ -25,7 +25,7 @@ export function Email({ scene }: { scene: SceneOf<'email'> }) {
         );
     return (
         <Stage>
-            <Box style={{ width: Math.min(stage.width, px(900)), overflow: 'hidden', ...pop(p) }}>
+            <Box style={{ width: fw(900), overflow: 'hidden', ...pop(p) }}>
                 <div
                     style={{
                         background: C.sky,

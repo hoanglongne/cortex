@@ -129,6 +129,11 @@ export const MUSIC_LEVELS = [
     { id: 'vua', label: 'Vừa' },
     { id: 'to', label: 'To' },
 ] as const;
+/** Portrait layout. Same ids as lexvid/options.py (FILLS) and the studio spec. */
+export const FILLS = [
+    { id: 'chuan', label: 'Chuẩn (mặc định)' },
+    { id: 'day', label: 'Đầy khung (khung dọc)' },
+] as const;
 export const COVER_LAYOUTS = [
     { id: 'khoi', label: 'Hai khối nghiêng (mặc định)' },
     { id: 'chu-lon', label: 'Chữ lớn' },
@@ -142,6 +147,7 @@ export type DecorId = (typeof DECORS)[number]['id'];
 export type SceneStyleId = (typeof SCENE_STYLES)[number]['id'];
 export type WatermarkId = (typeof WATERMARKS)[number]['id'];
 export type WatermarkPosId = (typeof WATERMARK_POS)[number]['id'];
+export type FillId = (typeof FILLS)[number]['id'];
 export type MusicLevelId = (typeof MUSIC_LEVELS)[number]['id'];
 export type QualityId = (typeof QUALITIES)[number]['id'];
 export type CoverLayoutId = (typeof COVER_LAYOUTS)[number]['id'];
@@ -211,6 +217,7 @@ export type VideoOptions = {
     coverLayout: CoverLayoutId;
     quality: QualityId;
     musicLevel: MusicLevelId;
+    fill: FillId;
     shape: ShapeId;
     backdrop: BackdropId;
     font: FontId;
@@ -250,6 +257,7 @@ export const DEFAULT_OPTIONS: VideoOptions = {
     coverLayout: 'khoi',
     quality: 'cao',
     musicLevel: 'vua',
+    fill: 'chuan',
     shape: 'auto',
     backdrop: 'doi-mau',
     font: 'inter',
@@ -286,6 +294,7 @@ export function normalizeOptions(raw: unknown): VideoOptions {
     if (SCENE_STYLES.some(l => l.id === r.sceneStyle)) o.sceneStyle = r.sceneStyle as SceneStyleId;
     if (WATERMARKS.some(l => l.id === r.watermark)) o.watermark = r.watermark as WatermarkId;
     if (WATERMARK_POS.some(l => l.id === r.watermarkPos)) o.watermarkPos = r.watermarkPos as WatermarkPosId;
+    if (FILLS.some(l => l.id === r.fill)) o.fill = r.fill as FillId;
     if (MUSIC_LEVELS.some(l => l.id === r.musicLevel)) o.musicLevel = r.musicLevel as MusicLevelId;
     if (QUALITIES.some(l => l.id === r.quality)) o.quality = r.quality as QualityId;
     if (COVER_LAYOUTS.some(l => l.id === r.coverLayout)) o.coverLayout = r.coverLayout as CoverLayoutId;

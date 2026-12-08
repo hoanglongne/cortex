@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { KINDS, MOTIONS, TRANSITIONS } from './transitions.ts';
-import { ACCENTS, BACKDROPS, COVER_LAYOUTS, DECORS, QUALITIES, MUSIC_LEVELS, LOOKS_OF_SCENE, VARIETIES, FONTS, PROGRESS_STYLES, SCENE_STYLES, SHAPES, THEMES, WATERMARK_POS } from './theme.ts';
+import { ACCENTS, BACKDROPS, COVER_LAYOUTS, DECORS, QUALITIES, MUSIC_LEVELS, FILLS, LOOKS_OF_SCENE, VARIETIES, FONTS, PROGRESS_STYLES, SCENE_STYLES, SHAPES, THEMES, WATERMARK_POS } from './theme.ts';
 
 const ACCENT_IDS = Object.keys(ACCENTS) as [keyof typeof ACCENTS, ...(keyof typeof ACCENTS)[]];
 
@@ -110,6 +110,8 @@ export const specSchema = z
         progressStyle: z.enum(PROGRESS_STYLES).default('thanh'),
         /** Picture size of the mp4: cao = 1080 on the short side, nhe = 720 (a smaller file) */
         quality: z.enum(QUALITIES).default('cao'),
+        /** Portrait layout: chuan, or day (a taller stage, text scenes grow to fill it) */
+        fill: z.enum(FILLS).default('chuan'),
         /** How loud the user's own music sits under the voice; the mix itself is done by the Python tool (ffmpeg), the studio only carries the choice */
         musicLevel: z.enum(MUSIC_LEVELS).default('vua'),
         /** A "2/5" badge on the content scenes */

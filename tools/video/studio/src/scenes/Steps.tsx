@@ -13,7 +13,7 @@ const dotsOf = (C: Theme) => [C.lime, C.sky, C.pink, C.peach];
 export function Steps({ scene }: { scene: SceneOf<'steps'> }) {
     const pop = usePop();
     const C = useTheme();
-    const { px, stage } = useLayout();
+    const { px, stage, fw } = useLayout();
     const t = useTime();
     const h = useAppear(scene.start);
     const at = itemTimes(scene);
@@ -24,7 +24,7 @@ export function Steps({ scene }: { scene: SceneOf<'steps'> }) {
     return (
         <Stage style={{ alignItems: 'stretch', gap: px(34) }}>
             {scene.title && <div style={{ color: C.fg, fontSize: px(70), fontWeight: 800, lineHeight: 1.1, letterSpacing: -px(1), ...pop(h) }}>{scene.title}</div>}
-            <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: px(big ? 34 : 24), width: Math.min(stage.width, px(1400)) }}>
+            <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: px(big ? 34 : 24), width: fw(1400) }}>
                 {scene.steps.length > 1 && (
                     <div style={{ position: 'absolute', left: dot / 2 - px(3), top: dot / 2, width: px(6), height: `calc((100% - ${dot}px) * ${grow})`, background: C.fg, borderRadius: px(3) }} />
                 )}

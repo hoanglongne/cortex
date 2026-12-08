@@ -12,10 +12,10 @@ import { Inline } from '../ui/Inline';
 export function Compare({ scene }: { scene: SceneOf<'compare'> }) {
     const pop = usePop();
     const C = useTheme();
-    const { px, stage, kind } = useLayout();
+    const { px, fw, kind } = useLayout();
     const at = itemTimes(scene);
     const h = useAppear(scene.start);
-    const width = Math.min(stage.width, px(kind === 'landscape' ? 1500 : 960));
+    const width = fw(kind === 'landscape' ? 1500 : 960);
     const dep = useDep();
     const decor = useDecorOn();
     const text = scene.rows.length > 3 ? 38 : 44;
@@ -43,7 +43,7 @@ export function Compare({ scene }: { scene: SceneOf<'compare'> }) {
     );
 }
 
-function Row({ left, right, at, width, size }: { left: string; right: string; at: number; width: number; size: number }) {
+function Row({ left, right, at, width, size }: { left: string; right: string; at: number; width: number | string; size: number }) {
     const pop = usePop();
     const C = useTheme();
     const p = useAppear(at, 16);

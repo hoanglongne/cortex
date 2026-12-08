@@ -9,6 +9,7 @@ import {
     COVER_LAYOUTS,
     QUALITIES,
     MUSIC_LEVELS,
+    FILLS,
     DECORS,
     IMAGE_MAX,
     PROGRESS_STYLES,
@@ -77,6 +78,8 @@ describe('video options', () => {
     it('keeps the picture quality choice and drops unknown ones', () => {
         expect(normalizeOptions({ quality: 'nhe' }).quality).toBe('nhe');
         expect(normalizeOptions({ quality: '4k' }).quality).toBe('cao');
+        expect(normalizeOptions({ fill: 'day' }).fill).toBe('day');
+        expect(normalizeOptions({ fill: 'x' }).fill).toBe('chuan');
         expect(normalizeOptions({ musicLevel: 'to' }).musicLevel).toBe('to');
         expect(normalizeOptions({ musicLevel: 'max' }).musicLevel).toBe('vua');
     });
@@ -118,6 +121,7 @@ describe('video options', () => {
             ['VARIETIES', VARIETIES],
             ['QUALITIES', QUALITIES],
             ['MUSIC_LEVELS', MUSIC_LEVELS],
+            ['FILLS', FILLS],
             ['PROGRESS_STYLES', PROGRESS_STYLES],
             ['WATERMARK_POS', WATERMARK_POS],
             ['COVER_LAYOUTS', COVER_LAYOUTS],

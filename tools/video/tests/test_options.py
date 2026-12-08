@@ -42,6 +42,8 @@ class Options(unittest.TestCase):
         self.assertEqual(options.normalize({}).get('quality'), 'cao')
         self.assertEqual(options.normalize({'quality': 'nhe'})['quality'], 'nhe')
         self.assertEqual(options.normalize({'quality': '4k'})['quality'], 'cao')
+        self.assertEqual(options.normalize({'fill': 'day'})['fill'], 'day')
+        self.assertEqual(options.normalize({'fill': 'x'})['fill'], 'chuan')
         self.assertEqual(options.normalize({'musicLevel': 'to'})['musicLevel'], 'to')
         self.assertEqual(options.normalize({'musicLevel': 'x'})['musicLevel'], 'vua')
 

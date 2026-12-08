@@ -12,7 +12,7 @@ import { Inline } from '../ui/Inline';
 export function Quiz({ scene }: { scene: SceneOf<'quiz'> }) {
     const pop = usePop();
     const C = useTheme();
-    const { px, stage } = useLayout();
+    const { px, stage, fw } = useLayout();
     const t = useTime();
     const h = useAppear(scene.start);
     const at = itemTimes(scene);
@@ -23,12 +23,12 @@ export function Quiz({ scene }: { scene: SceneOf<'quiz'> }) {
             <Stage style={{ gap: px(30) }}>
                 <Box
                     fill={C.sky}
-                    style={{ padding: `${px(30)}px ${px(36)}px`, width: Math.min(stage.width, px(960)), textAlign: 'center', fontSize: px(58), lineHeight: 1.2, fontWeight: 800, ...pop(h) }}
+                    style={{ padding: `${px(30)}px ${px(36)}px`, width: fw(960), textAlign: 'center', fontSize: px(58), lineHeight: 1.2, fontWeight: 800, ...pop(h) }}
                 >
                     <Inline text={scene.question} from={scene.start} />
                 </Box>
                 {scene.options.map((o, i) => (
-                    <Option key={i} n={i} text={o.text} right={o.mark === 'right'} reveal={reveal} at={at[i]} width={Math.min(stage.width, px(960))} />
+                    <Option key={i} n={i} text={o.text} right={o.mark === 'right'} reveal={reveal} at={at[i]} width={fw(960)} />
                 ))}
             </Stage>
             {(motion === 'vui' || motion === 'manh') && scene.options.some(o => o.mark === 'right') && (
@@ -38,7 +38,7 @@ export function Quiz({ scene }: { scene: SceneOf<'quiz'> }) {
     );
 }
 
-function Option({ n, text, right, reveal, at, width }: { n: number; text: string; right: boolean; reveal: boolean; at: number; width: number }) {
+function Option({ n, text, right, reveal, at, width }: { n: number; text: string; right: boolean; reveal: boolean; at: number; width: number | string }) {
     const pop = usePop();
     const C = useTheme();
     const p = useAppear(at, 16);

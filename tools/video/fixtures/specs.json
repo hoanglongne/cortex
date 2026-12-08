@@ -735,6 +735,7 @@
     "drift": true,
     "quality": "nhe",
     "musicLevel": "to",
+    "fill": "day",
     "variety": "tu-dong",
     "backdrop": "cham",
     "font": "be-vietnam",
@@ -1166,6 +1167,7 @@
     "variety": "tu-dong",
     "quality": "nhe",
     "musicLevel": "to",
+    "fill": "day",
     "counter": true,
     "drift": true,
     "watermark": {
