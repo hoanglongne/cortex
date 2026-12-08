@@ -83,6 +83,8 @@ Mặc định không cần viết gì. Chỉ thêm dòng `DÁNG:` khi muốn m�
 | `nghiêng` | Nội dung nghiêng nhẹ |
 | `nhãn` | Các mục dạng nhãn nhỏ |
 | `thẻ` / `xếp` | Các mục xếp chồng như thẻ |
+| `thật` | Vẽ như app thật: tin nhắn kiểu app nhắn tin, thư kiểu app mail (chỉ cho cảnh tin nhắn và thư) |
+| `trần` | Không hộp, không viền: chữ, đường kẻ và màu (sai đúng, thẻ chữ, trích dẫn, danh sách, các bước, so sánh, số, hỏi đáp, biểu đồ, hội thoại) |
 
 Có thể ghi nhiều từ khoá, cách nhau bằng dấu phẩy: `DÁNG: tối, to`.
 

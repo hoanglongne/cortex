@@ -248,3 +248,11 @@ Cảnh `hình`: `KIỂU: hình` + một dòng `CHỮ: ten-file.png` (png, jpg, w
 `KIỂU: biểu đồ`: cột ngang để so 2–6 con số. Dòng đầu kết thúc `:` là tiêu đề (tuỳ chọn); mỗi dòng sau là `Nhãn: số` hoặc `Nhãn | số`, số có thể kèm đơn vị (`40%`). Cột dài nhất tô màu nhấn, các cột hiện lần lượt cùng nhịp với lời. Ít hơn hai dòng đúng dạng thì vẽ thành thẻ chữ kèm cảnh báo. Máy không bịa số: số nào lên hình là số bạn viết, nên ghi "ví dụ minh hoạ" nếu chưa có số thật. Đã thử qua bản dựng trình duyệt (3 cột, cột 75% tô nhấn). Chưa làm: biểu đồ đường/tròn, trục số.
 
 Clip có thể bắt đầu giữa chừng: dòng `CHỮ: ten-file.mp4 @2,5` phát từ giây 2,5 của clip (chỉ điểm bắt đầu; chưa có điểm kết thúc, vì cảnh dài bao nhiêu thì clip phát bấy nhiêu, lặp nếu hết). Chưa làm: clip làm nền sau chữ.
+
+## Kiểu thể hiện khác cho cảnh (chống lặp component)
+
+Mặc định mọi cảnh vẽ bằng cùng một khối viền dày + bóng cứng, nên video dễ thấy lặp. Có hai kiểu vẽ khác, chọn theo cảnh bằng `DÁNG:` hoặc tự xen kẽ cho cả video:
+- `DÁNG: thật`: tin nhắn kiểu app nhắn tin (bong bóng xanh/xám, thanh tên, ô nhập) và thư kiểu app mail (Tới, Tiêu đề, nút Gửi).
+- `DÁNG: trần`: không khung. Sai đúng gạch thẳng lên câu, thẻ chữ và trích dẫn là chữ lớn có vệt màu, danh sách kẻ dòng, các bước số lớn, so sánh hai cột kẻ, số tràn nền màu, hỏi đáp A/B, biểu đồ thanh mảnh, hội thoại không bong bóng.
+- Tuỳ chọn `variety: da-dang` ("Bố cục cảnh" trong Tuỳ chỉnh dựng): mỗi cảnh lần lượt dùng một trong các kiểu mà loại cảnh đó có (gốc, thật, trần); cảnh nào chỉ có kiểu gốc thì giữ nguyên.
+Cảnh có kiểu "thật": chat, email. Có kiểu "trần": wrong-right, card, quote, list, steps, compare, number, quiz, chart, dialog. Còn lại (mở đầu, kết, hình, clip) giữ như cũ. Mặc định vẫn là kiểu gốc. Đã thử qua bản dựng trình duyệt: ép cả 13 cảnh mẫu sang từng kiểu và xem ảnh; chưa xem chuyển động và chưa dựng bằng Node.

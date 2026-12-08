@@ -38,6 +38,8 @@ LOOK_WORDS: dict[str, list[str]] = {
     'nghieng': ['nghiêng', 'nghieng'],
     'chip': ['nhãn', 'nhan'],
     'xep': ['thẻ', 'the', 'xếp', 'xep'],
+    'that': ['thật', 'that', 'giống app', 'giong app', 'app'],
+    'tran': ['trần', 'tran', 'không khung', 'khong khung', 'không hộp', 'khong hop'],
 }
 
 

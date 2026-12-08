@@ -59,7 +59,7 @@ export function sceneOf(s: Scene, start: number, end: number, title: string, war
     const base = { start: r3(start), end: r3(end) };
     const where = `cảnh ${start.toFixed(1)}s`;
     const kind = s.kind;
-    for (const w of lookIds(s.look).unknown) warn.push(`${where}: DÁNG không có từ khoá "${w}". Có: tối, nhấn, to, nghiêng, nhãn, thẻ.`);
+    for (const w of lookIds(s.look).unknown) warn.push(`${where}: DÁNG không có từ khoá "${w}". Có: tối, nhấn, to, nghiêng, nhãn, thẻ, thật, trần.`);
 
     if (s.transition && !transitionId(s.transition)) warn.push(`${where}: CHUYỂN không có từ khoá "${s.transition}". Có: mờ, trượt, đẩy lên, phóng, lật, quét, cắt.`);
     if (kind === 'clip') {

@@ -48,6 +48,8 @@ export const LOOK_WORDS: Record<string, string[]> = {
     nghieng: ['nghiêng', 'nghieng'],
     chip: ['nhãn', 'nhan'],
     xep: ['thẻ', 'the', 'xếp', 'xep'],
+    that: ['thật', 'that', 'giống app', 'giong app', 'app'],
+    tran: ['trần', 'tran', 'không khung', 'khong khung', 'không hộp', 'khong hop'],
 };
 
 /** CHUYỂN: keywords per transition id. Same as TRANSITION_WORDS in tools/video/lexvid/script.py */

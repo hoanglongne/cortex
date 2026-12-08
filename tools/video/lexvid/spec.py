@@ -66,7 +66,7 @@ def scene(s: Scene, start: float, end: float, title: str = '', warnings: list[st
     where = f'cảnh {start:.1f}s'
     _, unknown_look = look_ids(s.look)
     for w in unknown_look:
-        warn.append(f'{where}: DÁNG không có từ khoá "{w}". Có: tối, nhấn, to, nghiêng, nhãn, thẻ.')
+        warn.append(f'{where}: DÁNG không có từ khoá "{w}". Có: tối, nhấn, to, nghiêng, nhãn, thẻ, thật, trần.')
 
     if s.transition and transition_id(s.transition) is None:
         warn.append(f'{where}: CHUYỂN không có từ khoá "{s.transition}". Có: mờ, trượt, đẩy lên, phóng, lật, quét, cắt.')

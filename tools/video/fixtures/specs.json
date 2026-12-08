@@ -295,7 +295,7 @@
    "name": "mọi kiểu cảnh",
    "title": "mọi kiểu cảnh (video ngắn)",
    "hook": "Kẹt xe nhắn sếp 2 câu là đủ",
-   "script": "[0-2s]\nKIỂU: mở đầu\nCHỮ: Kẹt xe, nhắn sếp sao?\nCHỮ: 2 câu là đủ\n\n[2-8s]\nKIỂU: tin nhắn\nNHÃN: 🔥 Hay dùng\nNÓI: Nhắn sếp vầy nè: {Running late, be there in 15.} Sếp rep: {No worries.}\nCHỮ: Mình: Running late, be there in 15.\nCHỮ: Sếp: No worries.\n\n[8-14s]\nKIỂU: sai đúng\nNÓI: Đừng viết {I'm so sorry for the inconvenience.} Viết {Sorry for the delay.}\nCHỮ: ✗ I'm so sorry for the inconvenience.\nCHỮ: ✓ Sorry for the delay.\nCHỮ: ngắn, đủ ý\n\n[14-20s]\nKIỂU: thư\nNÓI: Mở thư thế này: {Hi Anna,} rồi {Quick update on the report.}\nCHỮ: Tới: Anna\nCHỮ: Tiêu đề: Report\nCHỮ: Hi Anna,\nCHỮ: Quick update on the report.\n\n[20-26s]\nKIỂU: hội thoại\nNÓI: Khách hỏi {Can we meet Friday?} Bạn đáp {Friday works.}\nCHỮ: Khách: Can we meet Friday?\nCHỮ: Tôi: Friday works.\nCHỮ: ✓ Great.\n\n[26-32s]\nKIỂU: danh sách\nDÁNG: nhãn, nghiêng\nNÓI: Ba câu nhớ nhanh.\nCHỮ: Nhớ nhanh:\nCHỮ: Running late\nCHỮ: Heads up\nCHỮ: No worries\n\n[32-35s]\nKIỂU: kết\nDÁNG: tối, bay lượn\nNÓI: Lưu lại nha.\nCHỮ: Lưu lại\nCHỮ: theo dõi để học tiếp\n\n[35-41s]\nKIỂU: so sánh\nNÓI: Trước thì {I will discuss about it.} Sau thì {I will discuss it.}\nCHỮ: Trước | Sau\nCHỮ: discuss about it | discuss it\nCHỮ: I will discuss about it. | I will discuss it.\n\n[41-47s]\nKIỂU: các bước\nNÓI: Ba bước. {Say hi.} {Ask clearly.} {Say thanks.}\nCHỮ: Viết thư trong 3 bước:\nCHỮ: Say hi.\nCHỮ: Ask clearly.\nCHỮ: Say thanks.\n\n[47-53s]\nKIỂU: hỏi đáp\nNÓI: Chọn câu đúng. {Running late.} {I am sorry for everything.}\nCHỮ: Câu nào tự nhiên hơn?\nCHỮ: ✓ Running late.\nCHỮ: I am sorry for everything.\n\n[53-58s]\nKIỂU: số\nCHỮ: 87%\nCHỮ: người đi làm dùng câu ngắn\nCHỮ: theo khảo sát tự bịa để thử\n\n[58-63s]\nKIỂU: trích dẫn\nNÓI: {Short sentences sound confident.}\nCHỮ: Short sentences sound confident.\nCHỮ: — Lexica\n\n[63-66s]\nKIỂU: so sánh\nCHỮ: chỉ một dòng\n\n[66-72s]\nKIỂU: biểu đồ\nNÓI: {Short messages get answered faster.}\nCHỮ: Ví dụ minh hoạ:\nCHỮ: Tin dài: 40%\nCHỮ: Tin vừa: 55%\nCHỮ: Tin ngắn: 75%\n",
+   "script": "[0-2s]\nKIỂU: mở đầu\nCHỮ: Kẹt xe, nhắn sếp sao?\nCHỮ: 2 câu là đủ\n\n[2-8s]\nKIỂU: tin nhắn\nNHÃN: 🔥 Hay dùng\nNÓI: Nhắn sếp vầy nè: {Running late, be there in 15.} Sếp rep: {No worries.}\nCHỮ: Mình: Running late, be there in 15.\nCHỮ: Sếp: No worries.\n\n[8-14s]\nKIỂU: sai đúng\nNÓI: Đừng viết {I'm so sorry for the inconvenience.} Viết {Sorry for the delay.}\nCHỮ: ✗ I'm so sorry for the inconvenience.\nCHỮ: ✓ Sorry for the delay.\nCHỮ: ngắn, đủ ý\n\n[14-20s]\nKIỂU: thư\nNÓI: Mở thư thế này: {Hi Anna,} rồi {Quick update on the report.}\nCHỮ: Tới: Anna\nCHỮ: Tiêu đề: Report\nCHỮ: Hi Anna,\nCHỮ: Quick update on the report.\n\n[20-26s]\nKIỂU: hội thoại\nNÓI: Khách hỏi {Can we meet Friday?} Bạn đáp {Friday works.}\nCHỮ: Khách: Can we meet Friday?\nCHỮ: Tôi: Friday works.\nCHỮ: ✓ Great.\n\n[26-32s]\nKIỂU: danh sách\nDÁNG: nhãn, nghiêng\nNÓI: Ba câu nhớ nhanh.\nCHỮ: Nhớ nhanh:\nCHỮ: Running late\nCHỮ: Heads up\nCHỮ: No worries\n\n[32-35s]\nKIỂU: kết\nDÁNG: tối, bay lượn\nNÓI: Lưu lại nha.\nCHỮ: Lưu lại\nCHỮ: theo dõi để học tiếp\n\n[35-41s]\nKIỂU: so sánh\nNÓI: Trước thì {I will discuss about it.} Sau thì {I will discuss it.}\nCHỮ: Trước | Sau\nCHỮ: discuss about it | discuss it\nCHỮ: I will discuss about it. | I will discuss it.\n\n[41-47s]\nKIỂU: các bước\nNÓI: Ba bước. {Say hi.} {Ask clearly.} {Say thanks.}\nCHỮ: Viết thư trong 3 bước:\nCHỮ: Say hi.\nCHỮ: Ask clearly.\nCHỮ: Say thanks.\n\n[47-53s]\nKIỂU: hỏi đáp\nNÓI: Chọn câu đúng. {Running late.} {I am sorry for everything.}\nCHỮ: Câu nào tự nhiên hơn?\nCHỮ: ✓ Running late.\nCHỮ: I am sorry for everything.\n\n[53-58s]\nKIỂU: số\nCHỮ: 87%\nCHỮ: người đi làm dùng câu ngắn\nCHỮ: theo khảo sát tự bịa để thử\n\n[58-63s]\nKIỂU: trích dẫn\nNÓI: {Short sentences sound confident.}\nCHỮ: Short sentences sound confident.\nCHỮ: — Lexica\n\n[63-66s]\nKIỂU: so sánh\nCHỮ: chỉ một dòng\n\n[66-72s]\nKIỂU: biểu đồ\nNÓI: {Short messages get answered faster.}\nCHỮ: Ví dụ minh hoạ:\nCHỮ: Tin dài: 40%\nCHỮ: Tin vừa: 55%\nCHỮ: Tin ngắn: 75%\n\n[72-78s]\nKIỂU: tin nhắn\nDÁNG: thật\nNÓI: {Running late, be there in 15.}\nCHỮ: Sếp: Where are you?\nCHỮ: Running late, be there in 15.\n\n[78-84s]\nKIỂU: danh sách\nDÁNG: trần\nNÓI: {Heads up, I am off tomorrow.}\nCHỮ: Hay dùng:\nCHỮ: Heads up, I am off tomorrow.\nCHỮ: Let me know.\n",
    "durations": [
     1.42,
     2.04,
@@ -324,14 +324,16 @@
     1.28,
     2.6999583333333335,
     2.2199583333333335,
-    2.4
+    2.4,
+    2.04,
+    1.98
    ],
    "spec": {
     "format": "lexica-video/2",
     "title": "mọi kiểu cảnh",
     "size": "9:16",
     "fps": 30,
-    "duration": 58.04,
+    "duration": 63.26,
     "tag": "",
     "scenes": [
      {
@@ -552,6 +554,46 @@
        }
       ],
       "title": "Ví dụ minh hoạ"
+     },
+     {
+      "start": 58.04,
+      "end": 60.68,
+      "type": "chat",
+      "messages": [
+       {
+        "text": "Where are you?",
+        "from": "Sếp"
+       },
+       {
+        "text": "Running late, be there in 15.",
+        "me": true
+       }
+      ],
+      "header": "Sếp",
+      "look": [
+       "that"
+      ],
+      "beats": [
+       58.19,
+       59.09
+      ]
+     },
+     {
+      "start": 60.68,
+      "end": 63.26,
+      "type": "list",
+      "items": [
+       "Heads up, I am off tomorrow.",
+       "Let me know."
+      ],
+      "title": "Hay dùng",
+      "look": [
+       "tran"
+      ],
+      "beats": [
+       60.83,
+       61.73
+      ]
      }
     ],
     "captions": [
@@ -722,6 +764,18 @@
       "end": 57.44,
       "text": "Short messages get answered faster.",
       "lang": "en"
+     },
+     {
+      "start": 58.04,
+      "end": 60.08,
+      "text": "Running late, be there in 15.",
+      "lang": "en"
+     },
+     {
+      "start": 60.68,
+      "end": 62.66,
+      "text": "Heads up, I am off tomorrow.",
+      "lang": "en"
      }
     ],
     "cover": {
@@ -731,7 +785,7 @@
     "audio": "mix.wav"
    },
    "warnings": [
-    "cảnh 28.0s: DÁNG không có từ khoá \"bay lượn\". Có: tối, nhấn, to, nghiêng, nhãn, thẻ.",
+    "cảnh 28.0s: DÁNG không có từ khoá \"bay lượn\". Có: tối, nhấn, to, nghiêng, nhãn, thẻ, thật, trần.",
     "cảnh 52.0s: KIỂU so sánh cần dòng đầu là hai tiêu đề \"CHỮ: Trước | Sau\" rồi mỗi dòng \"CHỮ: trái | phải\"; vẽ thành thẻ chữ."
    ]
   },
@@ -776,7 +830,7 @@
    },
    "title": "mọi kiểu cảnh, tuỳ chỉnh (video ngắn)",
    "hook": null,
-   "script": "[0-2s]\nKIỂU: mở đầu\nCHỮ: Kẹt xe, nhắn sếp sao?\nCHỮ: 2 câu là đủ\n\n[2-8s]\nKIỂU: tin nhắn\nNHÃN: 🔥 Hay dùng\nNÓI: Nhắn sếp vầy nè: {Running late, be there in 15.} Sếp rep: {No worries.}\nCHỮ: Mình: Running late, be there in 15.\nCHỮ: Sếp: No worries.\n\n[8-14s]\nKIỂU: sai đúng\nNÓI: Đừng viết {I'm so sorry for the inconvenience.} Viết {Sorry for the delay.}\nCHỮ: ✗ I'm so sorry for the inconvenience.\nCHỮ: ✓ Sorry for the delay.\nCHỮ: ngắn, đủ ý\n\n[14-20s]\nKIỂU: thư\nNÓI: Mở thư thế này: {Hi Anna,} rồi {Quick update on the report.}\nCHỮ: Tới: Anna\nCHỮ: Tiêu đề: Report\nCHỮ: Hi Anna,\nCHỮ: Quick update on the report.\n\n[20-26s]\nKIỂU: hội thoại\nNÓI: Khách hỏi {Can we meet Friday?} Bạn đáp {Friday works.}\nCHỮ: Khách: Can we meet Friday?\nCHỮ: Tôi: Friday works.\nCHỮ: ✓ Great.\n\n[26-32s]\nKIỂU: danh sách\nDÁNG: nhãn, nghiêng\nNÓI: Ba câu nhớ nhanh.\nCHỮ: Nhớ nhanh:\nCHỮ: Running late\nCHỮ: Heads up\nCHỮ: No worries\n\n[32-35s]\nKIỂU: kết\nDÁNG: tối, bay lượn\nNÓI: Lưu lại nha.\nCHỮ: Lưu lại\nCHỮ: theo dõi để học tiếp\n\n[35-41s]\nKIỂU: so sánh\nNÓI: Trước thì {I will discuss about it.} Sau thì {I will discuss it.}\nCHỮ: Trước | Sau\nCHỮ: discuss about it | discuss it\nCHỮ: I will discuss about it. | I will discuss it.\n\n[41-47s]\nKIỂU: các bước\nNÓI: Ba bước. {Say hi.} {Ask clearly.} {Say thanks.}\nCHỮ: Viết thư trong 3 bước:\nCHỮ: Say hi.\nCHỮ: Ask clearly.\nCHỮ: Say thanks.\n\n[47-53s]\nKIỂU: hỏi đáp\nNÓI: Chọn câu đúng. {Running late.} {I am sorry for everything.}\nCHỮ: Câu nào tự nhiên hơn?\nCHỮ: ✓ Running late.\nCHỮ: I am sorry for everything.\n\n[53-58s]\nKIỂU: số\nCHỮ: 87%\nCHỮ: người đi làm dùng câu ngắn\nCHỮ: theo khảo sát tự bịa để thử\n\n[58-63s]\nKIỂU: trích dẫn\nNÓI: {Short sentences sound confident.}\nCHỮ: Short sentences sound confident.\nCHỮ: — Lexica\n\n[63-66s]\nKIỂU: so sánh\nCHỮ: chỉ một dòng\n\n[66-72s]\nKIỂU: biểu đồ\nNÓI: {Short messages get answered faster.}\nCHỮ: Ví dụ minh hoạ:\nCHỮ: Tin dài: 40%\nCHỮ: Tin vừa: 55%\nCHỮ: Tin ngắn: 75%\n",
+   "script": "[0-2s]\nKIỂU: mở đầu\nCHỮ: Kẹt xe, nhắn sếp sao?\nCHỮ: 2 câu là đủ\n\n[2-8s]\nKIỂU: tin nhắn\nNHÃN: 🔥 Hay dùng\nNÓI: Nhắn sếp vầy nè: {Running late, be there in 15.} Sếp rep: {No worries.}\nCHỮ: Mình: Running late, be there in 15.\nCHỮ: Sếp: No worries.\n\n[8-14s]\nKIỂU: sai đúng\nNÓI: Đừng viết {I'm so sorry for the inconvenience.} Viết {Sorry for the delay.}\nCHỮ: ✗ I'm so sorry for the inconvenience.\nCHỮ: ✓ Sorry for the delay.\nCHỮ: ngắn, đủ ý\n\n[14-20s]\nKIỂU: thư\nNÓI: Mở thư thế này: {Hi Anna,} rồi {Quick update on the report.}\nCHỮ: Tới: Anna\nCHỮ: Tiêu đề: Report\nCHỮ: Hi Anna,\nCHỮ: Quick update on the report.\n\n[20-26s]\nKIỂU: hội thoại\nNÓI: Khách hỏi {Can we meet Friday?} Bạn đáp {Friday works.}\nCHỮ: Khách: Can we meet Friday?\nCHỮ: Tôi: Friday works.\nCHỮ: ✓ Great.\n\n[26-32s]\nKIỂU: danh sách\nDÁNG: nhãn, nghiêng\nNÓI: Ba câu nhớ nhanh.\nCHỮ: Nhớ nhanh:\nCHỮ: Running late\nCHỮ: Heads up\nCHỮ: No worries\n\n[32-35s]\nKIỂU: kết\nDÁNG: tối, bay lượn\nNÓI: Lưu lại nha.\nCHỮ: Lưu lại\nCHỮ: theo dõi để học tiếp\n\n[35-41s]\nKIỂU: so sánh\nNÓI: Trước thì {I will discuss about it.} Sau thì {I will discuss it.}\nCHỮ: Trước | Sau\nCHỮ: discuss about it | discuss it\nCHỮ: I will discuss about it. | I will discuss it.\n\n[41-47s]\nKIỂU: các bước\nNÓI: Ba bước. {Say hi.} {Ask clearly.} {Say thanks.}\nCHỮ: Viết thư trong 3 bước:\nCHỮ: Say hi.\nCHỮ: Ask clearly.\nCHỮ: Say thanks.\n\n[47-53s]\nKIỂU: hỏi đáp\nNÓI: Chọn câu đúng. {Running late.} {I am sorry for everything.}\nCHỮ: Câu nào tự nhiên hơn?\nCHỮ: ✓ Running late.\nCHỮ: I am sorry for everything.\n\n[53-58s]\nKIỂU: số\nCHỮ: 87%\nCHỮ: người đi làm dùng câu ngắn\nCHỮ: theo khảo sát tự bịa để thử\n\n[58-63s]\nKIỂU: trích dẫn\nNÓI: {Short sentences sound confident.}\nCHỮ: Short sentences sound confident.\nCHỮ: — Lexica\n\n[63-66s]\nKIỂU: so sánh\nCHỮ: chỉ một dòng\n\n[66-72s]\nKIỂU: biểu đồ\nNÓI: {Short messages get answered faster.}\nCHỮ: Ví dụ minh hoạ:\nCHỮ: Tin dài: 40%\nCHỮ: Tin vừa: 55%\nCHỮ: Tin ngắn: 75%\n\n[72-78s]\nKIỂU: tin nhắn\nDÁNG: thật\nNÓI: {Running late, be there in 15.}\nCHỮ: Sếp: Where are you?\nCHỮ: Running late, be there in 15.\n\n[78-84s]\nKIỂU: danh sách\nDÁNG: trần\nNÓI: {Heads up, I am off tomorrow.}\nCHỮ: Hay dùng:\nCHỮ: Heads up, I am off tomorrow.\nCHỮ: Let me know.\n",
    "durations": [
     1.42,
     2.04,
@@ -805,14 +859,16 @@
     1.28,
     2.6999583333333335,
     2.2199583333333335,
-    2.4
+    2.4,
+    2.04,
+    1.98
    ],
    "spec": {
     "format": "lexica-video/2",
     "title": "mọi kiểu cảnh, tuỳ chỉnh",
     "size": "9:16",
     "fps": 30,
-    "duration": 66.34,
+    "duration": 72.56,
     "tag": "mẹo tiếng Anh",
     "scenes": [
      {
@@ -1033,6 +1089,46 @@
        }
       ],
       "title": "Ví dụ minh hoạ"
+     },
+     {
+      "start": 66.34,
+      "end": 69.48,
+      "type": "chat",
+      "messages": [
+       {
+        "text": "Where are you?",
+        "from": "Sếp"
+       },
+       {
+        "text": "Running late, be there in 15.",
+        "me": true
+       }
+      ],
+      "header": "Sếp",
+      "look": [
+       "that"
+      ],
+      "beats": [
+       66.49,
+       67.39
+      ]
+     },
+     {
+      "start": 69.48,
+      "end": 72.56,
+      "type": "list",
+      "items": [
+       "Heads up, I am off tomorrow.",
+       "Let me know."
+      ],
+      "title": "Hay dùng",
+      "look": [
+       "tran"
+      ],
+      "beats": [
+       69.63,
+       70.53
+      ]
      }
     ],
     "captions": [
@@ -1203,6 +1299,18 @@
       "end": 65.24,
       "text": "Short messages get answered faster.",
       "lang": "en"
+     },
+     {
+      "start": 66.34,
+      "end": 68.38,
+      "text": "Running late, be there in 15.",
+      "lang": "en"
+     },
+     {
+      "start": 69.48,
+      "end": 71.46,
+      "text": "Heads up, I am off tomorrow.",
+      "lang": "en"
      }
     ],
     "cover": {
@@ -1240,7 +1348,7 @@
     "audio": "mix.wav"
    },
    "warnings": [
-    "cảnh 32.6s: DÁNG không có từ khoá \"bay lượn\". Có: tối, nhấn, to, nghiêng, nhãn, thẻ.",
+    "cảnh 32.6s: DÁNG không có từ khoá \"bay lượn\". Có: tối, nhấn, to, nghiêng, nhãn, thẻ, thật, trần.",
     "cảnh 59.8s: KIỂU so sánh cần dòng đầu là hai tiêu đề \"CHỮ: Trước | Sau\" rồi mỗi dòng \"CHỮ: trái | phải\"; vẽ thành thẻ chữ."
    ]
   }

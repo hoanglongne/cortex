@@ -116,6 +116,21 @@ CHỮ: Ví dụ minh hoạ:
 CHỮ: Tin dài: 40%
 CHỮ: Tin vừa: 55%
 CHỮ: Tin ngắn: 75%
+
+[72-78s]
+KIỂU: tin nhắn
+DÁNG: thật
+NÓI: {Running late, be there in 15.}
+CHỮ: Sếp: Where are you?
+CHỮ: Running late, be there in 15.
+
+[78-84s]
+KIỂU: danh sách
+DÁNG: trần
+NÓI: {Heads up, I am off tomorrow.}
+CHỮ: Hay dùng:
+CHỮ: Heads up, I am off tomorrow.
+CHỮ: Let me know.
 """
 
 

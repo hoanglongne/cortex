@@ -97,6 +97,7 @@ export const PROGRESS_STYLES = [
 export const VARIETIES = [
     { id: 'tat', label: 'Tắt (mặc định)' },
     { id: 'tu-dong', label: 'Tự đổi bố cục theo cảnh' },
+    { id: 'da-dang', label: 'Đa dạng: xen kẽ kiểu thẻ, kiểu app, kiểu không khung' },
 ] as const;
 export const DECORS = [
     { id: 'khong', label: 'Không (mặc định)' },

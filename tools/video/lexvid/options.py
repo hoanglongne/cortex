@@ -19,7 +19,7 @@ BACKDROPS = ('doi-mau', 'tron', 'cham', 'ke-dong', 'luoi', 'vet-mau', 'hat')
 PROGRESS_STYLES = ('thanh', 'doan', 'cham')
 WATERMARKS = ('khong', 'chu', 'anh')
 WATERMARK_POS = ('duoi-trai', 'tren-phai', 'tren-trai', 'duoi-phai')
-VARIETIES = ('tat', 'tu-dong')
+VARIETIES = ('tat', 'tu-dong', 'da-dang')
 DECORS = ('khong', 'it', 'nhieu')
 SCENE_STYLES = ('goc', 'dep')
 COVER_LAYOUTS = ('khoi', 'chu-lon')
@@ -61,7 +61,7 @@ DEFAULTS: dict = {
     'watermarkOpacity': 0.8,  # 0.4 to 1
     'watermarkImage': '',  # a data URL (png, svg or webp), only with watermark = anh
     'drift': False,  # a slow camera drift over each scene
-    'variety': 'tat',  # layout variants: tat (always the original), tu-dong (one per scene)
+    'variety': 'tat',  # layout variants: tat (always the original), tu-dong (one per scene), da-dang (turns between the card, app and no-box drawings of each kind)
     'decor': 'khong',  # small hand-drawn marks around the scene (and rings, confetti with a lively motion): khong, it, nhieu
     'sceneStyle': 'goc',  # scene detail: goc (the original look) or dep (typing dots, count-up numbers, typed emails...)
     'coverLayout': 'khoi',  # the cover: khoi (two tilted blocks), chu-lon (huge title)

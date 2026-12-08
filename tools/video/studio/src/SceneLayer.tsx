@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { AbsoluteFill } from 'remotion';
 import { useTime, VariantProvider } from './anim';
 import { SCENES } from './scenes';
+import { ALT } from './scenes/alt';
 import type { Scene, Spec } from './spec';
 import { makeTheme, ThemeProvider, useTheme } from './theme';
 import { itemTimes } from './timing';
@@ -21,13 +22,16 @@ const hash = (s: string) => {
 export function SceneLayer({ scene, index, spec, style }: { scene: Scene; index: number; spec: Spec; style: CSSProperties }) {
     const base = useTheme();
     const t = useTime();
-    const Comp = SCENES[scene.type];
     const look = scene.look ?? [];
     // The look of one scene: a dark one reads its own theme, an accent one sits on the accent colour
     const dark = look.includes('toi');
     const theme = dark ? makeTheme({ ...spec, theme: 'toi' }) : base;
     const bg = dark ? theme.bg : look.includes('nen-nhan') ? base.lime : null;
-    const variant = look.includes('chip') ? 1 : look.includes('xep') ? 2 : spec.variety === 'tu-dong' ? hash(`${spec.title}/${index}`) % 3 : 0;
+    const asked = look.includes('that') ? 3 : look.includes('tran') ? 4 : 0;
+    // `da-dang`: each scene takes one of the drawings its kind has (the original, the app one, the one without boxes), turn by turn
+    const own = [0, ...[3, 4].filter(v => ALT[v]?.[scene.type])];
+    const variant = asked || (look.includes('chip') ? 1 : look.includes('xep') ? 2 : spec.variety === 'tu-dong' ? hash(`${spec.title}/${index}`) % 3 : spec.variety === 'da-dang' ? own[(hash(spec.title) + index) % own.length] : 0);
+    const Comp = (variant >= 3 && ALT[variant]?.[scene.type]) || SCENES[scene.type];
 
     // Camera: drift over the whole scene, a small nudge as each item arrives (lively motions), a bigger or tilted frame by look
     const transforms: string[] = [];
