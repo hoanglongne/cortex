@@ -17,6 +17,9 @@ import MatchGame from '../MatchGame';
 import McqGame, { type McqMode } from '../McqGame';
 import SpellGame from '../SpellGame';
 import { MIN_WORDS, usePool } from '../usePool';
+import { blockedReason } from '../../lib/games/playable';
+import { leaveGame, startGame } from '../../lib/games/session';
+import { useLexicaStore } from '../../store/lexicaStore';
 import { capture } from '../../lib/productAnalytics';
 import type { Choice, GameCard } from '../../lib/games/rounds';
 
@@ -52,9 +55,17 @@ function Play({ game }: { game: string }) {
     const [round, setRound] = useState(0);
     const again = () => setRound((r) => r + 1);
     // One event for every game started (and again for "Chơi lại")
+    const branch = useLexicaStore((s) => s.path?.branch ?? 'none');
     useEffect(() => {
-        capture('game_start', { game, round });
-    }, [game, round]);
+        capture('game_start', { game, round, branch });
+        startGame(game);
+        // Left before the end screen (back, another page, "Chơi lại" mid-game): how far it got.
+        return () => {
+            const left = leaveGame();
+            if (left) capture('game_abandon', { game, round, branch, ms: left.ms });
+        };
+    }, [game, round, branch]);
+    const why = blockedReason(game, known);
     const mcq = game in MCQ ? MCQ[game as McqMode] : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
     const rounds = useMemo(() => (mcq ? mcq.make(known, bank, mcq.n) : []), [mcq, known, bank, round]);
@@ -65,7 +76,13 @@ function Play({ game }: { game: string }) {
     const linked = useMemo(() => (game === 'linked' ? linkedRounds(8) : []), [game, round]); // eslint-disable-line react-hooks/exhaustive-deps
 
     let body: React.ReactNode;
-    if (known.length < MIN_WORDS || (mcq && rounds.length === 0) || (game === 'dictate' && dictation.length === 0) || (game === 'fill' && fills.length === 0)) {
+    if (why && known.length >= MIN_WORDS) {
+        body = (
+            <p data-testid="game-blocked" className="lx-soft rounded-[18px] bg-surface p-4 text-sm text-ink-2">
+                {why} <Link href="/play" className="text-accent underline">Chọn game khác</Link>
+            </p>
+        );
+    } else if (known.length < MIN_WORDS || (mcq && rounds.length === 0) || (game === 'dictate' && dictation.length === 0) || (game === 'fill' && fills.length === 0)) {
         body = (
             <p className="lx-soft rounded-[18px] bg-surface p-4 text-sm text-ink-2">
                 Chưa đủ từ để chơi game này. <Link href="/play" className="text-accent underline">Chọn game khác</Link>

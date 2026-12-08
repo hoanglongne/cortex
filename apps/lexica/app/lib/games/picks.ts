@@ -23,13 +23,14 @@ function dayIndex(date: string): number {
     return Math.floor(Date.UTC(y, (m || 1) - 1, d || 1) / 86_400_000);
 }
 
-export function todaysPicks(date: string, branch: Branch | null, dueWords: number): Pick[] {
+/** `can` says whether a game is playable with the learner's words (lib/games/playable.ts); unplayable ones are never picked. */
+export function todaysPicks(date: string, branch: Branch | null, dueWords: number, can: (id: PickId) => boolean = () => true): Pick[] {
     const n = dayIndex(date);
     const out: Pick[] = [];
     const add = (list: PickId[], why: string, offset = 0) => {
         for (let i = 0; i < list.length; i++) {
             const id = list[(n + offset + i) % list.length];
-            if (!out.some((p) => p.id === id)) {
+            if (can(id) && !out.some((p) => p.id === id)) {
                 out.push({ id, why });
                 return;
             }

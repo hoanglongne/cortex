@@ -45,6 +45,9 @@ Không có khoá thì không gửi gì và app chạy bình thường. Sau khi �
 | `students_added` | trung tâm thêm học viên chưa có tài khoản | `count` | Teach |
 | `blend_card_view` | thẻ giới thiệu Blend hiện ở Home (#221) | `from` | Lexica |
 | `talk_ran_out_switch` | người học Giao tiếp hết cụm mới ở mức mình và bấm chuyển sang Chứng chỉ (#218) | `level` | Lexica |
+| `game_start` | bắt đầu một ván ở trang Chơi (cả "Chơi lại") (#220) | `game`, `round`, `branch` | Lexica |
+| `game_finish` | ván tới màn kết thúc | `game`, `score`, `right`, `total`, `branch`, `ms` | Lexica |
+| `game_abandon` | rời ván trước màn kết thúc | `game`, `round`, `branch`, `ms` | Lexica |
 | `blend_card_click` | bấm "Thử Blend" trên thẻ | `from` | Lexica |
 | `blend_open` | mở trang Blend | `from` (`home`, `practice`, `guide`, `other`) | Lexica |
 | `blend_tried` | lần đầu thử Blend trên máy này: đổi cỡ chêm ở đoạn mẫu hoặc mở một bài | `how` (`demo`, `article`) | Lexica |
