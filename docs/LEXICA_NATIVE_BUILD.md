@@ -42,8 +42,8 @@ npx cap open ios           # chọn máy thật, đặt Team (tài khoản Apple
 **Việc trên Mac (một lần):** trong Xcode mở `ios/App/App.xcodeproj`, File → New → Target → **Safari Extension** (iOS), đặt tên `LexicaBlend`, bundle id `app.cortexlearn.lexica.blend`. Thay nội dung thư mục Resources của target bằng nội dung `extension/dist-safari/`. Có thể thử nhanh cách khác: `xcrun safari-web-extension-converter extension/dist-safari --app-name "Lexica Blend" --bundle-identifier app.cortexlearn.lexica.blend` (kiểm tra `--help`), nó tạo một app riêng để thử. Bật tiện ích: Cài đặt iPhone → Safari → Tiện ích mở rộng.
 
 **Chưa kiểm chứng, nên mong sẽ phải sửa khi thử thật:**
-- `permissions.request` cho từng trang: Apple không ghi rõ cho Safari. Nếu popup không xin được quyền, cách sửa là bỏ bước xin quyền ở bản Safari và để Safari tự hỏi.
-- `scripting.registerContentScripts`: Safari hỗ trợ từ 16.4, có báo cáo lỗi ở 16.6 làm mất content script khai trong manifest. Cần thử trên bản Safari bạn dùng.
+- `permissions.request` cho từng trang: Apple không ghi rõ cho Safari. **Đã xử lý trong mã:** popup coi như đã có quyền khi `permissions.request` không có hoặc lỗi, nên Safari tự hỏi theo từng trang (chưa thử trên máy).
+- `scripting.registerContentScripts`: Safari hỗ trợ từ 16.4, có báo cáo lỗi ở 16.6 làm mất content script khai trong manifest. **Đã thêm đường lùi trong mã:** nếu đăng ký script lỗi, worker tự chèn script khi trang đã bật tải xong (`tabs.onUpdated`); script chỉ chạy một lần mỗi trang nên hai đường không chồng nhau. Vẫn cần thử trên bản Safari bạn dùng.
 - Cầu nối tài khoản (`bridge.js`) chỉ chạy khi bạn mở `lexica.cortexlearn.app` **trong Safari**, không chạy trong WebView của app. Vậy muốn nối tài khoản phải mở trang web Lexica trong Safari một lần.
 - Đồng bộ mức và trang đã bật giữa app và tiện ích (App Group, native messaging): **chưa làm**.
 - Apple xét duyệt tiện ích cùng app. Trang web trên `host_permissions` rộng có thể bị hỏi lý do: ghi trong mô tả rằng tiện ích chỉ chạy trên trang người dùng bật, không bao giờ trên trang ngân hàng, email, đăng nhập (đúng như `/privacy`).

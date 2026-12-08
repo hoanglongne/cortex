@@ -14,7 +14,7 @@ chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
         const habit = days.length >= 2 && pages >= 5 ? { perDay: pages / 7, perPage: shown / pages } : null;
         chrome.storage.sync.get({ sites: {}, level: 50, intensity: null, mode: null, en: false }, async (v) => {
             for (const s of Object.keys(v.sites)) {
-                const has = await chrome.permissions.contains({ origins: [`https://${s}/*`, `http://${s}/*`] }).catch(() => true);
+                const has = chrome.permissions?.contains ? await chrome.permissions.contains({ origins: [`https://${s}/*`, `http://${s}/*`] }).catch(() => true) : true;
                 if (!has) { delete v.sites[s]; await chrome.storage.sync.set({ sites: v.sites }); }
             }
             v.intensity = v.intensity || intensityFromLevel(v.level);
@@ -43,7 +43,7 @@ chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
                 for (const s of names) {
                     const li = document.createElement('li'); li.textContent = s;
                     const x = document.createElement('button'); x.textContent = '✕'; x.title = `Bỏ ${s}`;
-                    x.onclick = async () => { delete v.sites[s]; await chrome.storage.sync.set({ sites: v.sites }); await chrome.permissions.remove({ origins: [`https://${s}/*`, `http://${s}/*`] }).catch(() => {}); render(); };
+                    x.onclick = async () => { delete v.sites[s]; await chrome.storage.sync.set({ sites: v.sites }); await chrome.permissions?.remove?.({ origins: [`https://${s}/*`, `http://${s}/*`] })?.catch?.(() => {}); render(); };
                     li.append(x); list.append(li);
                 }
             };
@@ -57,7 +57,8 @@ chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
                     // so nothing after the request may run. The worker finishes the job when access is granted.
                     v.sites[host] = true;
                     await chrome.storage.sync.set({ sites: v.sites });
-                    const ok = await chrome.permissions.request({ origins });
+                    // Safari has its own per-site switch and may not offer permissions.request: then the choice above is enough.
+                    const ok = chrome.permissions?.request ? await chrome.permissions.request({ origins }).catch(() => true) : true;
                     if (!ok) { delete v.sites[host]; await chrome.storage.sync.set({ sites: v.sites }); render(); return; }
                     // Popup still open (access was already granted): run on the open page now.
                     await chrome.scripting.insertCSS({ target: { tabId: tab.id }, files: ['content.css'] }).catch(() => {});
@@ -65,7 +66,7 @@ chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
                 } else {
                     delete v.sites[host];
                     await chrome.storage.sync.set({ sites: v.sites });
-                    await chrome.permissions.remove({ origins }).catch(() => {});
+                    await chrome.permissions?.remove?.({ origins })?.catch?.(() => {});
                 }
                 render();
             };
