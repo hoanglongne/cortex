@@ -592,7 +592,11 @@ function InCallContent({
       setSwapRequestedBy(state.swap_requested_by ?? null);
 
       const count = state.questions_asked_count ?? 0;
-      if (count > 0) setProgress(getPartAndPosition(count - 1));
+      // Keep the same object when nothing changed: a new one re-rendered this whole screen on every 3s poll
+      if (count > 0) {
+        const next = getPartAndPosition(count - 1);
+        setProgress((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+      }
       if (count >= TOTAL_QUESTIONS) setSessionCompleted(true);
 
       if (state.current_question_id && state.current_question_id !== currentQuestionRef.current?.id) {
