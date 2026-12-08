@@ -31,7 +31,7 @@ Phần thưởng ngoài điểm: hầu như không có. Mục tiêu ngày là **
 
 ## 2. Vì sao "vô thưởng vô phạt" (từ cấu trúc)
 
-1. **Lõi trùng nhau.** Chín game (Chớp, Thám tử, Nói dối, Nghe bắt từ, Điền đoạn, Nâng cấp, Trùm, Hành trình, và phần lớn Nghe và điền) cuối cùng là "chọn một trong bốn" trên cùng bộ sinh câu hỏi `rounds.ts`. Vỏ khác nhau, hành động người chơi như nhau.
+1. **Lõi trùng nhau.** Tám game (Chớp, Thám tử, Nói dối, Nghe bắt từ, Điền đoạn, Nâng cấp, Trùm, Hành trình) cuối cùng là "chọn một trong bốn" trên cùng bộ sinh câu hỏi `rounds.ts`. Vỏ khác nhau, hành động người chơi như nhau.
 2. **Không có lý do chơi lại ngày mai.** Chỉ có điểm và mục tiêu 1 ván/ngày, cái mục tiêu quá thấp nên không kéo thêm lượt chơi (một ván bất kỳ là đạt).
 3. **Không có tiến triển.** Trong một ván có chút tiến triển (Hành trình, Trùm), nhưng sang ván sau mọi thứ về 0. Không mở thêm gì, không có trình độ người chơi.
 4. **Ít bất ngờ.** Chỉ Hành trình (di vật), Mưa từ (từ vàng), Trùm (đòn chí mạng) có yếu tố ngẫu nhiên có ý nghĩa. Các game còn lại: câu hỏi mới nhưng cơ chế y hệt.
@@ -45,7 +45,7 @@ Giao tiếp là nhánh mặc định cho người mới. Bộ Giao tiếp đi k�
 - Mưa từ (`rain.ts` `typable`), Bẫy chữ (`grid.ts`), Thám tử từ (`rounds.ts` dòng 140) lọc `^[a-z]+$` và độ dài 3–10 (6 với Bẫy chữ).
 - Trong 473 thẻ Giao tiếp chỉ **2 thẻ** qua được bộ lọc này ("speaking", "cheers").
 
-Hệ quả suy ra từ mã (chưa chạy trên màn hình): với một người học chỉ học Giao tiếp, Mưa từ và Bẫy chữ có hàng đợi rỗng, nên ván có thể kết thúc ngay với 0 điểm hoặc hiện bảng trống. Hai game này lại nằm trong nhóm "Thử thách hôm nay" mà trang Chơi chọn xoay vòng (`CHALLENGE = run, rain, boss, grid`), nên khoảng một nửa số ngày, mục đầu tiên người học Giao tiếp nhìn thấy có thể chơi hỏng. Đây là việc nên kiểm đầu tiên.
+**Đã chạy thử bằng mã thật** với cả 473 thẻ Giao tiếp làm bộ từ đã học: Mưa từ chỉ có **2 từ** để thả (ván kết thúc sau vài giây), Bẫy chữ chỉ đặt được **1 từ** (cần 5), Thám tử từ cho **0 câu** (hiện "Chưa đủ từ để chơi game này"). Chưa xem trên màn hình thật. Hai game này lại nằm trong nhóm "Thử thách hôm nay" mà trang Chơi chọn xoay vòng (`CHALLENGE = run, rain, boss, grid`), nên khoảng một nửa số ngày, mục đầu tiên người học Giao tiếp nhìn thấy gần như không chơi được. (Người học có lẫn từ đơn của nhánh Chứng chỉ ít bị hơn.) Đây là việc nên kiểm đầu tiên.
 
 ## 4. Giữ, sửa, bỏ (tạm thời, chờ số liệu)
 
