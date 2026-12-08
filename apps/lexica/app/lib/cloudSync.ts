@@ -31,7 +31,7 @@ export type SyncMeta = {
 
 export type BackupData = { savedAt: string; state: unknown };
 
-export type SyncAction = 'restore' | 'upload' | 'none';
+export type SyncAction = 'restore' | 'upload' | 'merge' | 'none';
 
 /**
  * What the learner can be told about the backup: when it last worked, and why it did not
@@ -96,6 +96,10 @@ export function decideSync(input: {
     if (meta.userId && meta.userId !== userId) return 'restore';
     // Fresh install or cleared storage: take whatever the cloud has.
     if (!localHasProgress) return 'restore';
+    // Progress made here before ever signing in to this account: the cloud is the older, bigger
+    // record, so it must not be overwritten by the newer timestamp (that lost a 100-word account to
+    // 4 words tried on a new phone). Keep both.
+    if (!meta.userId) return 'merge';
 
     const remoteChangedElsewhere = t(remoteSavedAt) > t(meta.lastSyncedAt);
     if (remoteChangedElsewhere && !localDirty) return 'restore';
@@ -128,6 +132,27 @@ export function progressFingerprint(rawState: string | null): string {
     } catch {
         return '';
     }
+}
+
+/**
+ * The account's backup plus what this device learned before signing in: every word either side
+ * knows, and for a word both know the more recent review. Everything else stays the account's.
+ */
+export function mergeStates(remote: unknown, local: unknown): unknown {
+    type Blob = { state?: Record<string, unknown> };
+    const r = (remote as Blob | null)?.state;
+    const l = (local as Blob | null)?.state;
+    if (!r || !l) return remote;
+    const list = (v: unknown) => (Array.isArray(v) ? (v as string[]) : []);
+    const progress = (v: unknown) => (v && typeof v === 'object' ? (v as Record<string, { lastReviewedAt?: number }>) : {});
+    const cardProgress = { ...progress(r.cardProgress) };
+    for (const [id, p] of Object.entries(progress(l.cardProgress))) {
+        if (!cardProgress[id] || (p.lastReviewedAt ?? 0) > (cardProgress[id].lastReviewedAt ?? 0)) cardProgress[id] = p;
+    }
+    return {
+        ...(remote as object),
+        state: { ...r, cardProgress, learnedWords: [...new Set([...list(r.learnedWords), ...list(l.learnedWords)])] },
+    };
 }
 
 export function hasProgress(rawState: string | null): boolean {
@@ -191,6 +216,16 @@ async function getTarget(): Promise<Target | null> {
     if (!CORTEX_API_URL) return null;
     const auth = await getCortexAuth();
     return auth ? { ...auth, base: CORTEX_API_URL } : null;
+}
+
+/**
+ * A change made here is uploaded only once this device has synced with the account at least once:
+ * before that the cloud may hold more (a failed first sync must not let the next edit overwrite it).
+ * `syncNow` decides, and uploads if that is right.
+ */
+async function uploadChange(target: Target, opts: { keepalive?: boolean } = {}): Promise<void> {
+    if (readMeta().userId !== target.userId) return syncNow();
+    return upload(target, opts);
 }
 
 async function upload(target: Target, opts: { keepalive?: boolean } = {}): Promise<void> {
@@ -273,9 +308,13 @@ async function syncOnce(): Promise<void> {
             localHasProgress: hasProgress(read(STORE_KEY)),
         });
         if (action === 'restore' && remote) await restore(remote, target.userId);
-        else if (action === 'upload') await upload(target);
+        else if (action === 'merge' && remote) {
+            const state = mergeStates(remote.state, JSON.parse(read(STORE_KEY) ?? 'null'));
+            await restore({ savedAt: new Date().toISOString(), state }, target.userId);
+            await upload(target);
+        } else if (action === 'upload') await upload(target);
         else setStatus({ lastOkAt: readMeta().lastSyncedAt, error: null });
-        if (action === 'restore') setStatus({ lastOkAt: new Date().toISOString(), error: null });
+        if (action === 'restore' || action === 'merge') setStatus({ lastOkAt: new Date().toISOString(), error: null });
     } catch (err) {
         setStatus({ error: errorKind(err) });
         if (process.env.NODE_ENV === 'development') console.warn('[CloudSync]', err);
@@ -287,7 +326,7 @@ function scheduleUpload() {
     uploadTimer = setTimeout(() => {
         uploadTimer = null;
         void getTarget()
-            .then((target) => target && upload(target))
+            .then((target) => target && uploadChange(target))
             .catch((e: unknown) => setStatus({ error: errorKind(e) }));
     }, UPLOAD_DEBOUNCE_MS);
 }
@@ -316,7 +355,7 @@ export function startCloudSync(): () => void {
             clearTimeout(uploadTimer);
             uploadTimer = null;
             void getTarget()
-                .then((target) => target && upload(target, { keepalive: true }))
+                .then((target) => target && uploadChange(target, { keepalive: true }))
                 .catch(() => {});
         }
     };

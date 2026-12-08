@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 // cloudSync imports the store; the decision logic under test doesn't need it
 vi.mock('@/app/store/lexicaStore', () => ({ useLexicaStore: {} }));
 
-import { decideSync, hasProgress, progressFingerprint, type SyncMeta } from '@/app/lib/cloudSync';
+import { decideSync, hasProgress, mergeStates, progressFingerprint, type SyncMeta } from '@/app/lib/cloudSync';
 
 const U = 'user-1';
 const meta = (m: Partial<SyncMeta> = {}): SyncMeta => ({
@@ -14,6 +14,17 @@ const meta = (m: Partial<SyncMeta> = {}): SyncMeta => ({
 });
 
 describe('decideSync', () => {
+    // The data-loss bug: a new device with a few words, then signing in to an account with many.
+    it('never overwrites the cloud with progress from a device that has not synced with this account', () => {
+        const action = decideSync({
+            userId: U,
+            remoteSavedAt: '2026-10-01T00:00:00Z', // the account's 100 words, saved weeks ago
+            meta: meta({ userId: null, lastSyncedAt: null, localModifiedAt: '2026-12-08T10:00:00Z' }), // 4 words, just now
+            localHasProgress: true,
+        });
+        expect(action).toBe('merge');
+    });
+
     it('uploads local progress when the cloud has nothing', () => {
         expect(decideSync({ userId: U, remoteSavedAt: null, meta: meta(), localHasProgress: true })).toBe('upload');
     });
@@ -132,5 +143,37 @@ describe('hasProgress', () => {
         expect(hasProgress(JSON.stringify({ state: { cardProgress: {} } }))).toBe(false);
         expect(hasProgress(null)).toBe(false);
         expect(hasProgress('not json')).toBe(false);
+    });
+});
+
+
+describe('mergeStates', () => {
+    const card = (id: string, lastReviewedAt: number, reviewCount = 1) => ({ cardId: id, state: 'sprout', lastReviewedAt, nextReviewAt: 0, reviewCount, wrongCount: 0 });
+    const blob = (words: string[], progress: Record<string, unknown>, extra: Record<string, unknown> = {}) => ({
+        version: 0,
+        state: { learnedWords: words, cardProgress: progress, currentStreak: 5, ...extra },
+    });
+
+    it('keeps everything in the account and adds what this device learned', () => {
+        const remote = blob(['a', 'b', 'c'], { a: card('a', 10), b: card('b', 10), c: card('c', 10) });
+        const local = blob(['d', 'e'], { d: card('d', 20), e: card('e', 20) }, { currentStreak: 1 });
+        const merged = mergeStates(remote, local) as ReturnType<typeof blob>;
+        expect([...merged.state.learnedWords].sort()).toEqual(['a', 'b', 'c', 'd', 'e']);
+        expect(Object.keys(merged.state.cardProgress).sort()).toEqual(['a', 'b', 'c', 'd', 'e']);
+        expect(merged.state.currentStreak).toBe(5); // other fields stay the account's
+    });
+
+    it('takes the more recent review of a word that both sides know', () => {
+        const remote = blob(['a'], { a: card('a', 10, 3) });
+        const local = blob(['a'], { a: card('a', 20, 4) });
+        const merged = mergeStates(remote, local) as ReturnType<typeof blob>;
+        expect((merged.state.cardProgress.a as { reviewCount: number }).reviewCount).toBe(4);
+        expect(((mergeStates(local, remote) as ReturnType<typeof blob>).state.cardProgress.a as { reviewCount: number }).reviewCount).toBe(4);
+    });
+
+    it('returns the account as it is when this device has nothing usable', () => {
+        const remote = blob(['a'], { a: card('a', 10) });
+        expect(mergeStates(remote, null)).toBe(remote);
+        expect(mergeStates(remote, { version: 0 })).toBe(remote);
     });
 });
