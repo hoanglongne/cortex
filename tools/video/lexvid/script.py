@@ -38,6 +38,8 @@ LOOK_WORDS: dict[str, list[str]] = {
     'nghieng': ['nghiêng', 'nghieng'],
     'chip': ['nhãn', 'nhan'],
     'xep': ['thẻ', 'the', 'xếp', 'xep'],
+    'that': ['thật', 'that', 'giống app', 'giong app', 'app'],
+    'tran': ['trần', 'tran', 'không khung', 'khong khung', 'không hộp', 'khong hop'],
 }
 
 
@@ -91,6 +93,7 @@ SCENE_KINDS: dict[str, list[str]] = {
     'quiz': ['hỏi đáp', 'hoi dap', 'câu hỏi', 'cau hoi'],
     'number': ['số', 'so', 'con số', 'con so', 'số lớn', 'so lon'],
     'quote': ['trích dẫn', 'trich dan', 'câu nói', 'cau noi'],
+    'chart': ['biểu đồ', 'bieu do', 'đồ thị', 'do thi', 'cột', 'cot'],
     'illustration': ['hình', 'hinh', 'minh hoạ', 'minh họa', 'minh hoa'],
     'clip': ['clip', 'quay', 'cảnh quay', 'canh quay', 'video quay'],
     'outro': ['kết', 'ket', 'kết thúc', 'ket thuc'],
