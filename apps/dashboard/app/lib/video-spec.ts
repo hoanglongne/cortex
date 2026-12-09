@@ -156,6 +156,41 @@ export function sceneOf(s: Scene, start: number, end: number, title: string, war
         });
         if (items.length) return { ...base, type: 'checklist', items, ...(head ? { title: head } : {}) };
     }
+    if (kind === 'timeline' && lines.length) {
+        const head = lines[0].endsWith(':') ? lines[0].slice(0, -1).trim() : null;
+        const steps = (head ? lines.slice(1) : lines).map(x => {
+            const t = x.trim();
+            const i = t.indexOf(':');
+            const text = i >= 0 ? t.slice(i + 1).trim() : '';
+            return text ? { when: t.slice(0, i).trim(), text } : { when: t };
+        });
+        if (steps.length >= 2) return { ...base, type: 'timeline', steps, ...(head ? { title: head } : {}) };
+        warn.push(`${where}: KIỂU mốc cần ít nhất hai dòng "CHỮ: Mốc: mô tả" (dòng đầu kết thúc bằng ":" là tiêu đề); vẽ thành thẻ chữ.`);
+    }
+    if (kind === 'callout' && lines.length) {
+        const g = item(lines[0]);
+        const body = lines.slice(1).join(' ');
+        return marked({ ...base, type: 'callout', label: g.who ? `${g.who}: ${g.text}` : g.text, ...(body ? { text: body } : {}) }, g.mark);
+    }
+    if (kind === 'grid' && lines.length) {
+        const head = lines[0].endsWith(':') ? lines[0].slice(0, -1).trim() : null;
+        const cells = (head ? lines.slice(1) : lines).map(x => {
+            const i = x.indexOf('|');
+            const sub = i >= 0 ? x.slice(i + 1).trim() : '';
+            return { text: (i >= 0 ? x.slice(0, i) : x).trim(), ...(sub ? { sub } : {}) };
+        });
+        if (cells.length >= 2 && cells.length <= 6 && cells.every(c => c.text)) return { ...base, type: 'grid', cells, ...(head ? { title: head } : {}) };
+        warn.push(`${where}: KIỂU lưới cần 2–6 dòng "CHỮ: chữ to | chữ nhỏ" (dòng đầu kết thúc bằng ":" là tiêu đề); vẽ thành thẻ chữ.`);
+    }
+    if (kind === 'percent' && lines.length) {
+        const m = lines[0].match(/[-+]?\d+(?:[.,]\d+)?/);
+        if (m) {
+            const label = lines[1] ?? '';
+            const sub = lines.slice(2).join(' ');
+            return { ...base, type: 'percent', value: parseFloat(m[0].replace(',', '.')), text: lines[0], ...(label ? { label } : {}), ...(sub ? { sub } : {}) };
+        }
+        warn.push(`${where}: KIỂU phần trăm cần dòng đầu có con số (ví dụ "75%"); vẽ thành thẻ chữ.`);
+    }
     if (kind === 'quote' && lines.length) {
         const by = lines.length > 1 ? lines[1].replace(/^[—–\- ]+/, '').trim() : '';
         return { ...base, type: 'quote', text: lines[0], ...(by ? { by } : {}) };
@@ -204,7 +239,7 @@ export function sceneOf(s: Scene, start: number, end: number, title: string, war
             return { ...base, type: 'wrong-right', wrong, right, ...(note ? { note } : {}) };
         }
         warn.push(`${where}: KIỂU sai đúng cần một dòng "CHỮ: ✗ …" và một dòng "CHỮ: ✓ …"; vẽ thành thẻ chữ.`);
-    } else if (!['card', 'title', 'outro', 'list', 'chat', 'dialog', 'email', 'illustration', 'compare', 'steps', 'quiz', 'number', 'quote', 'chart', 'artwork', 'definition', 'checklist'].includes(kind)) {
+    } else if (!['card', 'title', 'outro', 'list', 'chat', 'dialog', 'email', 'illustration', 'compare', 'steps', 'quiz', 'number', 'quote', 'chart', 'artwork', 'definition', 'checklist', 'timeline', 'callout', 'grid', 'percent'].includes(kind)) {
         warn.push(`${where}: chưa có KIỂU "${kind}"; vẽ thành thẻ chữ.`);
     }
     const text = lines.join('\n');

@@ -249,6 +249,12 @@ Ba kiểu cảnh mới, mỗi kiểu có đủ ở Python, dashboard và studio 
 - `KIỂU: tranh`: 18 hình vẽ phẳng tự vẽ bằng SVG (`studio/src/artwork/index.tsx`, không dùng bộ hình của ai), chọn theo tên. Danh sách tên có ở ba nơi (studio, `lexvid/spec.py`, `apps/dashboard/app/lib/script.ts`); `artwork-names.test.ts` bắt lệch. Thêm hình mới = thêm vào cả ba.
 - `KIỂU: từ vựng`: từ to, phiên âm, nghĩa, ví dụ có vạch màu bên trái.
 - `KIỂU: kiểm tra`: ô tích hiện sau khi dòng xuất hiện; `✗` gạch ngang.
+
+Bốn kiểu dùng được cho nhiều chủ đề (không riêng tiếng Anh):
+- `KIỂU: mốc`: lộ trình/quy trình dọc một đường, mỗi mốc một chấm.
+- `KIỂU: mẹo`: hộp ghi chú có thẻ nhỏ (`✗` ở dòng đầu = cảnh báo hồng).
+- `KIỂU: lưới`: 2–6 thẻ màu hai cột, mỗi thẻ `chữ to | chữ nhỏ`.
+- `KIỂU: phần trăm`: vòng tô theo con số dòng đầu.
 Đã xem ảnh tĩnh qua bản dựng trình duyệt; chưa xem chuyển động và chưa dựng thử trên GitHub Actions.
 
 ## Cảnh biểu đồ (#250, mục 5.3)

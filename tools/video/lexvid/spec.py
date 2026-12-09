@@ -148,6 +148,35 @@ def scene(s: Scene, start: float, end: float, title: str = '', warnings: list[st
         items = [_marked({'text': (f'{w}: {t}' if w else t)}, m) for m, w, t in (item(x) for x in (lines[1:] if head else lines))]
         if items:
             return {**base, 'type': 'checklist', 'items': items, **({'title': head} if head else {})}
+    if kind == 'timeline' and lines:
+        head = lines[0][:-1].strip() if lines[0].endswith(':') else None
+        steps = []
+        for x in lines[1:] if head else lines:
+            when, _, text = x.strip().partition(':')
+            steps.append({'when': when.strip(), **({'text': text.strip()} if text.strip() else {})} if text.strip() else {'when': x.strip()})
+        if len(steps) >= 2:
+            return {**base, 'type': 'timeline', 'steps': steps, **({'title': head} if head else {})}
+        warn.append(f'{where}: KIỂU mốc cần ít nhất hai dòng "CHỮ: Mốc: mô tả" (dòng đầu kết thúc bằng ":" là tiêu đề); vẽ thành thẻ chữ.')
+    if kind == 'callout' and lines:
+        mark, who, t = item(lines[0])
+        body = ' '.join(lines[1:])
+        return _marked({**base, 'type': 'callout', 'label': f'{who}: {t}' if who else t, **({'text': body} if body else {})}, mark)
+    if kind == 'grid' and lines:
+        head = lines[0][:-1].strip() if lines[0].endswith(':') else None
+        cells = []
+        for x in lines[1:] if head else lines:
+            big, bar, sub = x.partition('|')
+            cells.append({'text': big.strip(), **({'sub': sub.strip()} if bar and sub.strip() else {})})
+        if 2 <= len(cells) <= 6 and all(c['text'] for c in cells):
+            return {**base, 'type': 'grid', 'cells': cells, **({'title': head} if head else {})}
+        warn.append(f'{where}: KIỂU lưới cần 2–6 dòng "CHỮ: chữ to | chữ nhỏ" (dòng đầu kết thúc bằng ":" là tiêu đề); vẽ thành thẻ chữ.')
+    if kind == 'percent' and lines:
+        m = re.search(r'[-+]?\d+(?:[.,]\d+)?', lines[0])
+        if m:
+            label = lines[1] if len(lines) > 1 else ''
+            sub = ' '.join(lines[2:])
+            return {**base, 'type': 'percent', 'value': float(m.group().replace(',', '.')), 'text': lines[0], **({'label': label} if label else {}), **({'sub': sub} if sub else {})}
+        warn.append(f'{where}: KIỂU phần trăm cần dòng đầu có con số (ví dụ "75%"); vẽ thành thẻ chữ.')
     if kind == 'quote' and lines:
         by = lines[1].lstrip('—–- ').strip() if len(lines) > 1 else ''
         return {**base, 'type': 'quote', 'text': lines[0], **({'by': by} if by else {})}
@@ -192,7 +221,7 @@ def scene(s: Scene, start: float, end: float, title: str = '', warnings: list[st
             note = ' '.join(t for m, _w, t in got if not m)
             return {**base, 'type': 'wrong-right', 'wrong': wrong, 'right': right, **({'note': note} if note else {})}
         warn.append(f'{where}: KIỂU sai đúng cần một dòng "CHỮ: ✗ …" và một dòng "CHỮ: ✓ …"; vẽ thành thẻ chữ.')
-    elif kind not in ('card', 'title', 'outro', 'list', 'chat', 'dialog', 'email', 'illustration', 'compare', 'steps', 'quiz', 'number', 'quote', 'chart', 'artwork', 'definition', 'checklist'):
+    elif kind not in ('card', 'title', 'outro', 'list', 'chat', 'dialog', 'email', 'illustration', 'compare', 'steps', 'quiz', 'number', 'quote', 'chart', 'artwork', 'definition', 'checklist', 'timeline', 'callout', 'grid', 'percent'):
         warn.append(f'{where}: chưa có KIỂU "{kind}"; vẽ thành thẻ chữ.')
     text = '\n'.join(lines)
     if not text:

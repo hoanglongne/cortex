@@ -56,6 +56,10 @@ export const SCENE_TEMPLATES: Record<string, string> = {
     artwork: 'NÓI: {Let us grab a coffee.}\nKIỂU: tranh\nCHỮ: cafe\nCHỮ: Đi cà phê',
     definition: 'NÓI: {Postpone means to delay.}\nKIỂU: từ vựng\nCHỮ: postpone\nCHỮ: /pəʊstˈpəʊn/\nCHỮ: dời lại, hoãn\nCHỮ: VD: We postponed the meeting.',
     checklist: 'NÓI: {Check these three things.}\nKIỂU: kiểm tra\nCHỮ: Trước khi gửi mail:\nCHỮ: ✓ Có lời chào\nCHỮ: ✓ Nêu rõ việc cần\nCHỮ: ✗ Viết hoa toàn bộ',
+    timeline: 'NÓI: {First learn the basics. Then practise every day.}\nKIỂU: mốc\nCHỮ: Lộ trình 3 tuần:\nCHỮ: Tuần 1: học 10 từ\nCHỮ: Tuần 2: dùng trong câu\nCHỮ: Tuần 3: nói thành tiếng',
+    callout: 'NÓI: {Say it out loud.}\nKIỂU: mẹo\nCHỮ: Mẹo nhỏ\nCHỮ: Đọc to mỗi câu hai lần.',
+    grid: 'NÓI: {Sorry. Thanks. Please.}\nKIỂU: lưới\nCHỮ: Ba từ hay dùng:\nCHỮ: Sorry | xin lỗi\nCHỮ: Thanks | cảm ơn\nCHỮ: Please | làm ơn',
+    percent: 'NÓI: {Most people forget new words in a day.}\nKIỂU: phần trăm\nCHỮ: 75%\nCHỮ: quên sau 1 ngày\nCHỮ: nếu không ôn lại',
     chart: 'NÓI: {Short messages get answered faster.}\nKIỂU: biểu đồ\nCHỮ: Ví dụ minh hoạ:\nCHỮ: Tin dài: 40\nCHỮ: Tin ngắn: 75',
     outro: 'NÓI: {Save this and try one phrase today.}\nKIỂU: kết\nCHỮ: Lưu lại để dùng\nCHỮ: thử 1 câu ngay hôm nay',
 };

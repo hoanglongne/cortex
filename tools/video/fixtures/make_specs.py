@@ -157,6 +157,38 @@ CHỮ: Trước khi gửi mail:
 CHỮ: ✓ Có lời chào
 CHỮ: ✓ Nêu rõ việc cần
 CHỮ: ✗ Viết hoa toàn bộ
+
+[104-110s]
+KIỂU: mốc
+NÓI: {First learn the basics. Then practise every day.}
+CHỮ: Lộ trình 3 tuần:
+CHỮ: Tuần 1: học 10 từ
+CHỮ: Tuần 2: dùng trong câu
+CHỮ: Tuần 3
+
+[110-114s]
+KIỂU: mẹo
+NÓI: {Say it out loud.}
+CHỮ: ✗ Đừng chỉ đọc thầm
+CHỮ: Đọc to mỗi câu hai lần.
+
+[114-120s]
+KIỂU: lưới
+CHỮ: Ba từ hay dùng:
+CHỮ: Sorry | xin lỗi
+CHỮ: Thanks | cảm ơn
+CHỮ: Please | làm ơn
+
+[120-126s]
+KIỂU: phần trăm
+NÓI: {Most people forget new words in a day.}
+CHỮ: 75%
+CHỮ: quên sau 1 ngày
+CHỮ: nếu không ôn lại
+
+[126-130s]
+KIỂU: phần trăm
+CHỮ: không có số
 """
 
 
@@ -165,7 +197,8 @@ OPTIONS = {'voice': 'bm_george', 'speed': 0.8, 'gap': 0.3, 'sceneGap': 0.8, 'lea
 
 
 def length(lang: str, text: str) -> float:
-    """A made-up but fixed length for a said part, a whole number of samples."""
+    """A made-up but fixed length for a said part, a whole number of samples.
+"""
     d = (0.07 if lang == 'vi' else 0.06) * len(text) + 0.3
     return int(d * audio.SR) / audio.SR
 
