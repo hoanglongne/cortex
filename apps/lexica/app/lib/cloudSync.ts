@@ -5,7 +5,11 @@
  *
  * The backup is the exact zustand-persisted blob in localStorage
  * ('lexica-storage'), so no store fields need to be mapped by hand.
- * Conflicts are last-write-wins on the client-side save time.
+ *
+ * When two devices both changed since they last synced, their progress is
+ * merged (mergeStates), not chosen by the newer save. Each upload names the
+ * backup it was based on, and the server refuses it (409) if another device
+ * saved since; the device then fetches, merges and tries again (issue #298).
  */
 
 import { useSyncExternalStore } from 'react';
@@ -101,11 +105,12 @@ export function decideSync(input: {
     // 4 words tried on a new phone). Keep both.
     if (!meta.userId) return 'merge';
 
-    const remoteChangedElsewhere = t(remoteSavedAt) > t(meta.lastSyncedAt);
+    // Any other backup than the one this device last synced with (by time, not text), even an older-looking one:
+    // a device's save carries the time of its last change, which can be before this device's last sync.
+    const remoteChangedElsewhere = t(remoteSavedAt) !== t(meta.lastSyncedAt);
     if (remoteChangedElsewhere && !localDirty) return 'restore';
-    if (remoteChangedElsewhere && localDirty) {
-        return t(remoteSavedAt) > t(meta.localModifiedAt) ? 'restore' : 'upload';
-    }
+    // Both devices learned since they last met: keep what each learned (issue #298).
+    if (remoteChangedElsewhere && localDirty) return 'merge';
     return localDirty ? 'upload' : 'none';
 }
 
@@ -134,25 +139,118 @@ export function progressFingerprint(rawState: string | null): string {
     }
 }
 
-/**
- * The account's backup plus what this device learned before signing in: every word either side
- * knows, and for a word both know the more recent review. Everything else stays the account's.
- */
-export function mergeStates(remote: unknown, local: unknown): unknown {
-    type Blob = { state?: Record<string, unknown> };
-    const r = (remote as Blob | null)?.state;
-    const l = (local as Blob | null)?.state;
-    if (!r || !l) return remote;
-    const list = (v: unknown) => (Array.isArray(v) ? (v as string[]) : []);
-    const progress = (v: unknown) => (v && typeof v === 'object' ? (v as Record<string, { lastReviewedAt?: number }>) : {});
-    const cardProgress = { ...progress(r.cardProgress) };
-    for (const [id, p] of Object.entries(progress(l.cardProgress))) {
-        if (!cardProgress[id] || (p.lastReviewedAt ?? 0) > (cardProgress[id].lastReviewedAt ?? 0)) cardProgress[id] = p;
+type Rec = Record<string, unknown>;
+const rec = (v: unknown): Rec => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Rec) : {});
+const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+const at = (v: unknown, key: string) => num(rec(v)[key]);
+
+/** Every key of both; for a key both have, `pick` decides. */
+function byKey(a: unknown, b: unknown, pick: (x: unknown, y: unknown) => unknown): Rec {
+    const out: Rec = { ...rec(a) };
+    for (const [k, v] of Object.entries(rec(b))) out[k] = k in out ? pick(out[k], v) : v;
+    return out;
+}
+const larger = (x: unknown, y: unknown) => (num(y) > num(x) ? y : x);
+/** Field by field, the larger number (counters only go up). */
+const largerFields = (x: unknown, y: unknown) => byKey(x, y, (p, q) => (typeof p === 'number' && typeof q === 'number' ? Math.max(p, q) : p));
+/** [right, wrong]-style pairs: each the larger. */
+const largerPair = (x: unknown, y: unknown) => list(x).map((v, i) => Math.max(num(v), num(list(y)[i])));
+const union = (a: unknown, b: unknown) => [...new Set([...list(a), ...list(b)].map((v) => (typeof v === 'string' ? v : JSON.stringify(v))))].map((v) => {
+    try {
+        return v.startsWith('{') || v.startsWith('[') ? JSON.parse(v) : v;
+    } catch {
+        return v;
     }
-    return {
-        ...(remote as object),
-        state: { ...r, cardProgress, learnedWords: [...new Set([...list(r.learnedWords), ...list(l.learnedWords)])] },
+});
+const laterDay = (x: unknown, y: unknown) => (String(y ?? '') > String(x ?? '') ? y : x);
+
+/**
+ * Two copies of the learner's progress made one: everything either side learned is kept.
+ *
+ * - `base` gives everything that is not progress (settings, today's screen state), and wins ties.
+ * - A word known on both sides takes the more recent review; its four steps (journeys) follow that
+ *   review, keeping the earliest date each later step was reached on either side.
+ * - Lists of words, days and sentences are joined; counters per day or per word take the larger.
+ *
+ * Used when a device first signs in to an account that already has progress (base: the account),
+ * and when two devices both learned since they last synced (base: the newer save; issue #298).
+ */
+export function mergeStates(base: unknown, other: unknown): unknown {
+    type Blob = { state?: Rec };
+    const r = (base as Blob | null)?.state;
+    const l = (other as Blob | null)?.state;
+    if (!r || !l) return base;
+
+    const progress = (v: unknown) => rec(v) as Record<string, { lastReviewedAt?: number }>;
+    const cardProgress: Rec = { ...progress(r.cardProgress) };
+    const otherWon = new Set<string>();
+    for (const [id, p] of Object.entries(progress(l.cardProgress))) {
+        const mine = cardProgress[id] as { lastReviewedAt?: number } | undefined;
+        if (!mine || (p.lastReviewedAt ?? 0) > (mine.lastReviewedAt ?? 0)) {
+            cardProgress[id] = p;
+            otherWon.add(id);
+        }
+    }
+
+    const LATER_STEPS = ['metAt', 'usedAt', 'oratioAt', 'livedAt'] as const;
+    // Every word's journey; one both sides have is merged below, once we know whose review won.
+    const journeys = byKey(r.journeys, l.journeys, (x) => x);
+    for (const id of Object.keys(journeys)) {
+        const a = rec(rec(r.journeys)[id]);
+        const b = rec(rec(l.journeys)[id]);
+        if (!Object.keys(a).length || !Object.keys(b).length) continue;
+        const win = otherWon.has(id) ? b : a;
+        const merged: Rec = { ...win, understoodAt: Math.min(num(a.understoodAt) || Infinity, num(b.understoodAt) || Infinity) };
+        for (const k of LATER_STEPS) {
+            const d = [a[k], b[k]].filter((v): v is number => typeof v === 'number');
+            if (d.length) merged[k] = Math.min(...d);
+        }
+        if (!Number.isFinite(merged.understoodAt as number)) delete merged.understoodAt;
+        journeys[id] = merged;
+    }
+
+    const userStatsWin = at(l.userStats, 'totalSwipes') > at(r.userStats, 'totalSwipes') ? rec(l.userStats) : rec(r.userStats);
+    const userStats = {
+        ...userStatsWin,
+        ...Object.fromEntries((['totalSwipes', 'correctSwipes', 'wrongSwipes'] as const).map((k) => [k, Math.max(at(r.userStats, k), at(l.userStats, k))])),
+        ...(Array.isArray(rec(r.userStats).seenCardIds) || Array.isArray(rec(l.userStats).seenCardIds) ? { seenCardIds: union(rec(r.userStats).seenCardIds, rec(l.userStats).seenCardIds) } : {}),
     };
+
+    const sameDay = (k: string) => r[k] === l[k];
+    const state: Rec = {
+        ...r,
+        cardProgress,
+        learnedWords: union(r.learnedWords, l.learnedWords),
+        journeys,
+        userStats,
+        knownWords: byKey(r.knownWords, l.knownWords, (x) => x),
+        mySentences: byKey(r.mySentences, l.mySentences, (x, y) => (at(y, 'at') > at(x, 'at') ? y : x)),
+        speakMisses: byKey(r.speakMisses, l.speakMisses, larger),
+        spokenAt: byKey(r.spokenAt, l.spokenAt, larger),
+        selfChecks: byKey(r.selfChecks, l.selfChecks, larger),
+        dialKnown: byKey(r.dialKnown, l.dialKnown, larger),
+        reviewLog: byKey(r.reviewLog, l.reviewLog, largerPair),
+        soundLog: byKey(r.soundLog, l.soundLog, (x, y) => byKey(x, y, largerPair)),
+        studyHistory: byKey(r.studyHistory, l.studyHistory, largerFields),
+        gameLog: byKey(r.gameLog, l.gameLog, largerFields),
+        stepHistory: byKey(r.stepHistory, l.stepHistory, largerFields),
+        daysDone: (union(r.daysDone, l.daysDone) as string[]).sort().slice(-400),
+        arenaApplied: union(r.arenaApplied, l.arenaApplied),
+        sightings: union(r.sightings, l.sightings),
+        currentStreak: Math.max(num(r.currentStreak), num(l.currentStreak)),
+        longestStreak: Math.max(num(r.longestStreak), num(l.longestStreak)),
+        highestElo: Math.max(num(r.highestElo), num(l.highestElo)),
+        lastActivityDate: laterDay(r.lastActivityDate, l.lastActivityDate),
+        // Today's counters: joined when both are about the same day, else the later day's.
+        todayLearnedWords: sameDay('lastLearnedWordsReset') ? union(r.todayLearnedWords, l.todayLearnedWords) : String(l.lastLearnedWordsReset ?? '') > String(r.lastLearnedWordsReset ?? '') ? l.todayLearnedWords : r.todayLearnedWords,
+        lastLearnedWordsReset: laterDay(r.lastLearnedWordsReset, l.lastLearnedWordsReset),
+        dailyProgress: sameDay('lastGoalSetDate') ? Math.max(num(r.dailyProgress), num(l.dailyProgress)) : String(l.lastGoalSetDate ?? '') > String(r.lastGoalSetDate ?? '') ? l.dailyProgress : r.dailyProgress,
+        lastGoalSetDate: laterDay(r.lastGoalSetDate, l.lastGoalSetDate),
+    };
+    // Fields neither side had stay absent (an old backup must not gain empty ones it never had).
+    for (const k of Object.keys(state)) if (!(k in r) && !(k in l)) delete state[k];
+    return { ...(base as object), state };
 }
 
 export function hasProgress(rawState: string | null): boolean {
@@ -225,17 +323,33 @@ async function getTarget(): Promise<Target | null> {
  */
 async function uploadChange(target: Target, opts: { keepalive?: boolean } = {}): Promise<void> {
     if (readMeta().userId !== target.userId) return syncNow();
-    return upload(target, opts);
+    try {
+        return await upload(target, opts);
+    } catch (e) {
+        // Another device saved since: fetch it and merge (syncNow decides 'merge').
+        if (e instanceof ConflictError && !opts.keepalive) return syncNow();
+        throw e;
+    }
 }
 
-async function upload(target: Target, opts: { keepalive?: boolean } = {}): Promise<void> {
+/** The server holds a newer backup than the one this upload was based on (issue #298). */
+class ConflictError extends Error {}
+
+/**
+ * `base` is the savedAt of the backup this state was built on (null: none); the server refuses
+ * the upload with 409 if what it holds is no longer that one. By default, the last one synced.
+ */
+async function upload(target: Target, opts: { keepalive?: boolean; base?: string | null } = {}): Promise<void> {
     const raw = read(STORE_KEY);
     if (!raw) return;
 
-    const savedAt = readMeta().localModifiedAt ?? new Date().toISOString();
+    const meta = readMeta();
+    const savedAt = meta.localModifiedAt ?? new Date().toISOString();
+    const baseSavedAt = opts.base !== undefined ? opts.base : meta.userId === target.userId ? meta.lastSyncedAt : null;
     const body = JSON.stringify({
         userId: target.userId,
         appSource: 'lexica',
+        baseSavedAt,
         data: { savedAt, state: JSON.parse(raw) } satisfies BackupData,
     });
 
@@ -246,6 +360,7 @@ async function upload(target: Target, opts: { keepalive?: boolean } = {}): Promi
         body: encoded.body,
         keepalive: Boolean(opts.keepalive) && encoded.size < KEEPALIVE_LIMIT,
     });
+    if (res.status === 409) throw new ConflictError('backup changed on another device');
     if (!res.ok) throw new BackupError(res.status === 413 || res.status === 400 ? 'too_big' : 'failed');
     writeMeta({ ...readMeta(), userId: target.userId, lastSyncedAt: savedAt });
     setStatus({ lastOkAt: new Date().toISOString(), error: null });
@@ -262,13 +377,14 @@ async function fetchRemote(target: Target): Promise<BackupData | null> {
     return body.data?.savedAt && body.data.state ? body.data : null;
 }
 
-async function restore(remote: BackupData, userId: string) {
+/** `syncedWith`: the server's backup this state is based on (a merge is based on one, but is not it yet). */
+async function restore(remote: BackupData, userId: string, syncedWith = remote.savedAt) {
     applyingRemote = true;
     try {
         write(STORE_KEY, JSON.stringify(remote.state));
         await useLexicaStore.persist.rehydrate();
         lastFingerprint = progressFingerprint(read(STORE_KEY));
-        writeMeta({ userId, lastSyncedAt: remote.savedAt, localModifiedAt: remote.savedAt });
+        writeMeta({ userId, lastSyncedAt: syncedWith, localModifiedAt: remote.savedAt });
     } finally {
         applyingRemote = false;
     }
@@ -285,9 +401,11 @@ export function syncNow(): Promise<void> {
     }
     inFlight = (async () => {
         try {
+            let conflicts = 0;
             do {
                 rerun = false;
-                await syncOnce();
+                // A conflict means another device saved meanwhile: go again (fetch, merge, upload), a few times at most.
+                if ((await syncOnce()) === 'conflict' && ++conflicts <= MAX_CONFLICT_RETRIES) rerun = true;
             } while (rerun);
         } finally {
             inFlight = null;
@@ -296,26 +414,34 @@ export function syncNow(): Promise<void> {
     return inFlight;
 }
 
-async function syncOnce(): Promise<void> {
+const MAX_CONFLICT_RETRIES = 3;
+
+async function syncOnce(): Promise<'conflict' | void> {
     try {
         const target = await getTarget();
         if (!target) return;
         const remote = await fetchRemote(target);
+        const meta = readMeta();
         const action = decideSync({
             userId: target.userId,
             remoteSavedAt: remote?.savedAt ?? null,
-            meta: readMeta(),
+            meta,
             localHasProgress: hasProgress(read(STORE_KEY)),
         });
         if (action === 'restore' && remote) await restore(remote, target.userId);
         else if (action === 'merge' && remote) {
-            const state = mergeStates(remote.state, JSON.parse(read(STORE_KEY) ?? 'null'));
-            await restore({ savedAt: new Date().toISOString(), state }, target.userId);
-            await upload(target);
-        } else if (action === 'upload') await upload(target);
+            const local = JSON.parse(read(STORE_KEY) ?? 'null');
+            // Signing in for the first time: the account is the base. Two devices that both learned: the newer save is.
+            const localNewer = meta.userId === target.userId && t(meta.localModifiedAt) > t(remote.savedAt);
+            const state = localNewer ? mergeStates(local, remote.state) : mergeStates(remote.state, local);
+            // Until the upload lands, this device is "changed since remote.savedAt": a failed upload is retried, not lost.
+            await restore({ savedAt: new Date().toISOString(), state }, target.userId, remote.savedAt);
+            await upload(target, { base: remote.savedAt });
+        } else if (action === 'upload') await upload(target, { base: remote?.savedAt ?? null });
         else setStatus({ lastOkAt: readMeta().lastSyncedAt, error: null });
         if (action === 'restore' || action === 'merge') setStatus({ lastOkAt: new Date().toISOString(), error: null });
     } catch (err) {
+        if (err instanceof ConflictError) return 'conflict';
         setStatus({ error: errorKind(err) });
         if (process.env.NODE_ENV === 'development') console.warn('[CloudSync]', err);
     }
