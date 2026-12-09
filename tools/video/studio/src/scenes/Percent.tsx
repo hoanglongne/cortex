@@ -23,11 +23,11 @@ export function Percent({ scene }: { scene: SceneOf<'percent'> }) {
         <Stage style={{ gap: px(36) }}>
             <div style={{ position: 'relative', width: size, height: size, ...pop(a) }}>
                 <svg viewBox="0 0 400 400" width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
-                    <circle cx="200" cy="200" r={r} fill="none" stroke={C.surface2} strokeWidth="56" />
-                    <circle cx="200" cy="200" r={r} fill="none" stroke={C.ink} strokeWidth="68" strokeDasharray={`${len * share * shown} ${len}`} />
+                    <circle cx="200" cy="200" r={r} fill="none" stroke={C.ink} strokeWidth="68" />
+                    <circle cx="200" cy="200" r={r} fill="none" stroke={C.surface} strokeWidth="48" />
                     <circle cx="200" cy="200" r={r} fill="none" stroke={C.lime} strokeWidth="48" strokeDasharray={`${len * share * shown} ${len}`} />
                 </svg>
-                <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: px(chars <= 3 ? 150 : chars <= 5 ? 110 : 76), fontWeight: 900, color: C.fg, letterSpacing: -px(4) }}>{scene.text}</div>
+                <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: px(chars <= 3 ? 120 : chars <= 5 ? 92 : 64), fontWeight: 900, color: C.fg, letterSpacing: -px(4) }}>{scene.text}</div>
             </div>
             {scene.label && <div style={{ fontSize: px(62), fontWeight: 900, color: C.fg, textAlign: 'center', lineHeight: 1.15, maxWidth: stage.width, ...pop(b) }}>{scene.label}</div>}
             {scene.sub && <div style={{ fontSize: px(42), fontWeight: 600, color: C.fgMuted, textAlign: 'center', lineHeight: 1.25, maxWidth: stage.width, ...pop(c) }}>{scene.sub}</div>}
