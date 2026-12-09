@@ -48,10 +48,13 @@ Không có khoá thì không gửi gì và app chạy bình thường. Sau khi �
 | `game_start` | bắt đầu một ván ở trang Chơi (cả "Chơi lại") (#220) | `game`, `round`, `branch` | Lexica |
 | `game_finish` | ván tới màn kết thúc | `game`, `score`, `right`, `total`, `branch`, `ms` | Lexica |
 | `game_abandon` | rời ván trước màn kết thúc | `game`, `round`, `branch`, `ms` | Lexica |
-| `market_night_start` | mở sạp một đêm Chợ Đêm (#220) | `stock` | Lexica |
-| `market_session_end` | hết một phiên, tới lúc nhập hàng | `session`, `revenue`, `target`, `made`, `reputation` | Lexica |
+| `market_night_start` | mở sạp một đêm Chợ Đêm (#220) | `stock`, `daily` (phiên chung), `events` (`rain,blackout`… hoặc `none`), `regulars` | Lexica |
+| `market_session_end` | hết một phiên, tới lúc nhập hàng | `session`, `revenue`, `target`, `made`, `reputation`, `event` | Lexica |
 | `market_pick` | chọn món khi nhập hàng | `kind` (`charm`, `tidy`, `restock`), `charm`, `session` | Lexica |
-| `market_night_end` | đóng sạp (cùng lúc với `game_finish`) | `sessions`, `reached`, `reputation`, `score`, `sold`, `spoiled` | Lexica |
+| `market_night_end` | đóng sạp (cùng lúc với `game_finish`) | `sessions`, `reached`, `reputation`, `score`, `sold`, `spoiled`, `daily`, `events`, `haggle_won`, `haggle_lost`, `haggle_took`, `swindle_caught`, `swindle_fooled`, `swindle_wronged`, `regulars`, `regulars_right`, `owed_right` | Lexica |
+| `market_haggle` | trả lời câu mặc cả | `won`, `session` | Lexica |
+| `market_swindle` | phán một khách gian | `honest`, `said_true`, `right`, `session` | Lexica |
+| `market_share` | khoe kết quả phiên chợ chung | `score` | Lexica |
 | `blend_card_click` | bấm "Thử Blend" trên thẻ | `from` | Lexica |
 | `blend_open` | mở trang Blend | `from` (`home`, `practice`, `guide`, `other`) | Lexica |
 | `blend_tried` | lần đầu thử Blend trên máy này: đổi cỡ chêm ở đoạn mẫu hoặc mở một bài | `how` (`demo`, `article`) | Lexica |

@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { TALK_CARDS } from '../../app/data/talkCards';
 import { VOCAB_DATABASE } from '../../app/data/vocabCards';
 import {
-    BOSS_ASKS, buildStock, canSell, CUSTOMERS, freshness, meaningChoices, newNight, nightScore, offers, pass, proofFor,
-    sell, SESSIONS, STOCK_SIZE, sweep, take, toGoods, typedOk, type Goods, type Night,
+    BOSS_ASKS, buildStock, canSell, CUSTOMERS, daySeed, emptyMemory, EVENTS, freshness, haggle, haggleQuestion, judge, meaningChoices,
+    newNight, nightScore, offers, pass, price, proofFor, randFor, remember, rollEvents, seededRand, sell, SESSIONS, shareText, STOCK_SIZE,
+    sweep, take, toGoods, typedOk, type Goods, type Night,
 } from '../../app/lib/games/market';
 import type { UserCardProgress } from '../../app/lib/eloAlgorithm';
 
@@ -25,8 +26,10 @@ function play(goods: Goods[], skill: number, seed: number): Night {
     for (let guard = 0; guard < 200 && n.stage !== 'over'; guard++) {
         if (n.stage === 'shop') { n = take(n, offers(n, rand)[0], goods, rand); continue; }
         const o = n.order!;
+        if (o.kind === 'swindle') { n = judge(n, rand() < skill ? o.honest : !o.honest, rand).night; continue; }
+        if (o.kind === 'haggle' && !o.won) { n = haggle(n, rand() < skill, rand); continue; }
         let ids: string[] = [];
-        if (o.kind === 'ask') ids = [o.cardId];
+        if (o.kind === 'ask' || o.kind === 'haggle') ids = [o.cardId];
         else ids = n.hand.filter((id) => n.goods[id].topic === o.topic).slice(0, o.count);
         if (!canSell(n, ids)) { n = pass(n, rand); continue; }
         n = sell(n, ids.map((id) => ({ id, proof: proofFor(n, id), right: rand() < skill })), rand).night;
@@ -144,5 +147,122 @@ describe('Chợ Đêm, P1 (#220)', () => {
         const once = take(n, { kind: 'charm', charm: 'mirror' }, vocab, rand);
         const twice = take({ ...once, stage: 'shop' }, { kind: 'charm', charm: 'mirror' }, vocab, rand);
         expect(twice.charms.filter((c) => c === 'mirror')).toHaveLength(1);
+    });
+
+    // ── P2 ──────────────────────────────────────────────────────────────
+
+    it('rolls events from the second session on, never the same one twice', () => {
+        for (let i = 0; i < 200; i++) {
+            const e = rollEvents(seeded(i));
+            expect(e).toHaveLength(SESSIONS);
+            expect(e[0]).toBeNull();
+            if (e[1]) expect(e[2]).not.toBe(e[1]);
+            expect(e[2]).not.toBe('tourists');
+        }
+    });
+
+    it('pays more during an event', () => {
+        const rand = seeded(31);
+        const n = newNight(buildStock(vocab, rand), rand);
+        const id = n.hand[0];
+        const plain = price({ ...n, session: 1, events: [null, null, null], order: null }, id, 'pick');
+        const rain = price({ ...n, session: 1, events: [null, 'rain', null], order: null }, id, 'pick');
+        expect(rain).toBeCloseTo(plain * EVENTS.rain.mult);
+    });
+
+    it('haggling: right pays more than the first offer, wrong sends the customer away', () => {
+        const rand = seeded(33);
+        const base = { ...newNight(buildStock(vocab, rand), rand), session: 1 };
+        const id = base.hand[0];
+        const n: Night = { ...base, order: { kind: 'haggle', cardId: id, text: '', won: false } };
+        const offer = sell(n, [{ id, proof: 'pick', right: true }], rand).gained;
+        const won = haggle(n, true, rand);
+        expect(won.order).toMatchObject({ kind: 'haggle', won: true });
+        expect(sell(won, [{ id, proof: 'pick', right: true }], rand).gained).toBeGreaterThan(offer * 2);
+        const lost = haggle(n, false, rand);
+        expect(lost.served).toBe(n.served + 1);
+        expect(lost.hand).toContain(id);
+        expect(lost.haggles.lost).toBe(1);
+    });
+
+    it('asks a haggle question with the right answer among the options', () => {
+        const g = vocab.find((x) => x.nuance)!;
+        const q = haggleQuestion(g, vocab, seeded(4))!;
+        expect(q.options.length).toBeGreaterThanOrEqual(2);
+        expect(g.nuance!.options.map((o) => o.text)).toContain(q.options[q.answer]);
+        const t = talk[0];
+        const qt = haggleQuestion(t, talk, seeded(4))!;
+        expect(qt.options).toHaveLength(3);
+        expect(qt.options[qt.answer]).toBe(t.situation!.model.replace(new RegExp(t.word, 'i'), '___'));
+        expect(qt.options.join(' ').toLowerCase()).not.toContain(t.word.toLowerCase());
+    });
+
+    it('swindlers: catching a lie pays, believing one costs, calling the truth a lie loses the sale', () => {
+        const rand = seeded(35);
+        const base = { ...newNight(buildStock(vocab, rand), rand), session: 1, revenue: [0, 100] };
+        const id = base.hand[0];
+        const lie: Night = { ...base, order: { kind: 'swindle', cardId: id, text: '', claim: 'sai', honest: false } };
+        const truth: Night = { ...base, order: { kind: 'swindle', cardId: id, text: '', claim: base.goods[id].meaning, honest: true } };
+        const caught = judge(lie, false, rand);
+        expect(caught.right).toBe(true);
+        expect(caught.gained).toBeGreaterThan(0);
+        expect(caught.night.hand.concat(caught.night.pile)).toContain(id);
+        const fooled = judge(lie, true, rand);
+        expect(fooled.right).toBe(false);
+        expect(fooled.gained).toBeLessThan(0);
+        expect(fooled.night.spoiled).toContain(id);
+        const fair = judge(truth, true, rand);
+        expect(fair.right).toBe(true);
+        expect(fair.night.sold).toContain(id);
+        const rude = judge(truth, false, rand);
+        expect(rude.right).toBe(false);
+        expect(rude.gained).toBe(0);
+        expect(rude.night.answers.at(-1)).toEqual({ cardId: id, correct: false });
+    });
+
+    it('a regular remembers a word you sold them wrong, and asks for it next night', () => {
+        const rand = seeded(37);
+        const stock = buildStock(vocab, rand);
+        let n = newNight(stock, rand);
+        const id = n.hand[0];
+        n = { ...n, regularsLeft: ['tu'], order: { kind: 'ask', cardId: id, text: '', inHand: true, regular: 'tu' } };
+        n = sell(n, [{ id, proof: 'pick', right: false }], rand).night;
+        expect(n.owed.tu).toContain(id);
+        const mem = remember(emptyMemory(), n, null);
+        expect(mem.regulars.tu?.owed).toContain(id);
+        // Next night, from a stock without the word: it is still asked, from memory, typed.
+        const other = buildStock(vocab.filter((g) => g.id !== id), rand);
+        let next = newNight(other, rand, { memory: mem, all: vocab });
+        expect(next.regularsLeft[0]).toBe('tu');
+        for (let k = 0; k < 40 && !(next.order?.kind === 'ask' && next.order.owed); k++) next = { ...next, order: newNight(other, seeded(100 + k), { memory: mem, all: vocab }).order };
+        expect(next.order).toMatchObject({ kind: 'ask', cardId: id, owed: true, inHand: false, regular: 'tu' });
+        expect(proofFor(next, id)).toBe('type');
+        const after = sell(next, [{ id, proof: 'type', right: true }], rand).night;
+        expect(after.owed.tu).not.toContain(id);
+        expect(after.affinity.tu).toBe(2);
+    });
+
+    it('the shared daily night deals the same events and dice to everyone', () => {
+        const seed = daySeed('2026-12-09');
+        expect(daySeed('2026-12-09')).toBe(seed);
+        expect(daySeed('2026-12-10')).not.toBe(seed);
+        const stock = buildStock(vocab, seeded(3));
+        const a = newNight(stock, seededRand(seed), { seed });
+        const b = newNight(stock, seededRand(seed), { seed });
+        expect(a.events).toEqual(b.events);
+        expect(a.order).toEqual(b.order);
+        expect(randFor(a)()).toBe(randFor(b)());
+        expect(randFor({ ...a, seed: null })).toBe(Math.random);
+        const done = play(vocab, 1, 3);
+        expect(shareText(done, '2026-12-09')).toMatch(/^Chợ Đêm · phiên chung 9\/12\n/);
+        expect(shareText(done, '2026-12-09')).not.toContain(done.goods[done.sold[0]]?.word ?? '§');
+    });
+
+    it('keeps the first daily result of a day', () => {
+        const n = play(vocab, 1, 3);
+        const once = remember(emptyMemory(), n, '2026-12-09');
+        const twice = remember(once, { ...n, revenue: [0] }, '2026-12-09');
+        expect(twice.daily['2026-12-09']).toEqual(once.daily['2026-12-09']);
+        expect(twice.nights).toBe(2);
     });
 });

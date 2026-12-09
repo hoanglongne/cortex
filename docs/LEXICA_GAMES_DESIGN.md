@@ -321,3 +321,16 @@ Dòng cuối là chốt chặn của nguyên tắc "không vui thay cho học": 
 - **Mức doanh thu** tính theo giá gốc trung bình của sạp (6,5 / 8 / 9 lần, khách khó tính 6,5 lần), chỉnh bằng mô phỏng 200 đêm: người bán đúng hết trụ được khoảng 95% số đêm, đúng 90% trụ được khoảng 85–90%, đúng 40% chỉ trụ được khoảng 15–20%. Người chơi thật có chiến thuật nên sẽ dễ hơn mô phỏng; cần số liệu thật để chỉnh tiếp.
 - **Đã chạy thử trên trình duyệt** (Playwright, máy 390 px): 7 đêm trọn vẹn với người học Giao tiếp và Chứng chỉ, không lỗi console sau khi sửa hai lỗi tìm thấy (bùa bị lấy hai lần khi bấm nhanh; phiên kết thúc bằng "Mời khách khác" thì không hiện hàng để nhập).
 - **Đo:** `market_night_start`, `market_session_end`, `market_pick`, `market_night_end`, cùng `game_start`/`game_finish`/`game_abandon` (`docs/EVENTS.md`). Tiêu chí ở mục 5.
+
+## 10. P2: đã làm sớm theo yêu cầu (2026-12-09)
+
+Chủ dự án yêu cầu làm luôn, không chờ số liệu P1. Mục 5 vẫn là cách đo: nếu P2 làm số liệu xấu đi thì tắt từng phần.
+
+- **Biến cố đêm.** Phiên 1 luôn yên. Phiên 2 có thể có Đoàn khách Tây, Mưa rào hoặc Cúp điện; phiên 3 có Mưa rào hoặc Cúp điện; hai phiên không trùng biến cố. Mưa: mỗi khách chờ 15 giây, hết giờ thì khách đi (đồng hồ dừng khi đang chứng minh). Cúp điện: thẻ úp, chỉ thấy màu chủ đề; thẻ mới rút hiện mặt 3 giây. Khách Tây: cả phiên nói tiếng Anh. Giá ×1,3 đến ×1,4.
+- **Mặc cả** (từ phiên 2). Khách trả 60%. Bán ngay, hoặc mặc cả: chọn đúng câu khách muốn thì giá ×1,6, sai thì khách đi. Thẻ Chứng chỉ dùng `upgradeModule` (chọn cụm có đúng sắc thái được mô tả); thẻ Giao tiếp dùng `situation` (chọn câu đúng tình huống, mỗi câu che cụm của nó để không lộ đáp án). Câu mặc cả không ghi vào ôn, vì nó hỏi một cụm khác với từ trên thẻ.
+- **Khách gian** (từ phiên 2). Khách nói một nghĩa cho thẻ trên tay, đúng hoặc sai (50/50). Vạch mặt đúng: được phạt tiền, thẻ ở lại. Tin nhầm: mất thẻ và đền tiền. Nghi oan: khách bỏ đi. Có ghi vào ôn. Lúc này tay bài bị ẩn, vì thẻ mặt Việt sẽ lộ nghĩa.
+- **Khách quen.** 5 người: Cô Tư (ăn uống), Anh Kevin (mạng xã hội, nói Vietglish), Bé Na (học hành), Chú Ba (tiền bạc), Chị Linh (công sở). Mỗi đêm tối đa 2 người, mỗi phiên tối đa 1. Bán sai cho ai thì người đó nhớ từ đó (tối đa 5 từ) và đêm sau quay lại hỏi, gõ từ trí nhớ, kể cả khi từ đó không có trên sạp. Độ thân (Mới quen, Quen mặt, Khách ruột) cho tiền boa tới +100%. Lưu trên máy (`lexica-market`), không đồng bộ giữa các máy.
+- **Phiên chợ chung.** Hạt giống ngẫu nhiên theo ngày: ai cũng gặp cùng biến cố, cùng khách ở cùng thời điểm, cùng hàng nhập (từ trên sạp vẫn là của riêng mỗi người). Kết quả đầu tiên trong ngày được gửi lên server (`supabase/migrations/0016_market_daily.sql`) và so với bạn học (bạn thường và bạn ẩn danh đang ghép, theo `lexica_can_play`). Chỉ gửi điểm và số phiên đạt, không gửi từ. Nút Khoe chia sẻ một đoạn chữ không có từ nào.
+- **Độ khó** (mô phỏng 300 đêm): biết hết thì trụ được 97–99% số đêm, biết 90% thì 94%, biết 70% thì 61–66%, đoán (40%) thì 18–23%. Trung bình mỗi đêm có 0,8 lần mặc cả, 0,7 khách gian và 1,9 lượt khách quen.
+- **Cần làm trên Supabase:** chạy `bash supabase/migrate.sh up` (thử trên project test trước). Chưa chạy thì bảng điểm chỉ hiện "Đăng nhập và có mạng…" và game vẫn chơi bình thường.
+
