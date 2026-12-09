@@ -5,11 +5,11 @@
  */
 import type { Branch } from '../journey/path';
 
-export type PickId = 'boss' | 'grid' | 'rain' | 'run' | 'blitz' | 'detective' | 'liar' | 'listen' | 'cloze' | 'upgrade' | 'match' | 'spell' | 'chain' | 'dictate' | 'fill' | 'linked';
+export type PickId = 'market' | 'boss' | 'grid' | 'rain' | 'run' | 'blitz' | 'detective' | 'liar' | 'listen' | 'cloze' | 'upgrade' | 'match' | 'spell' | 'chain' | 'dictate' | 'fill' | 'linked';
 
 export interface Pick { id: PickId; why: string }
 
-const CHALLENGE: PickId[] = ['run', 'rain', 'boss', 'grid'];
+const CHALLENGE: PickId[] = ['market', 'run', 'rain', 'boss', 'grid'];
 const FOR_BRANCH: Record<Branch | 'none', PickId[]> = {
     cert: ['cloze', 'upgrade', 'fill', 'dictate'],
     talk: ['linked', 'listen', 'dictate', 'chain'],
@@ -23,13 +23,14 @@ function dayIndex(date: string): number {
     return Math.floor(Date.UTC(y, (m || 1) - 1, d || 1) / 86_400_000);
 }
 
-export function todaysPicks(date: string, branch: Branch | null, dueWords: number): Pick[] {
+/** `can` says whether a game is playable with the learner's words (lib/games/playable.ts); unplayable ones are never picked. */
+export function todaysPicks(date: string, branch: Branch | null, dueWords: number, can: (id: PickId) => boolean = () => true): Pick[] {
     const n = dayIndex(date);
     const out: Pick[] = [];
     const add = (list: PickId[], why: string, offset = 0) => {
         for (let i = 0; i < list.length; i++) {
             const id = list[(n + offset + i) % list.length];
-            if (!out.some((p) => p.id === id)) {
+            if (can(id) && !out.some((p) => p.id === id)) {
                 out.push({ id, why });
                 return;
             }
