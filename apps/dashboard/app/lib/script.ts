@@ -83,6 +83,9 @@ export function lookIds(words: string[]): { ids: string[]; unknown: string[] } {
 }
 
 /** Kinds of scene tools/video can draw, with the Vietnamese names you can write after KIỂU:. */
+/** Drawings the studio has. Keep in step with ARTWORK_NAMES in studio/src/artwork/index.tsx and lexvid/spec.py. */
+export const ARTWORK_NAMES = ['cafe', 'laptop', 'phone', 'lich', 'dong-ho', 'may-bay', 'vali', 'tui', 'bong-den', 'sach', 'thu', 'xe', 'nha', 'mua', 'hoi-thoai', 'micro', 'kinh-lup', 'tick'];
+
 export const SCENE_KINDS: Record<string, { label: string; aliases: string[] }> = {
     card: { label: 'Thẻ chữ', aliases: ['thẻ', 'the', 'chữ', 'chu'] },
     title: { label: 'Mở đầu', aliases: ['mở đầu', 'mo dau', 'tiêu đề', 'tieu de'] },
@@ -96,6 +99,13 @@ export const SCENE_KINDS: Record<string, { label: string; aliases: string[] }> =
     quiz: { label: 'Hỏi đáp', aliases: ['hỏi đáp', 'hoi dap', 'câu hỏi', 'cau hoi'] },
     number: { label: 'Số lớn', aliases: ['số', 'so', 'con số', 'con so', 'số lớn', 'so lon'] },
     quote: { label: 'Trích dẫn', aliases: ['trích dẫn', 'trich dan', 'câu nói', 'cau noi'] },
+    artwork: { label: 'Tranh vẽ', aliases: ['tranh', 'artwork', 'hình vẽ', 'hinh ve', 'vẽ', 've'] },
+    definition: { label: 'Thẻ từ vựng', aliases: ['từ vựng', 'tu vung', 'định nghĩa', 'dinh nghia', 'thẻ từ', 'the tu', 'từ điển', 'tu dien'] },
+    checklist: { label: 'Checklist', aliases: ['kiểm tra', 'kiem tra', 'checklist', 'danh sách tích', 'tích', 'tich'] },
+    timeline: { label: 'Mốc thời gian', aliases: ['mốc', 'moc', 'dòng thời gian', 'dong thoi gian', 'lộ trình', 'lo trinh', 'timeline'] },
+    callout: { label: 'Ghi chú', aliases: ['ghi chú', 'ghi chu', 'mẹo', 'meo', 'lưu ý', 'luu y', 'callout'] },
+    grid: { label: 'Lưới thẻ', aliases: ['lưới', 'luoi', 'ô', 'o', 'thẻ nhỏ', 'the nho', 'grid'] },
+    percent: { label: 'Vòng phần trăm', aliases: ['phần trăm', 'phan tram', 'vòng', 'vong', 'tỉ lệ', 'ti le', 'percent'] },
     chart: { label: 'Biểu đồ cột', aliases: ['biểu đồ', 'bieu do', 'đồ thị', 'do thi', 'cột', 'cot'] },
     clip: { label: 'Clip quay', aliases: ['clip', 'quay', 'cảnh quay', 'canh quay', 'video quay'] },
     illustration: { label: 'Hình minh hoạ', aliases: ['hình', 'hinh', 'minh hoạ', 'minh họa', 'minh hoa'] },

@@ -5,7 +5,7 @@
  */
 import { clipName, getClipUrls, type ClipMap } from './clips';
 import { getImages, IMAGE_EXT, imageName, type ImageMap } from './images';
-import { chunk, lookIds, transitionId, type Scene } from './script';
+import { ARTWORK_NAMES, chunk, lookIds, transitionId, type Scene } from './script';
 import { DEFAULT_OPTIONS, normalizeOptions, type VideoOptions } from './video-options';
 
 export const SPEC_FORMAT = 'lexica-video/2';
@@ -126,6 +126,71 @@ export function sceneOf(s: Scene, start: number, end: number, title: string, war
         if (bars.length >= 2) return { ...base, type: 'chart', bars, ...(head ? { title: head } : {}) };
         warn.push(`${where}: KIỂU biểu đồ cần ít nhất hai dòng "CHỮ: Nhãn: số" (ví dụ "Tháng 1: 40%"), dòng đầu có thể là tiêu đề kết thúc bằng ":"; vẽ thành thẻ chữ.`);
     }
+    if (kind === 'artwork' && lines.length) {
+        const name = lines[0].trim().toLowerCase().replace(/\s+/g, '-');
+        if (ARTWORK_NAMES.includes(name)) {
+            const caption = lines.slice(1).join(' ');
+            return { ...base, type: 'artwork', name, ...(caption ? { caption } : {}) };
+        }
+        warn.push(`${where}: KIỂU tranh cần dòng đầu là tên tranh (${ARTWORK_NAMES.join(', ')}); vẽ thành thẻ chữ.`);
+    }
+    if (kind === 'definition' && lines.length) {
+        let phonetic = '';
+        let example = '';
+        const meaning: string[] = [];
+        for (const x of lines.slice(1)) {
+            const t = x.trim();
+            const ex = t.match(/^(?:vd|ví dụ|vi du|e\.g\.?)\s*:\s*(.+)$/i);
+            if (ex) example = ex[1].trim();
+            else if (t.length > 2 && t.startsWith('/') && t.endsWith('/') && !phonetic) phonetic = t;
+            else meaning.push(t);
+        }
+        const m = meaning.join(' ');
+        return { ...base, type: 'definition', word: lines[0], ...(phonetic ? { phonetic } : {}), ...(m ? { meaning: m } : {}), ...(example ? { example } : {}) };
+    }
+    if (kind === 'checklist' && lines.length) {
+        const head = lines[0].endsWith(':') ? lines[0].slice(0, -1).trim() : null;
+        const items = (head ? lines.slice(1) : lines).map(x => {
+            const g = item(x);
+            return marked({ text: g.who ? `${g.who}: ${g.text}` : g.text }, g.mark);
+        });
+        if (items.length) return { ...base, type: 'checklist', items, ...(head ? { title: head } : {}) };
+    }
+    if (kind === 'timeline' && lines.length) {
+        const head = lines[0].endsWith(':') ? lines[0].slice(0, -1).trim() : null;
+        const steps = (head ? lines.slice(1) : lines).map(x => {
+            const t = x.trim();
+            const i = t.indexOf(':');
+            const text = i >= 0 ? t.slice(i + 1).trim() : '';
+            return text ? { when: t.slice(0, i).trim(), text } : { when: t };
+        });
+        if (steps.length >= 2) return { ...base, type: 'timeline', steps, ...(head ? { title: head } : {}) };
+        warn.push(`${where}: KIỂU mốc cần ít nhất hai dòng "CHỮ: Mốc: mô tả" (dòng đầu kết thúc bằng ":" là tiêu đề); vẽ thành thẻ chữ.`);
+    }
+    if (kind === 'callout' && lines.length) {
+        const g = item(lines[0]);
+        const body = lines.slice(1).join(' ');
+        return marked({ ...base, type: 'callout', label: g.who ? `${g.who}: ${g.text}` : g.text, ...(body ? { text: body } : {}) }, g.mark);
+    }
+    if (kind === 'grid' && lines.length) {
+        const head = lines[0].endsWith(':') ? lines[0].slice(0, -1).trim() : null;
+        const cells = (head ? lines.slice(1) : lines).map(x => {
+            const i = x.indexOf('|');
+            const sub = i >= 0 ? x.slice(i + 1).trim() : '';
+            return { text: (i >= 0 ? x.slice(0, i) : x).trim(), ...(sub ? { sub } : {}) };
+        });
+        if (cells.length >= 2 && cells.length <= 6 && cells.every(c => c.text)) return { ...base, type: 'grid', cells, ...(head ? { title: head } : {}) };
+        warn.push(`${where}: KIỂU lưới cần 2–6 dòng "CHỮ: chữ to | chữ nhỏ" (dòng đầu kết thúc bằng ":" là tiêu đề); vẽ thành thẻ chữ.`);
+    }
+    if (kind === 'percent' && lines.length) {
+        const m = lines[0].match(/[-+]?\d+(?:[.,]\d+)?/);
+        if (m) {
+            const label = lines[1] ?? '';
+            const sub = lines.slice(2).join(' ');
+            return { ...base, type: 'percent', value: parseFloat(m[0].replace(',', '.')), text: lines[0], ...(label ? { label } : {}), ...(sub ? { sub } : {}) };
+        }
+        warn.push(`${where}: KIỂU phần trăm cần dòng đầu có con số (ví dụ "75%"); vẽ thành thẻ chữ.`);
+    }
     if (kind === 'quote' && lines.length) {
         const by = lines.length > 1 ? lines[1].replace(/^[—–\- ]+/, '').trim() : '';
         return { ...base, type: 'quote', text: lines[0], ...(by ? { by } : {}) };
@@ -174,7 +239,7 @@ export function sceneOf(s: Scene, start: number, end: number, title: string, war
             return { ...base, type: 'wrong-right', wrong, right, ...(note ? { note } : {}) };
         }
         warn.push(`${where}: KIỂU sai đúng cần một dòng "CHỮ: ✗ …" và một dòng "CHỮ: ✓ …"; vẽ thành thẻ chữ.`);
-    } else if (!['card', 'title', 'outro', 'list', 'chat', 'dialog', 'email', 'illustration', 'compare', 'steps', 'quiz', 'number', 'quote', 'chart'].includes(kind)) {
+    } else if (!['card', 'title', 'outro', 'list', 'chat', 'dialog', 'email', 'illustration', 'compare', 'steps', 'quiz', 'number', 'quote', 'chart', 'artwork', 'definition', 'checklist', 'timeline', 'callout', 'grid', 'percent'].includes(kind)) {
         warn.push(`${where}: chưa có KIỂU "${kind}"; vẽ thành thẻ chữ.`);
     }
     const text = lines.join('\n');
