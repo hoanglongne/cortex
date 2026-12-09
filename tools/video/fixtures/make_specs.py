@@ -131,6 +131,32 @@ NÓI: {Heads up, I am off tomorrow.}
 CHỮ: Hay dùng:
 CHỮ: Heads up, I am off tomorrow.
 CHỮ: Let me know.
+
+[84-88s]
+KIỂU: tranh
+NÓI: {Let us grab a coffee.}
+CHỮ: cafe
+CHỮ: Đi cà phê
+
+[88-92s]
+KIỂU: tranh
+CHỮ: không-có-tranh-này
+
+[92-98s]
+KIỂU: từ vựng
+NÓI: {Postpone means to delay.}
+CHỮ: postpone
+CHỮ: /pəʊstˈpəʊn/
+CHỮ: dời lại, hoãn
+CHỮ: VD: We postponed the meeting.
+
+[98-104s]
+KIỂU: kiểm tra
+NÓI: {Check these three things.}
+CHỮ: Trước khi gửi mail:
+CHỮ: ✓ Có lời chào
+CHỮ: ✓ Nêu rõ việc cần
+CHỮ: ✗ Viết hoa toàn bộ
 """
 
 

@@ -14,6 +14,9 @@ import { Phone } from './Phone';
 import { Quiz } from './Quiz';
 import { Quote } from './Quote';
 import { Chart } from './Chart';
+import { Artwork } from './Artwork';
+import { Definition } from './Definition';
+import { Checklist } from './Checklist';
 import { Steps } from './Steps';
 import { Title } from './Title';
 import { WrongRight } from './WrongRight';
@@ -36,6 +39,9 @@ export const SCENES: Partial<Record<Scene['type'], ComponentType<{ scene: any }>
     quiz: Quiz,
     number: NumberScene,
     quote: Quote,
+    artwork: Artwork,
+    definition: Definition,
+    checklist: Checklist,
     chart: Chart,
     phone: Phone,
     illustration: Illustration,

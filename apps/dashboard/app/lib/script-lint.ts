@@ -53,6 +53,9 @@ export const SCENE_TEMPLATES: Record<string, string> = {
     quiz: 'NÓI: {Running late.} {I am sorry for everything.}\nKIỂU: hỏi đáp\nCHỮ: Câu nào tự nhiên hơn?\nCHỮ: ✓ Running late.\nCHỮ: I am sorry for everything.',
     number: 'KIỂU: số\nCHỮ: 3\nCHỮ: nhãn dưới con số\nCHỮ: chú thích nhỏ (không bắt buộc)',
     quote: 'NÓI: {Short sentences sound confident.}\nKIỂU: trích dẫn\nCHỮ: Short sentences sound confident.\nCHỮ: — ai nói',
+    artwork: 'NÓI: {Let us grab a coffee.}\nKIỂU: tranh\nCHỮ: cafe\nCHỮ: Đi cà phê',
+    definition: 'NÓI: {Postpone means to delay.}\nKIỂU: từ vựng\nCHỮ: postpone\nCHỮ: /pəʊstˈpəʊn/\nCHỮ: dời lại, hoãn\nCHỮ: VD: We postponed the meeting.',
+    checklist: 'NÓI: {Check these three things.}\nKIỂU: kiểm tra\nCHỮ: Trước khi gửi mail:\nCHỮ: ✓ Có lời chào\nCHỮ: ✓ Nêu rõ việc cần\nCHỮ: ✗ Viết hoa toàn bộ',
     chart: 'NÓI: {Short messages get answered faster.}\nKIỂU: biểu đồ\nCHỮ: Ví dụ minh hoạ:\nCHỮ: Tin dài: 40\nCHỮ: Tin ngắn: 75',
     outro: 'NÓI: {Save this and try one phrase today.}\nKIỂU: kết\nCHỮ: Lưu lại để dùng\nCHỮ: thử 1 câu ngay hôm nay',
 };

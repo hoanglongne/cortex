@@ -27,6 +27,10 @@ export function itemTimes(scene: Scene): number[] {
             return beatsFor(scene.rows.length, scene.start + 0.35, scene.end, scene.beats);
         case 'steps':
             return beatsFor(scene.steps.length, scene.start + (scene.title ? 0.4 : 0.15), scene.end, scene.beats);
+        case 'definition':
+            return beatsFor([scene.phonetic, scene.meaning, scene.example].filter(Boolean).length + 1, scene.start + 0.1, scene.end, scene.beats);
+        case 'checklist':
+            return beatsFor(scene.items.length, scene.start + (scene.title ? 0.4 : 0.15), scene.end, scene.beats);
         case 'chart':
             return beatsFor(scene.bars.length, scene.start + (scene.title ? 0.4 : 0.15), scene.end, scene.beats);
         case 'quiz':
@@ -63,6 +67,12 @@ export function sfxEvents(scenes: Scene[]): SfxEvent[] {
                 break;
             case 'list':
                 s.items.forEach((_, j) => out.push({ at: at[j], kind: 'item' }));
+                break;
+            case 'definition':
+                at.forEach(a => out.push({ at: a, kind: 'item' }));
+                break;
+            case 'checklist':
+                s.items.forEach((it, j) => out.push({ at: at[j], kind: markOf(it.mark) }));
                 break;
             case 'chart':
                 s.bars.forEach((_, j) => out.push({ at: at[j], kind: 'item' }));
