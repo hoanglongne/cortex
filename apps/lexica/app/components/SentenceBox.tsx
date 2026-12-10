@@ -59,7 +59,7 @@ export default function SentenceBox({
             {missing && <p className="text-xs text-warning">Câu chưa có “{word}” (hoặc một dạng của nó).</p>}
             {limited && fresh && (
                 <p data-testid="sentence-limit" className="rounded-xl bg-surface-2 p-3 text-sm text-ink-2">
-                    Hôm nay Lexica đã xem hết số câu miễn phí. Câu của bạn vẫn lưu được, và mai bạn có lượt mới.
+                    Bạn đã dùng hết lượt AI chữa câu miễn phí hôm nay. Câu của bạn vẫn được lưu, mai bạn lại có lượt mới.
                 </p>
             )}
             {feedback && fresh && (

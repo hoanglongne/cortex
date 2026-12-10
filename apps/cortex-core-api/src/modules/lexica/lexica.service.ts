@@ -10,8 +10,8 @@ import { ConfigService } from '@nestjs/config';
 import { SupabaseService } from '../supabase/supabase.service';
 import { StudioLlm } from '../studio/studio-llm';
 import { DEFAULT_GEMINI_MODEL } from '../shared/gemini';
+import { AiQuota, type AiKind, type Asker } from './ai-quota';
 import {
-  DailyLimit,
   MAX_AUDIO_BASE64,
   parseSentenceReply,
   parseTranscript,
@@ -93,21 +93,16 @@ export class LexicaService {
   /** Clips being made right now: a second request for the same clip waits for the first instead of calling the voice model again */
   private making = new Map<string, Promise<Buffer>>();
   private voiceGate = new Gate(2, 12);
-  private limits = {
-    reading: new DailyLimit(20),
-    transcribe: new DailyLimit(150),
-    tts: new DailyLimit(300),
-    sentence: new DailyLimit(60),
-  };
 
   constructor(
     private readonly config: ConfigService,
     private readonly llm: StudioLlm,
     private readonly supabase: SupabaseService,
+    private readonly quota: AiQuota,
   ) {}
 
   /** A reading around the learner's words; the same word set is written once for everyone. */
-  async reading(body: unknown, who: string) {
+  async reading(body: unknown, who: Asker) {
     const input = readingInput(body);
     if (!input) throw new BadRequestException('Need 2–6 English words');
     const key = `reading/${readingKey(input)}.json`;
@@ -116,7 +111,7 @@ export class LexicaService {
       this.readings.set(key, hit);
       return hit;
     }
-    this.take('reading', who);
+    await this.take('reading', who);
     for (let attempt = 0; attempt < 2; attempt++) {
       const { json } = await this.llm.generateJson(readingPrompt(input));
       const draft = readingFromReply(input, json);
@@ -130,10 +125,10 @@ export class LexicaService {
   }
 
   /** Kind feedback on a sentence the learner wrote with a word. Not cached: every sentence differs. */
-  async sentence(body: unknown, who: string) {
+  async sentence(body: unknown, who: Asker) {
     const input = sentenceInput(body);
     if (!input) throw new BadRequestException('Need a word and a sentence');
-    this.take('sentence', who);
+    await this.take('sentence', who);
     const { json } = await this.llm.generateJson(sentencePrompt(input));
     const reply = parseSentenceReply(json);
     if (!reply) throw new ServiceUnavailableException('Could not check it');
@@ -141,13 +136,13 @@ export class LexicaService {
   }
 
   /** What the learner said, when the browser could not recognise it. Not cached: every attempt differs. */
-  async transcribe(body: unknown, who: string) {
+  async transcribe(body: unknown, who: Asker) {
     const o = (body ?? {}) as Record<string, unknown>;
     const audio = typeof o.audio === 'string' ? o.audio : '';
     const target = str(o.target).slice(0, 200);
     if (!audio || audio.length > MAX_AUDIO_BASE64 || !target)
       throw new BadRequestException('Need a short WAV recording and a target');
-    this.take('transcribe', who);
+    await this.take('transcribe', who);
     const model =
       this.config.get<string>('LEXICA_SPEECH_MODEL') ??
       this.config.get<string>('GEMINI_MODEL') ??
@@ -181,7 +176,7 @@ export class LexicaService {
   }
 
   /** A natural voice for a word or a sentence, as WAV. Cached for good. */
-  async tts(query: Record<string, unknown>, who: string): Promise<Buffer> {
+  async tts(query: Record<string, unknown>, who: Asker): Promise<Buffer> {
     const input = ttsInput(query);
     if (!input) throw new BadRequestException('Need text (≤ 1200 chars)');
     const key = `tts/${ttsKey(input)}.wav`;
@@ -192,7 +187,10 @@ export class LexicaService {
     }
     const running = this.making.get(key);
     if (running) return running;
-    this.take('tts', who);
+    await this.take('tts', who);
+    // Someone may have started the same clip while the count was taken
+    const started = this.making.get(key);
+    if (started) return started;
     const job = this.voiceGate.run(() => this.makeClip(key, input));
     this.making.set(key, job);
     try {
@@ -234,10 +232,10 @@ export class LexicaService {
     return wav;
   }
 
-  private take(kind: keyof LexicaService['limits'], who: string) {
-    if (!this.limits[kind].take(who))
+  private async take(kind: AiKind, who: Asker) {
+    if (!(await this.quota.take(kind, who)))
       throw new HttpException(
-        'Daily limit reached, try again tomorrow',
+        'Free AI for today is used up, try again tomorrow',
         HttpStatus.TOO_MANY_REQUESTS,
       );
   }
