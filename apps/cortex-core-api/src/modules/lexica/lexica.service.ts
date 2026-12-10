@@ -8,10 +8,14 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SupabaseService } from '../supabase/supabase.service';
-import { StudioLlm } from '../studio/studio-llm';
-import { DEFAULT_GEMINI_MODEL } from '../shared/gemini';
+import { StudioLlm, parseJson } from '../studio/studio-llm';
 import {
-  DailyLimit,
+  DEFAULT_GEMINI_LITE_MODEL,
+  DEFAULT_GEMINI_MODEL,
+  leastThinking,
+} from '../shared/gemini';
+import { AiQuota, type AiKind, type Asker } from './ai-quota';
+import {
   MAX_AUDIO_BASE64,
   parseSentenceReply,
   parseTranscript,
@@ -93,21 +97,16 @@ export class LexicaService {
   /** Clips being made right now: a second request for the same clip waits for the first instead of calling the voice model again */
   private making = new Map<string, Promise<Buffer>>();
   private voiceGate = new Gate(2, 12);
-  private limits = {
-    reading: new DailyLimit(20),
-    transcribe: new DailyLimit(150),
-    tts: new DailyLimit(300),
-    sentence: new DailyLimit(60),
-  };
 
   constructor(
     private readonly config: ConfigService,
     private readonly llm: StudioLlm,
     private readonly supabase: SupabaseService,
+    private readonly quota: AiQuota,
   ) {}
 
   /** A reading around the learner's words; the same word set is written once for everyone. */
-  async reading(body: unknown, who: string) {
+  async reading(body: unknown, who: Asker) {
     const input = readingInput(body);
     if (!input) throw new BadRequestException('Need 2–6 English words');
     const key = `reading/${readingKey(input)}.json`;
@@ -116,7 +115,7 @@ export class LexicaService {
       this.readings.set(key, hit);
       return hit;
     }
-    this.take('reading', who);
+    await this.take('reading', who);
     for (let attempt = 0; attempt < 2; attempt++) {
       const { json } = await this.llm.generateJson(readingPrompt(input));
       const draft = readingFromReply(input, json);
@@ -130,58 +129,45 @@ export class LexicaService {
   }
 
   /** Kind feedback on a sentence the learner wrote with a word. Not cached: every sentence differs. */
-  async sentence(body: unknown, who: string) {
+  async sentence(body: unknown, who: Asker) {
     const input = sentenceInput(body);
     if (!input) throw new BadRequestException('Need a word and a sentence');
-    this.take('sentence', who);
-    const { json } = await this.llm.generateJson(sentencePrompt(input));
+    await this.take('sentence', who);
+    // The small model is enough to check one sentence. Studio's provider only
+    // when it was set to Groq on purpose, or there is no Gemini key.
+    const useGemini =
+      Boolean(this.config.get<string>('GEMINI_API_KEY')) &&
+      this.config.get<string>('STUDIO_LLM_PROVIDER') !== 'groq';
+    const json = useGemini
+      ? await this.liteJson([{ text: sentencePrompt(input) }], 0.4)
+      : (await this.llm.generateJson(sentencePrompt(input))).json;
     const reply = parseSentenceReply(json);
     if (!reply) throw new ServiceUnavailableException('Could not check it');
     return reply;
   }
 
   /** What the learner said, when the browser could not recognise it. Not cached: every attempt differs. */
-  async transcribe(body: unknown, who: string) {
+  async transcribe(body: unknown, who: Asker) {
     const o = (body ?? {}) as Record<string, unknown>;
     const audio = typeof o.audio === 'string' ? o.audio : '';
     const target = str(o.target).slice(0, 200);
     if (!audio || audio.length > MAX_AUDIO_BASE64 || !target)
       throw new BadRequestException('Need a short WAV recording and a target');
-    this.take('transcribe', who);
-    const model =
-      this.config.get<string>('LEXICA_SPEECH_MODEL') ??
-      this.config.get<string>('GEMINI_MODEL') ??
-      DEFAULT_GEMINI_MODEL;
-    const reply = await this.gemini(model, {
-      contents: [
-        {
-          role: 'user',
-          parts: [
-            { inlineData: { mimeType: 'audio/wav', data: audio } },
-            { text: transcribePrompt(target) },
-          ],
-        },
+    await this.take('transcribe', who);
+    const json = await this.liteJson(
+      [
+        { inlineData: { mimeType: 'audio/wav', data: audio } },
+        { text: transcribePrompt(target) },
       ],
-      generationConfig: {
-        responseMimeType: 'application/json',
-        temperature: 0,
-      },
-    });
-    const text = reply?.candidates?.[0]?.content?.parts
-      ?.map((p) => p.text ?? '')
-      .join('');
-    let json: unknown = null;
-    try {
-      json = JSON.parse(text ?? '');
-    } catch {
-      json = null;
-    }
+      0,
+      this.config.get<string>('LEXICA_SPEECH_MODEL'),
+    );
     const { transcript, confidence } = parseTranscript(json);
     return { transcripts: transcript ? [transcript] : [], confidence };
   }
 
   /** A natural voice for a word or a sentence, as WAV. Cached for good. */
-  async tts(query: Record<string, unknown>, who: string): Promise<Buffer> {
+  async tts(query: Record<string, unknown>, who: Asker): Promise<Buffer> {
     const input = ttsInput(query);
     if (!input) throw new BadRequestException('Need text (≤ 1200 chars)');
     const key = `tts/${ttsKey(input)}.wav`;
@@ -192,7 +178,10 @@ export class LexicaService {
     }
     const running = this.making.get(key);
     if (running) return running;
-    this.take('tts', who);
+    await this.take('tts', who);
+    // Someone may have started the same clip while the count was taken
+    const started = this.making.get(key);
+    if (started) return started;
     const job = this.voiceGate.run(() => this.makeClip(key, input));
     this.making.set(key, job);
     try {
@@ -234,10 +223,53 @@ export class LexicaService {
     return wav;
   }
 
-  private take(kind: keyof LexicaService['limits'], who: string) {
-    if (!this.limits[kind].take(who))
+  /**
+   * A short JSON job on the small model with thinking off (cheapest per call).
+   * If that model fails (a retired alias, an outage), once more on the main one.
+   * Null when the reply is not JSON.
+   */
+  private async liteJson(
+    parts: GeminiPart[],
+    temperature: number,
+    model?: string,
+  ): Promise<unknown> {
+    const lite =
+      model ??
+      this.config.get<string>('LEXICA_LITE_MODEL') ??
+      DEFAULT_GEMINI_LITE_MODEL;
+    const main =
+      this.config.get<string>('GEMINI_MODEL') ?? DEFAULT_GEMINI_MODEL;
+    const ask = (m: string) =>
+      this.gemini(m, {
+        contents: [{ role: 'user', parts }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          temperature,
+          ...leastThinking(m),
+        },
+      });
+    let reply: GeminiReply | null;
+    try {
+      reply = await ask(lite);
+    } catch (e) {
+      if (lite === main || !this.config.get<string>('GEMINI_API_KEY')) throw e;
+      this.log.warn(`${lite} failed, asking ${main}`);
+      reply = await ask(main);
+    }
+    const text = reply?.candidates?.[0]?.content?.parts
+      ?.map((p) => p.text ?? '')
+      .join('');
+    try {
+      return parseJson(text ?? '');
+    } catch {
+      return null;
+    }
+  }
+
+  private async take(kind: AiKind, who: Asker) {
+    if (!(await this.quota.take(kind, who)))
       throw new HttpException(
-        'Daily limit reached, try again tomorrow',
+        'Free AI for today is used up, try again tomorrow',
         HttpStatus.TOO_MANY_REQUESTS,
       );
   }
@@ -262,7 +294,7 @@ export class LexicaService {
     }
     if (!res.ok) {
       this.log.warn(`gemini ${model} ${res.status}`);
-      throw new ServiceUnavailableException('Voice model unavailable');
+      throw new ServiceUnavailableException('Model unavailable');
     }
     return (await res.json()) as GeminiReply;
   }
@@ -304,13 +336,11 @@ export class LexicaService {
   }
 }
 
+interface GeminiPart {
+  text?: string;
+  inlineData?: { mimeType?: string; data: string };
+}
+
 interface GeminiReply {
-  candidates?: {
-    content?: {
-      parts?: {
-        text?: string;
-        inlineData?: { mimeType?: string; data: string };
-      }[];
-    };
-  }[];
+  candidates?: { content?: { parts?: GeminiPart[] } }[];
 }

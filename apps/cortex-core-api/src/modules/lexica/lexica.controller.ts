@@ -1,10 +1,12 @@
 import { Body, Controller, Get, Post, Query, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { LexicaService } from './lexica.service';
+import { bearer, type Asker } from './ai-quota';
 
 /**
- * Public Lexica AI endpoints (no login needed to learn). Each is limited per
- * IP per day; cached results do not count.
+ * Public Lexica AI endpoints (no login needed to learn). New results are a
+ * free taste, a few a day per learner (see ai-quota.ts); cached results do not
+ * count. The learner's token, when sent, counts them per account.
  */
 @Controller('v1/lexica')
 export class LexicaController {
@@ -40,8 +42,11 @@ export class LexicaController {
   }
 }
 
-function who(req: Request): string {
+function who(req: Request): Asker {
   const fwd = req.headers['x-forwarded-for'];
   const first = (Array.isArray(fwd) ? fwd[0] : fwd)?.split(',')[0]?.trim();
-  return first || req.ip || 'unknown';
+  return {
+    ip: first || req.ip || 'unknown',
+    token: bearer(req.headers.authorization),
+  };
 }

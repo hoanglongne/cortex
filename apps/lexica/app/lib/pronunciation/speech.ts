@@ -8,6 +8,7 @@
  */
 import { CORTEX_API_URL } from '../cortexConfig';
 import { capture } from '../productAnalytics';
+import { authHeaders, getCortexAuth } from '../cortexAuth';
 import { NATURAL_VOICES, speakNatural, stop as stopAudio, voiceQuality } from '../audio/AudioService';
 import { detectPitch } from './pitch';
 import type { Alternative } from './score';
@@ -342,9 +343,10 @@ const TRANSCRIBE_MS = 6000;
 async function transcribe(wav: Blob, target: string): Promise<Alternative[]> {
     if (transcribeDown) throw new Error('transcribe off');
     const audio = await blobToBase64(wav);
+    const auth = await getCortexAuth().catch(() => null);
     const res = await fetch(`${CORTEX_API_URL}/v1/lexica/transcribe`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(auth ? authHeaders(auth) : {}) },
         body: JSON.stringify({ audio, target }),
         signal: AbortSignal.timeout(TRANSCRIBE_MS),
     }).catch((e: unknown) => {

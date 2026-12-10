@@ -39,6 +39,15 @@ export class SupabaseAuthGuard implements CanActivate {
     return true;
   }
 
+  /** The user of a token, or null when it is not valid (no error). */
+  async userOf(token: string): Promise<string | null> {
+    try {
+      return await this.verify(token);
+    } catch {
+      return null;
+    }
+  }
+
   private async verify(token: string): Promise<string> {
     const now = Date.now();
     const cached = this.cache.get(token);
