@@ -15,6 +15,7 @@ Giá và chi phí là ước tính, chưa kiểm bằng người trả tiền th
   - Lý do: chuyển khoản VietQR không tự trừ tiền định kỳ. Cách này cũng nằm trong 4 quyết định đã chốt ngày 22/11 (`pricing`, mục 9).
 - **Thanh toán:** PayOS (VietQR), có webhook xác nhận tự động.
 - **Không tin app để biết ai có Plus.** Máy chủ kiểm Plus khi trừ lượt AI (`AiQuota`), app chỉ hiển thị.
+- **Gói tháng 79k** (chốt 10/12), có gói 3 và 12 tháng rẻ hơn.
 - **Mở bán theo kiểu "thành viên sáng lập"** cho người dùng sớm, giữ giá năm đầu. Xem mục 7 về thời điểm.
 
 ## 2. Miễn phí và Plus
@@ -31,23 +32,50 @@ Giá và chi phí là ước tính, chưa kiểm bằng người trả tiền th
 | Báo cáo âm hay sai theo tuần | – | Có, **khi làm xong** (mục 6, giai đoạn 3) |
 | Oratio | Miễn phí, có giới hạn | Thêm buổi gửi đi chấm, **khi làm xong** |
 
-**Về hạn mức Plus:**
-- Ghi "dùng thoải mái, tối đa X/ngày", **không ghi "không giới hạn"**. Một người dùng hết hạn mức mỗi ngày tốn khoảng $6/tháng (giá Gemini 2026, sang 2027 gấp đôi), cao hơn giá gói. Hạn mức là để chặn lạm dụng; người học bình thường không chạm tới.
+**Về hạn mức Plus** (đã chốt 10/12: giữ như bảng trên):
+- Ghi "dùng thoải mái, tối đa X/ngày", **không ghi "không giới hạn"**. Hạn mức là để chặn lạm dụng; người học bình thường không chạm tới.
 - Plus **không bị trần cả app** của gói miễn phí chặn, vì người đã trả tiền không được bị chặn do người khác.
 - Chỉ bán những gì đã có. Báo cáo âm theo tuần và thêm buổi Oratio chỉ đưa vào trang Plus khi đã làm xong.
 
-## 3. Giá
+## 3. Giá (đã chốt 10/12: gói tháng 79k)
 
-| Gói | Giá đề xuất | Quy ra mỗi tháng | Ghi chú |
+| Gói | Giá | Quy ra mỗi tháng | Ghi chú |
 |---|---|---|---|
-| 1 tháng | 99.000đ | 99k | Mức giữa của 3 mức thử 79/99/129k (`pricing`, mục 9) |
-| 3 tháng | 249.000đ | ~83k | Giảm ~16%. Khớp "lộ trình", người học hay nghĩ theo đợt |
-| 12 tháng | 799.000đ | ~67k | Giảm ~33%, đúng mức trên cùng của BUSINESS_MODEL |
-| **Thành viên sáng lập** (100 người đầu) | 599.000đ cho 12 tháng | ~50k | Giữ giá này khi gia hạn năm sau. Đây là ưu đãi có hạn thật (100 suất), không phải đếm ngược giả |
+| 1 tháng | 79.000đ | 79k | Mức thấp nhất trong 3 mức thử 79/99/129k (`pricing`, mục 9) |
+| 3 tháng | 199.000đ | ~66k | Giảm ~16%. Khớp "lộ trình", người học hay nghĩ theo đợt |
+| 12 tháng | 649.000đ | ~54k | Giảm ~32% |
+| **Thành viên sáng lập** (100 người đầu) | 499.000đ cho 12 tháng | ~42k | Giữ giá này khi gia hạn năm sau. Đây là ưu đãi có hạn thật (100 suất), không phải đếm ngược giả |
+
+Gói 3 tháng, 12 tháng và sáng lập là đề xuất suy ra từ giá tháng, chưa chốt.
 
 **So sánh:**
 - ELSA khoảng 145.000đ/tháng, gói năm 769.000–1.590.000đ (App Store VN, chụp 20/11).
-- Hoà vốn hạ tầng (~2,5 triệu/tháng) cần khoảng 26 người mua gói tháng, hoặc khoảng 50 thành viên sáng lập.
+- Hoà vốn hạ tầng (~2,5 triệu/tháng) cần khoảng 32 người mua gói tháng, hoặc khoảng 60 thành viên sáng lập.
+
+### 3.1 Chi phí AI và biên lợi nhuận (ước tính thô)
+
+Giả định:
+- 1 USD ≈ 26.000đ, nên 79k ≈ $3,0.
+- Giá Gemini lấy từ các trang tổng hợp, gấp đôi từ 01/01/2027.
+- Chưa trừ phí PayOS. Chưa trừ thuế (khoảng 7% nếu vượt ngưỡng, cần hỏi lại).
+
+**Đã giảm chi phí mỗi lần gọi** (10/12):
+- Chữa câu và nhận dạng giọng chạy trên Gemini Flash-Lite, tắt chế độ "suy nghĩ".
+- Model đặt được bằng `LEXICA_LITE_MODEL` / `LEXICA_SPEECH_MODEL`.
+- Model rẻ lỗi thì tự hỏi lại model chính một lần.
+- Giá Flash-Lite chưa kiểm trên trang chính thức. Ước giảm 3–5 lần.
+
+**Chi phí cho một người dùng Plus** (với hạn mức ở mục 2):
+
+| Người dùng xài | AI/tháng, 2026 → 2027 | Biên lãi ở 79k |
+|---|---|---|
+| 25% hạn mức (chăm) | ~$0,9 → ~$1,8 | ~70% → ~40% |
+| 100% hạn mức (kịch trần, hiếm) | ~$3,5 → ~$7 | hoà → lỗ |
+
+**Bài học từ bảng này:**
+- Giọng câu mới (Gemini TTS) chiếm gần nửa chi phí.
+- Khi chuyển sang VPS, chạy Kokoro trên máy chủ thì khoản này gần như bằng 0. Biên lãi khi đó khoảng 85% (2026) → 65% (2027) cho người dùng chăm.
+- Theo dõi chi phí thật mỗi tuần trên Google Cloud Billing.
 
 **Lớp học (B2B):** học viên trong lớp có giáo viên giao bài tự có Plus khi còn ở lớp, rời lớp thì mất. Giá trung tâm vẫn theo BUSINESS_MODEL, chưa tính ở đây.
 
@@ -166,8 +194,8 @@ Giai đoạn 1 của kế hoạch kết thúc 15/01/2027.
 
 ## 8. Cần bạn quyết
 
-1. **Giá:** giữ 99k / 249k / 799k và sáng lập 599k/năm? Hay mở ở 79k?
-2. **Hạn mức Plus** (mục 2) có ổn không?
+1. ~~Giá~~ Đã chốt 10/12: gói tháng 79k. Gói 3 tháng 199k, 12 tháng 649k, sáng lập 499k/năm: đề xuất, chờ bạn chốt.
+2. ~~Hạn mức Plus~~ Đã chốt 10/12: giữ như mục 2.
 3. **Thời điểm mở bán:** từ 15/01 như mục 7, hay sớm hơn?
 4. **Hoàn tiền 7 ngày** như mục 5.4?
 5. **Sao lưu nhiều máy:** giữ miễn phí như `paywalls` đề xuất? BUSINESS_MODEL đang ghi là Plus.

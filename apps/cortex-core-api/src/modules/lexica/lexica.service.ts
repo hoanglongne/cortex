@@ -8,8 +8,12 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SupabaseService } from '../supabase/supabase.service';
-import { StudioLlm } from '../studio/studio-llm';
-import { DEFAULT_GEMINI_MODEL } from '../shared/gemini';
+import { StudioLlm, parseJson } from '../studio/studio-llm';
+import {
+  DEFAULT_GEMINI_LITE_MODEL,
+  DEFAULT_GEMINI_MODEL,
+  leastThinking,
+} from '../shared/gemini';
 import { AiQuota, type AiKind, type Asker } from './ai-quota';
 import {
   MAX_AUDIO_BASE64,
@@ -129,7 +133,14 @@ export class LexicaService {
     const input = sentenceInput(body);
     if (!input) throw new BadRequestException('Need a word and a sentence');
     await this.take('sentence', who);
-    const { json } = await this.llm.generateJson(sentencePrompt(input));
+    // The small model is enough to check one sentence. Studio's provider only
+    // when it was set to Groq on purpose, or there is no Gemini key.
+    const useGemini =
+      Boolean(this.config.get<string>('GEMINI_API_KEY')) &&
+      this.config.get<string>('STUDIO_LLM_PROVIDER') !== 'groq';
+    const json = useGemini
+      ? await this.liteJson([{ text: sentencePrompt(input) }], 0.4)
+      : (await this.llm.generateJson(sentencePrompt(input))).json;
     const reply = parseSentenceReply(json);
     if (!reply) throw new ServiceUnavailableException('Could not check it');
     return reply;
@@ -143,34 +154,14 @@ export class LexicaService {
     if (!audio || audio.length > MAX_AUDIO_BASE64 || !target)
       throw new BadRequestException('Need a short WAV recording and a target');
     await this.take('transcribe', who);
-    const model =
-      this.config.get<string>('LEXICA_SPEECH_MODEL') ??
-      this.config.get<string>('GEMINI_MODEL') ??
-      DEFAULT_GEMINI_MODEL;
-    const reply = await this.gemini(model, {
-      contents: [
-        {
-          role: 'user',
-          parts: [
-            { inlineData: { mimeType: 'audio/wav', data: audio } },
-            { text: transcribePrompt(target) },
-          ],
-        },
+    const json = await this.liteJson(
+      [
+        { inlineData: { mimeType: 'audio/wav', data: audio } },
+        { text: transcribePrompt(target) },
       ],
-      generationConfig: {
-        responseMimeType: 'application/json',
-        temperature: 0,
-      },
-    });
-    const text = reply?.candidates?.[0]?.content?.parts
-      ?.map((p) => p.text ?? '')
-      .join('');
-    let json: unknown = null;
-    try {
-      json = JSON.parse(text ?? '');
-    } catch {
-      json = null;
-    }
+      0,
+      this.config.get<string>('LEXICA_SPEECH_MODEL'),
+    );
     const { transcript, confidence } = parseTranscript(json);
     return { transcripts: transcript ? [transcript] : [], confidence };
   }
@@ -232,6 +223,49 @@ export class LexicaService {
     return wav;
   }
 
+  /**
+   * A short JSON job on the small model with thinking off (cheapest per call).
+   * If that model fails (a retired alias, an outage), once more on the main one.
+   * Null when the reply is not JSON.
+   */
+  private async liteJson(
+    parts: GeminiPart[],
+    temperature: number,
+    model?: string,
+  ): Promise<unknown> {
+    const lite =
+      model ??
+      this.config.get<string>('LEXICA_LITE_MODEL') ??
+      DEFAULT_GEMINI_LITE_MODEL;
+    const main =
+      this.config.get<string>('GEMINI_MODEL') ?? DEFAULT_GEMINI_MODEL;
+    const ask = (m: string) =>
+      this.gemini(m, {
+        contents: [{ role: 'user', parts }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          temperature,
+          ...leastThinking(m),
+        },
+      });
+    let reply: GeminiReply | null;
+    try {
+      reply = await ask(lite);
+    } catch (e) {
+      if (lite === main || !this.config.get<string>('GEMINI_API_KEY')) throw e;
+      this.log.warn(`${lite} failed, asking ${main}`);
+      reply = await ask(main);
+    }
+    const text = reply?.candidates?.[0]?.content?.parts
+      ?.map((p) => p.text ?? '')
+      .join('');
+    try {
+      return parseJson(text ?? '');
+    } catch {
+      return null;
+    }
+  }
+
   private async take(kind: AiKind, who: Asker) {
     if (!(await this.quota.take(kind, who)))
       throw new HttpException(
@@ -260,7 +294,7 @@ export class LexicaService {
     }
     if (!res.ok) {
       this.log.warn(`gemini ${model} ${res.status}`);
-      throw new ServiceUnavailableException('Voice model unavailable');
+      throw new ServiceUnavailableException('Model unavailable');
     }
     return (await res.json()) as GeminiReply;
   }
@@ -302,13 +336,11 @@ export class LexicaService {
   }
 }
 
+interface GeminiPart {
+  text?: string;
+  inlineData?: { mimeType?: string; data: string };
+}
+
 interface GeminiReply {
-  candidates?: {
-    content?: {
-      parts?: {
-        text?: string;
-        inlineData?: { mimeType?: string; data: string };
-      }[];
-    };
-  }[];
+  candidates?: { content?: { parts?: GeminiPart[] } }[];
 }
