@@ -139,8 +139,8 @@ select.b-field { appearance: none; background-image: linear-gradient(45deg, tran
 .b-panel { background: var(--b-panel); border: 1px solid var(--b-line); border-radius: 18px; }
 
 /* hero visual: a phone behind, a message card in front */
-.b-visual { position: relative; min-height: 420px; }
-.b-visual .b-shot { position: absolute; right: 0; top: 0; width: 230px; transform: rotate(4deg); }
+.b-visual { position: relative; display: flex; justify-content: center; }
+.b-visual .b-shot { width: min(100%, 320px); transform: rotate(2deg); box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
 .b-chat { position: absolute; left: 0; bottom: 10px; width: min(100%, 360px); padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
 .b-chat .b-who { font-size: 13px; color: var(--b-muted); margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
 .b-chat .b-who i { width: 26px; height: 26px; border-radius: 50%; background: #2c2c33; display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: 12px; color: var(--b-ink); }
@@ -148,13 +148,10 @@ select.b-field { appearance: none; background-image: linear-gradient(45deg, tran
 .b-bub.me { margin-left: auto; background: #26262c; border-bottom-right-radius: 4px; }
 .b-bub.them { background: #1f1f24; border: 1px solid var(--b-line); border-bottom-left-radius: 4px; margin-top: 10px; }
 .b-mk { background: var(--b-lime); color: var(--b-on-lime); padding: 0 0.2em; border-radius: 4px; font-weight: 700; }
-.b-gloss { position: absolute; left: 0; top: 70px; background: var(--b-lime); color: var(--b-on-lime); padding: 10px 14px; border-radius: 10px; font-size: 15px; line-height: 1.35; transform: rotate(-3deg); box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
+.b-gloss { position: absolute; left: -8px; top: 42%; background: var(--b-lime); color: var(--b-on-lime); padding: 10px 14px; border-radius: 10px; font-size: 15px; line-height: 1.35; transform: rotate(-3deg); box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
 .b-gloss b { display: block; font-size: 17px; }
 @media (max-width: 859px) {
-  .b-visual { min-height: 0; display: grid; gap: 16px; }
-  .b-visual .b-shot { display: none; }
-  .b-chat, .b-gloss { position: relative; left: auto; top: auto; bottom: auto; }
-  .b-gloss { justify-self: start; }
+  .b-gloss { left: 0; top: 40%; }
 }
 
 /* why: a bento of three cards, each with its own small picture */

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 const WHY: [string, string][] = [
   ["Học trong câu bạn thật sự nói", "Từ mới đến cùng cả câu tiếng Việt quen thuộc, không phải một danh sách từ rời."],
-  ["Chỉ đếm từ bạn dùng được", "Mỗi từ đi qua bốn bước: hiểu, nhớ, gặp lại, dùng. App chỉ tính từ đã tới bước cuối."],
+  ["Chỉ đếm từ bạn dùng được", "Mỗi từ đi qua bốn bước: hiểu, nhớ, gặp, dùng. App chỉ tính từ đã tới bước cuối."],
   ["Nói thành tiếng", "Bạn nghe mẫu, nói, rồi xem máy nghe được gì để biết chỗ cần sửa."],
 ];
 const GIVES: [string, string][] = [
@@ -48,16 +48,11 @@ export default function Beta() {
             <a className="b-btn" href="#dang-ky">Đăng ký thử</a>
             <p className="b-sm">{facts}</p>
           </div>
-          <div className="b-visual" aria-hidden="true">
+          <div className="b-visual">
             <figure className="b-shot">
-              <img src="/shots/lexica-cloze.png" alt="" />
+              <img src="/shots/lexica-cham.png" alt="Một thẻ trong Lexica: câu tiếng Việt có cụm how do I get to, bên dưới là nghĩa" />
             </figure>
-            <div className="b-gloss"><b>running late</b>đang bị trễ, sắp tới muộn</div>
-            <div className="b-chat b-panel">
-              <p className="b-who"><i>S</i>Nhắn sếp, 7:52</p>
-              <div className="b-bub me">Sáng nay kẹt xe, em <span className="b-mk">running late</span> chừng mười lăm phút ạ.</div>
-              <div className="b-bub them">Ok em, <span className="b-mk">no worries</span>.</div>
-            </div>
+            <div className="b-gloss" aria-hidden="true"><b>Từ mới nằm trong câu</b>bạn vẫn nói mỗi ngày</div>
           </div>
         </section>
 
@@ -76,7 +71,7 @@ export default function Beta() {
               <h3>{WHY[1][0]}</h3>
               <p>{WHY[1][1]}</p>
               <div className="b-pic b-steps">
-                <span>1. Hiểu</span><span>2. Nhớ</span><span>3. Gặp lại</span><span className="on">4. Dùng</span>
+                <span>1. Hiểu</span><span>2. Nhớ</span><span>3. Gặp</span><span className="on">4. Dùng</span>
               </div>
             </div>
             <div className="b-card b-panel full">
