@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { RedisService } from '../redis/redis.service';
 import { SupabaseAuthGuard } from '../auth/supabase-auth.guard';
+import { PlusService } from '../plus/plus.service';
 
 /**
  * Free AI in Lexica is a taste, not the product: a few new AI results a day per
@@ -15,6 +16,9 @@ import { SupabaseAuthGuard } from '../auth/supabase-auth.guard';
  *   (phone carriers put many people behind one IP), so making accounts in a
  *   loop gets little more.
  * The day starts at midnight in Vietnam.
+ *
+ * Lexica Plus (docs/LEXICA_PLUS_PLAN.md): more a day, counted per account only;
+ * not held back by the IP or the app's ceiling, which are for free use.
  */
 export const AI_KINDS = ['reading', 'sentence', 'transcribe', 'tts'] as const;
 export type AiKind = (typeof AI_KINDS)[number];
@@ -26,6 +30,14 @@ export const FREE_PER_DAY: AiLimits = {
   sentence: 5,
   transcribe: 10,
   tts: 20,
+};
+
+/** Per Plus learner per day: fair use, not a promise of "unlimited". Override with LEXICA_AI_PLUS. */
+export const PLUS_PER_DAY: AiLimits = {
+  reading: 5,
+  sentence: 30,
+  transcribe: 50,
+  tts: 50,
 };
 
 /** Whole app per day: the most free AI can cost. Override with LEXICA_AI_DAY_CAP. */
@@ -100,12 +112,15 @@ export class AiQuota {
   private warnedAt = 0;
   readonly free: AiLimits;
   readonly app: AiLimits;
+  readonly plus: AiLimits;
 
   constructor(
     config: ConfigService,
     private readonly redis: RedisService,
     private readonly auth: SupabaseAuthGuard,
+    private readonly plusStatus: PlusService,
   ) {
+    this.plus = parseLimits(config.get<string>('LEXICA_AI_PLUS'), PLUS_PER_DAY);
     this.free = parseLimits(config.get<string>('LEXICA_AI_FREE'), FREE_PER_DAY);
     this.app = parseLimits(
       config.get<string>('LEXICA_AI_DAY_CAP'),
@@ -119,6 +134,8 @@ export class AiQuota {
     if (free === 0 || this.app[kind] === 0) return false;
     const day = vnDay(now);
     const user = asker.token ? await this.auth.userOf(asker.token) : null;
+    if (user && (await this.plusStatus.isPlus(user)))
+      return (await this.add(day, `${kind}:u:${user}`)) <= this.plus[kind];
     const checks: [string, number][] = [
       [user ? `u:${user}` : `ip1:${asker.ip}`, free],
       [`ip:${asker.ip}`, free * PEOPLE_PER_IP],

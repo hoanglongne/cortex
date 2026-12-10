@@ -8,7 +8,7 @@ export default function TermsPage() {
     return (
         <LegalPage
             title="Điều khoản sử dụng"
-            updated="10/2026"
+            updated="12/2026"
             intro={<p>Dùng Lexica nghĩa là bạn đồng ý với các điều dưới đây. Lexica đang trong giai đoạn thử nghiệm, nên điều khoản có thể thay đổi.</p>}
             sections={[
                 {
@@ -20,8 +20,19 @@ export default function TermsPage() {
                     body: (
                         <ul>
                             <li>App đang được hoàn thiện: có thể có lỗi, tính năng có thể đổi hoặc bỏ.</li>
-                            <li>Hiện tại app miễn phí. Nếu sau này có gói trả phí, bạn sẽ được báo trước, và những gì bạn đã học vẫn là của bạn.</li>
+                            <li>Phần học từ cốt lõi luôn miễn phí. Gói trả phí Lexica Plus chỉ thêm lượt dùng AI (xem mục dưới); những gì bạn đã học vẫn là của bạn.</li>
                             <li>Hãy đăng nhập để sao lưu, tránh mất tiến độ khi xoá dữ liệu trình duyệt.</li>
+                        </ul>
+                    ),
+                },
+                {
+                    title: 'Lexica Plus',
+                    body: (
+                        <ul>
+                            <li>Plus là gói trả trước theo kỳ (1 tháng, 3 tháng, 12 tháng). Trả một lần, không tự gia hạn, không tự trừ tiền.</li>
+                            <li>Plus cho thêm lượt dùng AI mỗi ngày, theo bảng ở <Link href="/plus">trang Plus</Link>. Hạn mức là để dùng công bằng, không phải không giới hạn.</li>
+                            <li>Plus gắn với tài khoản email bạn dùng khi mua. Mua thêm thì thời gian được cộng tiếp. Hết hạn thì bạn quay về gói miễn phí, tiến độ học giữ nguyên.</li>
+                            <li>Thanh toán qua PayOS (VietQR). Có vấn đề với thanh toán, bạn gửi góp ý kèm mã đơn (LX…) để được hỗ trợ.</li>
                         </ul>
                     ),
                 },

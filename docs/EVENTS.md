@@ -55,6 +55,9 @@ Không có khoá thì không gửi gì và app chạy bình thường. Sau khi �
 | `market_haggle` | trả lời câu mặc cả | `won`, `session` | Lexica |
 | `market_swindle` | phán một khách gian | `honest`, `said_true`, `right`, `session` | Lexica |
 | `market_share` | khoe kết quả phiên chợ chung | `score` | Lexica |
+| `plus_view` | mở trang Lexica Plus | `from` (`me`, `limit`, `paid`, `cancelled`, `direct`) | Lexica |
+| `plus_checkout` | bấm Mua một gói Plus | `plan`, `amount` | Lexica |
+| `plus_paid` | quay về sau khi trả tiền và thấy Plus đã bật | `order` | Lexica |
 | `blend_card_click` | bấm "Thử Blend" trên thẻ | `from` | Lexica |
 | `blend_open` | mở trang Blend | `from` (`home`, `practice`, `guide`, `other`) | Lexica |
 | `blend_tried` | lần đầu thử Blend trên máy này: đổi cỡ chêm ở đoạn mẫu hoặc mở một bài | `how` (`demo`, `article`) | Lexica |

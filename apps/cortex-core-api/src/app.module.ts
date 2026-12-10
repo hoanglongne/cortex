@@ -16,6 +16,7 @@ import { StudioModule } from './modules/studio/studio.module';
 import { PushModule } from './modules/push/push.module';
 import { StatsModule } from './modules/stats/stats.module';
 import { LexicaModule } from './modules/lexica/lexica.module';
+import { PlusModule } from './modules/plus/plus.module';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { LexicaModule } from './modules/lexica/lexica.module';
     PushModule,
     StatsModule,
     LexicaModule,
+    PlusModule,
   ],
   controllers: [AppController],
   providers: [AppService],
