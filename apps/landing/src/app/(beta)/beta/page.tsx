@@ -23,6 +23,8 @@ const ASKS: [string, string][] = [
   ["Trả lời 3 câu hỏi ngắn", "Dùng thấy sao, chỗ nào khó hiểu, ngày mai có muốn dùng lại không."],
   ["Nói thật", "Kể cả điều chưa ổn. Đó là thứ mình cần nhất."],
 ];
+/** Bar heights of the little voice wave (percent). */
+const WAVE = [18, 30, 22, 40, 28, 16, 34, 26, 20, 48, 70, 56, 82, 64, 90, 58, 76, 44, 68, 52, 38, 60, 30, 22, 36, 20, 14, 24];
 const FAQ: [string, string][] = [
   ["Có mất tiền không?", "Không. Đợt thử này mình không thu tiền."],
   ["Thông tin của mình dùng vào đâu?", "Chỉ để mình nhắn mời bạn thử. Mình xoá hết sau khi đợt thử beta diễn ra."],
@@ -46,52 +48,89 @@ export default function Beta() {
             <a className="b-btn" href="#dang-ky">Đăng ký thử</a>
             <p className="b-sm">{facts}</p>
           </div>
-          <figure className="b-shot">
-            <img src="/shots/lexica-cloze.png" alt="Màn hình Điền đoạn của Lexica: chọn từ điền vào chỗ trống" />
-          </figure>
+          <div className="b-visual" aria-hidden="true">
+            <figure className="b-shot">
+              <img src="/shots/lexica-cloze.png" alt="" />
+            </figure>
+            <div className="b-gloss"><b>running late</b>đang bị trễ, sắp tới muộn</div>
+            <div className="b-chat b-panel">
+              <p className="b-who"><i>S</i>Nhắn sếp, 7:52</p>
+              <div className="b-bub me">Sáng nay kẹt xe, em <span className="b-mk">running late</span> chừng mười lăm phút ạ.</div>
+              <div className="b-bub them">Ok em, <span className="b-mk">no worries</span>.</div>
+            </div>
+          </div>
         </section>
 
         <section className="b-sec">
           <h2 className="b-h b-h2">Vì sao khác</h2>
-          <div className="b-three">
-            {WHY.map(([t, d]) => (
-              <div key={t}>
-                <h3>{t}</h3>
-                <p>{d}</p>
+          <div className="b-bento">
+            <div className="b-card b-panel wide">
+              <h3>{WHY[0][0]}</h3>
+              <p>{WHY[0][1]}</p>
+              <div className="b-pic b-lines">
+                <span>Mình <span className="b-mk">touch base</span> vào sáng mai nhé?</span>
+                <span>Bạn cứ <span className="b-mk">take your time</span>, không gấp đâu.</span>
               </div>
-            ))}
+            </div>
+            <div className="b-card b-panel">
+              <h3>{WHY[1][0]}</h3>
+              <p>{WHY[1][1]}</p>
+              <div className="b-pic b-steps">
+                <span>1. Hiểu</span><span>2. Nhớ</span><span>3. Gặp lại</span><span className="on">4. Dùng</span>
+              </div>
+            </div>
+            <div className="b-card b-panel full">
+              <div>
+                <h3>{WHY[2][0]}</h3>
+                <p>{WHY[2][1]}</p>
+              </div>
+              <div>
+                <div className="b-wave" aria-hidden="true">
+                  {WAVE.map((h, i) => <span key={i} className={i > 8 && i < 22 ? "on" : ""} style={{ height: `${h}%` }} />)}
+                </div>
+                <p className="b-heard">Máy nghe được: <b>&quot;I&apos;m running late&quot;</b></p>
+              </div>
+            </div>
           </div>
         </section>
 
-        <section className="b-sec">
-          <h2 className="b-h b-h2">Nhóm thử</h2>
+      </div>
+      <section className="b-band">
+        <div className="b-wrap">
+          <h2 className="b-h b-h2">Nhóm thử đầu tiên</h2>
+          <p className="b-lead">Một nhóm nhỏ dùng Lexica trước mọi người và nói thật với mình. Đổi lại là vài thứ dưới đây.</p>
           <div className="b-two">
-            <div>
-              <p className="b-sm">Bạn được</p>
+            <div className="b-col">
+              <p className="b-colh">Bạn được</p>
               {GIVES.map(([t, d]) => (
-                <article key={t}>
-                  <h3>{t}</h3>
-                  <p>{d}</p>
-                </article>
+                <div className="b-item" key={t}><span className="b-tick">✓</span><div><h3>{t}</h3><p>{d}</p></div></div>
               ))}
             </div>
-            <div>
-              <p className="b-sm">Mình nhờ bạn</p>
-              {ASKS.map(([t, d]) => (
-                <article key={t}>
-                  <h3>{t}</h3>
-                  <p>{d}</p>
-                </article>
+            <div className="b-col dark">
+              <p className="b-colh">Mình nhờ bạn</p>
+              {ASKS.map(([t, d], i) => (
+                <div className="b-item" key={t}><span className="b-tick">{i + 1}</span><div><h3>{t}</h3><p>{d}</p></div></div>
               ))}
             </div>
           </div>
-        </section>
+        </div>
+      </section>
+      <div className="b-wrap">
 
-        <section className="b-sec" id="dang-ky">
-          <div className="b-formwrap">
-            <h2 className="b-h b-h2">Đăng ký thử</h2>
-            <p className="b-lead">Chỉ cần tên và cách liên hệ. Mình nhắn bạn khi tới lượt.</p>
-            <BetaForm />
+        <section className="b-sec" id="dang-ky" style={{ borderTop: 0 }}>
+          <div className="b-signup2">
+            <div>
+              <h2 className="b-h b-h2">Đăng ký thử</h2>
+              <p className="b-lead">Chỉ cần tên và cách liên hệ.</p>
+              <ol className="b-next">
+                <li data-n="1"><b>Bạn đăng ký</b><span>Mất chưa tới một phút.</span></li>
+                <li data-n="2"><b>Mình nhắn khi tới lượt</b><span>Qua Zalo hoặc email bạn để lại. Mình mời theo từng đợt nhỏ.</span></li>
+                <li data-n="3"><b>Bạn dùng vài ngày rồi góp ý</b><span>Ba câu hỏi ngắn, nói thật là đủ.</span></li>
+              </ol>
+            </div>
+            <div className="b-formcard b-panel">
+              <BetaForm />
+            </div>
           </div>
         </section>
 
