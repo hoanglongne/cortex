@@ -47,8 +47,8 @@ export function BetaForm() {
   if (state === 'done')
     return (
       <div className="b-done" role="status">
-        <p className="b-display">Cảm ơn bạn, mình nhận được rồi.</p>
-        <p>Mình mời theo từng đợt nhỏ và sẽ nhắn bạn qua cách liên hệ bạn để lại khi tới lượt. Trong lúc chờ, bạn có câu hỏi gì cứ nhắn lại mình.</p>
+        <p className="b-h">Cảm ơn bạn, mình nhận được rồi.</p>
+        <p>Mình mời theo từng đợt nhỏ và sẽ nhắn bạn qua cách liên hệ bạn để lại khi tới lượt.</p>
       </div>
     );
 
@@ -59,35 +59,40 @@ export function BetaForm() {
         <input name="name" required maxLength={80} autoComplete="given-name" className={field} />
       </label>
       <label className="b-l">
-        <span>Zalo hoặc email để mình nhắn khi tới lượt</span>
+        <span>Zalo hoặc email</span>
         <input name="contact" required minLength={3} maxLength={120} autoComplete="email" className={field} />
       </label>
-      <label className="b-l">
-        <span>Bạn học tiếng Anh để làm gì (không bắt buộc)</span>
-        <input name="goal" maxLength={200} placeholder="ví dụ: nhắn tin với sếp, đi du lịch" className={field} />
-      </label>
-      <label className="b-l">
-        <span>Bạn thấy tiếng Anh của mình ở mức nào (không bắt buộc)</span>
-        <select name="level" defaultValue="" className={field}>
-          <option value="">Chọn một mức</option>
-          {LEVELS.map(([v, l]) => (
-            <option key={v} value={v}>
-              {l}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="b-l">
-        <span>Bạn dùng thiết bị nào (không bắt buộc)</span>
-        <select name="device" defaultValue="" className={field}>
-          <option value="">Chọn một loại</option>
-          {DEVICES.map(d => (
-            <option key={d} value={d}>
-              {d}
-            </option>
-          ))}
-        </select>
-      </label>
+      <details className="b-more">
+        <summary>Thêm vài thông tin (không bắt buộc)</summary>
+        <div className="b-inner">
+          <label className="b-l">
+            <span>Bạn học tiếng Anh để làm gì</span>
+            <input name="goal" maxLength={200} placeholder="ví dụ: nhắn tin với sếp, đi du lịch" className={field} />
+          </label>
+          <label className="b-l">
+            <span>Tiếng Anh của bạn ở mức nào</span>
+            <select name="level" defaultValue="" className={field}>
+              <option value="">Chọn một mức</option>
+              {LEVELS.map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="b-l">
+            <span>Bạn dùng thiết bị nào</span>
+            <select name="device" defaultValue="" className={field}>
+              <option value="">Chọn một loại</option>
+              {DEVICES.map(d => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </details>
       {/* Honeypot: people never see it */}
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="b-hp" />
       <label className="b-check">
@@ -95,8 +100,8 @@ export function BetaForm() {
         <span>Mình đồng ý để Lexica dùng thông tin này để liên hệ mời mình thử. Thông tin không dùng vào việc khác và được xoá sau khi đợt thử beta diễn ra.</span>
       </label>
       {error && <p className="b-err">{error}</p>}
-      <button type="submit" disabled={state === 'sending'} className="b-cta" style={{ marginTop: 0, justifyContent: 'center' }}>
-        {state === 'sending' ? 'Đang gửi…' : 'Đăng ký thử beta'}
+      <button type="submit" disabled={state === 'sending'} className="b-btn">
+        {state === 'sending' ? 'Đang gửi…' : 'Đăng ký thử'}
       </button>
     </form>
   );

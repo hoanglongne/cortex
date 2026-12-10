@@ -1,26 +1,33 @@
 /* eslint-disable @next/next/no-img-element -- plain static images, the page is small */
 import type { Metadata } from "next";
 import { BetaForm } from "@/components/BetaForm";
-import { HeroSentence } from "@/components/HeroSentence";
 import { BETA_DEADLINE, BETA_SLOTS } from "@/lib/links";
 
 export const metadata: Metadata = {
-  title: "Lexica beta: đăng ký thử trước mọi người",
-  description: "Lexica cho từ mới đến trong câu tiếng Việt chêm tiếng Anh. Đăng ký vào nhóm thử đầu tiên: dùng sớm, góp ý thật, thấy ý kiến của bạn đổi app.",
+  title: "Lexica: đăng ký thử trước mọi người",
+  description: "Học từ tiếng Anh qua câu tiếng Việt bạn nói hằng ngày. Đăng ký vào nhóm thử đầu tiên của Lexica.",
 };
 
+const WHY: [string, string][] = [
+  ["Học trong câu bạn thật sự nói", "Từ mới đến cùng cả câu tiếng Việt quen thuộc, không phải một danh sách từ rời."],
+  ["Chỉ đếm từ bạn dùng được", "Mỗi từ đi qua bốn bước: hiểu, nhớ, gặp lại, dùng. App chỉ tính từ đã tới bước cuối."],
+  ["Nói thành tiếng", "Bạn nghe mẫu, nói, rồi xem máy nghe được gì để biết chỗ cần sửa."],
+];
 const GIVES: [string, string][] = [
-  ["Dùng bản thử sớm", "Bạn dùng Lexica trước khi mình mở rộng cho mọi người."],
+  ["Dùng bản thử sớm", "Bạn dùng Lexica trước khi mình mở cho mọi người."],
   ["Ý kiến của bạn đổi app thật", "Sửa xong, mình nhắn lại bạn đã giúp sửa gì."],
-  ["Nói chuyện 15 phút", "Một số bạn mình hẹn nói chuyện ngắn để hỏi sâu hơn. Không phải ai cũng có; mình sẽ nhắn trước."],
+  ["Nói chuyện 15 phút", "Một số bạn mình hẹn nói chuyện ngắn. Mình sẽ nhắn trước."],
 ];
 const ASKS: [string, string][] = [
   ["Dùng app vài ngày", "Không cần dùng mỗi ngày."],
   ["Trả lời 3 câu hỏi ngắn", "Dùng thấy sao, chỗ nào khó hiểu, ngày mai có muốn dùng lại không."],
   ["Nói thật", "Kể cả điều chưa ổn. Đó là thứ mình cần nhất."],
 ];
-
-const Marker = ({ children }: { children: React.ReactNode }) => <span className="b-m">{children}</span>;
+const FAQ: [string, string][] = [
+  ["Có mất tiền không?", "Không. Đợt thử này mình không thu tiền."],
+  ["Thông tin của mình dùng vào đâu?", "Chỉ để mình nhắn mời bạn thử. Mình xoá hết sau khi đợt thử beta diễn ra."],
+  ["Bao giờ mình được mời?", "Mình mời theo từng đợt nhỏ và nhắn qua Zalo hoặc email bạn để lại. Đăng ký chưa chắc được mời ngay."],
+];
 
 export default function Beta() {
   const facts = [BETA_SLOTS ? `${BETA_SLOTS} chỗ đợt đầu` : null, BETA_DEADLINE ? `nhận đăng ký đến ${BETA_DEADLINE}` : null, "không thu tiền"].filter(Boolean).join(" · ");
@@ -28,83 +35,80 @@ export default function Beta() {
     <main>
       <div className="b-wrap">
         <header className="b-top">
-          
           <img src="/brand/lexica-wordmark-dark.svg" alt="Lexica" />
-          <span className="b-mono">beta · nhóm thử đầu tiên</span>
-          <a className="b-go" href="#dang-ky">Đăng ký ↓</a>
+          <a className="b-btn is-small" href="#dang-ky">Đăng ký</a>
         </header>
 
         <section className="b-hero">
-          <p className="b-mono">Học từ tiếng Anh cho người Việt</p>
-          <h1 className="b-display" aria-live="off">
-            <HeroSentence />
-          </h1>
-          <p className="b-lead">
-            Hồi học tiếng Anh mình toàn học kiểu &quot;late = trễ, muộn&quot;, tới lúc kẹt xe cần nhắn sếp thì đầu trống trơn. Lexica cho từ mới đến trong câu tiếng Việt quen thuộc, rồi dần chuyển sang đoạn tiếng Anh dài hơn. App còn đang làm dở, nên mình mở một nhóm thử nhỏ.
-          </p>
-          <a className="b-cta" href="#dang-ky">Vào danh sách thử</a>
-          <p className="b-mono b-facts">{facts}</p>
-        </section>
-
-        <section className="b-sec">
-          <p className="b-mono">01 · Cách học</p>
-          <h2 className="b-display">Một cụm đi từ câu Việt sang câu Anh.</h2>
-          <p className="b-sub">Cụm mới đến trước trong câu bạn nói hằng ngày. Quen rồi, câu dài dần sang tiếng Anh.</p>
-          <ol className="b-ladder">
-            <li><span className="b-mono">1</span><span>Sáng nay kẹt xe, em <Marker>running late</Marker> chừng mười lăm phút.</span></li>
-            <li><span className="b-mono">2</span><span>Sáng nay kẹt xe, I&apos;m <Marker>running late</Marker> khoảng mười lăm phút.</span></li>
-            <li><span className="b-mono">3</span><span>I&apos;m <Marker>running late</Marker>, I&apos;ll be there in fifteen minutes.</span></li>
-          </ol>
-          <p className="b-mono b-note">Ví dụ minh hoạ ý tưởng, không phải màn hình app.</p>
-        </section>
-
-        <section className="b-sec">
-          <p className="b-mono">02 · Bản thử hiện tại</p>
-          <h2 className="b-display">App trông như thế này.</h2>
-          <div className="b-shots">
-            <figure><img src="/shots/lexica-cloze.png" alt="Màn hình Điền đoạn của Lexica: chọn từ điền vào chỗ trống" /></figure>
-            <figure><img src="/shots/lexica-detective.png" alt="Một màn hình luyện từ của Lexica" /></figure>
+          <div>
+            <h1 className="b-h b-h1">Học từ tiếng Anh qua câu tiếng Việt bạn nói hằng ngày.</h1>
+            <p className="b-lead">Lexica cho từ mới đến trong câu tiếng Việt quen thuộc, rồi dần chuyển sang đoạn tiếng Anh dài hơn. Mình đang mở nhóm thử đầu tiên.</p>
+            <a className="b-btn" href="#dang-ky">Đăng ký thử</a>
+            <p className="b-sm">{facts}</p>
           </div>
-          <p className="b-mono b-note">Ảnh chụp từ bản thử, có thể khác khi bạn vào.</p>
+          <figure className="b-shot">
+            <img src="/shots/lexica-cloze.png" alt="Màn hình Điền đoạn của Lexica: chọn từ điền vào chỗ trống" />
+          </figure>
         </section>
 
         <section className="b-sec">
-          <p className="b-mono">03 · Nhóm thử</p>
-          <h2 className="b-display">Bạn được gì, mình nhờ gì.</h2>
-          <div className="b-terms">
+          <h2 className="b-h b-h2">Vì sao khác</h2>
+          <div className="b-three">
+            {WHY.map(([t, d]) => (
+              <div key={t}>
+                <h3>{t}</h3>
+                <p>{d}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="b-sec">
+          <h2 className="b-h b-h2">Nhóm thử</h2>
+          <div className="b-two">
             <div>
-              <p className="b-mono">Bạn được</p>
-              <ol>
-                {GIVES.map(([t, d], i) => (
-                  <li key={t}><span className="b-mono">{i + 1}</span><span><b>{t}</b><span className="b-d">{d}</span></span></li>
-                ))}
-              </ol>
+              <p className="b-sm">Bạn được</p>
+              {GIVES.map(([t, d]) => (
+                <article key={t}>
+                  <h3>{t}</h3>
+                  <p>{d}</p>
+                </article>
+              ))}
             </div>
             <div>
-              <p className="b-mono">Mình nhờ bạn</p>
-              <ol>
-                {ASKS.map(([t, d], i) => (
-                  <li key={t}><span className="b-mono">{i + 1}</span><span><b>{t}</b><span className="b-d">{d}</span></span></li>
-                ))}
-              </ol>
+              <p className="b-sm">Mình nhờ bạn</p>
+              {ASKS.map(([t, d]) => (
+                <article key={t}>
+                  <h3>{t}</h3>
+                  <p>{d}</p>
+                </article>
+              ))}
             </div>
           </div>
         </section>
 
         <section className="b-sec" id="dang-ky">
-          <div className="b-signup">
-            <div>
-              <p className="b-mono">04 · Đăng ký</p>
-              <h2 className="b-display">Vào danh sách thử.</h2>
-              <p className="b-sub">Mình mời theo từng đợt nhỏ, nên đăng ký chưa chắc được mời ngay. Khi tới lượt, mình nhắn bạn.</p>
-            </div>
+          <div className="b-formwrap">
+            <h2 className="b-h b-h2">Đăng ký thử</h2>
+            <p className="b-lead">Chỉ cần tên và cách liên hệ. Mình nhắn bạn khi tới lượt.</p>
             <BetaForm />
           </div>
         </section>
 
+        <section className="b-sec">
+          <h2 className="b-h b-h2">Hỏi nhanh</h2>
+          <div className="b-faq">
+            {FAQ.map(([q, a]) => (
+              <details key={q}>
+                <summary>{q}</summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
         <footer className="b-foot">
-          <span className="b-mono">Lexica là một phần của Cortex</span>
-          <span className="b-mono">Chưa thu tiền ở đợt này</span>
+          <p className="b-sm">Lexica là một phần của Cortex.</p>
         </footer>
       </div>
     </main>
