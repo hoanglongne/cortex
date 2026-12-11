@@ -19,7 +19,7 @@ export function BetaTryCard() {
   return (
     <div className="t-card b-panel">
       <div className="t-head">
-        <span className="t-chip">Thẻ thử · rút gọn</span>
+        <span className="t-chip">Thẻ học thử</span>
         <span className="t-dots" aria-label={`Bước ${Math.min(step, 2)} trên 2`}>
           <i className={step >= 1 ? "on" : ""} /><i className={step >= 2 ? "on" : ""} />
         </span>
@@ -43,11 +43,11 @@ export function BetaTryCard() {
           </button>
         ))}
       </div>
-      {meaning !== null && meaning !== MEANING_OK && <p className="t-say">Chưa đúng. Đọc lại câu, đoán tiếp nhé.</p>}
+      {meaning !== null && meaning !== MEANING_OK && <p className="t-say">Chưa đúng rồi. Bạn đọc lại cả câu rồi đoán lại xem nhé.</p>}
 
       {step >= 2 && (
         <>
-          <p className="t-q">2. Giờ tới lượt bạn dùng: <span>rủ đồng nghiệp gọi nhanh sáng mai.</span></p>
+          <p className="t-q">2. Giờ bạn thử dùng nó: <span>muốn rủ đồng nghiệp gọi nhanh vào sáng mai thì nói thế nào?</span></p>
           <div className="t-opts">
             {USES.map((u, i) => (
               <button
@@ -62,14 +62,14 @@ export function BetaTryCard() {
               </button>
             ))}
           </div>
-          {use !== null && use !== USE_OK && <p className="t-say">Gần rồi. Cụm này giữ nguyên, không thêm &quot;the&quot;, không đảo chữ.</p>}
+          {use !== null && use !== USE_OK && <p className="t-say">Gần đúng rồi. Cụm này phải giữ nguyên là touch base, không thêm &quot;the&quot; và không đảo thứ tự.</p>}
         </>
       )}
 
       {step === 3 && (
         <div className="t-done">
-          <p><b>Xong. Bạn vừa hiểu và dùng được một cụm mới.</b> Trong app, bạn còn nói to câu đó và gặp lại nó vài ngày sau.</p>
-          <a className="b-btn b-cta" href="#dang-ky">Mình muốn thử cả app</a>
+          <p><b>Chính xác! Bạn vừa hiểu và dùng được một cụm từ mới.</b> Trong app, sau bước này bạn còn được nghe giọng mẫu, tự nói to câu đó, và gặp lại cụm từ trong những đoạn hội thoại ở các ngày sau.</p>
+          <a className="b-btn b-cta" href="#dang-ky">Mình muốn dùng thử cả app</a>
         </div>
       )}
     </div>
