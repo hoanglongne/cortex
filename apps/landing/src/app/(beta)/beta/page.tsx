@@ -25,9 +25,9 @@ const ASKS: [string, string][] = [
   ["Nói thật lòng", "Kể cả những điều bạn chưa thích."],
 ];
 const PLAY: [string, string, string, string][] = [
-  ["/shots/lexica-choi.png", "17 trò chơi", "Mỗi ván cũng là một lần ôn: từ nào sai sẽ quay lại phần ôn.", "Màn hình Chơi trong Lexica: các trò chơi gợi ý hôm nay"],
-  ["/shots/lexica-trum.png", "Trùm cuối", "Hạ trùm bằng 12 câu trả lời, đúng liền tay thì đòn càng mạnh.", "Trò Trùm cuối trong Lexica: con trùm đỏ và bốn đáp án"],
-  ["/shots/lexica-cho.png", "Chợ đêm", "Mở sạp bán chính những từ bạn đã học. Từ sắp quên bán được giá cao nhất.", "Trò Chợ đêm trong Lexica: luật chơi mở sạp bán từ"],
+  ["/shots/lexica-ghep.png", "Ghép", "Nối từ với nghĩa của nó, càng ít lần chạm càng giỏi.", "Trò Ghép trong Lexica: các cụm tiếng Anh và nghĩa tiếng Việt xếp thành hai cột"],
+  ["/shots/lexica-amnoi.png", "Âm nối, âm rút", "Nghe gonna, wanna… rồi chọn ra câu đầy đủ.", "Trò Âm nối, âm rút trong Lexica: nút Nghe và ba câu để chọn"],
+  ["/shots/lexica-viet.png", "Viết lại câu", "Đổi một câu nói thân mật thành cách nói trang trọng hơn.", "Màn hình Viết trong Lexica: viết lại câu cho trang trọng hơn"],
   ["/shots/lexica-cau.png", "Một câu hôm nay", "Viết một câu về chính ngày của bạn, dùng từ vừa học.", "Màn hình Một câu hôm nay trong Lexica: câu hỏi và ô viết câu với on the same page"],
 ];
 const DAILY: [string, string][] = [
@@ -102,7 +102,7 @@ export default function Beta() {
 
         <section className="b-sec b-rv" id="choi">
           <h2 className="b-h b-h2">Học mà như <span className="b-hl">chơi</span></h2>
-          <p className="b-lead">Ngoài bài học mỗi ngày, Lexica còn có cả một góc để ôn từ theo cách vui hơn.</p>
+          <p className="b-lead">Ngoài bài học mỗi ngày còn có 17 trò chơi để ôn từ. Chơi cũng là ôn: từ nào sai sẽ quay lại phần ôn.</p>
           <div className="g-row">
             {PLAY.map(([src, t, d, alt]) => (
               <figure className="g-item" key={t}>
