@@ -245,3 +245,56 @@ select.b-field { appearance: none; background-image: linear-gradient(45deg, tran
 .b-daily { display: grid; gap: 32px; align-items: center; }
 @media (min-width: 780px) { .b-daily { grid-template-columns: 300px 1fr; gap: 56px; } }
 .b-daily .b-lead + .b-lead { margin-top: 12px; }
+
+/* ---------- motion ---------- */
+/* moving strip of real chunks under the hero */
+.b-marq { overflow: hidden; border-block: 1px solid var(--b-line); padding: 16px 0; margin-top: 8px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.b-marq-in { display: flex; width: max-content; }
+.b-marq-in > span { display: flex; gap: 12px; padding-right: 12px; }
+.b-chunk { white-space: nowrap; font-family: "Bricolage Grotesque", sans-serif; font-weight: 600; font-size: 19px; padding: 6px 16px; border-radius: 99px; border: 1px solid var(--b-line); color: var(--b-ink-2); }
+.b-chunk:nth-child(4n+1) { background: var(--b-lime); border-color: var(--b-lime); color: var(--b-on-lime); }
+.b-marq + .b-wrap .b-try { border-top: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .b-marq-in { animation: b-marq 48s linear infinite; }
+  .b-marq:hover .b-marq-in { animation-play-state: paused; }
+  @keyframes b-marq { to { transform: translateX(-50%); } }
+
+  /* hero: the phone floats, the sticker bobs, text rises in */
+  .b-visual .b-shot { animation: b-float 7s ease-in-out infinite; }
+  @keyframes b-float { 0%, 100% { transform: rotate(2deg) translateY(0); } 50% { transform: rotate(1deg) translateY(-12px); } }
+  .b-gloss { animation: b-bob 5s ease-in-out infinite; }
+  @keyframes b-bob { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(-1deg) translateY(6px); } }
+  .b-hero > div:first-child > * { animation: b-up 0.7s cubic-bezier(.2,.7,.2,1) both; }
+  .b-hero > div:first-child > :nth-child(2) { animation-delay: 0.08s; }
+  .b-hero > div:first-child > :nth-child(3) { animation-delay: 0.16s; }
+  .b-hero > div:first-child > :nth-child(4) { animation-delay: 0.24s; }
+  .b-hero .b-visual { animation: b-up 0.9s 0.15s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes b-up { from { opacity: 0; transform: translateY(18px); } }
+
+  /* sections fade up as they come into view (only once JS has armed it) */
+  .is-motion .b-rv { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.2,.7,.2,1); }
+  .is-motion .b-rv.in { opacity: 1; transform: none; }
+
+  /* buttons lift a little */
+  .b-btn, .t-opt, .s-tab { transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease; }
+  .b-btn:hover:not(:disabled) { transform: translateY(-2px); }
+  .t-opt:hover:not(:disabled), .s-tab:hover { transform: translateY(-1px); }
+
+  /* try card feedback */
+  .t-opt.no { animation: t-shake 0.35s ease; }
+  @keyframes t-shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+  .t-opt.ok { animation: t-pop 0.35s ease; }
+  @keyframes t-pop { 50% { transform: scale(1.03); } }
+  .t-in { animation: b-up 0.45s ease both; }
+
+  /* steps: new screenshot and text slide in */
+  .s-anim { animation: s-in 0.45s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes s-in { from { opacity: 0; transform: translateX(16px); } }
+}
+
+/* steps auto-play bar */
+.s-tab { position: relative; overflow: hidden; }
+.s-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--b-on-lime); opacity: 0.35; transform-origin: left; animation: s-bar linear forwards; }
+@keyframes s-bar { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .s-bar { display: none; } }

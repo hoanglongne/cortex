@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- plain static images, the page is small */
 import type { Metadata } from "next";
 import { BetaForm } from "@/components/BetaForm";
+import { BetaMotion } from "@/components/BetaMotion";
 import { BetaSteps } from "@/components/BetaSteps";
 import { BetaTryCard } from "@/components/BetaTryCard";
 import { BETA_DEADLINE, BETA_SLOTS } from "@/lib/links";
@@ -9,6 +10,9 @@ export const metadata: Metadata = {
   title: "Lexica: đăng ký dùng thử",
   description: "Học những cụm tiếng Anh dùng hằng ngày qua câu tiếng Việt quen thuộc, cho tới khi bạn nói được. Đăng ký để được dùng thử Lexica sớm và miễn phí.",
 };
+
+/** Real chunks from apps/lexica/app/data/talkCards.ts, for the moving strip. */
+const CHUNKS = ["touch base", "heads up", "follow up", "take your time", "on the same page", "get back to", "how do I get to", "I'm running late", "sort out", "come up with", "keep in mind", "run out of", "show up", "I'm full", "a window seat", "fill out"];
 
 const GIVES: [string, string][] = [
   ["Dùng Lexica sớm và miễn phí", "Bạn được dùng app ngay từ ngày đầu mở thử, trước khi Lexica ra mắt chính thức, và không phải trả gì trong suốt thời gian thử nghiệm."],
@@ -33,6 +37,7 @@ export default function Beta() {
   const facts = ["Miễn phí trong thời gian thử nghiệm", BETA_SLOTS ? `${BETA_SLOTS} chỗ cho đợt đầu` : null, BETA_DEADLINE ? `nhận đăng ký tới ${BETA_DEADLINE}` : null].filter(Boolean).join(" · ");
   return (
     <main>
+      <BetaMotion />
       <div className="b-wrap">
         <header className="b-top">
           <img src="/brand/lexica-wordmark-dark.svg" alt="Lexica" />
@@ -56,8 +61,20 @@ export default function Beta() {
             <div className="b-gloss" aria-hidden="true"><b>Từ mới nằm trong câu</b>bạn vẫn nói mỗi ngày</div>
           </div>
         </section>
+      </div>
 
-        <section className="b-sec b-try" id="thu">
+      <div className="b-marq" aria-hidden="true">
+        <div className="b-marq-in">
+          {[0, 1].map(k => (
+            <span key={k}>
+              {CHUNKS.map(c => <span key={c} className="b-chunk">{c}</span>)}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="b-wrap">
+        <section className="b-sec b-try b-rv" id="thu">
           <div>
             <h2 className="b-h b-h2">Thử ngay một thẻ, không cần đăng ký</h2>
             <p className="b-lead">Đây là phiên bản rút gọn của một thẻ học trong Lexica. Bạn đọc câu, đoán nghĩa của cụm từ được tô sáng, rồi thử dùng nó trong một tình huống cụ thể.</p>
@@ -66,13 +83,13 @@ export default function Beta() {
           <BetaTryCard />
         </section>
 
-        <section className="b-sec" id="cach-hoc">
+        <section className="b-sec b-rv" id="cach-hoc">
           <h2 className="b-h b-h2">Học một từ cho tới khi nói được</h2>
           <p className="b-lead b-narrow">Lexica không tính là bạn đã biết một từ chỉ vì bạn từng nhìn thấy nó. Mỗi từ sẽ đi qua bốn bước, và chỉ khi bạn nói được thì app mới tính là xong. Bấm vào từng bước để xem trong app trông như thế nào.</p>
           <BetaSteps />
         </section>
 
-        <section className="b-sec b-daily">
+        <section className="b-sec b-daily b-rv">
           <figure className="b-shot">
             <img src="/shots/lexica-xong.png" alt="Màn hình Lexica cuối buổi học: +9 bước tiến hôm nay, số từ ở các bước Hiểu, Nhớ, Gặp, Dùng" />
           </figure>
@@ -83,7 +100,7 @@ export default function Beta() {
           </div>
         </section>
 
-        <section className="b-sec">
+        <section className="b-sec b-rv">
           <div className="b-note">
             <h2 className="b-h b-h2">Một chút chia sẻ về Lexica</h2>
             <p>Nhiều bạn học tiếng Anh rất chăm, dành nhiều thời gian trong ngày để học nghĩa của nhiều từ vựng. Vậy mà tới lúc cần nói thì chữ lại chạy đi đâu hết.</p>
@@ -98,7 +115,7 @@ export default function Beta() {
         <div className="b-wrap">
           <h2 className="b-h b-h2">Nhóm dùng thử đầu tiên</h2>
           <p className="b-lead">Bạn đăng ký từ bây giờ. Đến ngày Lexica mở thử, mình sẽ liên hệ với bạn và mời bạn vào một nhóm chat chung, nơi bạn được hỗ trợ trong lúc dùng app và góp ý trực tiếp với người làm ra nó.</p>
-          <div className="b-two">
+          <div className="b-two b-rv">
             <div className="b-col">
               <p className="b-colh">Bạn sẽ có</p>
               {GIVES.map(([t, d]) => (
@@ -117,7 +134,7 @@ export default function Beta() {
 
       <div className="b-wrap">
         <section className="b-sec" id="dang-ky" style={{ borderTop: 0 }}>
-          <div className="b-signup2">
+          <div className="b-signup2 b-rv">
             <div>
               <h2 className="b-h b-h2">Đăng ký dùng thử</h2>
               <p className="b-lead">Bạn chỉ cần để lại tên và Zalo hoặc email, mất chưa tới một phút.</p>
@@ -133,7 +150,7 @@ export default function Beta() {
           </div>
         </section>
 
-        <section className="b-sec">
+        <section className="b-sec b-rv">
           <h2 className="b-h b-h2">Câu hỏi thường gặp (FAQ)</h2>
           <div className="b-faq">
             {FAQ.map(([q, a]) => (
