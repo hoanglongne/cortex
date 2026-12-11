@@ -24,6 +24,12 @@ const ASKS: [string, string][] = [
   ["Kể lại trải nghiệm", "Vài câu nhắn trong nhóm là đủ."],
   ["Nói thật lòng", "Kể cả những điều bạn chưa thích."],
 ];
+const PLAY: [string, string, string, string][] = [
+  ["/shots/lexica-ghep.png", "Ghép", "Nối từ với nghĩa của nó, càng ít lần chạm càng giỏi.", "Trò Ghép trong Lexica: các cụm tiếng Anh và nghĩa tiếng Việt xếp thành hai cột"],
+  ["/shots/lexica-amnoi.png", "Âm nối, âm rút", "Nghe gonna, wanna… rồi chọn ra câu đầy đủ.", "Trò Âm nối, âm rút trong Lexica: nút Nghe và ba câu để chọn"],
+  ["/shots/lexica-viet.png", "Viết lại câu", "Đổi một câu nói thân mật thành cách nói trang trọng hơn.", "Màn hình Viết trong Lexica: viết lại câu cho trang trọng hơn"],
+  ["/shots/lexica-cau.png", "Một câu hôm nay", "Viết một câu về chính ngày của bạn, dùng từ vừa học.", "Màn hình Một câu hôm nay trong Lexica: câu hỏi và ô viết câu với on the same page"],
+];
 const DAILY: [string, string][] = [
   ["Ôn", "từ đến hạn"],
   ["Học", "vài từ mới"],
@@ -92,6 +98,20 @@ export default function Beta() {
           <h2 className="b-h b-h2">4 bước để một từ thành <span className="b-hl">của bạn</span></h2>
           <p className="b-lead b-narrow">Lexica chỉ tính là bạn biết một từ khi bạn nói được nó.</p>
           <BetaSteps />
+        </section>
+
+        <section className="b-sec b-rv" id="choi">
+          <h2 className="b-h b-h2">Học mà như <span className="b-hl">chơi</span></h2>
+          <p className="b-lead">Ngoài bài học mỗi ngày còn có 17 trò chơi để ôn từ. Chơi cũng là ôn: từ nào sai sẽ quay lại phần ôn.</p>
+          <div className="g-row">
+            {PLAY.map(([src, t, d, alt]) => (
+              <figure className="g-item" key={t}>
+                <div className="b-shot g-shot"><img src={src} alt={alt} loading="lazy" /></div>
+                <figcaption><b>{t}</b><span>{d}</span></figcaption>
+              </figure>
+            ))}
+          </div>
+          <p className="b-sm g-hint">Vuốt sang để xem thêm →</p>
         </section>
 
         <section className="b-sec b-daily b-rv">
