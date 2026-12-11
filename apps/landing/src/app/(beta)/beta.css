@@ -298,3 +298,38 @@ select.b-field { appearance: none; background-image: linear-gradient(45deg, tran
 .s-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--b-on-lime); opacity: 0.35; transform-origin: left; animation: s-bar linear forwards; }
 @keyframes s-bar { from { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .s-bar { display: none; } }
+
+/* ---------- punchier pass ---------- */
+.b-hl { background: linear-gradient(transparent 58%, rgba(198, 244, 50, 0.85) 58%, rgba(198, 244, 50, 0.85) 92%, transparent 92%); padding: 0 2px; }
+.b-band .b-hl { background: linear-gradient(transparent 58%, rgba(22, 21, 15, 0.18) 58%, rgba(22, 21, 15, 0.18) 92%, transparent 92%); }
+.b-h2 { font-size: clamp(30px, 4.6vw, 44px); }
+
+/* steps: one line of copy, so give it room and weight */
+.s-copy h3 { font-size: clamp(26px, 3.6vw, 36px); }
+.s-copy p { font-size: 20px; line-height: 1.55; color: var(--b-ink); }
+@media (min-width: 780px) { .s-panel { min-height: 460px; } .s-shot { width: min(100%, 300px); } }
+
+/* daily flow */
+.d-flow { list-style: none; padding: 0; margin: 24px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; counter-reset: d; }
+.d-flow li { position: relative; padding: 14px 12px; border-radius: 14px; background: var(--b-panel); border: 1px solid var(--b-line); text-align: center; }
+.d-flow b { display: block; font-family: "Bricolage Grotesque", sans-serif; font-size: 22px; }
+.d-flow span { display: block; font-size: 14px; color: var(--b-muted); line-height: 1.3; margin-top: 2px; }
+.d-flow li:not(:last-child)::after { content: "→"; position: absolute; right: -9px; top: 50%; transform: translateY(-50%); color: var(--b-lime); font-weight: 700; z-index: 1; font-size: 14px; }
+.d-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 24px; }
+.d-stats div { padding: 16px 12px; border-radius: 14px; border: 1px dashed #3a3a42; }
+.d-stats b { display: block; font-family: "Bricolage Grotesque", sans-serif; font-size: clamp(30px, 4vw, 40px); line-height: 1; color: var(--b-lime); }
+.d-stats span { display: block; margin-top: 6px; font-size: 14px; color: var(--b-ink-2); line-height: 1.3; }
+@media (prefers-reduced-motion: no-preference) {
+  .d-flow li { animation: d-glow 2.4s ease-in-out infinite; }
+  @keyframes d-glow { 0%, 70%, 100% { border-color: var(--b-line); } 15%, 35% { border-color: var(--b-lime); box-shadow: 0 0 0 3px rgba(198, 244, 50, 0.15); } }
+}
+
+/* band: three compact cards per side */
+.b-band .b-item p { font-size: 16px; }
+.b-hl, .b-band .b-hl { background: none; padding: 0; color: var(--b-lime); }
+/* try: heading on top, card centred under it */
+.b-try { grid-template-columns: 1fr !important; justify-items: center; text-align: center; gap: 28px; }
+.b-try .b-lead { margin-inline: auto; }
+.b-try .t-card { width: 100%; max-width: 600px; text-align: left; }
+@media (max-width: 779px) { .b-daily .b-shot { order: 2; width: min(100%, 260px); } }
+@media (max-width: 420px) { .d-flow b { font-size: 18px; } .d-flow span { font-size: 12px; } .d-flow li { padding: 12px 6px; } }

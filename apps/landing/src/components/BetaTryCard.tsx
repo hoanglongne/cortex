@@ -43,11 +43,11 @@ export function BetaTryCard() {
           </button>
         ))}
       </div>
-      {meaning !== null && meaning !== MEANING_OK && <p key={meaning} className="t-say t-in">Chưa đúng rồi. Bạn đọc lại cả câu rồi đoán lại xem nhé.</p>}
+      {meaning !== null && meaning !== MEANING_OK && <p key={meaning} className="t-say t-in">Chưa đúng, đọc lại câu và đoán lại nhé.</p>}
 
       {step >= 2 && (
         <div className="t-in">
-          <p className="t-q">2. Giờ bạn thử dùng nó: <span>muốn rủ đồng nghiệp gọi nhanh vào sáng mai thì nói thế nào?</span></p>
+          <p className="t-q">2. Giờ bạn thử dùng nó: <span>rủ đồng nghiệp gọi nhanh sáng mai.</span></p>
           <div className="t-opts">
             {USES.map((u, i) => (
               <button
@@ -62,13 +62,13 @@ export function BetaTryCard() {
               </button>
             ))}
           </div>
-          {use !== null && use !== USE_OK && <p className="t-say">Gần đúng rồi. Cụm này phải giữ nguyên là touch base, không thêm &quot;the&quot; và không đảo thứ tự.</p>}
+          {use !== null && use !== USE_OK && <p className="t-say">Gần đúng rồi. Cụm này giữ nguyên là touch base nhé.</p>}
         </div>
       )}
 
       {step === 3 && (
         <div className="t-done t-in">
-          <p><b>Chính xác! Bạn vừa hiểu và dùng được một cụm từ mới.</b> Trong app, sau bước này bạn còn được nghe giọng mẫu, tự nói to câu đó, và gặp lại cụm từ trong những đoạn hội thoại ở các ngày sau.</p>
+          <p><b>Chính xác!</b> Trong app, bạn còn nói to câu này và gặp lại nó ở những ngày sau.</p>
           <a className="b-btn b-cta" href="#dang-ky">Mình muốn dùng thử cả app</a>
         </div>
       )}

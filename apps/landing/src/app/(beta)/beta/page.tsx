@@ -15,22 +15,28 @@ export const metadata: Metadata = {
 const CHUNKS = ["touch base", "heads up", "follow up", "take your time", "on the same page", "get back to", "how do I get to", "I'm running late", "sort out", "come up with", "keep in mind", "run out of", "show up", "I'm full", "a window seat", "fill out"];
 
 const GIVES: [string, string][] = [
-  ["Dùng Lexica sớm và miễn phí", "Bạn được dùng app ngay từ ngày đầu mở thử, trước khi Lexica ra mắt chính thức, và không phải trả gì trong suốt thời gian thử nghiệm."],
-  ["Có nhóm riêng để hỏi và được hỗ trợ", "Mình sẽ mời bạn vào một nhóm chat chung (Zalo, Telegram hoặc Discord, mình sẽ báo cụ thể sau). Gặp chỗ nào khó hiểu hay bị lỗi, bạn cứ hỏi trong nhóm là sẽ có người trả lời."],
-  ["Góp ý của bạn được sửa thật", "Những gì bạn góp ý sẽ được đưa vào các bản cập nhật, và mình sẽ báo lại trong nhóm khi phần đó đã được sửa."],
+  ["Dùng sớm, miễn phí", "Dùng từ ngày đầu mở thử, không mất đồng nào."],
+  ["Nhóm hỗ trợ riêng", "Hỏi gì trong nhóm cũng có người trả lời."],
+  ["Góp ý được sửa thật", "Bạn góp ý, mình sửa rồi báo lại cho bạn."],
 ];
 const ASKS: [string, string][] = [
-  ["Dùng app trong vài ngày", "Không cần ngày nào cũng học, chỉ cần dùng đủ lâu để cảm nhận xem Lexica có thật sự giúp được bạn hay không."],
-  ["Kể lại trải nghiệm của bạn", "Chỗ nào dễ dùng, chỗ nào khó hiểu, và bạn có muốn quay lại học tiếp không. Vài câu nhắn trong nhóm là đủ."],
-  ["Nói thật lòng", "Kể cả những điều bạn chưa thích. Đó lại chính là những góp ý giúp Lexica tốt lên nhiều nhất."],
+  ["Dùng app vài ngày", "Không cần ngày nào cũng học."],
+  ["Kể lại trải nghiệm", "Vài câu nhắn trong nhóm là đủ."],
+  ["Nói thật lòng", "Kể cả những điều bạn chưa thích."],
+];
+const DAILY: [string, string][] = [
+  ["Ôn", "từ đến hạn"],
+  ["Học", "vài từ mới"],
+  ["Đọc", "một đoạn ngắn"],
+  ["Nói", "thành tiếng"],
 ];
 const FAQ: [string, string][] = [
-  ["Đăng ký dùng thử có mất phí không?", "Không. Lexica hoàn toàn miễn phí trong thời gian thử nghiệm, và bạn không phải nhập thông tin thanh toán ở bất kỳ bước nào."],
-  ["Khi nào thì mình được dùng app?", "Vào ngày Lexica mở thử, mình sẽ nhắn cho tất cả những ai đã đăng ký qua Zalo hoặc email bạn để lại, kèm đường dẫn vào app và lời mời vào nhóm hỗ trợ. Bạn không cần làm gì thêm, chỉ cần để ý tin nhắn là được."],
-  ["Nhóm chat chung là gì?", "Đó là nơi những người dùng thử hỏi đáp, báo lỗi và góp ý trực tiếp với người làm ra Lexica. Nhóm sẽ ở trên Zalo, Telegram hoặc Discord, mình sẽ báo cụ thể khi gửi lời mời cho bạn."],
-  ["Mình dùng Lexica trên điện thoại hay máy tính?", "Cả hai đều được. Lexica chạy ngay trên trình duyệt, nên bạn dùng được trên iPhone, Android hay máy tính mà không cần tải gì từ kho ứng dụng. Nếu muốn, bạn có thể thêm Lexica ra màn hình chính để mở nhanh như một app bình thường."],
-  ["Mình mới bắt đầu học tiếng Anh thì có dùng được không?", "Được. Lexica có các cụm từ cho nhiều trình độ, từ cơ bản tới nâng cao. Bạn có thể làm một bài kiểm tra ngắn khoảng 6 phút để app chọn mức phù hợp, hoặc bỏ qua và bắt đầu học ngay."],
-  ["Thông tin mình để lại được dùng vào việc gì?", "Chỉ để liên hệ với bạn khi Lexica mở thử và mời bạn vào nhóm hỗ trợ. Thông tin không được dùng vào việc nào khác, và toàn bộ danh sách sẽ được xoá sau khi đợt dùng thử diễn ra."],
+  ["Đăng ký dùng thử có mất phí không?", "Không. Lexica miễn phí trong suốt thời gian thử nghiệm, và bạn không phải nhập thông tin thanh toán."],
+  ["Khi nào thì mình được dùng app?", "Vào ngày mở thử, mình sẽ nhắn cho tất cả mọi người qua Zalo hoặc email đã để lại, kèm đường dẫn vào app và lời mời vào nhóm."],
+  ["Nhóm chat chung là gì?", "Là nơi người dùng thử hỏi đáp, báo lỗi và góp ý trực tiếp với người làm Lexica. Nhóm ở Zalo, Telegram hoặc Discord, mình sẽ báo khi gửi lời mời."],
+  ["Dùng trên điện thoại hay máy tính?", "Cả hai. Lexica chạy ngay trên trình duyệt, không cần tải từ kho ứng dụng, và bạn có thể thêm ra màn hình chính để mở như app."],
+  ["Mới bắt đầu học thì có dùng được không?", "Được. Lexica có cụm từ từ cơ bản tới nâng cao, và một bài kiểm tra khoảng 6 phút để chọn mức hợp với bạn (bỏ qua cũng được)."],
+  ["Thông tin của mình được dùng vào việc gì?", "Chỉ để liên hệ khi mở thử và mời bạn vào nhóm. Danh sách sẽ được xoá sau khi đợt dùng thử diễn ra."],
 ];
 
 export default function Beta() {
@@ -47,7 +53,7 @@ export default function Beta() {
         <section className="b-hero">
           <div>
             <h1 className="b-h b-h1">Biết nghĩa rồi mà tới lúc nói vẫn bí?</h1>
-            <p className="b-lead">Lexica giúp bạn học những cụm tiếng Anh người ta vẫn dùng hằng ngày, đặt ngay trong những câu tiếng Việt quen thuộc, để bạn hiểu nhanh, nhớ lâu và nói ra được khi cần.</p>
+            <p className="b-lead">Lexica dạy bạn những cụm tiếng Anh người ta nói hằng ngày, ngay trong câu tiếng Việt quen thuộc, cho tới khi bạn nói được.</p>
             <div className="b-ctas">
               <a className="b-btn" href="#thu">Thử một thẻ, chỉ 30 giây</a>
               <a className="b-btn is-ghost" href="#dang-ky">Đăng ký dùng thử</a>
@@ -76,16 +82,15 @@ export default function Beta() {
       <div className="b-wrap">
         <section className="b-sec b-try b-rv" id="thu">
           <div>
-            <h2 className="b-h b-h2">Thử ngay một thẻ, không cần đăng ký</h2>
-            <p className="b-lead">Đây là phiên bản rút gọn của một thẻ học trong Lexica. Bạn đọc câu, đoán nghĩa của cụm từ được tô sáng, rồi thử dùng nó trong một tình huống cụ thể.</p>
-            <p className="b-sm">Trong app hiện có hơn 400 cụm từ như vậy, xoay quanh công việc, đi lại, ăn uống, khám bệnh, phỏng vấn và những cuộc trò chuyện hằng ngày.</p>
+            <h2 className="b-h b-h2">Thử ngay <span className="b-hl">một thẻ</span></h2>
+            <p className="b-lead">Đoán nghĩa từ câu, rồi tự dùng nó. Không cần đăng ký.</p>
           </div>
           <BetaTryCard />
         </section>
 
         <section className="b-sec b-rv" id="cach-hoc">
-          <h2 className="b-h b-h2">Học một từ cho tới khi nói được</h2>
-          <p className="b-lead b-narrow">Lexica không tính là bạn đã biết một từ chỉ vì bạn từng nhìn thấy nó. Mỗi từ sẽ đi qua bốn bước, và chỉ khi bạn nói được thì app mới tính là xong. Bấm vào từng bước để xem trong app trông như thế nào.</p>
+          <h2 className="b-h b-h2">4 bước để một từ thành <span className="b-hl">của bạn</span></h2>
+          <p className="b-lead b-narrow">Lexica chỉ tính là bạn biết một từ khi bạn nói được nó.</p>
           <BetaSteps />
         </section>
 
@@ -94,9 +99,18 @@ export default function Beta() {
             <img src="/shots/lexica-xong.png" alt="Màn hình Lexica cuối buổi học: +9 bước tiến hôm nay, số từ ở các bước Hiểu, Nhớ, Gặp, Dùng" />
           </figure>
           <div>
-            <h2 className="b-h b-h2">Mỗi ngày chỉ cần khoảng 10 phút</h2>
-            <p className="b-lead">Bạn không phải tự nghĩ hôm nay nên học gì. Chỉ cần bấm “Bắt đầu hôm nay”, Lexica sẽ dẫn bạn đi lần lượt qua bốn phần: ôn lại từ cũ, học từ mới, đọc một đoạn hội thoại ngắn và luyện nói.</p>
-            <p className="b-lead">Cuối buổi, bạn thấy rõ hôm nay mình đã tiến thêm bao nhiêu bước, và có bao nhiêu từ đang ở mỗi bước.</p>
+            <h2 className="b-h b-h2"><span className="b-hl">10 phút</span> mỗi ngày, một nút bấm</h2>
+            <p className="b-lead">Bấm “Bắt đầu hôm nay” và Lexica dẫn bạn đi hết bốn phần.</p>
+            <ol className="d-flow">
+              {DAILY.map(([t, d], i) => (
+                <li key={t} style={{ animationDelay: `${i * 0.6}s` }}><b>{t}</b><span>{d}</span></li>
+              ))}
+            </ol>
+            <div className="d-stats">
+              <div><b>400+</b><span>cụm từ đời thường</span></div>
+              <div><b>30</b><span>ngày lộ trình</span></div>
+              <div><b>0đ</b><span>khi dùng thử</span></div>
+            </div>
           </div>
         </section>
 
@@ -114,7 +128,7 @@ export default function Beta() {
       <section className="b-band">
         <div className="b-wrap">
           <h2 className="b-h b-h2">Nhóm dùng thử đầu tiên</h2>
-          <p className="b-lead">Bạn đăng ký từ bây giờ. Đến ngày Lexica mở thử, mình sẽ liên hệ với bạn và mời bạn vào một nhóm chat chung, nơi bạn được hỗ trợ trong lúc dùng app và góp ý trực tiếp với người làm ra nó.</p>
+          <p className="b-lead">Đăng ký trước, đến ngày mở thử mình nhắn bạn và mời vào nhóm chat chung để hỗ trợ.</p>
           <div className="b-two b-rv">
             <div className="b-col">
               <p className="b-colh">Bạn sẽ có</p>
@@ -136,12 +150,12 @@ export default function Beta() {
         <section className="b-sec" id="dang-ky" style={{ borderTop: 0 }}>
           <div className="b-signup2 b-rv">
             <div>
-              <h2 className="b-h b-h2">Đăng ký dùng thử</h2>
-              <p className="b-lead">Bạn chỉ cần để lại tên và Zalo hoặc email, mất chưa tới một phút.</p>
+              <h2 className="b-h b-h2">Đăng ký <span className="b-hl">dùng thử</span></h2>
+              <p className="b-lead">Chỉ cần tên và Zalo hoặc email.</p>
               <ol className="b-next">
-                <li data-n="1"><b>Bạn đăng ký ngay hôm nay</b><span>Điền tên và cách liên hệ vào form bên cạnh là xong.</span></li>
-                <li data-n="2"><b>Mình liên hệ khi Lexica mở thử</b><span>Đến ngày mở thử, mình sẽ nhắn cho tất cả mọi người đã đăng ký, kèm đường dẫn vào app.</span></li>
-                <li data-n="3"><b>Bạn vào nhóm và bắt đầu học</b><span>Bạn được thêm vào nhóm chat chung để được hỗ trợ trong suốt thời gian dùng thử.</span></li>
+                <li data-n="1"><b>Đăng ký hôm nay</b><span>Mất chưa tới một phút.</span></li>
+                <li data-n="2"><b>Nhận tin nhắn ngày mở thử</b><span>Kèm đường dẫn vào app.</span></li>
+                <li data-n="3"><b>Vào nhóm và bắt đầu học</b><span>Có người hỗ trợ suốt đợt thử.</span></li>
               </ol>
             </div>
             <div className="b-formcard b-panel">
