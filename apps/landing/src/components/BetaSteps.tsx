@@ -19,14 +19,14 @@ const STEPS = [
     title: "Nhớ lại vào những ngày sau",
     text: ["Lexica nhắc bạn ôn lại vào những ngày sau. Nhớ đúng ở hai ngày khác nhau mới được tính."],
     img: "/shots/lexica-nho.png",
-    alt: "Màn hình Lexica sau một phiên học: 5 từ mới, nhắc vài ngày nữa ôn đúng hai lần",
+    alt: "Màn hình Lộ trình 30 ngày trong Lexica: các ngày đã học được đánh dấu, số từ ở mỗi bước",
   },
   {
     name: "Gặp",
-    title: "Gặp lại trong hội thoại",
-    text: ["Nhận ra từ đã học trong một đoạn hội thoại tiếng Anh ngắn. Bấm vào câu nào là có nghĩa tiếng Việt."],
+    title: "Gặp lại ở khắp nơi",
+    text: ["Nhận ra từ đã học trong những đoạn hội thoại ngắn trong app, hay khi bắt gặp nó ngoài đời: tin nhắn, video, bài đọc."],
     img: "/shots/lexica-gap.png",
-    alt: "Màn hình Lexica: đoạn hội thoại tiếng Anh, các cụm đã học được tô màu",
+    alt: "Màn hình Bắt gặp trong Lexica: danh sách từ đã học, đánh dấu khi gặp lại ngoài đời",
   },
   {
     name: "Dùng",

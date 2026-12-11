@@ -24,6 +24,12 @@ const ASKS: [string, string][] = [
   ["Kể lại trải nghiệm", "Vài câu nhắn trong nhóm là đủ."],
   ["Nói thật lòng", "Kể cả những điều bạn chưa thích."],
 ];
+const PLAY: [string, string, string, string][] = [
+  ["/shots/lexica-choi.png", "17 trò chơi", "Mỗi ván cũng là một lần ôn: từ nào sai sẽ quay lại phần ôn.", "Màn hình Chơi trong Lexica: các trò chơi gợi ý hôm nay"],
+  ["/shots/lexica-trum.png", "Trùm cuối", "Hạ trùm bằng 12 câu trả lời, đúng liền tay thì đòn càng mạnh.", "Trò Trùm cuối trong Lexica: con trùm đỏ và bốn đáp án"],
+  ["/shots/lexica-cho.png", "Chợ đêm", "Mở sạp bán chính những từ bạn đã học. Từ sắp quên bán được giá cao nhất.", "Trò Chợ đêm trong Lexica: luật chơi mở sạp bán từ"],
+  ["/shots/lexica-cau.png", "Một câu hôm nay", "Viết một câu về chính ngày của bạn, dùng từ vừa học.", "Màn hình Một câu hôm nay trong Lexica: câu hỏi và ô viết câu với on the same page"],
+];
 const DAILY: [string, string][] = [
   ["Ôn", "từ đến hạn"],
   ["Học", "vài từ mới"],
@@ -92,6 +98,20 @@ export default function Beta() {
           <h2 className="b-h b-h2">4 bước để một từ thành <span className="b-hl">của bạn</span></h2>
           <p className="b-lead b-narrow">Lexica chỉ tính là bạn biết một từ khi bạn nói được nó.</p>
           <BetaSteps />
+        </section>
+
+        <section className="b-sec b-rv" id="choi">
+          <h2 className="b-h b-h2">Học mà như <span className="b-hl">chơi</span></h2>
+          <p className="b-lead">Ngoài bài học mỗi ngày, Lexica còn có cả một góc để ôn từ theo cách vui hơn.</p>
+          <div className="g-row">
+            {PLAY.map(([src, t, d, alt]) => (
+              <figure className="g-item" key={t}>
+                <div className="b-shot g-shot"><img src={src} alt={alt} loading="lazy" /></div>
+                <figcaption><b>{t}</b><span>{d}</span></figcaption>
+              </figure>
+            ))}
+          </div>
+          <p className="b-sm g-hint">Vuốt sang để xem thêm →</p>
         </section>
 
         <section className="b-sec b-daily b-rv">
