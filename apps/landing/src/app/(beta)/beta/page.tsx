@@ -102,6 +102,15 @@ export default function Beta() {
           </div>
         </section>
 
+        <section className="b-sec">
+          <div className="b-note">
+            <h2 className="b-h b-h2">Vì sao mình làm Lexica</h2>
+            <p>Nhiều người học tiếng Anh rất chăm. Thuộc cả danh sách từ, làm cả trăm câu trắc nghiệm. Vậy mà tới lúc cần nói, câu vẫn không ra.</p>
+            <p>Mình nghĩ lý do là từ được học một mình, tách khỏi câu và khỏi đời sống hằng ngày. Nên Lexica làm ngược lại: từ mới đến trong câu bạn vẫn nói, và chỉ được tính là &ldquo;biết&rdquo; khi bạn dùng được nó.</p>
+            <p>Lexica còn mới, nên mình cần người dùng thật và nói thật. Nếu bạn cũng từng &ldquo;biết nghĩa mà không nói được&rdquo;, mình rất muốn nghe bạn.</p>
+            <p className="b-sign">Người làm Lexica</p>
+          </div>
+        </section>
       </div>
       <section className="b-band">
         <div className="b-wrap">

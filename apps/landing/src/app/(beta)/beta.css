@@ -233,3 +233,10 @@ select.b-field { appearance: none; background-image: linear-gradient(45deg, tran
 .t-done { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--b-line); }
 .t-done p { margin: 0 0 14px; color: var(--b-ink-2); }
 .t-done b { color: var(--b-ink); }
+
+/* maker's note */
+.b-note { max-width: 680px; border-left: 3px solid var(--b-lime); padding-left: 24px; }
+.b-note .b-h2 { margin-bottom: 16px; }
+.b-note p { color: var(--b-ink-2); margin: 0 0 14px; }
+.b-sign { font-family: "Bricolage Grotesque", sans-serif; font-weight: 600; color: var(--b-ink) !important; }
+.b-sign::before { content: "— "; color: var(--b-lime); }
