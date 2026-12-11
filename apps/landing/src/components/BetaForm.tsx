@@ -38,7 +38,7 @@ export function BetaForm() {
     });
     if (err) {
       setState('idle');
-      setError(/too many/i.test(err.message) ? 'Hôm nay có quá nhiều người đăng ký cùng lúc. Bạn thử lại sau một lúc nhé.' : 'Chưa gửi được. Bạn kiểm tra lại các ô rồi thử lại, hoặc đợi một lát.');
+      setError(/too many/i.test(err.message) ? 'Đang có quá nhiều người đăng ký cùng lúc. Bạn đợi một lát rồi thử lại nhé.' : 'Chưa gửi được. Bạn kiểm tra lại các ô đã điền rồi thử lại, hoặc đợi một lát nhé.');
       return;
     }
     setState('done');
@@ -47,8 +47,8 @@ export function BetaForm() {
   if (state === 'done')
     return (
       <div className="b-done" role="status">
-        <p className="b-h">Cảm ơn bạn, mình nhận được rồi.</p>
-        <p>Mình mời theo từng đợt nhỏ và sẽ nhắn bạn qua cách liên hệ bạn để lại khi tới lượt.</p>
+        <p className="b-h">Cảm ơn bạn đã đăng ký!</p>
+        <p>Đến ngày Lexica mở thử, mình sẽ nhắn cho bạn qua Zalo hoặc email bạn vừa để lại, kèm lời mời vào nhóm hỗ trợ chung.</p>
       </div>
     );
 
@@ -63,7 +63,7 @@ export function BetaForm() {
         <input name="contact" required minLength={3} maxLength={120} autoComplete="email" className={field} />
       </label>
       <details className="b-more">
-        <summary>Thêm vài thông tin (không bắt buộc)</summary>
+        <summary>Kể thêm một chút về bạn (không bắt buộc)</summary>
         <div className="b-inner">
           <label className="b-l">
             <span>Bạn học tiếng Anh để làm gì</span>
@@ -97,11 +97,11 @@ export function BetaForm() {
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="b-hp" />
       <label className="b-check">
         <input name="consent" type="checkbox" required />
-        <span>Mình đồng ý để Lexica dùng thông tin này để liên hệ mời mình thử. Thông tin không dùng vào việc khác và được xoá sau khi đợt thử beta diễn ra.</span>
+        <span>Mình đồng ý để Lexica dùng thông tin này để liên hệ khi mở thử và mời mình vào nhóm hỗ trợ. Thông tin không được dùng vào việc khác và sẽ được xoá sau khi đợt dùng thử diễn ra.</span>
       </label>
       {error && <p className="b-err">{error}</p>}
       <button type="submit" disabled={state === 'sending'} className="b-btn">
-        {state === 'sending' ? 'Đang gửi…' : 'Đăng ký thử'}
+        {state === 'sending' ? 'Đang gửi…' : 'Đăng ký dùng thử'}
       </button>
     </form>
   );

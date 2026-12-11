@@ -22,7 +22,7 @@ Bài giới thiệu app (như bài A: nêu 1 điều app làm) cộng lời mờ
 | Ý kiến của bạn đổi app thật; bạn sẽ được nhắn lại "nhờ bạn nói X mà mình sửa Y" | Có, nếu bạn thật sự nhắn lại | Người thử hay quý nhất cái này |
 | Ưu đãi khi sau này có gói trả phí | **Chưa chắc.** Giá chưa chốt | Nếu hứa thì hứa mơ hồ: "người thử đợt đầu được ưu tiên khi có gói trả phí". Đừng ghi con số, đừng ghi "miễn phí mãi mãi" |
 | Tên trong lời cảm ơn (nếu họ muốn) | Có | Hỏi lại từng người, mặc định là không ghi tên |
-| Vài người được nói chuyện 15 phút với bạn | Có, nếu bạn sắp xếp được | Ghi là "một số bạn", không hứa cho tất cả |
+| Vào nhóm chat chung (Zalo/Telegram/Discord) để được hỗ trợ khi dùng | Có, nếu bạn lập nhóm và có người trả lời | Chốt nền tảng trước ngày mở thử |
 
 ## Phải làm gì (nói trước để không ai bất ngờ)
 
@@ -42,12 +42,12 @@ Dùng app vài ngày, trả lời 3 câu hỏi ngắn khi được hỏi (dùng 
 > - Dùng bản thử sớm, trước khi mình mở rộng.
 > - Ý kiến của bạn đổi app thật. Sửa xong mình sẽ nhắn lại bạn đã giúp sửa gì.
 > - Ưu tiên khi sau này có gói trả phí `[chỉ ghi dòng này nếu bạn chắc giữ lời; bỏ nếu chưa]`.
-> - Một số bạn mình sẽ hẹn nói chuyện 15 phút để hỏi sâu hơn.
+> - Được mời vào nhóm chat chung để hỏi khi gặp khó và góp ý trực tiếp với mình.
 >
 > Đổi lại mình nhờ bạn dùng vài ngày, trả lời 3 câu hỏi ngắn, và nói thật cả điều chưa ổn. Mình không thu tiền gì ở đợt này.
 >
 > Đăng ký ở đây, hạn `[ngày]`: [link form]?src=fb
-> Thông tin chỉ dùng để mời bạn thử, mình không gửi gì khác.
+> Đến ngày mở thử mình sẽ liên hệ tất cả mọi người và mời vào nhóm hỗ trợ chung. Thông tin chỉ dùng cho việc đó, mình không gửi gì khác.
 
 ## Bản 2: bài ngắn (nhóm cấm link: bỏ link, hướng dẫn nhắn riêng)
 
@@ -58,7 +58,7 @@ Dùng app vài ngày, trả lời 3 câu hỏi ngắn khi được hỏi (dùng 
 
 ## Tin nhắn trả lời khi có người đăng ký
 
-> Cảm ơn bạn đã đăng ký thử Lexica. Mình sẽ mời theo đợt, đợt đầu dự kiến `[ngày]`. Mình nhắn bạn khi tới lượt. Trong lúc chờ bạn muốn hỏi gì cứ hỏi mình nhé.
+> Cảm ơn bạn đã đăng ký dùng thử Lexica! Đến ngày mở thử (dự kiến `[ngày]`), mình sẽ nhắn bạn đường dẫn vào app và mời bạn vào nhóm hỗ trợ chung. Trong lúc chờ, bạn muốn hỏi gì cứ nhắn mình nhé.
 
 ## Điều tôi chưa kiểm hoặc chưa chắc
 

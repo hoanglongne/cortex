@@ -19,7 +19,7 @@ export function BetaTryCard() {
   return (
     <div className="t-card b-panel">
       <div className="t-head">
-        <span className="t-chip">Thẻ thử · rút gọn</span>
+        <span className="t-chip">Thẻ học thử</span>
         <span className="t-dots" aria-label={`Bước ${Math.min(step, 2)} trên 2`}>
           <i className={step >= 1 ? "on" : ""} /><i className={step >= 2 ? "on" : ""} />
         </span>
@@ -43,11 +43,11 @@ export function BetaTryCard() {
           </button>
         ))}
       </div>
-      {meaning !== null && meaning !== MEANING_OK && <p className="t-say">Chưa đúng. Đọc lại câu, đoán tiếp nhé.</p>}
+      {meaning !== null && meaning !== MEANING_OK && <p key={meaning} className="t-say t-in">Chưa đúng, đọc lại câu và đoán lại nhé.</p>}
 
       {step >= 2 && (
-        <>
-          <p className="t-q">2. Giờ tới lượt bạn dùng: <span>rủ đồng nghiệp gọi nhanh sáng mai.</span></p>
+        <div className="t-in">
+          <p className="t-q">2. Giờ bạn thử dùng nó: <span>rủ đồng nghiệp gọi nhanh sáng mai.</span></p>
           <div className="t-opts">
             {USES.map((u, i) => (
               <button
@@ -62,14 +62,14 @@ export function BetaTryCard() {
               </button>
             ))}
           </div>
-          {use !== null && use !== USE_OK && <p className="t-say">Gần rồi. Cụm này giữ nguyên, không thêm &quot;the&quot;, không đảo chữ.</p>}
-        </>
+          {use !== null && use !== USE_OK && <p className="t-say">Gần đúng rồi. Cụm này giữ nguyên là touch base nhé.</p>}
+        </div>
       )}
 
       {step === 3 && (
-        <div className="t-done">
-          <p><b>Xong. Bạn vừa hiểu và dùng được một cụm mới.</b> Trong app, bạn còn nói to câu đó và gặp lại nó vài ngày sau.</p>
-          <a className="b-btn b-cta" href="#dang-ky">Mình muốn thử cả app</a>
+        <div className="t-done t-in">
+          <p><b>Chính xác!</b> Trong app, bạn còn nói to câu này và gặp lại nó ở những ngày sau.</p>
+          <a className="b-btn b-cta" href="#dang-ky">Mình muốn dùng thử cả app</a>
         </div>
       )}
     </div>
