@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- plain static images, the page is small */
 import type { Metadata } from "next";
 import { BetaForm } from "@/components/BetaForm";
+import { BetaTryCard } from "@/components/BetaTryCard";
 import { BETA_DEADLINE, BETA_SLOTS } from "@/lib/links";
 
 export const metadata: Metadata = {
@@ -43,9 +44,12 @@ export default function Beta() {
 
         <section className="b-hero">
           <div>
-            <h1 className="b-h b-h1">Học từ tiếng Anh qua câu tiếng Việt bạn nói hằng ngày.</h1>
-            <p className="b-lead">Lexica cho từ mới đến trong câu tiếng Việt quen thuộc, rồi dần chuyển sang đoạn tiếng Anh dài hơn. Mình đang mở nhóm thử đầu tiên.</p>
-            <a className="b-btn" href="#dang-ky">Đăng ký thử</a>
+            <h1 className="b-h b-h1">Biết nghĩa rồi mà tới lúc nói vẫn bí?</h1>
+            <p className="b-lead">Lexica dạy những cụm tiếng Anh người ta nói thật, đặt vào câu tiếng Việt bạn hay dùng, rồi cho bạn dùng nó ngay. Mình đang mở nhóm thử đầu tiên.</p>
+            <div className="b-ctas">
+              <a className="b-btn" href="#thu">Thử một thẻ, 30 giây</a>
+              <a className="b-btn is-ghost" href="#dang-ky">Đăng ký thử app</a>
+            </div>
             <p className="b-sm">{facts}</p>
           </div>
           <div className="b-visual">
@@ -54,6 +58,15 @@ export default function Beta() {
             </figure>
             <div className="b-gloss" aria-hidden="true"><b>Từ mới nằm trong câu</b>bạn vẫn nói mỗi ngày</div>
           </div>
+        </section>
+
+        <section className="b-sec b-try" id="thu">
+          <div>
+            <h2 className="b-h b-h2">Thử ngay, không cần đăng ký</h2>
+            <p className="b-lead">Đây là một thẻ Lexica rút gọn. Đoán nghĩa từ câu, rồi tự dùng nó.</p>
+            <p className="b-sm">Trong app có hơn 400 cụm như vậy: đi làm, đi lại, ăn uống, khám bệnh, phỏng vấn, nói chuyện hằng ngày.</p>
+          </div>
+          <BetaTryCard />
         </section>
 
         <section className="b-sec">
@@ -89,6 +102,15 @@ export default function Beta() {
           </div>
         </section>
 
+        <section className="b-sec">
+          <div className="b-note">
+            <h2 className="b-h b-h2">Một chút chia sẻ về Lexica</h2>
+            <p>Nhiều bạn học tiếng Anh rất chăm, dành nhiều thời gian trong ngày để học nghĩa của nhiều từ vựng. Vậy mà tới lúc cần nói thì chữ lại chạy đi đâu hết.</p>
+            <p>Mình nghĩ lý do là do những từ vựng đó được học một mình, tách khỏi câu và khỏi đời sống hằng ngày. Nên Lexica cố gắng làm ngược lại: từ vựng sẽ xuất hiện trong các câu mà chúng ta vẫn nói thường ngày, và chỉ được tính là &ldquo;biết&rdquo; khi bạn dùng được nó thông qua 1 lộ trình cụ thể.</p>
+            <p>Đây chỉ mới là khởi đầu của Lexica, nên sản phẩm thật sự rất cần các bạn trải nghiệm và đưa ra những góp ý thật lòng nhất. Nếu bạn cũng từng &ldquo;Biết nghĩa mà không nói được&rdquo;, Lexica rất muốn đồng hành cùng và chứng kiến sự tiến bộ của bạn qua thời gian!</p>
+            <p className="b-sign">Lexica</p>
+          </div>
+        </section>
       </div>
       <section className="b-band">
         <div className="b-wrap">
