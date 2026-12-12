@@ -25,9 +25,9 @@ const ASKS: [string, string][] = [
   ["Nói thật lòng", "Kể cả những điều bạn chưa thích."],
 ];
 const PLAY: [string, string, string, string][] = [
-  ["/shots/lexica-ghep.png", "Ghép", "Nối từ với nghĩa của nó, càng ít lần chạm càng giỏi.", "Trò Ghép trong Lexica: các cụm tiếng Anh và nghĩa tiếng Việt xếp thành hai cột"],
-  ["/shots/lexica-amnoi.png", "Âm nối, âm rút", "Nghe gonna, wanna… rồi chọn ra câu đầy đủ.", "Trò Âm nối, âm rút trong Lexica: nút Nghe và ba câu để chọn"],
-  ["/shots/lexica-viet.png", "Viết lại câu", "Đổi một câu nói thân mật thành cách nói trang trọng hơn.", "Màn hình Viết trong Lexica: viết lại câu cho trang trọng hơn"],
+  ["/shots/lexica-hanhtrinh.png", "Hành trình", "Leo 7 tầng, chọn vào phòng đánh hay mở kho báu. Trả lời sai là mất tim.", "Trò Hành trình trong Lexica: tầng 3/7, ba trái tim, một câu hỏi bốn đáp án và quyền trợ giúp 50/50"],
+  ["/shots/lexica-goctu.png", "Học từ gốc", "Tách một từ khó thành tiền tố, gốc, hậu tố, rồi gặp thêm các từ cùng gốc.", "Màn hình Mổ xẻ từ trong Lexica: từ ABUNDANT tách thành ab-, und-, -ant, gốc und- nghĩa là sóng, kèm các từ cùng gốc"],
+  ["/shots/lexica-banhoc.png", "Bạn học", "Học cùng tối đa 5 người bạn, giữ chuỗi ngày học chung và thách đấu nhau.", "Màn hình Bạn học trong Lexica: tuần học của từng bạn, chuỗi đôi và nút Thách đấu"],
   ["/shots/lexica-cau.png", "Một câu hôm nay", "Viết một câu về chính ngày của bạn, dùng từ vừa học.", "Màn hình Một câu hôm nay trong Lexica: câu hỏi và ô viết câu với on the same page"],
 ];
 const DAILY: [string, string][] = [
@@ -102,7 +102,7 @@ export default function Beta() {
 
         <section className="b-sec b-rv" id="choi">
           <h2 className="b-h b-h2">Học mà như <span className="b-hl">chơi</span></h2>
-          <p className="b-lead">Ngoài bài học mỗi ngày còn có 17 trò chơi để ôn từ. Chơi cũng là ôn: từ nào sai sẽ quay lại phần ôn.</p>
+          <p className="b-lead">Ngoài bài học mỗi ngày còn có 17 trò chơi, phần học từ gốc và bạn học cùng. Từ nào bạn chơi sai sẽ quay lại phần ôn.</p>
           <div className="g-row">
             {PLAY.map(([src, t, d, alt]) => (
               <figure className="g-item" key={t}>
@@ -116,11 +116,11 @@ export default function Beta() {
 
         <section className="b-sec b-daily b-rv">
           <figure className="b-shot">
-            <img src="/shots/lexica-xong.png" alt="Màn hình Lexica cuối buổi học: +9 bước tiến hôm nay, số từ ở các bước Hiểu, Nhớ, Gặp, Dùng" />
+            <img src="/shots/lexica-homnay.png" alt="Màn hình Hôm nay của Lexica: 10 thẻ mới đang chờ mở, 9 từ cần ôn, nút Mở phiên hôm nay và bốn phần Ôn, Học, Đọc, Nói" />
           </figure>
           <div>
-            <h2 className="b-h b-h2"><span className="b-hl">10 phút</span> mỗi ngày, một nút bấm</h2>
-            <p className="b-lead">Bấm “Bắt đầu hôm nay” và Lexica dẫn bạn đi hết bốn phần.</p>
+            <h2 className="b-h b-h2">Mỗi ngày chỉ cần <span className="b-hl">10 phút</span></h2>
+            <p className="b-lead">Mở app, bấm “Mở phiên hôm nay” rồi cứ thế đi theo. Lexica tự xếp bài cho bạn theo bốn phần:</p>
             <ol className="d-flow">
               {DAILY.map(([t, d], i) => (
                 <li key={t} style={{ animationDelay: `${i * 0.6}s` }}><b>{t}</b><span>{d}</span></li>
