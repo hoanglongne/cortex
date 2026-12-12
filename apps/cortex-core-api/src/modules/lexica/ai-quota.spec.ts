@@ -1,6 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 import type { RedisService } from '../redis/redis.service';
 import type { SupabaseAuthGuard } from '../auth/supabase-auth.guard';
+import type { PlusService } from '../plus/plus.service';
 import {
   AiQuota,
   APP_PER_DAY,
@@ -8,6 +9,7 @@ import {
   FREE_PER_DAY,
   parseLimits,
   PEOPLE_PER_IP,
+  PLUS_PER_DAY,
   vnDay,
 } from './ai-quota';
 
@@ -17,8 +19,13 @@ const auth = {
   userOf: (t: string) => Promise.resolve(users[t] ?? null),
 } as unknown as SupabaseAuthGuard;
 
+const plusUsers = new Set(['plus-1']);
+const plus = {
+  isPlus: (u: string) => Promise.resolve(plusUsers.has(u)),
+} as unknown as PlusService;
+
 function quota(env: Record<string, string> = {}, redis = noRedis) {
-  return new AiQuota(new ConfigService(env), redis, auth);
+  return new AiQuota(new ConfigService(env), redis, auth, plus);
 }
 
 const day = new Date('2026-12-10T05:00:00Z');
@@ -135,5 +142,22 @@ describe('AI quota', () => {
     const q2 = quota({}, broken);
     const run = await takeN(q2, FREE_PER_DAY.sentence + 1);
     expect(run.filter(Boolean)).toHaveLength(FREE_PER_DAY.sentence);
+  });
+
+  it('gives Plus more a day, per account, past the IP and app limits', async () => {
+    users.paid = 'plus-1';
+    const q = quota({ LEXICA_AI_DAY_CAP: 'sentence=1' });
+    const ip = '6.6.6.6';
+    // The app's ceiling is used up by someone else
+    expect(await q.take('sentence', { ip: '7.7.7.7', token: '' }, day)).toBe(
+      true,
+    );
+    let ok = 0;
+    for (let i = 0; i < PLUS_PER_DAY.sentence + 3; i++)
+      if (await q.take('sentence', { ip, token: 'paid' }, day)) ok++;
+    expect(ok).toBe(PLUS_PER_DAY.sentence);
+    expect(PLUS_PER_DAY.sentence).toBeGreaterThan(
+      FREE_PER_DAY.sentence * PEOPLE_PER_IP,
+    );
   });
 });

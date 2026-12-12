@@ -26,7 +26,7 @@ Chi phí gần như cố định. Người dùng tăng thì biên lợi nhuận 
 - Luyện nói: chấm phát âm chạy trên máy nên **không giới hạn** (không tốn chi phí). Chốt 2026-11-22.
 - Oratio: 2 buổi thi thử mỗi tuần.
 
-**Cortex Plus: 79.000–99.000đ/tháng, hoặc 599.000–799.000đ/năm:**
+**Lexica Plus** (giá chốt 10/12, xem `docs/LEXICA_PLUS_PLAN.md`): **79.000đ/tháng, 199.000đ/3 tháng, 649.000đ/năm; thành viên sáng lập 499.000đ/năm** (100 người đầu). Gói trả trước, không tự gia hạn. Dự kiến gồm:
 - Phần tốn chi phí AI: nhận xét câu của bạn không giới hạn, bài đọc viết riêng nhiều hơn 1 lượt/ngày, báo cáo âm hay sai theo tuần (giả thuyết, chờ phỏng vấn; xem `.agents/paywalls-2026-11.md`).
 - Oratio không giới hạn, có phản hồi sau buổi thi.
 - Giọng đọc tốt cho câu tự do, pack Studio mở rộng.

@@ -8,7 +8,7 @@ export default function PrivacyPage() {
     return (
         <LegalPage
             title="Chính sách riêng tư"
-            updated="11/2026"
+            updated="12/2026"
             intro={<p>Lexica (trang web và app trên iPhone, Android) giữ ít dữ liệu nhất có thể. Phần lớn việc học của bạn nằm ngay trên máy bạn. Trang này nói rõ Lexica lưu gì, gửi gì đi đâu, và bạn làm gì được với dữ liệu của mình.</p>}
             sections={[
                 {
@@ -103,6 +103,15 @@ export default function PrivacyPage() {
                             <li>App gửi sự kiện ẩn danh (ví dụ &quot;xong phiên học&quot;, &quot;đã luyện nói&quot;) tới PostHog để biết phần nào hữu ích, phần nào khó dùng.</li>
                             <li>Sự kiện gắn với một mã ngẫu nhiên của trình duyệt; nếu bạn đăng nhập thì kèm mã tài khoản. Không gửi câu bạn viết hay giọng bạn.</li>
                             <li>Mỗi tuần một lần, app gửi số đo về lịch ôn: lịch hiện tại và cách tính mới đoán bạn nhớ từ đúng đến đâu, kèm danh sách lượt ôn dạng mã từ, đúng/sai và số ngày giữa hai lần ôn. Chỉ có con số, dùng để chỉnh lịch ôn cho người học Lexica.</li>
+                        </ul>
+                    ),
+                },
+                {
+                    title: 'Khi bạn mua Lexica Plus',
+                    body: (
+                        <ul>
+                            <li>Lexica lưu đơn hàng gắn với tài khoản: mã đơn, gói, số tiền, thời điểm trả và mã giao dịch PayOS gửi về. Đơn được giữ cả khi bạn xoá tài khoản (bỏ liên kết với tài khoản), vì là chứng từ thu tiền.</li>
+                            <li>Bạn trả qua PayOS bằng app ngân hàng. Lexica không thấy và không lưu số tài khoản, thẻ hay mật khẩu ngân hàng của bạn.</li>
                         </ul>
                     ),
                 },

@@ -8,20 +8,15 @@ import {
 } from './dial.controller';
 import { DialService } from './dial.service';
 import { AiQuota } from './ai-quota';
-import { SupabaseAuthGuard } from '../auth/supabase-auth.guard';
+import { PlusModule } from '../plus/plus.module';
 
 @Module({
+  imports: [PlusModule],
   controllers: [
     LexicaController,
     DialAccountController,
     DialExtensionController,
   ],
-  providers: [
-    LexicaService,
-    StudioLlm,
-    DialService,
-    AiQuota,
-    SupabaseAuthGuard,
-  ],
+  providers: [LexicaService, StudioLlm, DialService, AiQuota],
 })
 export class LexicaModule {}

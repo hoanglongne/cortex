@@ -1,9 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Check, Sparkles } from 'lucide-react';
 import { checkSentence, isSentenceLimit, type SentenceFeedback } from '../lib/content/sentenceCheck';
 import { usesWord } from '../lib/journey/outside';
+import { usePlusOpen } from '../lib/plus';
 
 /**
  * A sentence of the learner's own with one word: they write, the app checks
@@ -32,6 +34,7 @@ export default function SentenceBox({
     /** Today's free checks are used up: the sentence is still kept, the check comes back tomorrow. */
     const [limited, setLimited] = useState(false);
     const [checked, setChecked] = useState('');
+    const plusOpen = usePlusOpen();
     const has = text.trim().length > 0;
     const missing = has && !usesWord(text, word);
 
@@ -60,6 +63,14 @@ export default function SentenceBox({
             {limited && fresh && (
                 <p data-testid="sentence-limit" className="rounded-xl bg-surface-2 p-3 text-sm text-ink-2">
                     Bạn đã dùng hết lượt AI chữa câu miễn phí hôm nay. Câu của bạn vẫn được lưu, mai bạn lại có lượt mới.
+                    {plusOpen && (
+                        <>
+                            {' '}
+                            <Link data-testid="sentence-limit-plus" href="/plus?from=limit" className="text-accent underline">
+                                Plus: 30 lần mỗi ngày
+                            </Link>
+                        </>
+                    )}
                 </p>
             )}
             {feedback && fresh && (
