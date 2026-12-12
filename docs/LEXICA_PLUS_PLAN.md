@@ -93,7 +93,7 @@ Theo `paywalls`:
 
 ## 5. Kỹ thuật
 
-### 5.1 Dữ liệu (migration `0018_lexica_plus.sql`)
+### 5.1 Dữ liệu (migration `0019_lexica_plus.sql`)
 
 **Bảng `lexica_plus`:**
 - Cột: `user_id` (pk), `plus_until`, `founder` (bool, giữ giá), `updated_at`.
@@ -170,7 +170,7 @@ Webhook có thể đến 2 lần, nên phải idempotent: đơn đã `paid` thì
 | Giai đoạn | Việc | Ai | Ước công |
 |---|---|---|---|
 | 0 | Thuế, PayOS, chốt giá, điều khoản hoàn tiền | Bạn | 1 tuần (chờ giấy tờ) |
-| 1 ✅ | Migration 0018 + test SQL; module `plus` API (checkout, webhook, me); `AiQuota` đọc Plus; trang `/plus`, ô ở trang Tôi, nút ở chỗ hết lượt; sự kiện | Dev | **Đã làm** (mục 9) |
+| 1 ✅ | Migration 0019 + test SQL; module `plus` API (checkout, webhook, me); `AiQuota` đọc Plus; trang `/plus`, ô ở trang Tôi, nút ở chỗ hết lượt; sự kiện | Dev | **Đã làm** (mục 9) |
 | 1b | Thử thật với số tiền nhỏ (gói thử 2.000đ chỉ bật bằng biến môi trường), rồi tắt | Bạn + dev | 1 buổi |
 | 2 | Thẻ mốc ngày 14; nhắc sắp hết hạn; Plus cho học viên trong lớp; trang giá trên `landing` | Dev | 1 PR |
 | 3 | Báo cáo âm theo tuần (giá trị Plus mới); thêm buổi Oratio cho Plus; thử 79/129k với nhóm khác | Dev, sau khi có số liệu | sau |
@@ -202,7 +202,7 @@ Giai đoạn 1 của kế hoạch kết thúc 15/01/2027.
 
 ## 9. Đã làm (giai đoạn 1)
 
-**Dữ liệu:** `supabase/migrations/0018_lexica_plus.sql`, test ở `supabase/tests/plus.sql`.
+**Dữ liệu:** `supabase/migrations/0019_lexica_plus.sql`, test ở `supabase/tests/plus.sql`.
 - Hai bảng `lexica_plus` và `lexica_orders`. App không đọc hay ghi trực tiếp được bảng nào.
 - Hàm cho API (chỉ service role gọi được):
   - `lexica_plus_until`: Plus của một người hết hạn khi nào;
@@ -242,7 +242,7 @@ Giai đoạn 1 của kế hoạch kết thúc 15/01/2027.
 
 ### 9.1 Mở bán: việc của bạn, theo thứ tự
 
-1. **Chạy SQL:** chạy `supabase/migrations/0018_lexica_plus.sql` trong Supabase SQL Editor, hoặc `bash supabase/migrate.sh up`.
+1. **Chạy SQL:** chạy `supabase/migrations/0019_lexica_plus.sql` trong Supabase SQL Editor, hoặc `bash supabase/migrate.sh up`.
 2. **PayOS:**
    - Tạo kênh thanh toán, lấy Client ID, API Key, Checksum Key.
    - Đặt webhook: `https://<API>/v1/plus/payos/webhook`.

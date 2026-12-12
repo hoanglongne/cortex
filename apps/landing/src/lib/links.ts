@@ -15,3 +15,6 @@ export const CONTACT_MAILTO = process.env.NEXT_PUBLIC_CONTACT_EMAIL ? `mailto:${
 export const CONTACT = '/thi-diem';
 /** Public address of the site, for the sitemap and share cards. */
 export const SITE_URL = clean(process.env.NEXT_PUBLIC_SITE_URL) ?? 'https://cortex-landing.vercel.app';
+/** First beta group: how many places and until when sign-ups are open (shown on /beta when set). */
+export const BETA_SLOTS = process.env.NEXT_PUBLIC_BETA_SLOTS?.trim() || null;
+export const BETA_DEADLINE = process.env.NEXT_PUBLIC_BETA_DEADLINE?.trim() || null;
