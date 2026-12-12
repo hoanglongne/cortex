@@ -31,9 +31,11 @@ const STEPS = [
   {
     name: "Dùng",
     title: "Nói ra thành tiếng",
-    text: ["Nghe giọng mẫu, nói to thành tiếng, rồi xem máy nghe được gì để biết chỗ cần sửa."],
-    img: "/shots/lexica-dung.png",
-    alt: "Màn hình Lexica: luyện nói cụm clean up, có nút nghe mẫu chậm, mẫu thường và nút Nói",
+    text: [
+      "Nghe giọng mẫu rồi nói to. Lexica ghi lại những âm bạn hay nói sai, như think với sink, rồi vẽ khẩu hình hai âm cạnh nhau để bạn thấy lưỡi đặt sai ở đâu.",
+    ],
+    img: "/shots/lexica-phatam.png",
+    alt: "Màn hình Lexica: những âm hay sai trong 14 ngày và hình so sánh khẩu hình giữa âm th trong think và âm s trong sink",
   },
 ];
 
