@@ -43,10 +43,10 @@ export class LexicaController {
 }
 
 function who(req: Request): Asker {
-  const fwd = req.headers['x-forwarded-for'];
-  const first = (Array.isArray(fwd) ? fwd[0] : fwd)?.split(',')[0]?.trim();
+  // req.ip honours `trust proxy` (app.setup.ts); the raw X-Forwarded-For header is
+  // client-controlled, so it is not read here.
   return {
-    ip: first || req.ip || 'unknown',
+    ip: req.ip || 'unknown',
     token: bearer(req.headers.authorization),
   };
 }

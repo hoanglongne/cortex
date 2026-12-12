@@ -59,6 +59,9 @@ importers:
       franc:
         specifier: ^6.2.0
         version: 6.2.0
+      helmet:
+        specifier: ^9.0.0
+        version: 9.0.0
       ioredis:
         specifier: ^5.10.1
         version: 5.10.1
@@ -5246,6 +5249,10 @@ packages:
 
   hedges@2.0.1:
     resolution: {integrity: sha512-/TJb3QUphoIM/Vh2FcxR8GckKVzDRz816b5Afim5nQmZMizY6/n8/Q+8NI9XHrNgTFqDUsL6iyNk1008bGwS/g==}
+
+  helmet@9.0.0:
+    resolution: {integrity: sha512-qUB7OsI+3U0xCSYLJZE10TwIwG+I87WtJYUhSc/A/uEiWMYW8y425Ey8OODnZXm+P8WCr8qdtWEMHnH2D/bgfg==}
+    engines: {node: '>=22.0.0'}
 
   help-me@5.0.0:
     resolution: {integrity: sha512-7xgomUX6ADmcYzFik0HzAxh/73YlKR9bmFzf51CZwR+b6YtzU2m0u49hQCqV6SvlqIqsaxovfwdvbnsw3b/zpg==}
@@ -13295,6 +13302,8 @@ snapshots:
   he@1.2.0: {}
 
   hedges@2.0.1: {}
+
+  helmet@9.0.0: {}
 
   help-me@5.0.0: {}
 
