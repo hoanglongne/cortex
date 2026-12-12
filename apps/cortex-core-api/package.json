@@ -33,6 +33,7 @@
     "bullmq": "^5.75.2",
     "compromise": "^14.15.0",
     "franc": "^6.2.0",
+    "helmet": "^9.0.0",
     "ioredis": "^5.10.1",
     "natural": "^8.1.1",
     "nodewordfreq": "^0.2.1",
