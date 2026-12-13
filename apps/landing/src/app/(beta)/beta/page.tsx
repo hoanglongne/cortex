@@ -6,6 +6,7 @@ import { BetaForm } from "@/components/BetaForm";
 import { BetaMotion } from "@/components/BetaMotion";
 import { BetaRoots } from "@/components/BetaRoots";
 import { BetaRun } from "@/components/BetaRun";
+import { BetaSay } from "@/components/BetaSay";
 import { BetaSteps } from "@/components/BetaSteps";
 import { BetaTheme } from "@/components/BetaTheme";
 import { BetaTryCard } from "@/components/BetaTryCard";
@@ -99,6 +100,14 @@ export default function Beta() {
           <h2 className="b-h b-h2">4 bước để một từ thành <span className="b-hl">của bạn</span></h2>
           <p className="b-lead b-narrow">Lexica chỉ tính là bạn biết một từ khi bạn nói được nó.</p>
           <BetaSteps />
+        </section>
+
+        <section className="b-sec b-rv say-sec" id="noi-thu">
+          <div>
+            <h2 className="b-h b-h2">Nói thử, xem máy <span className="b-hl">nghe ra gì</span></h2>
+            <p className="b-lead">Người Việt hay nói think thành sink, three thành tree. Chọn một từ, nghe mẫu rồi bấm mic và nói. Nếu máy nghe nhầm, bạn sẽ biết sửa chỗ nào.</p>
+          </div>
+          <BetaSay />
         </section>
 
         <section className="b-sec b-rv" id="choi">
