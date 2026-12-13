@@ -6,12 +6,26 @@ import { ArrowLeft } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { BLEND_SITES, blendState, inNativeApp, openBlendSite, type BlendSite } from '../lib/dial/blendBrowser';
 import { capture } from '../lib/productAnalytics';
+import { INTENSITIES, INTENSITY, type DialIntensity } from '../lib/dial/prefs';
+
+const INTENSITY_KEY = 'lexica_browse_intensity';
+const HINT: Record<DialIntensity, string> = { light: 'Ít từ nhất, ít làm phiền.', medium: 'Vừa phải.', heavy: 'Đổi nhiều từ nhất có thể.' };
 
 /** "Lướt": Facebook and Threads in the app's own browser tab, with Blend swapping the learner's words. */
 export default function BrowseClient() {
     const [native, setNative] = useState<boolean | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
+    const [intensity, setIntensity] = useState<DialIntensity>('heavy');
+    useEffect(() => {
+        // after mount: the server cannot read localStorage
+        const t = setTimeout(() => {
+            const saved = localStorage.getItem(INTENSITY_KEY) as DialIntensity | null;
+            if (saved && INTENSITIES.includes(saved)) setIntensity(saved);
+        }, 0);
+        return () => clearTimeout(t);
+    }, []);
+    const choose = (v: DialIntensity) => { setIntensity(v); try { localStorage.setItem(INTENSITY_KEY, v); } catch { /* private mode */ } };
     useEffect(() => { void inNativeApp().then(setNative).catch(() => setNative(false)); }, []);
 
     const open = async (site: BlendSite) => {
@@ -20,7 +34,7 @@ export default function BrowseClient() {
         try {
             const { cardProgress, dialKnown } = useLexicaStore.getState();
             capture('blend_browse_open', { site: site.id });
-            await openBlendSite(site, blendState({ cardProgress, dialKnown }));
+            await openBlendSite(site, blendState({ cardProgress, dialKnown }), intensity);
         } catch {
             setError('Không mở được trang. Kiểm tra mạng rồi thử lại.');
         } finally {
@@ -55,6 +69,18 @@ export default function BrowseClient() {
                         {site.name}
                     </button>
                 ))}
+            </div>
+            <div className="mt-5" role="radiogroup" aria-label="Số từ được đổi">
+                <p className="text-sm font-semibold mb-2">Số từ được đổi</p>
+                <div className="grid grid-cols-3 gap-2">
+                    {INTENSITIES.map((v) => (
+                        <button key={v} type="button" role="radio" aria-checked={intensity === v} onClick={() => choose(v)}
+                            className={`min-h-11 rounded-xl border text-sm font-semibold ${intensity === v ? 'border-accent text-accent' : 'border-line-strong text-muted'}`}>
+                            {INTENSITY[v].label}
+                        </button>
+                    ))}
+                </div>
+                <p className="mt-2 text-xs text-subtle">{HINT[intensity]} Áp dụng cho lần mở trang tiếp theo.</p>
             </div>
             {error && <p role="alert" className="mt-3 text-sm text-red-400">{error}</p>}
 

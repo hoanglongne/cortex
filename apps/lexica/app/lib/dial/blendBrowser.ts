@@ -6,6 +6,7 @@
  *
  * Pure helpers here (tested); `openBlendSite` is the only part that needs the packaged app.
  */
+import type { DialIntensity } from './prefs';
 import { parseDialEvents, TAPS_EVENT, TAPS_KEY, type DialEvent } from './bridge';
 
 export interface BlendSite { id: 'threads' | 'facebook'; name: string; url: string }
@@ -39,8 +40,8 @@ export function blendState(store: { cardProgress?: unknown; dialKnown?: unknown 
 }
 
 /** The line that goes before the Blend script: hands it the learner's words. */
-export function blendPreamble(state: BlendState): string {
-    return `window.__LEXICA_BLEND__ = ${JSON.stringify({ lexica: { ...state, syncedAt: Date.now(), via: 'app' } })};\n`;
+export function blendPreamble(state: BlendState, intensity?: DialIntensity): string {
+    return `window.__LEXICA_BLEND__ = ${JSON.stringify({ lexica: { ...state, syncedAt: Date.now(), via: 'app' }, intensity })};\n`;
 }
 
 /**
@@ -77,10 +78,10 @@ export async function inNativeApp(): Promise<boolean> {
 }
 
 /** Opens a site in the app's browser tab with Blend running. Resolves when the tab is open. */
-export async function openBlendSite(site: BlendSite, state: BlendState): Promise<void> {
+export async function openBlendSite(site: BlendSite, state: BlendState, intensity?: DialIntensity): Promise<void> {
     const [{ InAppBrowser, ToolBarType }, res] = await Promise.all([import('@capgo/inappbrowser'), fetch('/blend-webview.js')]);
     if (!res.ok) throw new Error('blend script missing');
-    const script = blendBadge(blendPreamble(state) + (await res.text()), state.learned);
+    const script = blendBadge(blendPreamble(state, intensity) + (await res.text()), state.learned);
     const handles = [
         // Every page load (Facebook reloads for each page; Threads changes pages without reloading, the script watches the page itself).
         await InAppBrowser.addListener('browserPageLoaded', () => { void InAppBrowser.executeScript({ code: script }); }),
