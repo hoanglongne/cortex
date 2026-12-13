@@ -18,7 +18,7 @@ import { BackupRecord, SyncService } from './sync.service';
 export class SyncController {
   constructor(private readonly syncService: SyncService) {}
 
-  /** Store an app's raw state snapshot (one row per user + app, last write wins). */
+  /** Store an app's raw state snapshot (one row per user + app). With `baseSavedAt`, 409 when another device saved since (issue #298). */
   @Post('backup')
   saveBackup(
     @CurrentUserId() callerId: string,

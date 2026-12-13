@@ -56,6 +56,12 @@ class Scenes(unittest.TestCase):
         self.assertGreater(b[2], b[1])
         self.assertEqual(b, sorted(b))
 
+    def test_a_clip_can_start_part_way_in(self):
+        s = script.parse_script('KIỂU: clip\nCHỮ: canh-quay.mp4 @2,5\nCHỮ: Ở quán')[0]
+        self.assertEqual(spec.scene(s, 0, 3), {'start': 0, 'end': 3, 'type': 'clip', 'src': 'canh-quay.mp4', 'caption': 'Ở quán', 'trim': 2.5})
+        s = script.parse_script('KIỂU: clip\nCHỮ: canh-quay.mp4 @0')[0]
+        self.assertNotIn('trim', spec.scene(s, 0, 3))
+
     def test_a_clip_is_copied_next_to_the_spec(self):
         import tempfile
         from pathlib import Path

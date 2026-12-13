@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   InternalServerErrorException,
   Logger,
@@ -46,30 +47,61 @@ export class SyncService {
 
   constructor(private readonly supabaseService: SupabaseService) {}
 
+  /**
+   * Saves a backup. A client that sends `baseSavedAt` (the `savedAt` of the backup it last
+   * synced with, or null when it saw none) gets a compare-and-set: the save only lands if the
+   * stored backup is still that one, else 409 and the client merges with what is there and
+   * tries again (issue #298: two devices learning at once overwrote each other). A body
+   * without the field is the old last-write-wins, for clients not updated yet.
+   */
   async saveBackup(body: unknown, accessToken?: string): Promise<BackupRecord> {
-    const { userId, appSource, data } = this.validateBackupBody(body);
+    const { userId, appSource, data, base } = this.validateBackupBody(body);
     const updatedAt = new Date().toISOString();
+    const row = {
+      user_id: userId,
+      app_source: appSource,
+      raw_data: data,
+      updated_at: updatedAt,
+    };
+    const client = this.client(accessToken);
 
-    const { error } = await this.client(accessToken).from('app_backups').upsert(
-      {
-        user_id: userId,
-        app_source: appSource,
-        raw_data: data,
-        updated_at: updatedAt,
-      },
-      { onConflict: 'user_id,app_source' },
-    );
-    if (error) {
-      // Supabase errors are plain objects, which Nest turns into an empty 500: say what happened in the log
-      const e = error as { message?: string; code?: string; hint?: string };
-      this.logger.error(
-        `Backup upsert failed: ${e.message ?? 'unknown'} (code ${e.code ?? '-'}${e.hint ? `, hint: ${e.hint}` : ''})`,
-      );
-      throw new InternalServerErrorException('Could not save the backup');
+    if (base === undefined) {
+      const { error } = await client
+        .from('app_backups')
+        .upsert(row, { onConflict: 'user_id,app_source' });
+      if (error) this.fail('upsert', error);
+    } else if (base === null) {
+      // The client saw no backup: only create one.
+      const { error } = await client.from('app_backups').insert(row);
+      if (error && (error as { code?: string }).code === '23505') {
+        throw new ConflictException('The backup changed; merge and retry');
+      }
+      if (error) this.fail('insert', error);
+    } else {
+      const { data: updated, error } = await client
+        .from('app_backups')
+        .update({ raw_data: data, updated_at: updatedAt })
+        .eq('user_id', userId)
+        .eq('app_source', appSource)
+        .eq('raw_data->>savedAt', base)
+        .select('user_id');
+      if (error) this.fail('update', error);
+      if (!updated || (updated as unknown[]).length === 0) {
+        throw new ConflictException('The backup changed; merge and retry');
+      }
     }
 
     this.logger.log(`[Sync] Saved ${appSource} backup for ${userId}`);
     return { userId, appSource, data, updatedAt };
+  }
+
+  private fail(what: string, error: unknown): never {
+    // Supabase errors are plain objects, which Nest turns into an empty 500: say what happened in the log
+    const e = error as { message?: string; code?: string; hint?: string };
+    this.logger.error(
+      `Backup ${what} failed: ${e.message ?? 'unknown'} (code ${e.code ?? '-'}${e.hint ? `, hint: ${e.hint}` : ''})`,
+    );
+    throw new InternalServerErrorException('Could not save the backup');
   }
 
   async getBackup(
@@ -107,11 +139,16 @@ export class SyncService {
     userId: string;
     appSource: SyncAppSource;
     data: unknown;
+    /** undefined: no compare-and-set (old clients). */
+    base: string | null | undefined;
   } {
     if (!body || typeof body !== 'object') {
       throw new BadRequestException('Body must be a JSON object');
     }
-    const { userId, appSource, data } = body as Record<string, unknown>;
+    const { userId, appSource, data, baseSavedAt } = body as Record<
+      string,
+      unknown
+    >;
     this.assertUserId(userId);
     this.assertAppSource(appSource);
     if (data === undefined || data === null) {
@@ -123,7 +160,14 @@ export class SyncService {
         `Backup is ${size} bytes; limit is ${MAX_BACKUP_BYTES}`,
       );
     }
-    return { userId, appSource, data };
+    if (
+      baseSavedAt !== undefined &&
+      baseSavedAt !== null &&
+      (typeof baseSavedAt !== 'string' || baseSavedAt.length > 64)
+    ) {
+      throw new BadRequestException('`baseSavedAt` must be a string or null');
+    }
+    return { userId, appSource, data, base: baseSavedAt };
   }
 
   private assertUserId(userId: unknown): asserts userId is string {

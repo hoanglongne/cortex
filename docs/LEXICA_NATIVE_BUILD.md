@@ -60,3 +60,21 @@ npx cap open ios           # chọn máy thật, đặt Team (tài khoản Apple
 - Thông báo đẩy (APNs, FCM): cần khóa của bạn, nối với `docs/LEXICA_PUSH_SPEC.md`.
 - Deep link `lexica://` đã khai báo scheme trong `Info.plist` và `AndroidManifest.xml`, chưa thử trên máy. Chưa có Universal Links (link `https://lexica.cortexlearn.app` mở thẳng app): cần file `apple-app-site-association` và `assetlinks.json` trên web, và Team ID của bạn.
 - TestFlight, Play Internal Testing.
+
+
+## Tab "Lướt": Blend trong Facebook và Threads (#222, thử nghiệm)
+
+Bản thử: app mở `threads.com` hoặc `m.facebook.com` trong một tab trình duyệt của app (plugin `@capgo/inappbrowser`) và chèn script Blend. Người học lướt như thường, các từ đang học tự đổi sang tiếng Anh, chạm vào từ để xem nghĩa. Chạm và "Đã thuộc" được đưa về app (cùng đường với tiện ích Chrome).
+
+**Đã kiểm trên máy dựng (trình duyệt giả lập):** script đổi chữ đúng trên một bảng tin giả có bài tải thêm khi cuộn; thẻ nghĩa hiện; chạm được báo về app qua `window.mobileApp.postMessage`. **Chưa kiểm:** trên Threads và Facebook thật, và trong web view thật của iOS/Android.
+
+Cách thử (Android, không cần Mac):
+```
+cd apps/lexica
+pnpm install
+pnpm native:build          # tạo public/blend-webview.js, build tĩnh, cap sync
+npx cap open android       # Android Studio, bấm Run
+```
+Trong app: vào Blend → "Lướt Facebook, Threads với Blend", hoặc mở `/browse`. Đăng nhập, cuộn, xem có chữ đổi không.
+
+Cần xem khi thử: (1) đăng nhập Facebook/Threads trong tab có bị hỏi xác minh không; (2) chữ có đổi trên bài mới khi cuộn không; (3) bài có bị lỗi hiển thị (React vẽ lại) không; (4) chạm một từ rồi quay lại Lexica, từ có vào lượt ôn không; (5) cuộn có mượt không.

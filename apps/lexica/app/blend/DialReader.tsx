@@ -101,6 +101,11 @@ export default function DialReader() {
                 <span className="text-[11px] font-mono uppercase tracking-wider text-accent border border-line-strong rounded px-1.5 py-0.5">Thử nghiệm</span>
             </div>
 
+            {!article && (
+                <Link href="/browse" className="block rounded-xl border border-line-strong p-3 mb-3 text-sm font-semibold">
+                    Lướt Facebook, Threads với Blend (trong app) →
+                </Link>
+            )}
             {!article && <DialMission />}
             {!article && <DialCheck />}
             {!article ? (

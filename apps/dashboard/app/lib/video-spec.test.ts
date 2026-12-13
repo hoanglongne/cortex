@@ -50,6 +50,11 @@ describe('clip scene', () => {
         expect(sceneOf(sc, 0, 6, 'T', warn, {}, { 'canh-quay.mp4': 'blob:x' })).toMatchObject({ type: 'clip', src: 'blob:x', caption: 'Ở quán cà phê' });
         expect(warn).toEqual([]);
     });
+    it('starts part way into the clip with "@seconds"', () => {
+        const [c] = parseScript('[0-6s]\nKIỂU: clip\nCHỮ: canh-quay.mp4 @2,5\nNÓI: Xin chào.');
+        expect(sceneOf(c, 0, 6, 'T', [], {}, { 'canh-quay.mp4': 'blob:x' })).toMatchObject({ type: 'clip', src: 'blob:x', trim: 2.5 });
+    });
+
     it('says so, and draws a card, when the clip was not added', () => {
         const warn: string[] = [];
         expect(sceneOf(sc, 0, 6, 'T', warn, {}, {})?.type).toBe('card');

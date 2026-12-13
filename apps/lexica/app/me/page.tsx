@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BarChart3, ChevronRight, Compass, Gauge, GraduationCap, LayoutGrid, MessageSquareHeart, Route, School, Settings, Sparkles, Swords, Users } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { hardWords } from '../lib/engagement/hard';
@@ -12,6 +12,8 @@ import AccountCard from '../components/AccountCard';
 import { useFeatureTier } from '../hooks/useFeatureTier';
 import { nextTierHint } from '../lib/tiers';
 import { readCachedClasses } from '../lib/classes';
+import { cachedPlus, formatDate, myPlus, usePlusOpen, type PlusStatus } from '../lib/plus';
+import { useAuth } from '../context/AuthContext';
 
 
 /**
@@ -49,6 +51,7 @@ export default function MePage() {
                 )}
 
                 <section className="lx-soft rounded-[18px] bg-surface divide-y divide-line">
+                    <PlusRow />
                     <Row href="/level-select" icon={<GraduationCap className="w-4 h-4" />} title="Trình độ" hint={level && level !== 'all' ? `${levelDef(level).label} · ${levelDef(level).cefr}` : 'Mọi trình độ'} />
                     {tier >= 1 && <Row href="/path" icon={<Route className="w-4 h-4" />} title="Lộ trình 30 ngày" color="var(--color-game-mint)" />}
                     {tier >= 1 && <Row href="/score" icon={<Gauge className="w-4 h-4" />} title="Điểm từ vựng" color="var(--color-game-sky)" hint={lastScore ? String(lastScore) : 'Chưa thi'} />}
@@ -84,6 +87,32 @@ export default function MePage() {
                 </p>
             </div>
         </div>
+    );
+}
+
+/** "Gói của bạn": shown once Plus is on sale, or to someone who has it. Never a prompt to buy. */
+function PlusRow() {
+    const open = usePlusOpen();
+    const { user } = useAuth();
+    const [status, setStatus] = useState<PlusStatus | null>(() => (typeof window === 'undefined' ? null : cachedPlus()));
+    useEffect(() => {
+        if (!user) return;
+        let live = true;
+        void myPlus().then((s) => live && s && setStatus(s));
+        return () => {
+            live = false;
+        };
+    }, [user]);
+    const has = Boolean(user && status?.plus && status.until);
+    if (!open && !has) return null;
+    return (
+        <Row
+            href="/plus?from=me"
+            icon={<Sparkles className="w-4 h-4" />}
+            title="Gói của bạn"
+            color="var(--color-game-mint)"
+            hint={has ? `Plus đến ${formatDate(status!.until!)}` : 'Miễn phí'}
+        />
     );
 }
 

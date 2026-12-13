@@ -28,8 +28,8 @@ export type Backdrop = (typeof BACKDROPS)[number];
 /** How much detail scenes get: `goc` is the original look, `dep` adds typing dots, count-up numbers and the like */
 export const SCENE_STYLES = ['goc', 'dep'] as const;
 /** Layout variants: `tat` always draws the original, `tu-dong` picks one per scene (stable for one video) */
-export const VARIETIES = ['tat', 'tu-dong'] as const;
-export const LOOKS_OF_SCENE = ['toi', 'nen-nhan', 'to', 'nghieng', 'chip', 'xep'] as const;
+export const VARIETIES = ['tat', 'tu-dong', 'da-dang'] as const;
+export const LOOKS_OF_SCENE = ['toi', 'nen-nhan', 'to', 'nghieng', 'chip', 'xep', 'that', 'tran'] as const;
 export const DECORS = ['khong', 'it', 'nhieu'] as const;
 export const PROGRESS_STYLES = ['thanh', 'doan', 'cham'] as const;
 export const WATERMARK_POS = ['duoi-trai', 'tren-phai', 'tren-trai', 'duoi-phai'] as const;

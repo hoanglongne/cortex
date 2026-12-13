@@ -14,9 +14,28 @@ import { ActionLog, SynapseScenario, StoryArc } from '@cortex/types';
 import { authoredMissions, buildStaticArc } from './static-arc';
 import { WORLD_BIBLES } from './world-bibles';
 
+/** AI calls allowed in total (all callers share it: the games reach us through their own servers). */
+const AI_PER_MINUTE = 30;
+const AI_PER_DAY = 3000;
+
 @Controller('synapse')
 export class SynapseController {
   private readonly logger = new Logger(SynapseController.name);
+  private minute = { at: 0, n: 0 };
+  private day = { at: 0, n: 0 };
+
+  /** These routes are public and call a paid model: cap them so nobody can run up the bill. */
+  private spendAi(now = Date.now()) {
+    if (now - this.minute.at >= 60_000) this.minute = { at: now, n: 0 };
+    if (now - this.day.at >= 86_400_000) this.day = { at: now, n: 0 };
+    if (this.minute.n >= AI_PER_MINUTE || this.day.n >= AI_PER_DAY)
+      throw new HttpException(
+        'Too many requests',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    this.minute.n++;
+    this.day.n++;
+  }
 
   constructor(private readonly synapseService: SynapseService) {}
 
@@ -37,6 +56,7 @@ export class SynapseController {
         HttpStatus.BAD_REQUEST,
       );
     }
+    this.spendAi();
 
     try {
       const scenario = await this.synapseService.generateScenario(
@@ -67,6 +87,7 @@ export class SynapseController {
       mode?: string;
     },
   ): Promise<StoryArc> {
+    if (body.mode === 'ai') this.spendAi();
     try {
       return await this.synapseService.generateStoryArc(
         body.loreId || 'cyberpunk-01',

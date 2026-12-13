@@ -1,0 +1,73 @@
+-- Lexica Plus (docs/LEXICA_PLUS_PLAN.md): only the service role gives Plus or marks an order paid; a paid order
+-- gives its days once; days add up; a learner reads only their own status.
+
+-- The checks below run partly as the service role (the API)
+grant usage on schema tests to service_role;
+grant select on tests.people to service_role;
+grant insert on tests.results to service_role;
+grant usage on sequence tests.results_id_seq to service_role;
+
+do $$
+declare
+  res text;
+  st jsonb;
+  code bigint;
+  until1 timestamptz;
+  until2 timestamptz;
+begin
+  perform tests.person('ana');
+  perform tests.person('ben');
+
+  st := tests.value_as('ana', 'select lexica_plus_status()');
+  perform tests.check('plus: a new learner has no Plus', st ->> 'plus' = 'false' and st -> 'until' = 'null'::jsonb, st::text);
+
+  res := tests.run_as('ana', format('select lexica_grant_plus(%L, 30)::text', tests.id('ana')));
+  perform tests.check('plus: a learner cannot give themselves Plus', res like 'error: %', res);
+  res := tests.run_as(null, format('select lexica_grant_plus(%L, 30)::text', tests.id('ana')));
+  perform tests.check('plus: signed out cannot give Plus', res like 'error: %', res);
+  res := tests.run_as('ana', 'select lexica_order_paid(1, 1, null)::text');
+  perform tests.check('plus: a learner cannot mark an order paid', res like 'error: %', res);
+  res := tests.run_as('ana', 'select count(*)::text from lexica_orders');
+  perform tests.check('plus: orders are not readable by the apps', res like 'error: %' or res = 'ok: 0', res);
+  res := tests.run_as('ana', 'select count(*)::text from lexica_plus');
+  perform tests.check('plus: the Plus table is not readable by the apps', res like 'error: %' or res = 'ok: 0', res);
+  res := tests.run_as(null, 'select lexica_plus_status()::text');
+  perform tests.check('plus: signed out has no status', res like 'error: %', res);
+
+  -- The API, as the service role
+  set local role service_role;
+  insert into lexica_orders (user_id, plan, amount, days) values (tests.id('ana'), 'm1', 79000, 31) returning order_code into code;
+  perform tests.check('plus: order codes start high', code >= 100001, code::text);
+  st := lexica_order_paid(code, 1000, 'ref');
+  perform tests.check('plus: a wrong amount gives nothing', st ->> 'ok' = 'false' and st ->> 'reason' = 'amount', st::text);
+  st := lexica_order_paid(code, 79000, 'ref-1');
+  perform tests.check('plus: a paid order gives its days', st ->> 'ok' = 'true' and st ->> 'already' = 'false', st::text);
+  until1 := lexica_plus_until(tests.id('ana'));
+  perform tests.check('plus: about a month', until1 between now() + interval '30 days' and now() + interval '32 days', until1::text);
+  st := lexica_order_paid(code, 79000, 'ref-1');
+  perform tests.check('plus: a second notice for the same order does nothing', st ->> 'already' = 'true'
+    and lexica_plus_until(tests.id('ana')) = until1, st::text);
+  st := lexica_order_paid(999999999, 79000, 'x');
+  perform tests.check('plus: an unknown order is refused', st ->> 'reason' = 'no order', st::text);
+
+  insert into lexica_orders (user_id, plan, amount, days) values (tests.id('ana'), 'founder', 499000, 365) returning order_code into code;
+  perform lexica_order_paid(code, 499000, 'ref-2');
+  until2 := lexica_plus_until(tests.id('ana'));
+  perform tests.check('plus: a second order adds to the end of the first', until2 between until1 + interval '364 days' and until1 + interval '366 days', until2::text);
+  perform tests.check('plus: a founder order marks a founder', (select founder from lexica_plus where user_id = tests.id('ana')), null);
+  perform tests.check('plus: founders are counted', lexica_founders_sold() = 1, lexica_founders_sold()::text);
+  perform tests.check('plus: no Plus for someone who never paid', lexica_plus_until(tests.id('ben')) is null, null);
+
+  -- An ended Plus starts again from today, not from the old end
+  perform lexica_grant_plus(tests.id('ben'), 5);
+  update lexica_plus set plus_until = now() - interval '10 days' where user_id = tests.id('ben');
+  perform tests.check('plus: an ended Plus does not count', lexica_plus_until(tests.id('ben')) is null, null);
+  until1 := lexica_grant_plus(tests.id('ben'), 31);
+  perform tests.check('plus: buying again after it ended starts from today', until1 > now() + interval '30 days', until1::text);
+  reset role;
+
+  st := tests.value_as('ana', 'select lexica_plus_status()');
+  perform tests.check('plus: the learner sees their own Plus', st ->> 'plus' = 'true' and st ->> 'founder' = 'true', st::text);
+  st := tests.value_as('ben', 'select lexica_plus_status()');
+  perform tests.check('plus: and only their own', st ->> 'founder' = 'false', st::text);
+end $$;

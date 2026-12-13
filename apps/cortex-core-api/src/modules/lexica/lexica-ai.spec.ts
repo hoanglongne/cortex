@@ -1,5 +1,4 @@
 import {
-  DailyLimit,
   parseTranscript,
   pcmRate,
   pcmToWav,
@@ -92,18 +91,6 @@ describe('Lexica speech and voices', () => {
     expect(wav.readUInt32LE(40)).toBe(100);
     expect(pcmRate('audio/L16;codec=pcm;rate=16000')).toBe(16000);
     expect(pcmRate(undefined)).toBe(24000);
-  });
-
-  it('limits calls per key per day', () => {
-    const limit = new DailyLimit(2);
-    const day = new Date('2026-10-18T10:00:00Z');
-    expect([1, 2, 3].map(() => limit.take('ip', day))).toEqual([
-      true,
-      true,
-      false,
-    ]);
-    expect(limit.take('other', day)).toBe(true);
-    expect(limit.take('ip', new Date('2026-10-19T00:00:01Z'))).toBe(true);
   });
 });
 

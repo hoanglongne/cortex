@@ -8,12 +8,14 @@ import { useLexicaStore } from '../store/lexicaStore';
 import { GAME_GOAL, goalMet, playsOn, weekSummary } from '../lib/games/daily';
 import { localDate } from '../lib/engagement/ghost';
 import { todaysPicks } from '../lib/games/picks';
+import { blockedReason } from '../lib/games/playable';
 import { MIN_WORDS, usePool } from './usePool';
 import GameIcon from '../components/brand/GameIcon';
 import { GAME_COLOR, type GameId } from './theme';
 
 /** Games built on something other than picking one of four. */
 const FEATURED: { id: GameId; name: string; hint: string; tag: string }[] = [
+    { id: 'market', name: 'Chợ Đêm', hint: 'Bày sạp bằng chính từ của bạn. Khách hỏi mua, bạn nhớ ra từ để bán. Từ sắp quên bán giá cao nhất', tag: 'Thử' },
     { id: 'run', name: 'Hành trình', hint: 'Bảy tầng, mỗi tầng chọn một trong hai cánh cửa: chiến đấu, kho báu, nghỉ chân. Tim không tự hồi', tag: 'Mới' },
     { id: 'rain', name: 'Mưa từ', hint: 'Nghĩa rơi từ trên xuống, gõ từ tiếng Anh để phá trước khi chạm đất', tag: 'Mới' },
     { id: 'boss', name: 'Trùm cuối', hint: 'Đánh bại trùm bằng cả 12 câu: đúng nhanh gây đau, đúng liền là đòn mạnh, sai mất tim', tag: 'Mới' },
@@ -74,7 +76,8 @@ export default function PlayPage() {
     const progress = useLexicaStore((s) => s.cardProgress);
     const [now] = useState(() => Date.now());
     const due = Object.values(progress).filter((p) => p.nextReviewAt <= now).length;
-    const picks = todaysPicks(today, branch, due);
+    const blocked = (id: string) => blockedReason(id, known);
+    const picks = todaysPicks(today, branch, due, (id) => !blocked(id));
     const all = [...FEATURED, ...GROUPS.flatMap((g) => g.games)];
 
     return (
@@ -160,12 +163,15 @@ export default function PlayPage() {
                     <div className="grid gap-3 lg:grid-cols-2">
                         {FEATURED.map(({ id, name, hint, tag }) => {
                             const c = GAME_COLOR[id];
+                            const why = blocked(id);
+                            const open = ready && !why;
                             return (
                                 <Link
                                     key={id}
-                                    href={ready ? `/play/game?g=${id}` : '/play'}
-                                    aria-disabled={!ready}
-                                    className={`lx-soft lx-press relative flex items-center gap-4 overflow-hidden rounded-[20px] bg-surface p-5 ${ready ? '' : 'pointer-events-none opacity-50'}`}
+                                    data-testid={`game-tile-${id}`}
+                                    href={open ? `/play/game?g=${id}` : '/play'}
+                                    aria-disabled={!open}
+                                    className={`lx-soft lx-press relative flex items-center gap-4 overflow-hidden rounded-[20px] bg-surface p-5 ${open ? '' : 'pointer-events-none opacity-50'}`}
                                 >
                                     <span className="lx-soft flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-[var(--on-block)]" style={{ background: c }}>
                                         <GameIcon game={id} className="h-9 w-9" />
@@ -177,7 +183,7 @@ export default function PlayPage() {
                                                 {tag}
                                             </span>
                                         </span>
-                                        <span className="mt-1 block text-sm leading-snug text-ink-2">{hint}</span>
+                                        <span className="mt-1 block text-sm leading-snug text-ink-2">{(ready && why) || hint}</span>
                                     </span>
                                 </Link>
                             );
@@ -196,12 +202,15 @@ export default function PlayPage() {
                         <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
                             {g.games.map(({ id, name, hint, tag }, i) => {
                                 const c = GAME_COLOR[id];
+                                const why = blocked(id);
+                                const open = ready && !why;
                                 return (
                                     <motion.div key={id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
                                         <Link
-                                            href={ready ? `/play/game?g=${id}` : '/play'}
-                                            aria-disabled={!ready}
-                                            className={`lx-soft lx-press group relative flex h-full min-h-36 flex-col overflow-hidden rounded-[20px] bg-surface p-4 ${ready ? '' : 'pointer-events-none opacity-50'}`}
+                                            data-testid={`game-tile-${id}`}
+                                            href={open ? `/play/game?g=${id}` : '/play'}
+                                            aria-disabled={!open}
+                                            className={`lx-soft lx-press group relative flex h-full min-h-36 flex-col overflow-hidden rounded-[20px] bg-surface p-4 ${open ? '' : 'pointer-events-none opacity-50'}`}
                                         >
                                             <span className="lx-soft flex h-11 w-11 items-center justify-center rounded-2xl text-[var(--on-block)]" style={{ background: c }}>
                                                 <GameIcon game={id} className="h-7 w-7" />
@@ -214,7 +223,7 @@ export default function PlayPage() {
                                                     </span>
                                                 )}
                                             </span>
-                                            <span data-prose className="mt-1 text-xs leading-snug text-muted">{hint}</span>
+                                            <span data-prose className="mt-1 text-xs leading-snug text-muted">{(ready && why) || hint}</span>
                                         </Link>
                                     </motion.div>
                                 );

@@ -1,0 +1,80 @@
+/**
+ * Blend in the app's own browser tab (issue #222). Facebook and Threads cannot be changed
+ * from outside, so the app opens them in a web view it controls and injects the Blend script
+ * (public/blend-webview.js, built by `node extension/build.mjs --webview`). Taps made there
+ * come back as messages and are applied like extension taps (DialTapBridge).
+ *
+ * Pure helpers here (tested); `openBlendSite` is the only part that needs the packaged app.
+ */
+import { parseDialEvents, TAPS_EVENT, TAPS_KEY, type DialEvent } from './bridge';
+
+export interface BlendSite { id: 'threads' | 'facebook'; name: string; url: string }
+export const BLEND_SITES: BlendSite[] = [
+    { id: 'threads', name: 'Threads', url: 'https://www.threads.com/' },
+    // The mobile site: lighter, and full page loads (the script is injected again on each).
+    { id: 'facebook', name: 'Facebook', url: 'https://m.facebook.com/' },
+];
+
+/** What the page script needs from the learner: the same shape the extension keeps. */
+export interface BlendState { due: Record<string, number>; known: Record<string, number>; learned: number }
+
+const CARD = /^v\d{3,4}$/;
+
+/** The review schedule and known words, read from the app's saved store (as extension/src/bridge.js does). */
+export function blendState(store: { cardProgress?: unknown; dialKnown?: unknown } | null | undefined): BlendState {
+    const due: Record<string, number> = {};
+    const known: Record<string, number> = {};
+    const progress = store?.cardProgress;
+    if (progress && typeof progress === 'object') {
+        for (const [id, p] of Object.entries(progress as Record<string, unknown>)) {
+            const next = (p as { nextReviewAt?: unknown } | null)?.nextReviewAt;
+            if (CARD.test(id) && typeof next === 'number') due[id] = next;
+        }
+    }
+    const marked = store?.dialKnown;
+    if (marked && typeof marked === 'object') {
+        for (const [id, t] of Object.entries(marked as Record<string, unknown>)) if (CARD.test(id) && typeof t === 'number') known[id] = t;
+    }
+    return { due, known, learned: Object.keys(due).length };
+}
+
+/** The line that goes before the Blend script: hands it the learner's words. */
+export function blendPreamble(state: BlendState): string {
+    return `window.__LEXICA_BLEND__ = ${JSON.stringify({ lexica: { ...state, syncedAt: Date.now(), via: 'app' } })};\n`;
+}
+
+/** Events sent by the page script; only well-formed ones get through (same checks as the extension's). */
+export function eventsFromPage(detail: unknown, now = Date.now()): DialEvent[] {
+    const events = (detail as { type?: unknown; events?: unknown } | null)?.type === 'lexica-blend' ? (detail as { events?: unknown }).events : null;
+    return Array.isArray(events) ? parseDialEvents(JSON.stringify(events), now) : [];
+}
+
+/** Hands events to DialTapBridge, which applies them to the learner's store. */
+export function deliverEvents(events: DialEvent[]) {
+    if (!events.length) return;
+    try {
+        const prev = JSON.parse(localStorage.getItem(TAPS_KEY) || '[]') as unknown;
+        localStorage.setItem(TAPS_KEY, JSON.stringify([...(Array.isArray(prev) ? prev : []), ...events].slice(-1000)));
+        window.dispatchEvent(new Event(TAPS_EVENT));
+    } catch { /* storage blocked: the taps are lost, the words still show */ }
+}
+
+/** True inside the packaged iOS/Android app. */
+export async function inNativeApp(): Promise<boolean> {
+    const { Capacitor } = await import('@capacitor/core');
+    return Capacitor.isNativePlatform();
+}
+
+/** Opens a site in the app's browser tab with Blend running. Resolves when the tab is open. */
+export async function openBlendSite(site: BlendSite, state: BlendState): Promise<void> {
+    const [{ InAppBrowser, ToolBarType }, res] = await Promise.all([import('@capgo/inappbrowser'), fetch('/blend-webview.js')]);
+    if (!res.ok) throw new Error('blend script missing');
+    const script = blendPreamble(state) + (await res.text());
+    const handles = [
+        // Every page load (Facebook reloads for each page; Threads changes pages without reloading, the script watches the page itself).
+        await InAppBrowser.addListener('browserPageLoaded', () => { void InAppBrowser.executeScript({ code: script }); }),
+        await InAppBrowser.addListener('messageFromWebview', (e) => deliverEvents(eventsFromPage(e.detail))),
+    ];
+    const closed = await InAppBrowser.addListener('closeEvent', () => { [...handles, closed].forEach((h) => void h.remove()); });
+    await InAppBrowser.openWebView({ url: site.url, title: site.name, toolbarType: ToolBarType.NAVIGATION });
+}

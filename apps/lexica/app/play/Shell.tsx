@@ -8,6 +8,7 @@ import { DUR, riseIn, SPRING } from '../lib/motion';
 import { ArrowLeft, RotateCcw, Trophy } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { capture } from '../lib/productAnalytics';
+import { finishGame } from '../lib/games/session';
 import type { GameAnswer } from '../lib/games/rounds';
 import { edge, GAME_COLOR, tint, type GameId } from './theme';
 
@@ -49,7 +50,8 @@ export function Over({ game, score, answers, onAgain, line }: { game: GameId; sc
         done.current = true;
         if (answers.length || score > 0) applyGame(answers, score);
         // Which games are played to the end, with what result (docs/LEXICA_GAMES_PLAN.md, how to measure)
-        capture('game_finish', { game, score, right: answers.filter((a) => a.correct).length, total: answers.length });
+        const branch = useLexicaStore.getState().path?.branch ?? 'none';
+        capture('game_finish', { game, score, right: answers.filter((a) => a.correct).length, total: answers.length, branch, ms: finishGame() });
     }, [answers, score, applyGame, game]);
     const c = GAME_COLOR[game];
     const right = answers.filter((a) => a.correct).length;

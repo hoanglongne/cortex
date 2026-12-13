@@ -21,6 +21,8 @@ export default function RootLayout({
     <html
       lang="vi"
       className="h-full antialiased"
+      // /beta sets data-theme here before paint (BetaTheme), which React did not render
+      suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-[#0f0f0f] text-white">
         <ScrollToTop />

@@ -35,7 +35,10 @@
         if (lang === 'vi' && !/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(text)) return;
         const hits = findHits(text, index).filter((h) => { const ok = shouldShow(h); if (ok) shownCount++; return ok; });
         if (!hits.length) return;
-        const frag = document.createDocumentFragment();
+        // The page's own text node stays where it is (emptied), and our pieces go in a wrapper after it:
+        // frameworks such as React hold a reference to that node and throw when it is gone.
+        const frag = document.createElement('span');
+        frag.className = 'lx-wrap';
         let last = 0;
         const src = text.normalize('NFC');
         for (const h of hits) {
@@ -50,14 +53,31 @@
             last = h.end;
         }
         frag.append(src.slice(last));
-        node.parentNode.replaceChild(frag, node);
+        entries.set(node, { orig: text, wrap: frag });
+        node.nodeValue = '';
+        node.after(frag);
+    }
+
+    // Text nodes we have swapped: node -> { orig: its text, wrap: the span holding our pieces }.
+    const entries = new Map();
+    function restore(node) {
+        const e = entries.get(node);
+        if (!e) return;
+        shownCount = Math.max(0, shownCount - e.wrap.querySelectorAll('.lx-dial').length);
+        e.wrap.remove();
+        if (node.nodeValue === '') node.nodeValue = e.orig;
+        entries.delete(node);
+    }
+    function prune() {
+        if (entries.size < 3000) return;
+        for (const n of [...entries.keys()]) if (!n.isConnected) entries.delete(n);
     }
 
     function walk(root) {
         const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
             acceptNode(n) {
                 const p = n.parentElement;
-                if (!p || p.closest(SKIP) || p.closest('[contenteditable],.lx-dial,.lx-tip')) return NodeFilter.FILTER_REJECT;
+                if (!p || p.closest(SKIP) || p.closest('[contenteditable],.lx-wrap,.lx-dial,.lx-tip')) return NodeFilter.FILTER_REJECT;
                 return NodeFilter.FILTER_ACCEPT;
             },
         });
@@ -67,8 +87,7 @@
     }
 
     function undo() {
-        document.querySelectorAll('.lx-dial').forEach((s) => s.replaceWith(document.createTextNode(s.dataset.orig)));
-        document.body.normalize();
+        for (const n of [...entries.keys()]) restore(n);
         closeTip();
     }
 
@@ -161,14 +180,33 @@
         countPage();
         // New content on infinite feeds (Facebook, news lists).
         let t = null;
+        const again = new Set();
+        const queue = [];
         observer = new MutationObserver((muts) => {
+            queue.push(...muts);
+            for (const m of muts) {
+                // The page removed a text node we had swapped: take our pieces with it.
+                m.removedNodes.forEach((n) => { if (entries.has(n)) { entries.get(n).wrap.remove(); entries.delete(n); } });
+                // The page wrote new text into a node we had swapped: show its text again, then swap afresh.
+                if (m.type === 'characterData' && entries.has(m.target) && m.target.nodeValue !== '') { restore(m.target); again.add(m.target); }
+            }
             clearTimeout(t);
-            t = setTimeout(() => muts.forEach((m) => m.addedNodes.forEach((n) => {
-                if (n.nodeType === 1 && !n.closest('.lx-tip')) walk(n);
-                else if (n.nodeType === 3 && n.parentElement && !n.parentElement.closest(SKIP + ',.lx-dial')) processNode(n);
-            })), 400);
+            t = setTimeout(() => {
+                prune();
+                again.forEach((n) => { if (n.isConnected && n.parentElement && !n.parentElement.closest(SKIP + ',.lx-wrap,.lx-dial')) processNode(n); });
+                again.clear();
+                // On an endless feed the page cap is per batch of new posts, or the words would stop after the first screen.
+                if (window.__lexicaFeed) shownCount = 0;
+                // Every batch since the last run, not only the latest: a busy page keeps resetting the timer.
+                const batch = queue.splice(0);
+                batch.forEach((m) => m.addedNodes.forEach((n) => {
+                    if (!n.isConnected) return;
+                    if (n.nodeType === 1 && !n.closest('.lx-tip') && !n.classList.contains('lx-wrap')) walk(n);
+                    else if (n.nodeType === 3 && n.parentElement && !n.parentElement.closest(SKIP + ',.lx-wrap,.lx-dial')) processNode(n);
+                }));
+            }, 400);
         });
-        observer.observe(document.body, { childList: true, subtree: true });
+        observer.observe(document.body, { childList: true, subtree: true, characterData: true });
     }
 
     const DEFAULTS = { sites: {}, level: 50, intensity: null, mode: null, en: false };
