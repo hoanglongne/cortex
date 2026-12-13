@@ -55,7 +55,7 @@ export function BetaBlendDemo() {
   return (
     <div className="bh b-panel" ref={box}>
       <div className="bh-top">
-        <span className="bh-k">Kéo mức tiếng Anh</span>
+        <span className="bh-k">Cách Lexica dạy: kéo thử mức tiếng Anh</span>
         <span className="bh-n">{shown}/{SWAPS.length} cụm</span>
       </div>
       <div className="bh-seg" role="radiogroup" aria-label="Mức tiếng Anh trong đoạn văn">
