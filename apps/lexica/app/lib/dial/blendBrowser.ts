@@ -43,6 +43,17 @@ export function blendPreamble(state: BlendState): string {
     return `window.__LEXICA_BLEND__ = ${JSON.stringify({ lexica: { ...state, syncedAt: Date.now(), via: 'app' } })};\n`;
 }
 
+/**
+ * Wraps the injected script so the learner (and we, while this is a trial) can see whether it ran:
+ * a small note at the top for a few seconds, or the error it died with.
+ */
+export function blendBadge(script: string, learned: number): string {
+    return `(function(){function note(t,bad){try{var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:2147483647;padding:6px 12px;border-radius:999px;font:12px sans-serif;color:#fff;background:'+(bad?'#b3261e':'#1b7f4b');document.documentElement.appendChild(d);setTimeout(function(){d.remove()},5000)}catch(e){}}
+try{
+${script}
+note('Blend bật · ${learned} từ đang học')}catch(e){note('Blend lỗi: '+(e&&e.message||e),true)}})();`;
+}
+
 /** Events sent by the page script; only well-formed ones get through (same checks as the extension's). */
 export function eventsFromPage(detail: unknown, now = Date.now()): DialEvent[] {
     const events = (detail as { type?: unknown; events?: unknown } | null)?.type === 'lexica-blend' ? (detail as { events?: unknown }).events : null;
@@ -69,12 +80,12 @@ export async function inNativeApp(): Promise<boolean> {
 export async function openBlendSite(site: BlendSite, state: BlendState): Promise<void> {
     const [{ InAppBrowser, ToolBarType }, res] = await Promise.all([import('@capgo/inappbrowser'), fetch('/blend-webview.js')]);
     if (!res.ok) throw new Error('blend script missing');
-    const script = blendPreamble(state) + (await res.text());
+    const script = blendBadge(blendPreamble(state) + (await res.text()), state.learned);
     const handles = [
         // Every page load (Facebook reloads for each page; Threads changes pages without reloading, the script watches the page itself).
         await InAppBrowser.addListener('browserPageLoaded', () => { void InAppBrowser.executeScript({ code: script }); }),
         await InAppBrowser.addListener('messageFromWebview', (e) => deliverEvents(eventsFromPage(e.detail))),
     ];
     const closed = await InAppBrowser.addListener('closeEvent', () => { [...handles, closed].forEach((h) => void h.remove()); });
-    await InAppBrowser.openWebView({ url: site.url, title: site.name, toolbarType: ToolBarType.NAVIGATION });
+    await InAppBrowser.openWebView({ url: site.url, title: site.name, toolbarType: ToolBarType.NAVIGATION, preventDeeplink: true });
 }
