@@ -103,7 +103,7 @@ function PlusRow() {
             live = false;
         };
     }, [user]);
-    const has = Boolean(user && status?.plus && status.until);
+    const has = Boolean(user && status?.plus && (status.until || status.via_class));
     if (!open && !has) return null;
     return (
         <Row
@@ -111,7 +111,7 @@ function PlusRow() {
             icon={<Sparkles className="w-4 h-4" />}
             title="Gói của bạn"
             color="var(--color-game-mint)"
-            hint={has ? `Plus đến ${formatDate(status!.until!)}` : 'Miễn phí'}
+            hint={has ? (status!.until ? `Plus đến ${formatDate(status!.until)}` : 'Plus nhờ lớp của bạn') : 'Miễn phí'}
         />
     );
 }

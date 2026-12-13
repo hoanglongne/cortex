@@ -1,5 +1,6 @@
 import {
   asksPayload,
+  plusExpiryPayload,
   clockVn,
   datePayload,
   giftsPayload,
@@ -57,5 +58,16 @@ describe('push rules', () => {
     );
     expect(g.get('a')?.map((x) => x.v)).toEqual([1, 3]);
     expect(g.get('b')).toHaveLength(1);
+  });
+});
+
+describe('plusExpiryPayload', () => {
+  it('says how many days are left and opens the Plus page', () => {
+    const p = plusExpiryPayload(3);
+    expect(p.body).toContain('3 ngày');
+    expect(p.url).toBe('/plus?from=expiry');
+  });
+  it('does not say "0 days" on the last day', () => {
+    expect(plusExpiryPayload(1).body).not.toContain('1 ngày');
   });
 });

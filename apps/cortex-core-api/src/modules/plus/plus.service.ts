@@ -108,6 +108,7 @@ export class PlusService {
       plus: boolean;
       until: string | null;
       founder: boolean;
+      via_class: boolean;
     }>;
     if (res.error) throw new Error(res.error.message);
     return res.data;

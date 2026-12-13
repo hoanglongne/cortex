@@ -26,6 +26,8 @@ export interface PlusStatus {
     plus: boolean;
     until: string | null;
     founder: boolean;
+    /** Plus comes from being in a class (no end date) */
+    via_class?: boolean;
 }
 
 /** New AI results a day (same numbers as the API's ai-quota.ts). */
