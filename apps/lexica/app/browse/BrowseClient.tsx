@@ -29,13 +29,13 @@ export default function BrowseClient() {
     };
 
     return (
-        <main className="min-h-dvh bg-bg text-ink px-4 py-5 max-w-2xl mx-auto pb-24">
-            <div className="flex items-center gap-3 mb-4">
+        <main className="min-h-dvh bg-bg text-ink px-4 py-5 max-w-md mx-auto pb-24">
+            <div className="flex items-center gap-3 mb-1">
                 <Link href="/" aria-label="Về trang chủ" className="p-2 -ml-2 text-muted hover:text-ink"><ArrowLeft className="w-5 h-5" /></Link>
                 <h1 className="text-lg font-semibold">Lướt</h1>
                 <span className="text-[11px] font-mono uppercase tracking-wider text-accent border border-line-strong rounded px-1.5 py-0.5">Thử nghiệm</span>
             </div>
-            <p className="text-muted mb-5">Lướt bảng tin như bình thường. Các từ bạn đang học tự đổi sang tiếng Anh ngay trong bài. Chạm vào từ để xem nghĩa.</p>
+            <p className="text-muted mb-5 ml-9 text-sm">Học từ vựng ngay khi lướt mạng xã hội.</p>
 
             {native === false && (
                 <div className="rounded-xl border border-line-strong p-4 mb-4 text-sm">
@@ -43,26 +43,31 @@ export default function BrowseClient() {
                 </div>
             )}
 
-            <div className="grid gap-3">
+            <div className="grid grid-cols-2 gap-3">
                 {BLEND_SITES.map((site) => (
                     <button
                         key={site.id}
                         type="button"
                         disabled={!native || busy}
                         onClick={() => void open(site)}
-                        className="w-full min-h-14 rounded-xl border border-line-strong bg-card px-4 text-left font-semibold disabled:opacity-50"
+                        className="min-h-20 rounded-2xl border border-line-strong bg-card px-3 text-center font-semibold disabled:opacity-50"
                     >
-                        Lướt {site.name}
+                        {site.name}
                     </button>
                 ))}
             </div>
             {error && <p role="alert" className="mt-3 text-sm text-red-400">{error}</p>}
 
-            <ul className="mt-6 space-y-2 text-sm text-muted list-disc pl-5">
-                <li>Đăng nhập một lần trong tab này, lần sau app nhớ.</li>
-                <li>Lexica không đọc hay lưu bài viết của bạn. Chữ được đổi ngay trên máy.</li>
-                <li>Trang đăng nhập và thanh toán không bao giờ bị đổi chữ.</li>
-            </ul>
+            <section aria-labelledby="browse-guide" className="mt-6 rounded-2xl border border-line-strong p-4">
+                <h2 id="browse-guide" className="font-semibold mb-3">Cách dùng</h2>
+                <ol className="space-y-3 text-sm text-muted list-decimal pl-5">
+                    <li><span className="text-ink">Chọn Threads hoặc Facebook</span> rồi đăng nhập một lần. App nhớ cho lần sau.</li>
+                    <li><span className="text-ink">Lướt như bình thường.</span> Từ bạn đang học tự đổi sang tiếng Anh trong bài.</li>
+                    <li><span className="text-ink">Chạm vào từ</span> để xem nghĩa và nghe đọc. Chạm nghĩa là chưa nhớ, từ đó sẽ vào lượt ôn tới.</li>
+                    <li><span className="text-ink">Bấm Đã thuộc</span> khi bạn nhớ rồi, từ đó sẽ không bị đổi nữa.</li>
+                </ol>
+                <p className="mt-4 text-xs text-subtle">Lexica không đọc hay lưu bài viết của bạn. Chữ được đổi ngay trên máy, và trang đăng nhập, thanh toán không bao giờ bị đổi.</p>
+            </section>
         </main>
     );
 }
