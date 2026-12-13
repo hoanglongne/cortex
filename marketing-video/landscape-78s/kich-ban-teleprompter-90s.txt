@@ -1,0 +1,38 @@
+[0-16s]
+NÓI: Bạn biết hết từng chữ, mà gõ mãi vẫn không ra câu. Ai học tiếng Anh cũng từng vậy. Nên ở Lexica, bạn cứ nói tiếng Việt như thường, chêm vô một cụm {let me help you.} Quen dần, tiếng Việt rút bớt, còn lại mỗi tiếng Anh.
+CHỮ: Biết nghĩa mà vẫn không nói ra được?
+CHỮ: Câu tiếng Việt chêm tiếng Anh
+CHỮ: Tiếng Việt ít dần, tiếng Anh nhiều dần
+CẢNH: Đồng nghiệp nhắn "Can you give me a hand?", bạn gõ mãi chưa ra. Rồi thẻ câu chêm, phần tiếng Việt co lại
+
+[16-34s]
+NÓI: Mỗi ngày, Lexica cho bạn mười phút thôi, đi qua bốn chặng: ôn, học, đọc, rồi nói. Tới chặng nói, bạn cứ nói thật to, máy sẽ nghe và chỉ đúng từ nào bạn chưa tròn. Sai thì sửa ngay: nghe mẫu, nói lại, có mẹo cho mấy âm khó.
+CHỮ: Mỗi ngày 10 phút, bốn chặng
+CHỮ: Nói xong, biết ngay sai chỗ nào
+CHỮ: Sai đâu, sửa đó
+CẢNH: Bốn cột Ôn Học Đọc Nói sáng lần lượt; sóng âm, từng từ đổi màu; ba bước sửa phát âm
+
+[34-52s]
+NÓI: Ở Lexica, một từ chỉ tính là thuộc khi bạn thật sự nói ra được. Nên bạn đọc gì ngoài đời cũng cứ dán vô, từ nào bạn học rồi là nó sáng lên. Bạn tự viết câu của riêng mình cũng được, lúc ôn câu đó sẽ quay lại.
+CHỮ: Nói ra được mới tính là thuộc
+CHỮ: Bắt gặp từ vừa học ngoài đời
+CHỮ: Câu của bạn, ôn lại cũng của bạn
+CẢNH: Bốn bước được tick, bộ đếm từ dùng được nhảy lên 1; đoạn dán vào, từ đã học tô lime; gõ câu rồi câu quay lại thẻ ôn
+
+[52-63.5s]
+NÓI: Từ nào sắp quên, Lexica sẽ cho nó hiện lại đúng lúc bạn cần. Chán thì thách bạn bè một ván, sai từ nào, từ đó tự vô bài ôn của bạn.
+CHỮ: Sắp quên thì gặp lại
+CHỮ: Thách bạn một ván từ vựng
+CẢNH: Thanh độ nhớ tụt dần rồi thẻ hiện lại; hai điểm số, câu đố ba đáp án
+
+[63.5-76.5s]
+NÓI: Học một mình dễ bỏ lắm, nên bạn rủ thêm bạn bè, giữ chuỗi đôi với nhau. Từ nào bạn ấy hay sai mà bạn thuộc rồi, thì bạn viết giúp một câu giải thích nhé.
+CHỮ: Học cùng bạn bè
+CHỮ: Giải thích cho nhau
+CẢNH: Ba bước rủ bạn, chip tối đa 5 bạn; ô bạn học hay sai từ, gõ câu giải thích
+
+[76.5-90s]
+NÓI: Phần học chính của Lexica miễn phí, không có quảng cáo. Và bạn không cần bỏ tiếng Việt đâu, chỉ cần chêm một chữ, nói cả câu. Lexica.
+CHỮ: Miễn phí. Không quảng cáo.
+CHỮ: Chêm một chữ, nói cả câu.
+CẢNH: Thẻ miễn phí, chữ Quảng cáo bị gạch; châm ngôn nền lime rồi logo

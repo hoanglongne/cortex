@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=1920,height=1080">
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+:root{--bg:#101012;--sf:#1B1B1F;--sf2:#222227;--sf3:#2C2C33;--ink:#F4F2EA;--muted:#9C9AA3;--lime:#C6F432;--onblk:#16150F;--grey:#B9BDC6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg)}
+body{font-family:'Bricolage Grotesque',system-ui,sans-serif;color:var(--ink);position:relative}
+.mono{font-family:'JetBrains Mono',monospace}
+#card{position:absolute;left:160px;top:130px;width:1600px;height:700px;background:var(--sf);border:5px solid #000;border-radius:56px;box-shadow:14px 14px 0 #000,0 0 0 2px var(--sf3) inset;padding:60px 80px}
+.sticker{display:inline-flex;align-items:center;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:30px;letter-spacing:.06em;color:var(--onblk);background:var(--grey);border:4px solid #000;box-shadow:5px 5px 0 #000;border-radius:999px;padding:10px 28px}
+.line{margin-top:34px;font-weight:700;font-size:124px;line-height:1.16;letter-spacing:-.02em;white-space:nowrap;height:144px}
+.tok{display:inline-block;white-space:pre;overflow:hidden;vertical-align:bottom;padding:0 .08em .12em;margin-bottom:-.12em}
+.tok span{display:inline-block;white-space:pre}
+.tok.on{background:var(--lime);color:var(--onblk);border-radius:14px}
+#meter{position:absolute;left:80px;right:80px;bottom:60px}
+#meter .lab{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:30px;color:var(--muted);margin-bottom:18px}
+#meter .track{height:30px;border-radius:15px;background:var(--sf3);overflow:hidden}
+#fill{height:100%;width:100%;background:var(--lime);transform-origin:0 50%;transform:scaleX(0)}
+#mic{position:absolute;left:910px;top:870px;width:100px;height:100px;border-radius:50%;background:var(--lime);border:5px solid #000;box-shadow:6px 6px 0 #000;display:flex;align-items:center;justify-content:center}
+.ring{position:absolute;left:910px;top:870px;width:100px;height:100px;border-radius:50%;border:4px solid var(--lime);opacity:0}
+</style></head>
+<body>
+<div id="card">
+  <span class="sticker">CÂU CỦA BẠN</span>
+  <div class="line" id="l1"></div>
+  <div class="line" id="l2" style="margin-top:6px"></div>
+  <div id="meter"><div class="lab"><span>TIẾNG VIỆT</span><span>TIẾNG ANH</span></div><div class="track"><div id="fill"></div></div></div>
+</div>
+<div class="ring" id="r0"></div><div class="ring" id="r1"></div>
+<div id="mic"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#16150F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4"/></svg></div>
+<script>
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const bez=(x1,y1,x2,y2)=>{const cx=3*x1,bx=3*(x2-x1)-cx,ax=1-cx-bx,cy=3*y1,by=3*(y2-y1)-cy,ay=1-cy-by;
+  const X=t=>((ax*t+bx)*t+cx)*t,Y=t=>((ay*t+by)*t+cy)*t,dX=t=>(3*ax*t+2*bx)*t+cx;
+  return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<8;i++){const e=X(t)-x;if(Math.abs(e)<1e-5)break;const d=dX(t);if(Math.abs(d)<1e-6)break;t-=e/d}return Y(t)}};
+const OUT=bez(.16,1,.3,1),IN=bez(.7,0,.84,0),IO=bez(.65,0,.35,1),OVER=bez(.34,1.56,.64,1);
+const P=(t,s,d,e=OUT)=>e(clamp((t-s)/d));
+const $=id=>document.getElementById(id);
+// [vi, en, line, share of the English meter, swap time]
+const T=[['Để mình','Let me',1,.2,2.6],['giúp bạn','help you',1,.25,4.1],['bê','carry',2,.15,5.6],['cái thùng này nhé.','this box.',2,.4,7.1]];
+const toks=T.map(([vi,en,ln])=>{const t=document.createElement('span');t.className='tok';
+  t.innerHTML='<span class="v">'+vi+'</span><span class="e" style="color:var(--lime)">'+en+'</span>';
+  $('l'+ln).appendChild(t);$('l'+ln).appendChild(document.createTextNode(' '));return t});
+let nat=null;
+function measure(){nat=toks.map(t=>{const v=t.querySelector('.v'),e=t.querySelector('.e');v.style.width=e.style.width='';
+  return [v.getBoundingClientRect().width,e.getBoundingClientRect().width]})}
+function seek(t){
+  if(!nat)measure();
+  // card + mic in/out; blank at t=0 and t=12 so the loop is seamless
+  const pin=P(t,.2,.8,OVER),pout=P(t,11.0,.8,IN),a=clamp(pin*2)*(1-pout);
+  const card=$('card');card.style.opacity=a;card.style.transform=`translateY(${(1-pin)*40+pout*30}px) scale(${.96+.04*pin})`;
+  let fill=0;
+  toks.forEach((tk,i)=>{
+    const sw=T[i][4],pv=P(t,sw,.7,IO),pe=P(t,sw+.1,.7,OVER);
+    const v=tk.querySelector('.v'),e=tk.querySelector('.e');
+    v.style.width=nat[i][0]*(1-pv)+'px';v.style.opacity=1-pv;
+    e.style.width=nat[i][1]*pe+'px';e.style.opacity=clamp(pe*1.5);
+    fill+=T[i][3]*pv;
+    // karaoke scoring: each English chunk lights up lime in turn
+    const sc=P(t,8.7+i*.45,.25);
+    tk.classList.toggle('on',sc>.5);
+    e.style.color=sc>.5?'var(--onblk)':'var(--lime)';
+  });
+  $('fill').style.transform=`scaleX(${fill})`;
+  const pm=P(t,8.1,.5,OVER),mo=clamp(pm*2)*(1-pout);
+  const mic=$('mic');mic.style.opacity=mo;mic.style.transform=`scale(${.7+.3*pm})`;
+  [0,1].forEach(i=>{const r=$('r'+i);const k=((t-8.4-i*.5)%1+1)%1;const on=t>8.4&&t<10.6;
+    r.style.opacity=on?(1-k)*.8*(1-pout):0;r.style.transform=`scale(${1+k*1.1})`});
+}
+window.seek=seek;
+document.fonts.ready.then(()=>{measure();seek(0);window.__ready=true});
+</script></body></html>

@@ -1,0 +1,90 @@
+[
+ {
+  "id": "s0",
+  "start": 0.1,
+  "end": 3.0,
+  "text": "Biết nghĩa mà vẫn không nói ra được?",
+  "words": 8,
+  "wps": 2.76
+ },
+ {
+  "id": "sa1",
+  "start": 3.3,
+  "end": 6.4,
+  "text": "Câu tiếng Việt, chêm một cụm tiếng Anh.",
+  "words": 8,
+  "wps": 2.58
+ },
+ {
+  "id": "sa2",
+  "start": 6.9,
+  "end": 9.6,
+  "text": "Rồi tiếng Việt rút dần.",
+  "words": 5,
+  "wps": 1.85
+ },
+ {
+  "id": "s3",
+  "start": 10.0,
+  "end": 12.9,
+  "text": "Mỗi ngày bốn chặng: Ôn, Học, Đọc, Nói.",
+  "words": 8,
+  "wps": 2.76
+ },
+ {
+  "id": "s4",
+  "start": 13.3,
+  "end": 16.1,
+  "text": "Nói thành tiếng, chấm ngay trên máy.",
+  "words": 7,
+  "wps": 2.5
+ },
+ {
+  "id": "s5",
+  "start": 16.5,
+  "end": 19.4,
+  "text": "Chỉ đếm từ bạn dùng được.",
+  "words": 6,
+  "wps": 2.07
+ },
+ {
+  "id": "n1",
+  "start": 19.9,
+  "end": 23.8,
+  "text": "Viết câu của riêng bạn, có nhận xét ngay.",
+  "words": 9,
+  "wps": 2.31
+ },
+ {
+  "id": "n2",
+  "start": 24.4,
+  "end": 28.2,
+  "text": "Từ cũ quay lại đúng lúc.",
+  "words": 6,
+  "wps": 1.58
+ },
+ {
+  "id": "n3",
+  "start": 28.9,
+  "end": 32.8,
+  "text": "Phần học cốt lõi miễn phí, không quảng cáo.",
+  "words": 9,
+  "wps": 2.31
+ },
+ {
+  "id": "s6",
+  "start": 33.3,
+  "end": 36.2,
+  "text": "Một nút mỗi ngày, chừng mười phút.",
+  "words": 7,
+  "wps": 2.41
+ },
+ {
+  "id": "s7",
+  "start": 38.2,
+  "end": 42.2,
+  "text": "Chêm một chữ, nói cả câu.",
+  "words": 6,
+  "wps": 1.5
+ }
+]

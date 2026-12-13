@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=1920,height=1080">
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+:root{--bg:#101012;--sf:#1B1B1F;--sf2:#222227;--sf3:#2C2C33;--ink:#F4F2EA;--muted:#9C9AA3;--lime:#C6F432;--lime2:#DBFF6E;--yel:#F2C230;--dng:#FF6B5B;--grey:#B9BDC6;--grn:#7BD389;--onblk:#16150F}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg)}
+body{font-family:'Bricolage Grotesque',system-ui,sans-serif;color:var(--ink);position:relative}
+.scene{position:absolute;inset:0;display:none;overflow:hidden}
+.mono{font-family:'JetBrains Mono',monospace}
+.head{position:absolute;left:110px;width:820px;top:360px;font-weight:800;font-size:112px;line-height:1.04;letter-spacing:-.02em;text-wrap:balance}
+.head .w{display:inline-block;margin-right:.22em}
+.sub{position:absolute;left:110px;width:820px;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:44px;color:var(--muted);letter-spacing:.02em;text-wrap:balance}
+.card{position:absolute;left:980px;width:830px;background:var(--sf);border:5px solid #000;border-radius:48px;box-shadow:12px 12px 0 #000,0 0 0 2px var(--sf3) inset}
+.sticker{display:inline-flex;align-items:center;gap:14px;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:30px;letter-spacing:.06em;color:var(--onblk);background:var(--grey);border:4px solid #000;box-shadow:5px 5px 0 #000;border-radius:999px;padding:10px 28px}
+.bg{white-space:nowrap}
+.mark{background:var(--lime);color:var(--onblk);padding:0 12px;border-radius:9px}
+.tok{display:inline-block;white-space:pre;overflow:hidden;vertical-align:bottom;padding-bottom:.14em;margin-bottom:-.14em;margin-right:.1em}
+.bub{position:absolute;border:5px solid #000;border-radius:48px;box-shadow:10px 10px 0 #000;padding:36px 46px}
+#wipe{position:absolute;left:0;top:0;width:1940px;height:1080px;background:var(--lime);border-left:10px solid #000;transform:translateX(1940px);z-index:50}
+.pill{display:flex;align-items:center;justify-content:center;font-weight:800;border:5px solid #000;box-shadow:8px 8px 0 #000}
+.row{position:absolute;left:980px;width:830px;display:flex;align-items:center;gap:30px;background:var(--sf);border:5px solid #000;border-radius:44px;box-shadow:10px 10px 0 #000;padding:0 44px}
+.num{width:84px;height:84px;border-radius:50%;background:var(--sf3);border:5px solid #000;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;flex:none}
+.chk{opacity:0;width:72px;height:72px;border-radius:50%;background:var(--lime);border:5px solid #000;display:flex;align-items:center;justify-content:center;flex:none;margin-left:auto}
+</style></head>
+<body>
+<div id="wipe"></div>
+
+<!-- S0 hook -->
+<div class="scene" id="s0">
+  <div class="head" id="s0h" style="font-size:90px;top:330px"></div>
+  <div class="bub" id="b1" style="left:980px;top:190px;width:830px;background:var(--sf)">
+    <div class="mono" style="font-weight:800;font-size:30px;color:var(--muted);margin-bottom:12px">ĐỒNG NGHIỆP</div>
+    <div style="font-weight:700;font-size:84px;line-height:1.1">Can you give me a hand?</div>
+  </div>
+  <div class="bub" id="b2" style="left:1440px;top:660px;width:370px;background:var(--lime);color:var(--onblk);padding:30px 46px">
+    <div id="dots" style="display:flex;gap:20px;align-items:center;justify-content:center;height:72px"><i style="width:26px;height:26px;border-radius:50%;background:#16150F;display:block"></i><i style="width:26px;height:26px;border-radius:50%;background:#16150F;display:block"></i><i style="width:26px;height:26px;border-radius:50%;background:#16150F;display:block"></i></div>
+  </div>
+</div>
+
+<!-- SA card scene -->
+<div class="scene" id="sa">
+  <div class="head" id="ah1" style="position:absolute"></div>
+  <div class="head" id="ah2" style="position:absolute;font-size:84px;width:860px"></div>
+  <div class="card" id="acard" style="top:110px;height:860px;padding:56px 54px">
+    <div class="sticker"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#16150F" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>ĐỜI SỐNG</div>
+    <div id="sent" style="margin-top:64px;font-size:80px;line-height:1.28;font-weight:500"></div>
+    <div id="trans" style="position:absolute;left:50px;right:50px;bottom:50px;border-left:9px solid var(--lime);padding-left:36px;display:flex;align-items:center;justify-content:space-between">
+      <div><div style="font-weight:800;font-size:72px;letter-spacing:-.02em;line-height:1;white-space:nowrap">let me help you</div><div style="font-size:42px;color:var(--muted);margin-top:12px">Để mình giúp bạn</div></div>
+      <div style="width:104px;height:104px;border-radius:30px;background:var(--sf2);border:3px solid var(--sf3);display:flex;align-items:center;justify-content:center"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#F4F2EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg></div>
+    </div>
+  </div>
+</div>
+
+<!-- S3 four stages -->
+<div class="scene" id="s3">
+  <div class="head" id="s3h" style="top:110px;width:1700px"></div>
+  <div id="stages" style="position:absolute;left:110px;right:110px;top:330px;display:flex;gap:34px"></div>
+</div>
+
+<!-- S4 speak + score -->
+<div class="scene" id="s4">
+  <div class="head" id="s4h"></div>
+  <div class="sub" id="s4sub" style="top:760px">Chấm ngay trên máy</div>
+  <div class="card" id="s4card" style="top:150px;height:300px;padding:40px;display:flex;align-items:center;justify-content:center">
+    <div id="phrase" style="font-weight:800;font-size:92px;letter-spacing:-.02em;line-height:1.05;white-space:nowrap"></div>
+  </div>
+  <div id="rings" style="position:absolute;left:980px;width:830px;top:740px;height:260px"></div>
+  <div id="bars" style="position:absolute;left:980px;width:830px;top:490px;height:220px;display:flex;align-items:center;justify-content:center;gap:10px"></div>
+  <div id="verd" class="bub" style="left:980px;top:520px;width:830px;background:var(--sf);display:flex;align-items:center;gap:28px;padding:30px 40px;opacity:0">
+    <div style="width:30px;height:30px;border-radius:50%;background:var(--yel);flex:none"></div>
+    <div style="font-weight:800;font-size:52px;line-height:1.1"><span style="color:var(--yel)">help</span> cần nói lại cho rõ</div>
+  </div>
+  <div id="mic" style="position:absolute;left:1295px;top:780px;width:200px;height:200px;border-radius:50%;background:var(--lime);border:5px solid #000;box-shadow:8px 8px 0 #000;display:flex;align-items:center;justify-content:center">
+    <svg width="92" height="92" viewBox="0 0 24 24" fill="none" stroke="#16150F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4"/></svg>
+  </div>
+</div>
+
+<!-- S5 fix pronunciation -->
+<div class="scene" id="s5">
+  <div class="head" id="s5h"></div>
+  <div class="sub" id="s5sub" style="top:640px;opacity:0">Có hình miệng để so</div>
+  <div class="row" id="f1" style="top:140px;height:230px"><div class="num">1</div><div><div style="font-weight:800;font-size:58px;line-height:1">Nghe phân biệt</div><div class="mono" style="font-weight:700;font-size:32px;color:var(--muted);margin-top:12px">ship hay sheep?</div></div><div class="chk"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#16150F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div></div>
+  <div class="row" id="f2" style="top:410px;height:230px"><div class="num">2</div><div><div style="font-weight:800;font-size:58px;line-height:1">Nghe mẫu, nói lại</div><div class="mono" style="font-weight:700;font-size:32px;color:var(--muted);margin-top:12px">máy so với giọng mẫu</div></div><div class="chk"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#16150F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div></div>
+  <div class="row" id="f3" style="top:680px;height:230px"><div class="num">3</div><div><div style="font-weight:800;font-size:58px;line-height:1">Mẹo cho âm khó</div><div class="mono" style="font-weight:700;font-size:32px;color:var(--muted);margin-top:12px">rồi nói trong cả cụm</div></div><div class="chk"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#16150F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div></div>
+</div>
+
+<!-- S6 usable words -->
+<div class="scene" id="s6">
+  <div class="head" id="s6h"></div>
+  <div id="steps"></div>
+  <div class="card" id="cnt" style="top:790px;height:190px;background:var(--lime);color:var(--onblk);padding:0 50px;display:flex;align-items:center;justify-content:space-between">
+    <div class="mono" style="font-weight:800;font-size:38px;color:#3F5A00">TỪ DÙNG ĐƯỢC</div>
+    <div id="cntn" style="font-weight:800;font-size:120px;line-height:1">0</div>
+  </div>
+</div>
+
+<!-- S7 Bắt gặp -->
+<div class="scene" id="s7">
+  <div class="head" id="s7h"></div>
+  <div class="card" id="bgc" style="top:130px;height:620px;padding:50px">
+    <span class="sticker" style="background:var(--grey)">ĐOẠN BẠN DÁN VÀO</span>
+    <div id="bgt" style="margin-top:44px;font-size:56px;line-height:1.38;font-weight:500">Sorry, <span class="bg">I'll be there</span> in ten minutes. <span class="bg">Let me help you</span> with the boxes, and we'll <span class="bg">get used to</span> the new office soon.</div>
+  </div>
+  <div class="pill" id="bgb" style="position:absolute;left:980px;top:800px;height:120px;padding:0 50px;border-radius:999px;background:var(--lime);color:var(--onblk);font-size:52px;gap:18px"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#16150F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>3 từ bạn đã học</div>
+</div>
+
+<!-- S8 your own sentence -->
+<div class="scene" id="s8">
+  <div class="head" id="s8h"></div>
+  <div class="card" id="s8a" style="top:110px;height:470px;padding:46px 48px">
+    <span class="sticker" style="background:var(--lime)">CÂU CỦA BẠN</span>
+    <div id="typed" style="margin-top:36px;font-size:64px;line-height:1.22;font-weight:500;min-height:160px"></div>
+    <div id="s8ok" class="mono" style="position:absolute;left:48px;bottom:36px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:34px;color:var(--lime);opacity:0"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C6F432" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>CÓ NHẬN XÉT NGAY</div>
+  </div>
+  <div id="s8ar" style="position:absolute;left:1375px;top:600px;opacity:0"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#C6F432" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 14l6 6 6-6"/></svg></div>
+  <div class="card" id="s8b" style="top:690px;height:260px;padding:40px 50px;background:var(--lime);color:var(--onblk)">
+    <div class="mono" style="font-weight:800;font-size:34px;color:#3F5A00;display:flex;align-items:center;gap:14px"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#3F5A00" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8"/><path d="M3 3v5h5"/></svg>KHI ÔN LẠI</div>
+    <div style="font-weight:800;font-size:62px;margin-top:16px;letter-spacing:-.02em;white-space:nowrap">Mình sẽ postpone buổi họp</div>
+  </div>
+</div>
+
+<!-- S9 about to forget -->
+<div class="scene" id="s9">
+  <div class="head" id="s9h"></div>
+  <div class="card" id="s9a" style="top:130px;height:330px;padding:44px 50px">
+    <div class="mono" style="font-weight:800;font-size:34px;color:var(--muted)">ĐỘ NHỚ</div>
+    <div style="font-weight:800;font-size:92px;margin-top:10px;letter-spacing:-.02em">let me help you</div>
+    <div style="position:absolute;left:50px;right:50px;bottom:48px;height:30px;border-radius:15px;background:var(--sf3);overflow:hidden"><div id="mem" style="height:100%;width:100%;background:var(--lime);transform-origin:0 50%"></div></div>
+  </div>
+  <div class="mono" id="s9lab" style="position:absolute;left:980px;top:490px;width:830px;display:flex;justify-content:space-between;font-weight:700;font-size:32px;color:var(--muted)"><span>Hôm nay</span><span id="s9mid" style="color:var(--dng);opacity:0">sắp quên</span><span>Vài ngày sau</span></div>
+  <div class="card" id="s9b" style="top:600px;height:300px;padding:44px 50px;background:var(--lime);color:var(--onblk)">
+    <div class="mono" style="font-weight:800;font-size:34px;color:#3F5A00;display:flex;align-items:center;gap:14px"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#3F5A00" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8"/><path d="M3 3v5h5"/></svg>GẶP LẠI ĐÚNG LÚC</div>
+    <div style="font-weight:800;font-size:92px;margin-top:10px;letter-spacing:-.02em">let me help you</div>
+  </div>
+</div>
+
+<!-- S10 duel -->
+<div class="scene" id="s10">
+  <div class="head" id="s10h"></div>
+  <div id="duelTop" style="position:absolute;left:980px;top:120px;width:830px;display:flex;gap:30px">
+    <div class="pill" style="flex:1;height:110px;border-radius:999px;background:var(--lime);color:var(--onblk);justify-content:space-between;padding:0 40px;font-size:44px"><span>Bạn</span><span id="sc1" style="font-size:60px">2</span></div>
+    <div class="pill" style="flex:1;height:110px;border-radius:999px;background:var(--sf);justify-content:space-between;padding:0 40px;font-size:44px"><span>Bạn học</span><span id="sc2" style="font-size:60px">1</span></div>
+  </div>
+  <div class="card" id="dq" style="top:270px;height:230px;padding:36px 50px">
+    <div class="mono" style="font-weight:800;font-size:30px;color:var(--muted)">CÂU 3/5</div>
+    <div style="font-weight:800;font-size:84px;margin-top:6px;letter-spacing:-.02em">carry là gì?</div>
+  </div>
+  <div id="dopts"></div>
+  <div class="pill" id="dchip" style="position:absolute;left:980px;top:890px;height:92px;padding:0 36px;border-radius:999px;background:var(--sf);font-size:36px;font-weight:700;gap:14px;color:var(--ink)"><span style="color:var(--lime)">+</span>Từ bạn sai tự vào bài ôn</div>
+</div>
+
+<!-- S11a how to start with a buddy -->
+<div class="scene" id="s11a">
+  <div class="head" id="s11ah"></div>
+  <div class="sub" id="s11asub" style="top:640px;font-size:36px;opacity:0;width:760px">Chưa có bạn? Có thể xin ghép một người học cùng.</div>
+  <div class="row" id="g1" style="top:120px;height:200px"><div class="num">1</div><div><div style="font-weight:800;font-size:50px;line-height:1">Gửi lời mời</div><div class="mono" style="font-weight:700;font-size:30px;color:var(--muted);margin-top:12px">link mời gửi cho bạn bè</div></div><div class="chk"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#16150F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div></div>
+  <div class="row" id="g2" style="top:350px;height:200px"><div class="num">2</div><div><div style="font-weight:800;font-size:50px;line-height:1">Xem tuần học bạn bè</div><div class="mono" style="font-weight:700;font-size:30px;color:var(--muted);margin-top:12px">ai học bao nhiêu hôm nay</div></div><div class="chk"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#16150F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div></div>
+  <div class="row" id="g3" style="top:580px;height:200px"><div class="num">3</div><div><div style="font-weight:800;font-size:50px;line-height:1">Giữ chuỗi đôi</div><div class="mono" style="font-weight:700;font-size:30px;color:var(--muted);margin-top:12px">nhắc nhau mỗi ngày</div></div><div class="chk"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#16150F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div></div>
+  <div class="pill" id="g4" style="position:absolute;left:980px;top:830px;height:110px;padding:0 50px;border-radius:999px;background:var(--lime);color:var(--onblk);font-size:48px">Học cùng tối đa 5 bạn</div>
+</div>
+
+<!-- S11 buddy -->
+<div class="scene" id="s11">
+  <div class="head" id="s11h"></div>
+  <div class="sub" id="s11sub" style="top:640px;font-size:36px;opacity:0;width:760px">Từ bạn mình hay sai, bạn lại đã thuộc.</div>
+  <div class="card" id="bu1" style="top:130px;height:250px;padding:40px 50px">
+    <div class="mono" style="font-weight:800;font-size:32px;color:var(--muted)">BẠN HỌC HAY SAI TỪ</div>
+    <div style="font-weight:800;font-size:88px;margin-top:10px;letter-spacing:-.02em">postpone</div>
+  </div>
+  <div class="card" id="bu2" style="top:430px;height:290px;padding:40px 50px;border-color:var(--lime)">
+    <div class="mono" style="font-weight:800;font-size:32px;color:var(--lime)">BẠN VIẾT MỘT CÂU GIẢI THÍCH</div>
+    <div id="bu2t" style="font-size:56px;line-height:1.25;font-weight:500;margin-top:22px;min-height:140px"></div>
+  </div>
+  <div class="bub" id="bu3" style="left:980px;top:780px;width:830px;background:var(--lime);color:var(--onblk);display:flex;align-items:center;gap:28px;padding:34px 44px">
+    <svg width="76" height="76" viewBox="0 0 24 24" fill="none" stroke="#16150F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M7 11v9H4v-9h3zM7 11l4-8c1.5 0 2.5 1 2.5 2.5V9H19a2 2 0 012 2.3l-1 6.5a2 2 0 01-2 1.7H7"/></svg>
+    <div style="font-weight:800;font-size:52px;line-height:1.08">Bạn học thấy hữu ích</div>
+  </div>
+</div>
+
+<!-- S12 free core -->
+<div class="scene" id="s12">
+  <div class="head" id="s12h" style="font-size:92px"></div>
+  <div class="card" id="n3a" style="top:190px;height:320px;padding:48px;display:flex;align-items:center;gap:36px">
+    <div style="width:124px;height:124px;border-radius:50%;background:var(--lime);border:5px solid #000;display:flex;align-items:center;justify-content:center;flex:none"><svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#16150F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
+    <div><div style="font-weight:800;font-size:60px;letter-spacing:-.02em;line-height:1;white-space:nowrap">Phần học cốt lõi</div><div class="mono" style="font-weight:800;font-size:40px;color:var(--lime);margin-top:16px">MIỄN PHÍ</div></div>
+  </div>
+  <div class="card" id="n3b" style="top:570px;height:320px;padding:48px;display:flex;align-items:center;gap:36px">
+    <div style="width:124px;height:124px;border-radius:50%;background:var(--sf3);border:5px solid #000;display:flex;align-items:center;justify-content:center;flex:none"><svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#F4F2EA" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+    <div id="n3adtxt" style="font-weight:800;font-size:80px;letter-spacing:-.02em;line-height:1;position:relative;color:var(--muted)">Quảng cáo<div id="strike" style="position:absolute;left:-10px;top:50%;height:9px;background:var(--lime);width:0;border-radius:5px"></div></div>
+  </div>
+</div>
+
+<!-- S13 motto + logo -->
+<div class="scene" id="s13" style="background:var(--lime)">
+  <div id="motto" style="position:absolute;left:0;right:0;top:340px;text-align:center;color:var(--onblk);font-weight:800;font-size:180px;line-height:1.04;letter-spacing:-.03em">
+    <div id="m1" style="white-space:nowrap"><span class="mw" style="display:inline-block">Chêm&nbsp;</span><span class="mw" style="display:inline-block">một&nbsp;</span><span id="chu" style="display:inline-block;background:#16150F;color:var(--lime);border-radius:36px;padding:0 34px;transform-origin:50% 100%">chữ,</span></div>
+    <div id="m2" style="white-space:nowrap;margin-top:6px"><span class="mw" style="display:inline-block">nói&nbsp;</span><span class="mw" style="display:inline-block">cả&nbsp;</span><span class="mw" style="display:inline-block">câu.</span></div>
+  </div>
+  <img id="logo" src="assets/lexica-wordmark-lime-bg.svg" style="position:absolute;left:580px;width:760px;top:610px;opacity:0">
+</div>
+
+<script>
+const K=1.3; // 30% slower than the 45s portrait cut
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const bez=(x1,y1,x2,y2)=>{const cx=3*x1,bx=3*(x2-x1)-cx,ax=1-cx-bx,cy=3*y1,by=3*(y2-y1)-cy,ay=1-cy-by;
+  const X=t=>((ax*t+bx)*t+cx)*t,Y=t=>((ay*t+by)*t+cy)*t,dX=t=>(3*ax*t+2*bx)*t+cx;
+  return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<8;i++){const e=X(t)-x;if(Math.abs(e)<1e-5)break;const d=dX(t);if(Math.abs(d)<1e-6)break;t-=e/d}return Y(t)}};
+const OUT=bez(.16,1,.3,1),IN=bez(.7,0,.84,0),IO=bez(.65,0,.35,1),OVER=bez(.34,1.56,.64,1);
+const P=(t,s,d,e=OUT)=>e(clamp((t-s)/d));
+const $=id=>document.getElementById(id);
+const tf=(el,x=0,y=0,s=1,o=1,r=0)=>{el.style.transform=`translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;el.style.opacity=o};
+// '|' in the text is a forced line break, so no headline ever leaves one word alone on a line
+function words(el,txt,cls){el.innerHTML='';return txt.split(' ').map(w=>{if(w==='|'){el.appendChild(document.createElement('br'));return null}const s=document.createElement('span');s.className='w';s.textContent=w;if(cls)s.className+=' '+cls;el.appendChild(s);return s}).filter(Boolean)}
+const wIn=(ws,lt,s=.2)=>ws.forEach((w,i)=>{const p=P(lt,s+i*.08,.55);tf(w,0,(1-p)*60,1,p)});
+
+// ---- build ----
+const s0w=words($('s0h'),'Biết nghĩa mà vẫn | không nói ra được?');s0w.slice(4).forEach(s=>s.style.color='var(--lime)');
+const ah1w=words($('ah1'),'Câu tiếng Việt | chêm tiếng Anh');
+const ah2w=words($('ah2'),'Tiếng Việt ít dần | tiếng Anh nhiều dần');
+const s3w=words($('s3h'),'Mỗi ngày 10 phút, bốn chặng');
+const s4w=words($('s4h'),'Nói xong | biết ngay | sai chỗ nào');
+const s5w=words($('s5h'),'Sai đâu | sửa đó');
+const s6w=words($('s6h'),'Nói ra được | mới tính | là thuộc');
+const s7w=words($('s7h'),'Bắt gặp từ | vừa học | ngoài đời');
+const s8w=words($('s8h'),'Câu của bạn | ôn lại cũng | của bạn');
+const s9w=words($('s9h'),'Sắp quên | thì gặp lại');
+const s10w=words($('s10h'),'Thách bạn | một ván | từ vựng');
+const s11aw=words($('s11ah'),'Học cùng | bạn bè');
+const s11w=words($('s11h'),'Giải thích | cho nhau');
+const s12w=words($('s12h'),'Miễn phí. | Không quảng cáo.');
+const sent=$('sent');const toks=[];
+function addTok(txt,type){const s=document.createElement('span');s.className='tok';s.textContent=txt+' ';if(type==='mark'){s.innerHTML='<span class="mark">'+txt+'</span> '}s.dataset.type=type;sent.appendChild(s);toks.push(s)}
+addTok('let me help you','mark');['bê','cái','thùng','này','nhé.'].forEach(w=>addTok(w,'vi'));['carry','this','box.'].forEach(w=>addTok(w,'en'));
+// S3
+const names=['Ôn','Học','Đọc','Nói'];const segs=[],labs=[],rows=[],cks=[];
+names.forEach((n,i)=>{const r=document.createElement('div');r.className='pill';r.style.cssText='flex:1;flex-direction:column;justify-content:center;gap:34px;height:520px;border-radius:64px;background:var(--sf);position:relative;overflow:hidden';
+ r.innerHTML='<div class="num" style="width:116px;height:116px;font-size:62px">'+(i+1)+'</div><div class="nm" style="font-size:132px;letter-spacing:-.03em;line-height:1">'+n+'</div><div class="bar" style="position:absolute;left:0;bottom:0;height:16px;width:100%;background:var(--lime);transform-origin:0 50%;transform:scaleX(0)"></div>';
+ $('stages').appendChild(r);rows.push(r);segs.push(r.querySelector('.bar'));labs.push(r.querySelector('.nm'));cks.push(r.querySelector('.num'))});
+// S4
+const ph=$('phrase');const pw=['let','me','help','you'].map(w=>{const s=document.createElement('span');s.textContent=w+' ';s.style.color='var(--muted)';s.style.display='inline-block';s.style.whiteSpace='pre';ph.appendChild(s);return s});
+const VERD=['var(--lime)','var(--lime)','var(--yel)','var(--lime)'];
+const bars=[];for(let i=0;i<27;i++){const b=document.createElement('div');b.style.cssText='width:16px;border-radius:8px;background:var(--lime);height:16px';$('bars').appendChild(b);bars.push(b)}
+const rings=[0,1,2].map(i=>{const r=document.createElement('div');r.style.cssText='position:absolute;left:315px;top:30px;width:200px;height:200px;border-radius:50%;border:5px solid var(--lime)';$('rings').appendChild(r);return r});
+// S6 steps (Hiểu, Nhớ, Gặp, Dùng)
+const STEPN=['Hiểu','Nhớ','Gặp','Dùng'];const stepEls=[];
+STEPN.forEach((n,i)=>{const d=document.createElement('div');d.className='row';d.style.cssText+=`top:${110+i*168}px;height:136px`;
+ d.innerHTML='<div class="num">'+(i+1)+'</div><div style="font-weight:800;font-size:76px;letter-spacing:-.02em;line-height:1">'+n+'</div><div class="chk"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#16150F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>';
+ $('steps').appendChild(d);stepEls.push(d)});
+// S10 options
+const OPT=[['mang, xách',true],['bỏ lại',false],['nhìn thấy',false]];const opts=[];
+OPT.forEach(([t,ok],i)=>{const d=document.createElement('div');d.className='row';d.style.cssText+=`top:${530+i*118}px;height:96px;border-radius:36px;padding:0 40px`;
+ d.innerHTML='<div style="font-weight:700;font-size:48px">'+t+'</div><div class="chk" style="width:60px;height:60px"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#16150F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>';
+ $('dopts').appendChild(d);opts.push({d,ok})});
+const TYPED='Mình sẽ postpone buổi họp';
+const EXPL='Postpone là hoãn lại sang lúc khác.';
+
+// 90s cut: scene lengths follow the voiceover blocks (~2.8 words/s). BASE = length in the 83s cut; each scene's animation speed scales by new/BASE.
+const DUR=[['s0',4.5,4.5],['sa',11.5,9.5],['s3',5.5,5],['s4',6,6],['s5',6.5,6.5],['s6',6,5.5],['s7',6,5.5],['s8',6,5.5],['s9',5.5,5.5],['s10',6,5.5],['s11a',6.5,5.5],['s11',6.5,5.5],['s12',4.5,4.5],['s13',9,8.5]];
+let _t=0;const SC=DUR.map(([id,d,base])=>{const r=[id,_t,_t+d,d/(base/1.3)];_t+=d;return r});SC[SC.length-1][2]+=.01;
+const WIPES=SC.slice(1).map(s=>s[1]);
+let natural=null;
+function measure(){natural=toks.map(t=>{t.style.width='';return t.getBoundingClientRect().width})}
+
+function scene0(lt){
+  wIn(s0w,lt,.1);
+  const p1=P(lt,.9,.6,OVER);tf($('b1'),(1-p1)*120,0,.9+.1*p1,clamp(p1*2));
+  const p2=P(lt,1.6,.5,OVER);tf($('b2'),(1-p2)*120,0,.9+.1*p2,clamp(p2*2));
+  [...$('dots').children].forEach((d,i)=>{const k=.5+.5*Math.sin((lt-1.8)*9-i*.9);d.style.transform=`translateY(${-k*12}px)`;d.style.opacity=.5+.5*k});
+}
+function sceneA(lt){
+  const h1o=P(lt,3.6,.3,IN);
+  ah1w.forEach((w,i)=>{const p=P(lt,.1+i*.08,.6);tf(w,0,(1-p)*50-h1o*140,1,clamp(p*1.5)*(1-h1o))});
+  ah2w.forEach((w,i)=>{const p=P(lt,3.9+i*.07,.6);tf(w,0,(1-p)*90,1,p)});
+  const pc=P(lt,.25,.7,OVER);tf($('acard'),(1-pc)*160,0,.94+.06*pc,clamp(pc*2));
+  if(!natural)measure();
+  toks.forEach((tk,i)=>{
+    const ty=tk.dataset.type;const full=natural[i];let vis=1,w=full;
+    if(ty==='mark'||ty==='vi'){
+      const pin=P(lt,.55+i*.07,.35);vis=pin;
+      if(ty==='vi'){const k=i-1;const pout=P(lt,4.1+k*.22,.5,IO);w=full*(1-pout);vis=pin*(1-pout)}
+    }else{const k=i-6;const pin=P(lt,5.0+k*.22,.5,OVER);w=full*pin;vis=pin}
+    tk.style.width=(ty==='mark'?full:w)+'px';tk.style.opacity=vis;
+    tk.style.transform=ty==='en'?`translateY(${(1-vis)*24}px)`:'';
+  });
+  const sh=P(lt,4.1,.9,IO);sent.style.transform=`translateY(${sh*170}px)`;
+  const pt=P(lt,1.5,.6),po=P(lt,3.7,.4,IN);
+  tf($('trans'),0,(1-pt)*140+po*140,1,clamp(pt*2)*(1-po));
+}
+function scene3(lt){
+  wIn(s3w,lt);
+  rows.forEach((r,i)=>{const p=P(lt,.45+i*.09,.6,OVER);tf(r,0,(1-p)*160,1,clamp(p*2));
+    const f=P(lt,.9+i*.5,.5,IO);segs[i].style.transform=`scaleX(${f})`;
+    const on=P(lt,1.3+i*.5,.2)>.5;r.style.background=on?'var(--sf2)':'var(--sf)';
+    labs[i].style.color=on?'var(--lime)':'var(--ink)';cks[i].style.background=on?'var(--lime)':'var(--sf3)';cks[i].style.color=on?'#16150F':'var(--ink)'});
+}
+function scene4(lt){
+  wIn(s4w,lt);
+  tf($('s4sub'),0,(1-P(lt,.5,.5))*30,1,P(lt,.5,.5));
+  const pc=P(lt,.3,.7,OVER);tf($('s4card'),(1-pc)*140,0,1,clamp(pc*2));
+  const pm=P(lt,.4,.6,OVER);const pulse=1+.05*Math.sin(lt*8);
+  tf($('mic'),0,0,pm*(lt>.9&&lt<2.6?pulse:1),pm);
+  const speaking=lt>.9&&lt<2.5?1:0;
+  const barsOut=1-P(lt,2.5,.3);
+  bars.forEach((b,i)=>{const env=speaking*(.35+.65*Math.abs(Math.sin(lt*7+i*.7)*Math.sin(lt*2.3+i*.31)));b.style.height=(12+env*150)+'px';b.style.opacity=P(lt,.8,.3)*barsOut});
+  rings.forEach((r,i)=>{const k=((lt-.9)*1.1+i/3)%1;const a=lt>.9&&lt<2.6?1-k:0;r.style.transform=`scale(${1+k*1.1})`;r.style.opacity=a*.7});
+  pw.forEach((w,i)=>{const heard=P(lt,.9+i*.38,.25)>.5;const v=P(lt,2.6+i*.18,.25)>.5;w.style.color=v?VERD[i]:(heard?'var(--ink)':'var(--muted)')});
+  const pv=P(lt,3.2,.5,OVER);tf($('verd'),(1-pv)*120,0,.95+.05*pv,clamp(pv*2));
+}
+function scene5(lt){
+  wIn(s5w,lt);
+  [$('f1'),$('f2'),$('f3')].forEach((r,i)=>{
+    const p=P(lt,.4+i*.12,.6,OVER);tf(r,(1-p)*160,0,.96+.04*p,clamp(p*2));
+    const on=P(lt,1.0+i*.95,.25)>.5;const done=P(lt,1.8+i*.95,.25)>.5;
+    r.style.borderColor=on&&!done?'var(--lime)':'#000';r.style.background=done?'var(--sf2)':'var(--sf)';
+    const ck=r.querySelector('.chk'),n=r.querySelector('.num');
+    ck.style.opacity=done?1:0;ck.style.transform=`scale(${done?1:.4})`;
+    n.style.background=on?'var(--lime)':'var(--sf3)';n.style.color=on?'#16150F':'var(--ink)'});
+  const ps=P(lt,3.4,.5);tf($('s5sub'),0,(1-ps)*30,1,ps);
+}
+function scene6(lt){
+  wIn(s6w,lt);
+  stepEls.forEach((d,i)=>{const p=P(lt,.4+i*.1,.6,OVER);tf(d,(1-p)*160,0,1,clamp(p*2));
+    const done=P(lt,1.1+i*.5,.2)>.5;const ck=d.querySelector('.chk'),n=d.querySelector('.num');
+    ck.style.opacity=done?1:0;n.style.background=done?'var(--lime)':'var(--sf3)';n.style.color=done?'#16150F':'var(--ink)';
+    d.style.background=done?'var(--sf2)':'var(--sf)'});
+  const pc=P(lt,2.7,.6,OVER);tf($('cnt'),0,(1-pc)*140,.96+.04*pc,clamp(pc*2));
+  $('cntn').textContent=lt>2.9?'1':'0';
+}
+function scene7(lt){
+  wIn(s7w,lt);
+  const pc=P(lt,.3,.7,OVER);tf($('bgc'),(1-pc)*160,0,.95+.05*pc,clamp(pc*2));
+  $('bgt').style.opacity=P(lt,.8,.4);
+  [...document.querySelectorAll('.bg')].forEach((s,i)=>{const on=P(lt,1.5+i*.5,.25)>.5;s.style.background=on?'var(--lime)':'transparent';s.style.color=on?'#16150F':'var(--ink)';s.style.padding=on?'0 10px':'0';s.style.borderRadius='9px'});
+  const pb=P(lt,3.0,.6,OVER);tf($('bgb'),(1-pb)*120,0,.95+.05*pb,clamp(pb*2));
+}
+function scene8(lt){
+  wIn(s8w,lt);
+  const pc=P(lt,.3,.7,OVER);tf($('s8a'),(1-pc)*160,0,.95+.05*pc,clamp(pc*2));
+  const n=Math.floor(clamp((lt-.9)/1.5)*TYPED.length);const txt=TYPED.slice(0,n);
+  const i=txt.indexOf('postpone');let html=txt;
+  if(i>=0){const e=Math.min(txt.length,i+8);html=txt.slice(0,i)+'<span class="mark">'+txt.slice(i,e)+'</span>'+txt.slice(e)}
+  const caret=(Math.floor(lt*2.2)%2===0||lt<2.4)&&lt>.8?'<span style="display:inline-block;width:7px;height:60px;background:var(--lime);vertical-align:-8px;margin-left:6px"></span>':'';
+  $('typed').innerHTML=html+caret;
+  const po=P(lt,2.5,.4);$('s8ok').style.opacity=po;
+  const pa=P(lt,2.9,.4);$('s8ar').style.opacity=pa;$('s8ar').style.transform=`translateY(${(1-pa)*-20}px)`;
+  const pb=P(lt,3.1,.7,OVER);tf($('s8b'),(1-pb)*140,0,.95+.05*pb,clamp(pb*2));
+}
+function scene9(lt){
+  wIn(s9w,lt);
+  const pa=P(lt,.3,.7,OVER);tf($('s9a'),(1-pa)*140,0,.95+.05*pa,clamp(pa*2));
+  const dec=P(lt,.9,1.5,IO);const refill=P(lt,2.9,.7);
+  const v=lt<2.9?1-.88*dec:.12+.88*refill;
+  const m=$('mem');m.style.transform=`scaleX(${v})`;m.style.background=v>.5?'var(--lime)':(v>.25?'var(--yel)':'var(--dng)');
+  $('s9lab').style.opacity=P(lt,.6,.4);
+  $('s9mid').style.opacity=lt>2.0&&lt<2.9?1:0;
+  const pb=P(lt,2.5,.7,OVER);tf($('s9b'),(1-pb)*140,0,.95+.05*pb,clamp(pb*2));
+}
+function scene10(lt){
+  wIn(s10w,lt);
+  tf($('duelTop'),0,(1-P(lt,.3,.5))*-60,1,P(lt,.3,.5));
+  const pq=P(lt,.5,.6,OVER);tf($('dq'),(1-pq)*140,0,.95+.05*pq,clamp(pq*2));
+  const sel=P(lt,2.0,.2)>.5;
+  opts.forEach((o,i)=>{const p=P(lt,.8+i*.12,.6,OVER);tf(o.d,(1-p)*160,0,1,clamp(p*2));
+    const ck=o.d.querySelector('.chk');
+    if(o.ok&&sel){o.d.style.background='var(--lime)';o.d.style.color='#16150F';ck.style.opacity=1;ck.style.background='#16150F';ck.querySelector('svg').style.stroke='#C6F432'}
+    else{o.d.style.background='var(--sf)';o.d.style.color='var(--ink)';ck.style.opacity=0;if(sel&&!o.ok)o.d.style.opacity=.45*clamp(p*2)+.0}
+  });
+  $('sc1').textContent=lt>2.2?'3':'2';
+  const pop=lt>2.2&&lt<2.6?1+.25*Math.sin(Math.PI*(lt-2.2)/.4):1;$('sc1').style.display='inline-block';$('sc1').style.transform=`scale(${pop})`;
+  const pc=P(lt,3.0,.6,OVER);tf($('dchip'),(1-pc)*100,0,1,clamp(pc*2));
+}
+function scene11a(lt){
+  wIn(s11aw,lt);
+  const ps=P(lt,.8,.5);tf($('s11asub'),0,(1-ps)*30,1,ps);
+  [$('g1'),$('g2'),$('g3')].forEach((r,i)=>{
+    const p=P(lt,.4+i*.12,.6,OVER);tf(r,(1-p)*160,0,.96+.04*p,clamp(p*2));
+    const on=P(lt,1.0+i*.8,.25)>.5;const done=P(lt,1.7+i*.8,.25)>.5;
+    r.style.borderColor=on&&!done?'var(--lime)':'#000';r.style.background=done?'var(--sf2)':'var(--sf)';
+    const ck=r.querySelector('.chk'),n=r.querySelector('.num');
+    ck.style.opacity=done?1:0;ck.style.transform=`scale(${done?1:.4})`;
+    n.style.background=on?'var(--lime)':'var(--sf3)';n.style.color=on?'#16150F':'var(--ink)'});
+  const pc=P(lt,3.2,.6,OVER);tf($('g4'),(1-pc)*100,0,.95+.05*pc,clamp(pc*2));
+}
+function scene11(lt){
+  wIn(s11w,lt);
+  const pu=P(lt,.8,.5);tf($('s11sub'),0,(1-pu)*30,1,pu);
+  const p1=P(lt,.3,.7,OVER);tf($('bu1'),(1-p1)*140,0,.95+.05*p1,clamp(p1*2));
+  const p2=P(lt,.8,.7,OVER);tf($('bu2'),(1-p2)*140,0,.95+.05*p2,clamp(p2*2));
+  const n=Math.floor(clamp((lt-1.4)/1.3)*EXPL.length);
+  const caret=lt>1.3&&lt<2.9?'<span style="display:inline-block;width:6px;height:52px;background:var(--lime);vertical-align:-8px;margin-left:5px"></span>':'';
+  $('bu2t').innerHTML=EXPL.slice(0,n)+caret;
+  const p3=P(lt,3.0,.6,OVER);tf($('bu3'),(1-p3)*140,0,.95+.05*p3,clamp(p3*2));
+}
+function scene12(lt){
+  wIn(s12w,lt);
+  const pa=P(lt,.4,.7,OVER);tf($('n3a'),(1-pa)*200,0,1,clamp(pa*2));
+  const pb=P(lt,.8,.7,OVER);tf($('n3b'),(1-pb)*200,0,1,clamp(pb*2));
+  const st=P(lt,2.0,.5,IO);$('strike').style.width=(st*105)+'%';
+  $('n3adtxt').style.opacity=1-.35*st;
+}
+function scene13(lt){
+  const mw=[...document.querySelectorAll('.mw')];
+  [mw[0],mw[1]].forEach((w,i)=>{const p=P(lt,.45+i*.1,.6);tf(w,0,(1-p)*120,1,p)});
+  const pc=P(lt,1.0,.75,OVER);$('chu').style.transform=`translateY(${(1-pc)*-260}px) scale(${.8+.2*pc})`;$('chu').style.opacity=clamp(pc*3);
+  [mw[2],mw[3],mw[4]].forEach((w,i)=>{const p=P(lt,1.9+i*.1,.6);tf(w,0,(1-p)*120,1,p)});
+  const po=P(lt,4.0,.7,IO);
+  $('motto').style.transformOrigin='50% 0';$('motto').style.transform=`translateY(${-po*130}px) scale(${1-.44*po})`;
+  const pl=P(lt,4.3,.7,OVER);tf($('logo'),0,(1-pl)*80,.9+.1*pl,pl);
+}
+const FNS={s0:scene0,sa:sceneA,s3:scene3,s4:scene4,s5:scene5,s6:scene6,s7:scene7,s8:scene8,s9:scene9,s10:scene10,s11a:scene11a,s11:scene11,s12:scene12,s13:scene13};
+function seek(t){
+  SC.forEach(([id,a,b,k])=>{const el=$(id);const on=t>=a&&t<b;el.style.display=on?'block':'none';if(on)FNS[id]((t-a)/k)});
+  let x=1940;const W=.32*K;
+  WIPES.forEach(B=>{if(t>=B-W&&t<B)x=1940*(1-P(t,B-W,W,IO));else if(t>=B&&t<B+W)x=-1940*P(t,B,W,IO)});
+  $('wipe').style.transform=`translateX(${x}px)`;
+}
+window.seek=seek;
+document.fonts.ready.then(()=>{document.querySelectorAll('.scene').forEach(e=>e.style.display='block');measure();document.querySelectorAll('.scene').forEach(e=>e.style.display='none');seek(0);window.__ready=true});
+</script></body></html>
