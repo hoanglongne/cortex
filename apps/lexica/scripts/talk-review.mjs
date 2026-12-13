@@ -1,0 +1,29 @@
+// Writes docs/LEXICA_TALK_REVIEW.md: every bundled Giao tiếp card in one table, for a native speaker to go through.
+//   node --experimental-strip-types scripts/talk-review.mjs
+import { writeFileSync } from 'node:fs';
+const { TALK_CARDS } = await import('../app/data/talkCards.ts');
+const cell = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+const LEVELS = [['beginner', 'Cơ bản'], ['intermediate', 'Trung cấp'], ['advanced', 'Nâng cao']];
+let out = `# Duyệt thẻ Giao tiếp đi kèm app (issue #218)
+
+Tạo bằng \`node --experimental-strip-types scripts/talk-review.mjs\` (chạy trong \`apps/lexica\`). **Không sửa file này bằng tay**: sửa thẻ trong \`app/data/talkCards.ts\` rồi tạo lại.
+
+${TALK_CARDS.length} thẻ. Thẻ do AI soạn, chưa có người bản ngữ duyệt.
+
+## Người duyệt xem gì
+Mỗi thẻ có 5 chỗ cần xem, ghi vào cột cuối nếu có lỗi (bằng "OK" nếu ổn):
+1. **Cụm** có thật sự người bản ngữ nói không, và đúng giọng (thân mật, công sở, Mỹ hay Anh)?
+2. **Nghĩa** tiếng Việt đúng với nghĩa trong câu?
+3. **Câu dùng thật** (tiếng Việt chêm tiếng Anh) nghe tự nhiên không?
+4. **Tình huống** có rõ để người học biết nói gì?
+5. **Câu mẫu** tiếng Anh đúng ngữ pháp, tự nhiên, có chứa cụm?
+
+Mức độ: Cơ bản là lời nói hằng ngày; Nâng cao là cụm ít gặp hoặc có sắc thái.
+`;
+for (const [lv, label] of LEVELS) {
+    const cards = TALK_CARDS.filter((c) => c.level === lv);
+    out += `\n## ${label} (${cards.length})\n\n| Id | Cụm | Nghĩa | Câu dùng thật | Tình huống | Câu mẫu | Duyệt |\n|---|---|---|---|---|---|---|\n`;
+    for (const c of cards) out += `| ${c.id} | **${cell(c.word)}** | ${cell(c.translationHint)} | ${cell(c.scenario)} | ${cell(c.situation.prompt)} | ${cell(c.situation.model)} | |\n`;
+}
+writeFileSync(new URL('../../../docs/LEXICA_TALK_REVIEW.md', import.meta.url), out);
+console.log('written', TALK_CARDS.length);

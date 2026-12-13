@@ -53,6 +53,8 @@ Thứ tự sản xuất theo mức hay dùng: (1) xin lỗi, cảm ơn, nhờ v�
 - **Đường lùi**: khi người học Giao tiếp đã bắt đầu hết mọi cụm ở mức của mình, Home hiện thẻ đề nghị chuyển sang Chứng chỉ (`TalkRanOutCard`, sự kiện `talk_ran_out_switch`).
 
 ## Còn lại (chưa làm được từ repo)
+- **Bảng để duyệt:** `docs/LEXICA_TALK_REVIEW.md` liệt kê cả 473 thẻ (cụm, nghĩa, câu dùng thật, tình huống, câu mẫu) kèm cột "Duyệt" cho người bản ngữ. Tạo lại bằng `node --experimental-strip-types scripts/talk-review.mjs` trong `apps/lexica`.
+- **Âm thanh:** thẻ đi kèm app đã nằm trong danh sách của `tools/lexica-voices` (qua `getAllCards`). Chạy workflow **Lexica voices** trong tab Actions một lần (cần secrets Supabase) là có đủ giọng cho cả 473 thẻ. Chưa kiểm sau khi chạy.
 - 433 thẻ mới do AI soạn, **chưa có người bản ngữ duyệt** sắc thái nghĩa. Nên duyệt trước khi kéo người dùng mới.
 - Âm thanh cho thẻ mới chưa kiểm.
 - Gói `talk` từ Studio không đếm được từ repo; số này cộng thêm vào 473 thẻ đi kèm.
