@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import { BetaForm } from "@/components/BetaForm";
 import { BetaMotion } from "@/components/BetaMotion";
 import { BetaSteps } from "@/components/BetaSteps";
+import { BetaTheme } from "@/components/BetaTheme";
 import { BetaTryCard } from "@/components/BetaTryCard";
-import { BETA_DEADLINE, BETA_SLOTS } from "@/lib/links";
+import { BETA_DEADLINE, BETA_SLOTS, BLEND_URL, LEXICA_URL } from "@/lib/links";
 
 export const metadata: Metadata = {
   title: "Lexica: đăng ký dùng thử",
@@ -52,8 +53,14 @@ export default function Beta() {
       <BetaMotion />
       <div className="b-wrap">
         <header className="b-top">
-          <img src="/brand/lexica-wordmark-dark.svg" alt="Lexica" />
-          <a className="b-btn is-small" href="#dang-ky">Đăng ký</a>
+          <span>
+            <img className="b-logo-d" src="/brand/lexica-wordmark-dark.svg" alt="Lexica" />
+            <img className="b-logo-l" src="/brand/lexica-wordmark-light.svg" alt="Lexica" />
+          </span>
+          <div className="b-top-r">
+            <BetaTheme />
+            <a className="b-btn is-small" href="#dang-ky">Đăng ký</a>
+          </div>
         </header>
 
         <section className="b-hero">
@@ -86,6 +93,14 @@ export default function Beta() {
       </div>
 
       <div className="b-wrap">
+        <section className="b-sec b-rv" id="video">
+          <h2 className="b-h b-h2">Xem Lexica trong <span className="b-hl">90 giây</span></h2>
+          <p className="b-lead">Một vòng qua những gì bạn sẽ làm trong app: học từ qua câu chêm, luyện nói, ôn lại và học cùng bạn bè.</p>
+          <div className="v-frame">
+            <video src="/video/lexica-intro.mp4" poster="/video/lexica-intro.jpg" controls playsInline muted preload="none" width={1280} height={720} aria-label="Video giới thiệu Lexica, 90 giây, không có tiếng" />
+          </div>
+        </section>
+
         <section className="b-sec b-try b-rv" id="thu">
           <div>
             <h2 className="b-h b-h2">Thử ngay <span className="b-hl">một thẻ</span></h2>
@@ -112,6 +127,31 @@ export default function Beta() {
             ))}
           </div>
           <p className="b-sm g-hint">Vuốt sang để xem thêm →</p>
+        </section>
+
+        <section className="b-sec b-rv" id="blend">
+          <div className="bl">
+            <div>
+              <p className="bl-k">Lexica Blend · tiện ích cho Chrome</p>
+              <h2 className="b-h b-h2">Đọc báo tiếng Việt, gặp lại <span className="b-hl">từ của bạn</span></h2>
+              <p className="b-lead">Bật Blend trên trang bạn hay đọc, như VnExpress hay Tuổi Trẻ. Những từ bạn đang học sẽ hiện bằng tiếng Anh ngay trong câu, chạm vào là thấy nghĩa và nghe phát âm.</p>
+              <ul className="bl-list">
+                <li>Tự chọn đổi ít hay nhiều từ trên mỗi trang.</li>
+                <li>Từ bạn chạm vào sẽ quay lại trong lượt ôn tiếp theo của Lexica.</li>
+                <li>Chạy ngay trên máy bạn, không gửi nội dung trang đi đâu.</li>
+              </ul>
+              {BLEND_URL ? (
+                <a className="b-btn" href={BLEND_URL} target="_blank" rel="noopener">Cài Lexica Blend cho Chrome</a>
+              ) : (
+                <a className="b-btn" href={`${LEXICA_URL}/blend?from=beta`} target="_blank" rel="noopener">Thử Blend ngay trên web</a>
+              )}
+              <p className="b-sm">{BLEND_URL ? "Miễn phí, cài trên Chrome ở máy tính." : "Bản cài cho Chrome sắp có trên Chrome Web Store. Trong lúc chờ, bạn dán một đoạn văn tiếng Việt vào bản web để thử."}</p>
+            </div>
+            <figure className="bl-win">
+              <div className="bl-bar" aria-hidden="true"><i /><i /><i /></div>
+              <img src="/shots/lexica-blend.png" alt="Lexica Blend trên một bài viết tiếng Việt: các từ anxious, feasible, maintain hiện bằng tiếng Anh trong câu, thẻ nghĩa của feasible đang mở" loading="lazy" width={1280} height={800} />
+            </figure>
+          </div>
         </section>
 
         <section className="b-sec b-daily b-rv">

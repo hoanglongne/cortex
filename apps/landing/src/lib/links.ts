@@ -18,3 +18,5 @@ export const SITE_URL = clean(process.env.NEXT_PUBLIC_SITE_URL) ?? 'https://cort
 /** First beta group: how many places and until when sign-ups are open (shown on /beta when set). */
 export const BETA_SLOTS = process.env.NEXT_PUBLIC_BETA_SLOTS?.trim() || null;
 export const BETA_DEADLINE = process.env.NEXT_PUBLIC_BETA_DEADLINE?.trim() || null;
+/** Lexica Blend's Chrome Web Store page, once published. Unset: /beta points to the web version instead. */
+export const BLEND_URL = clean(process.env.NEXT_PUBLIC_BLEND_URL);
