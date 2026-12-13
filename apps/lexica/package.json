@@ -25,6 +25,7 @@
     "@capacitor/core": "^8.6.2",
     "@capacitor/network": "^8.0.1",
     "@capacitor/splash-screen": "^8.0.2",
+    "@capgo/inappbrowser": "^8.6.14",
     "@cortex/brand": "workspace:*",
     "@cortex/classroom": "workspace:*",
     "@cortex/classroom-lexica": "workspace:*",

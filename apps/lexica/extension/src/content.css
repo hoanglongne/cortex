@@ -1,3 +1,4 @@
+.lx-wrap{display:contents!important}
 .lx-dial{color:#16150F!important;background:#C6F432!important;border:1.5px solid #16150F!important;border-radius:999px!important;padding:0 .35em!important;margin:0 1px;cursor:pointer;font-weight:700!important;text-decoration:none!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .lx-dial.lx-due{box-shadow:2px 2px 0 #16150F!important}
 .lx-dial.lx-hl{color:inherit!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:0;font-weight:inherit!important;box-shadow:none!important;text-decoration:underline dotted #8fb800 2px!important;text-underline-offset:3px}

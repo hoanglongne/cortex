@@ -1,6 +1,8 @@
 // Builds the Lexica Blend Chrome extension into extension/dist (load it unpacked, or zip it).
 // Usage (from apps/lexica): node extension/build.mjs            -> extension/dist (Chrome)
 //                           node extension/build.mjs --safari   -> extension/dist-safari (for the Safari converter, N3)
+//                           node extension/build.mjs --webview  -> public/blend-webview.js (the app's own "Lướt" tab: the
+//                                                                 same content script plus a stand-in for chrome.*, #222)
 import fs from 'node:fs';
 import ts from 'typescript';
 import { dedupeRules } from '../app/lib/dial/match.ts';
@@ -15,8 +17,9 @@ import { TOPIC_BLOCK } from '../app/lib/brand.ts';
 const DIAL_RULES = dedupeRules([...DIAL_RULES_D0, ...DIAL_RULES_MORE]);
 
 const here = new URL('.', import.meta.url).pathname;
+const webview = process.argv.includes('--webview');
 const target = process.argv.includes('--safari') ? 'safari' : 'chrome';
-const out = `${here}${target === 'safari' ? 'dist-safari' : 'dist'}`;
+const out = webview ? `${here}dist-webview` : `${here}${target === 'safari' ? 'dist-safari' : 'dist'}`;
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 
@@ -44,6 +47,17 @@ for (const c of dbModule.exports.VOCAB_DATABASE) {
 }
 
 const body = fs.readFileSync(`${here}src/content.body.js`, 'utf8');
+if (webview) {
+    // One self-contained script for the app's web view: the stand-in for chrome.*, the page styles, then the content script.
+    const css = fs.readFileSync(`${here}src/content.css`, 'utf8');
+    const style = `(() => { const s = document.createElement('style'); s.textContent = ${JSON.stringify(css)}; (document.head || document.documentElement).append(s); })();\n`;
+    const content = `(() => {\n${matcher}\n${prefs}\n${tipCard}\nconst RULES = ${JSON.stringify(DIAL_RULES)};\nconst RULES_EN = ${JSON.stringify(DIAL_RULES_EN)};\nconst CARDS = ${JSON.stringify(cards)};\n${body}\n})();\n`;
+    const file = `${here}../public/blend-webview.js`;
+    fs.writeFileSync(file, fs.readFileSync(`${here}src/webview-shim.js`, 'utf8') + style + content);
+    fs.rmSync(out, { recursive: true, force: true });
+    console.log(`built ${file}: ${DIAL_RULES.length} rules, ${Object.keys(cards).length} cards`);
+    process.exit(0);
+}
 fs.writeFileSync(`${out}/content.js`, `(() => {\n${matcher}\n${prefs}\n${tipCard}\nconst RULES = ${JSON.stringify(DIAL_RULES)};\nconst RULES_EN = ${JSON.stringify(DIAL_RULES_EN)};\nconst CARDS = ${JSON.stringify(cards)};\n${body}\n})();\n`);
 fs.writeFileSync(`${out}/prefs.js`, prefs);
 fs.writeFileSync(`${out}/manifest.json`, JSON.stringify(manifestFor(JSON.parse(fs.readFileSync(`${here}src/manifest.json`, 'utf8')), target), null, 2) + '\n');
