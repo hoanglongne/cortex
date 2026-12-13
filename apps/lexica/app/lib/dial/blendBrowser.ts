@@ -48,7 +48,7 @@ export function blendPreamble(state: BlendState): string {
  * a small note at the top for a few seconds, or the error it died with.
  */
 export function blendBadge(script: string, learned: number): string {
-    return `(function(){function note(t,bad){try{var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:2147483647;padding:6px 12px;border-radius:999px;font:12px sans-serif;color:#fff;background:'+(bad?'#b3261e':'#1b7f4b');document.documentElement.appendChild(d);setTimeout(function(){d.remove()},5000)}catch(e){}}
+    return `(function(){if(window.__lexicaBlendOn)return;window.__lexicaBlendOn=1;function note(t,bad){try{var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:2147483647;padding:6px 12px;border-radius:999px;font:12px sans-serif;color:#fff;background:'+(bad?'#b3261e':'#1b7f4b');document.documentElement.appendChild(d);setTimeout(function(){d.remove()},5000)}catch(e){}}
 try{
 ${script}
 note('Blend bật · ${learned} từ đang học')}catch(e){note('Blend lỗi: '+(e&&e.message||e),true)}})();`;
@@ -84,6 +84,8 @@ export async function openBlendSite(site: BlendSite, state: BlendState): Promise
     const handles = [
         // Every page load (Facebook reloads for each page; Threads changes pages without reloading, the script watches the page itself).
         await InAppBrowser.addListener('browserPageLoaded', () => { void InAppBrowser.executeScript({ code: script }); }),
+        // Threads changes pages without reloading; if the first injection met a page that was then replaced, this one runs (the script guards against running twice).
+        await InAppBrowser.addListener('urlChangeEvent', () => { void InAppBrowser.executeScript({ code: script }); }),
         await InAppBrowser.addListener('messageFromWebview', (e) => deliverEvents(eventsFromPage(e.detail))),
     ];
     const closed = await InAppBrowser.addListener('closeEvent', () => { [...handles, closed].forEach((h) => void h.remove()); });

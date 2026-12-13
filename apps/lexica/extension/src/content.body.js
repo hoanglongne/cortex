@@ -176,10 +176,16 @@
     function apply() {
         observer?.disconnect(); undo(); acc = 0; shownCount = 0;
         if (!enabled || isBlocked(host, location.pathname, signals())) return;
-        lang = pageLanguage(document.body.innerText || '');
-        // N7 (#165): English pages only when the learner turned it on.
-        if (lang === 'en' && !settings.en) return;
-        if (lang === 'other') return;
+        if (window.__lexicaFeed) {
+            // The app's own tab (Facebook, Threads): the page's menus are in the phone's language and the posts in Vietnamese,
+            // and a feed may still be empty now. Decide per text node (processNode needs Vietnamese letters), never per page.
+            lang = 'vi';
+        } else {
+            lang = pageLanguage(document.body.innerText || '');
+            // N7 (#165): English pages only when the learner turned it on.
+            if (lang === 'en' && !settings.en) return;
+            if (lang === 'other') return;
+        }
         index = lang === 'en' ? EN_INDEX : VI_INDEX;
         walk(document.body);
         countPage();
