@@ -39,7 +39,8 @@ const STEPS = [
   },
 ];
 
-export function BetaSteps() {
+/** Phones and small screens: four tabs that play through on their own until clicked. */
+function StepsTabs() {
   const [on, setOn] = useState(0);
   // Plays through the steps on its own while on screen, until the visitor clicks
   const [auto, setAuto] = useState(true);
@@ -65,7 +66,7 @@ export function BetaSteps() {
   };
   const s = STEPS[on];
   return (
-    <div className="s-wrap" ref={box}>
+    <div className="s-wrap s-mob" ref={box}>
       <div className="s-tabs" role="tablist" aria-label="Bốn bước của một từ">
         {STEPS.map((x, i) => (
           <button
@@ -100,5 +101,66 @@ export function BetaSteps() {
         </figure>
       </div>
     </div>
+  );
+}
+
+/**
+ * Wide screens: the steps are told by scrolling. The text runs down one side
+ * while a phone stays put on the other, and its screen changes to the step
+ * that sits in the middle of the window.
+ */
+function StepsScroll() {
+  const [on, setOn] = useState(0);
+  const refs = useRef<(HTMLElement | null)[]>([]);
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(
+      entries => {
+        for (const e of entries) if (e.isIntersecting) setOn(Number((e.target as HTMLElement).dataset.i));
+      },
+      { rootMargin: "-45% 0px -45% 0px" },
+    );
+    for (const el of refs.current) if (el) io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const go = (i: number) => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    refs.current[i]?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+  };
+  return (
+    <div className="ss">
+      <div className="ss-text">
+        {STEPS.map((x, i) => (
+          <article key={x.name} data-i={i} ref={el => { refs.current[i] = el; }} className={`ss-step${on === i ? " on" : ""}`} aria-current={on === i ? "step" : undefined}>
+            <p className="s-k">Bước {i + 1} / 4 · {x.name}</p>
+            <h3 className="b-h">{x.title}</h3>
+            {x.text.map(t => <p key={t}>{t}</p>)}
+          </article>
+        ))}
+      </div>
+      <div className="ss-stick">
+        <figure className="b-shot ss-phone">
+          {STEPS.map((x, i) => (
+            <img key={x.img} src={x.img} alt={on === i ? x.alt : ""} aria-hidden={on !== i || undefined} width={780} height={1180} className={on === i ? "on" : ""} loading={i === 0 ? undefined : "lazy"} />
+          ))}
+        </figure>
+        <div className="ss-dots" aria-label="Chuyển tới bước">
+          {STEPS.map((x, i) => (
+            <button key={x.name} type="button" className={on === i ? "on" : ""} onClick={() => go(i)}>
+              {x.name}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function BetaSteps() {
+  return (
+    <>
+      <StepsTabs />
+      <StepsScroll />
+    </>
   );
 }
