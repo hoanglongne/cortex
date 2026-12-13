@@ -515,3 +515,26 @@ select.b-field { appearance: none; background-image: linear-gradient(45deg, tran
 @media (min-width: 900px) and (prefers-reduced-motion: reduce) {
   .ss-step, .ss-phone img { transition: none; }
 }
+
+/* Nói thử: one word, the browser's recognition says what it heard */
+.say-sec { display: grid; gap: 28px; align-items: center; }
+@media (min-width: 880px) { .say-sec { grid-template-columns: 1fr 1fr; gap: 56px; } }
+.say { padding: 24px; text-align: center; }
+.say-words { display: inline-flex; gap: 6px; padding: 4px; border-radius: 12px; border: 1px solid var(--b-line); background: var(--b-bg); }
+.say-words button { height: 36px; padding: 0 16px; border: 0; border-radius: 9px; background: none; color: var(--b-muted); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.say-words button.on { background: var(--b-lime); color: var(--b-on-lime); }
+.say-word { margin: 18px 0 16px; font-family: "Bricolage Grotesque", sans-serif; font-size: clamp(56px, 9vw, 80px); font-weight: 800; line-height: 1; }
+.say-act { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.say-act .b-btn { height: 52px; }
+.say-mic { display: inline-flex; align-items: center; gap: 8px; height: 52px; padding: 0 22px; border-radius: 8px; border: 0; background: var(--b-lime); color: var(--b-on-lime); font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+.say-mic svg { width: 20px; height: 20px; }
+.say-mic:disabled { opacity: 0.4; cursor: default; }
+:root[data-theme="light"] .say-mic { border: 2px solid #16150f; box-shadow: 3px 3px 0 #16150f; }
+.say-out { min-height: 4.8em; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--b-line); text-align: left; font-size: 16px; color: var(--b-ink-2); }
+.say-out p { margin: 0; }
+.say-out b { color: var(--b-ink); margin-right: 4px; }
+.say-note { margin: 12px 0 0; font-size: 13px; line-height: 1.45; color: var(--b-muted); text-align: left; }
+@media (prefers-reduced-motion: no-preference) {
+  .say-mic.is-on { animation: say-pulse 1.2s ease-in-out infinite; }
+  @keyframes say-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(198, 244, 50, 0.5); } 50% { box-shadow: 0 0 0 10px rgba(198, 244, 50, 0); } }
+}
