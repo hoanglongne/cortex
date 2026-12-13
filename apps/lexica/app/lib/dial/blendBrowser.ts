@@ -82,13 +82,28 @@ export async function openBlendSite(site: BlendSite, state: BlendState, intensit
     const [{ InAppBrowser, ToolBarType }, res] = await Promise.all([import('@capgo/inappbrowser'), fetch('/blend-webview.js')]);
     if (!res.ok) throw new Error('blend script missing');
     const script = blendBadge(blendPreamble(state, intensity) + (await res.text()), state.learned);
+    // The plugin names the tab; the first event from it tells us which one is ours, so a second visit in the same
+    // app run is not served by (or confused with) the first one.
+    let tab: string | undefined;
+    const mine = (e: { id?: string }) => {
+        if (!tab && e.id) tab = e.id;
+        return !tab || !e.id || e.id === tab;
+    };
+    // Running the script twice on one page is harmless (it guards itself), so inject on every sign the page is ready and
+    // again a little later: an event the plugin does not send for a reused or slow tab must not leave the tab without Blend.
+    const inject = () => void InAppBrowser.executeScript(tab ? { code: script, id: tab } : { code: script }).catch(() => {});
+    const timers = [1500, 4000, 9000].map((ms) => setTimeout(inject, ms));
     const handles = [
         // Every page load (Facebook reloads for each page; Threads changes pages without reloading, the script watches the page itself).
-        await InAppBrowser.addListener('browserPageLoaded', () => { void InAppBrowser.executeScript({ code: script }); }),
-        // Threads changes pages without reloading; if the first injection met a page that was then replaced, this one runs (the script guards against running twice).
-        await InAppBrowser.addListener('urlChangeEvent', () => { void InAppBrowser.executeScript({ code: script }); }),
-        await InAppBrowser.addListener('messageFromWebview', (e) => deliverEvents(eventsFromPage(e.detail))),
+        await InAppBrowser.addListener('browserPageLoaded', (e) => { if (mine(e)) inject(); }),
+        // Threads changes pages without reloading; if the first injection met a page that was then replaced, this one runs.
+        await InAppBrowser.addListener('urlChangeEvent', (e) => { if (mine(e)) inject(); }),
+        await InAppBrowser.addListener('messageFromWebview', (e) => { if (mine(e as { id?: string })) deliverEvents(eventsFromPage(e.detail)); }),
     ];
-    const closed = await InAppBrowser.addListener('closeEvent', () => { [...handles, closed].forEach((h) => void h.remove()); });
+    const closed = await InAppBrowser.addListener('closeEvent', (e) => {
+        if (!mine(e as { id?: string })) return;
+        timers.forEach(clearTimeout);
+        [...handles, closed].forEach((h) => void h.remove());
+    });
     await InAppBrowser.openWebView({ url: site.url, title: site.name, toolbarType: ToolBarType.NAVIGATION, preventDeeplink: true });
 }
