@@ -14,6 +14,7 @@ import {
   giftsPayload,
   groupBy,
   isQuietHour,
+  plusExpiryPayload,
 } from './push-rules';
 
 /** How far ahead of the start a study date is announced. */
@@ -65,6 +66,7 @@ export class PushScheduler implements OnModuleInit, OnModuleDestroy {
       if (!isQuietHour(now)) {
         await this.gifts(db, now);
         await this.asks(db, now);
+        await this.plusExpiry(db, now);
       }
     } catch (e) {
       this.logger.error(`Push tick failed: ${String(e)}`);
@@ -199,6 +201,35 @@ export class PushScheduler implements OnModuleInit, OnModuleDestroy {
           (won as { asker: string }[]).map((w) => names.get(w.asker) ?? null),
         ),
       );
+    }
+  }
+
+  /** Paid Plus ending within 3 days: one push per end date, to people who turned push on. */
+  private async plusExpiry(db: SupabaseClient<any, any, any>, now: number) {
+    const { data } = await db
+      .from('lexica_plus')
+      .select('user_id, plus_until, expiry_pushed_for')
+      .gt('plus_until', new Date(now).toISOString())
+      .lte('plus_until', new Date(now + 3 * 86_400_000).toISOString());
+    for (const r of (data ?? []) as {
+      user_id: string;
+      plus_until: string;
+      expiry_pushed_for: string | null;
+    }[]) {
+      if (r.expiry_pushed_for === r.plus_until) continue;
+      // Mark first: only the run that wins the update sends
+      const { data: won } = await db
+        .from('lexica_plus')
+        .update({ expiry_pushed_for: r.plus_until })
+        .eq('user_id', r.user_id)
+        .eq('plus_until', r.plus_until)
+        .select('user_id');
+      if (!won?.length) continue;
+      const days = Math.max(
+        1,
+        Math.ceil((Date.parse(r.plus_until) - now) / 86_400_000),
+      );
+      await this.push.sendTo(db, r.user_id, plusExpiryPayload(days));
     }
   }
 }

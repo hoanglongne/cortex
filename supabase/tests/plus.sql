@@ -17,6 +17,8 @@ declare
 begin
   perform tests.person('ana');
   perform tests.person('ben');
+  perform tests.person('cam');
+  perform tests.person('teacher');
 
   st := tests.value_as('ana', 'select lexica_plus_status()');
   perform tests.check('plus: a new learner has no Plus', st ->> 'plus' = 'false' and st -> 'until' = 'null'::jsonb, st::text);
@@ -70,4 +72,22 @@ begin
   perform tests.check('plus: the learner sees their own Plus', st ->> 'plus' = 'true' and st ->> 'founder' = 'true', st::text);
   st := tests.value_as('ben', 'select lexica_plus_status()');
   perform tests.check('plus: and only their own', st ->> 'founder' = 'false', st::text);
+
+  -- A learner in a class that uses Lexica has Plus while they are in it
+  reset role;
+  insert into cortex_classes (id, teacher_id, name, code, apps)
+    values ('00000000-0000-0000-0000-0000000000c1', tests.id('teacher'), 'Lop Plus', 'PLUSCLS1', array['lexica']);
+  insert into cortex_class_members (class_id, user_id, display_name)
+    values ('00000000-0000-0000-0000-0000000000c1', tests.id('cam'), 'Cam');
+  perform tests.check('plus: in a Lexica class means Plus', lexica_plus_until(tests.id('cam')) > now(), null);
+  st := tests.value_as('cam', 'select lexica_plus_status()');
+  perform tests.check('plus: the app is told it comes from the class',
+    st ->> 'plus' = 'true' and st ->> 'via_class' = 'true' and st ->> 'until' is null, st::text);
+  update cortex_classes set archived = true where id = '00000000-0000-0000-0000-0000000000c1';
+  perform tests.check('plus: an archived class gives none', lexica_plus_until(tests.id('cam')) is null, null);
+  update cortex_classes set archived = false, apps = array['oratio'] where id = '00000000-0000-0000-0000-0000000000c1';
+  perform tests.check('plus: a class that does not use Lexica gives none', lexica_plus_until(tests.id('cam')) is null, null);
+  update cortex_classes set apps = array['lexica'] where id = '00000000-0000-0000-0000-0000000000c1';
+  delete from cortex_class_members where user_id = tests.id('cam');
+  perform tests.check('plus: leaving the class ends it', lexica_plus_until(tests.id('cam')) is null, null);
 end $$;

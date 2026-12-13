@@ -26,6 +26,8 @@ export interface PlusStatus {
     plus: boolean;
     until: string | null;
     founder: boolean;
+    /** Plus comes from being in a class (no end date) */
+    via_class?: boolean;
 }
 
 /** New AI results a day (same numbers as the API's ai-quota.ts). */
@@ -45,6 +47,23 @@ export function perMonth(p: PlusPlan): number | null {
 }
 
 export const formatDate = (iso: string) => new Date(iso).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+const DAY_MS = 86_400_000;
+/** Plus runs out within this many days: the one reminder the learner gets (plan §4). */
+export const EXPIRY_DAYS = 3;
+
+/** Whole days left until `until` (rounded up; 0 when it has passed). */
+export function daysLeft(until: string | null, now = Date.now()): number {
+    const end = until ? Date.parse(until) : NaN;
+    return Number.isFinite(end) ? Math.max(0, Math.ceil((end - now) / DAY_MS)) : 0;
+}
+
+/** True when Plus is on and ends in EXPIRY_DAYS days or fewer. */
+export function expiresSoon(s: PlusStatus | null, now = Date.now()): boolean {
+    if (!s?.plus) return false;
+    const left = daysLeft(s.until, now);
+    return left > 0 && left <= EXPIRY_DAYS;
+}
 
 let offerOnce: Promise<PlusOffer | null> | null = null;
 
@@ -104,6 +123,21 @@ export async function myPlus(): Promise<PlusStatus | null> {
     } catch {
         return null;
     }
+}
+
+/** The learner's Plus: the saved one at once, then the server's. Null until known (and when signed out). */
+export function usePlusStatus(): PlusStatus | null {
+    const [status, setStatus] = useState<PlusStatus | null>(null);
+    useEffect(() => {
+        let live = true;
+        // The saved one first (it may be a little old), then the server's.
+        void Promise.resolve(cachedPlus()).then((c) => live && c && setStatus((now) => now ?? c));
+        void myPlus().then((s) => live && s && setStatus(s));
+        return () => {
+            live = false;
+        };
+    }, []);
+    return status;
 }
 
 export type CheckoutResult = { url: string; order: number } | { error: 'signin' | 'closed' | 'soldout' | 'busy' | 'failed' };

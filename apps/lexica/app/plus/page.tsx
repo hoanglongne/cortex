@@ -93,7 +93,7 @@ function PlusPage() {
     const open = Boolean(offer?.open);
     // Back from paying on a device that is not signed in: Plus is on the account
     const shown = paid && !loading && !user ? 'signin' : confirm;
-    const hasPlus = Boolean(status?.plus && status.until);
+    const hasPlus = Boolean(status?.plus && (status.until || status.via_class));
 
     return (
         <div className="min-h-screen bg-bg px-4 py-6">
@@ -137,8 +137,14 @@ function PlusPage() {
 
                 {hasPlus && confirm !== 'done' && (
                     <section data-testid="plus-active" className="lx-soft rounded-[18px] bg-surface p-4 text-sm text-ink">
-                        Bạn đang có Plus đến ngày <b>{formatDate(status!.until!)}</b>
-                        {status!.founder ? ', là thành viên sáng lập' : ''}. Mua thêm thì thời gian được cộng tiếp.
+                        {status!.until ? (
+                            <>
+                                Bạn đang có Plus đến ngày <b>{formatDate(status!.until)}</b>
+                                {status!.founder ? ', là thành viên sáng lập' : ''}. Mua thêm thì thời gian được cộng tiếp.
+                            </>
+                        ) : (
+                            <>Bạn có Plus nhờ đang học trong lớp. Rời lớp thì Plus này hết; mua riêng thì giữ được sau đó.</>
+                        )}
                     </section>
                 )}
 
