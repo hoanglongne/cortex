@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=1080,height=1920">
+<link rel="stylesheet" href="../assets/fonts.css">
+<style>
+:root{--bg:#101012;--sf:#1B1B1F;--sf2:#222227;--sf3:#2C2C33;--ink:#F4F2EA;--muted:#9C9AA3;--lime:#C6F432;--yel:#F2C230;--err:#FF6B5B;--onblk:#16150F}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+body{font-family:'Bricolage Grotesque',system-ui,sans-serif;color:var(--ink);position:relative}
+.scene{position:absolute;inset:0;display:none;overflow:hidden;background:var(--bg)}
+.mono{font-family:'JetBrains Mono',monospace}
+.head{position:absolute;left:72px;right:72px;top:150px;font-weight:800;font-size:108px;line-height:1.03;letter-spacing:-.02em}
+.head .w{display:inline-block;margin-right:.22em}
+.hl{color:var(--lime)}
+.card{position:absolute;left:72px;width:936px;background:var(--sf);border:6px solid #000;border-radius:60px;box-shadow:14px 14px 0 #000,0 0 0 2px var(--sf3) inset;padding:56px}
+.sticker{display:inline-flex;align-items:center;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:40px;letter-spacing:.06em;color:var(--onblk);background:#B9BDC6;border:4px solid #000;box-shadow:5px 5px 0 #000;border-radius:999px;padding:12px 34px}
+.mark{background:var(--lime);color:var(--onblk);padding:0 14px;border-radius:10px}
+.chip{position:absolute;display:flex;align-items:center;justify-content:center;font-weight:800;border:5px solid #000;box-shadow:8px 8px 0 #000;border-radius:999px;white-space:nowrap}
+.bub{position:absolute;border:5px solid #000;border-radius:56px;box-shadow:10px 10px 0 #000;padding:40px 52px}
+.tok{display:inline-block;white-space:pre;overflow:hidden;vertical-align:bottom;padding-bottom:.14em;margin-bottom:-.14em}
+.t{font-weight:700}
+</style></head><body>
+
+<!-- ============ HOOK 1 ============ -->
+<div class="scene" id="h1s1"><div class="head" id="h1s1h"></div>
+  <div class="card" id="h1s1c" style="top:700px;height:400px"><span class="sticker">CẦN NÓI</span><div style="font-size:68px;font-weight:500;margin-top:34px;line-height:1.18">Anh gửi giúp em file đó được không?</div></div>
+  <div id="h1s1ch" style="position:absolute;left:0;top:1230px;width:1080px;height:640px"></div></div>
+<div class="scene" id="h1s2"><div class="head" id="h1s2h"></div>
+  <div class="card" id="h1s2c" style="top:780px;height:720px"><span class="sticker">GHÉP TỪNG CHỮ</span><div id="h1s2t" style="font-size:132px;font-weight:700;margin-top:60px;line-height:1.1"></div></div>
+  <div class="chip" id="h1s2s" style="left:72px;top:1600px;height:130px;padding:0 54px;font-size:60px;background:var(--yel);color:var(--onblk);font-family:'JetBrains Mono',monospace">NGHE CỘC</div></div>
+<div class="scene" id="h1s3"><div class="head" id="h1s3h"></div>
+  <div class="card" id="h1s3c" style="top:780px;height:760px"><span class="sticker" style="background:var(--lime)">KHUNG CÂU</span>
+    <div style="margin-top:50px;font-size:92px;font-weight:700;line-height:1.14"><span class="mark" id="h1s3f1" style="display:inline-block">I was wondering</span><br><span class="mark" id="h1s3f2" style="display:inline-block;margin-top:14px">if you could</span></div>
+    <div id="h1s3slot" style="margin-top:40px;height:150px;border:6px dashed #4A4A55;border-radius:36px;position:relative;overflow:hidden"><div id="h1s3fill" style="position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;padding:0 44px;font-size:84px;font-weight:800;background:var(--ink);color:var(--onblk);border-radius:28px">send me the file?</div></div></div></div>
+<div class="scene" id="h1s4"><div class="head" id="h1s4h"></div><div id="h1s4l" style="position:absolute;left:72px;right:72px;top:620px"></div></div>
+
+<!-- ============ HOOK 2 ============ -->
+<div class="scene" id="h2s1"><div class="head" id="h2s1h"></div>
+  <div class="bub" id="h2s1b" style="left:72px;top:780px;width:936px;background:var(--sf)"><div class="mono" style="font-weight:800;font-size:40px;color:var(--muted);margin-bottom:16px">ĐỒNG NGHIỆP</div><div style="font-size:108px;font-weight:700;line-height:1.14">Em gửi anh cái <span class="mark">deadline</span>, anh <span class="mark">review</span> giúp em nhé</div></div></div>
+<div class="scene" id="h2s2"><div class="head" id="h2s2h"></div>
+  <div class="card" id="h2s2c" style="top:760px;height:800px"><span class="sticker" id="h2s2st">TIẾNG VIỆT</span><div id="h2s2t" style="margin-top:50px;font-size:84px;font-weight:700;line-height:1.2"></div></div></div>
+<div class="scene" id="h2s3"><div class="head" id="h2s3h"></div>
+  <div class="mono" id="h2s3l" style="position:absolute;left:72px;top:760px;font-weight:800;font-size:44px;color:var(--muted)">CHỮ BẠN ĐÃ DÙNG HÀNG NGÀY</div>
+  <div id="h2s3ch" style="position:absolute;left:0;top:850px;width:1080px;height:800px"></div></div>
+<div class="scene" id="h2s4"><div class="head" id="h2s4h"></div><div id="h2s4r" style="position:absolute;left:72px;right:72px;top:600px"></div></div>
+
+<!-- ============ HOOK 3 ============ -->
+<div class="scene" id="h3s1"><div class="head" id="h3s1h"></div>
+  <div class="bub" id="h3s1b" style="left:72px;top:800px;width:936px;background:var(--sf)"><div class="mono" style="font-weight:800;font-size:40px;color:var(--muted);margin-bottom:16px">BẠN MÌNH</div><div style="font-size:116px;font-weight:700;line-height:1.14">Let's discuss <span style="position:relative;display:inline-block;color:var(--err)" id="h3s1a">about<i id="h3s1u" style="position:absolute;left:0;right:0;bottom:-6px;height:10px;background:var(--err);border-radius:5px;transform-origin:0 50%"></i></span> the plan</div></div></div>
+<div class="scene" id="h3s2"><div class="head" id="h3s2h"></div>
+  <div class="card" id="h3s2c" style="top:760px;height:800px">
+    <div class="mono" style="font-weight:800;font-size:40px;color:var(--muted)">TIẾNG VIỆT</div>
+    <div style="margin-top:20px;font-size:100px;font-weight:700;display:flex;gap:26px;align-items:center"><span>thảo luận</span><span id="h3s2ve" style="color:var(--yel)">về</span></div>
+    <div style="height:70px;margin:20px 0 14px;position:relative"><svg width="120" height="70" viewBox="0 0 120 70" fill="none" stroke="#9C9AA3" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M60 6v54M36 38l24 24 24-24"/></svg></div>
+    <div class="mono" style="font-weight:800;font-size:40px;color:var(--muted)">TIẾNG ANH</div>
+    <div style="margin-top:20px;font-size:100px;font-weight:700;display:flex;gap:26px;align-items:center"><span id="h3s2d" style="background:var(--lime);color:var(--onblk);padding:0 22px;border-radius:14px">discuss</span><span id="h3s2g" style="border:6px dashed #4A4A55;border-radius:20px;padding:0 26px;color:#4A4A55;font-size:92px">about</span></div>
+    <div id="h3s2n" class="mono" style="margin-top:34px;font-weight:800;font-size:42px;color:var(--lime)">"về" đã nằm sẵn trong discuss</div></div></div>
+<div class="scene" id="h3s3"><div class="head" id="h3s3h"></div><div id="h3s3l" style="position:absolute;left:72px;right:72px;top:720px"></div></div>
+<div class="scene" id="h3s4"><div class="head" id="h3s4h"></div>
+  <div class="bub" id="h3s4b" style="left:72px;top:840px;width:936px;background:var(--sf)"><div id="h3s4m" class="mono" style="font-weight:800;font-size:40px;color:var(--muted);margin-bottom:16px">BẠN MÌNH</div><div id="h3s4t" style="font-size:96px;font-weight:700;line-height:1.14;white-space:pre-wrap"></div></div>
+  <div class="chip" id="h3s4k" style="left:72px;top:1330px;height:130px;padding:0 54px;font-size:56px;background:var(--lime);color:var(--onblk);font-family:'JetBrains Mono',monospace">GỌN HƠN, ĐÚNG HƠN</div></div>
+
+<!-- ============ END ============ -->
+<div class="scene" id="end" style="background:var(--lime)">
+  <div id="motto" style="position:absolute;left:72px;right:72px;top:760px;color:var(--onblk);font-weight:800;font-size:140px;line-height:1.04;letter-spacing:-.03em;transform-origin:0 0">
+    <div style="white-space:nowrap"><span class="mw" style="display:inline-block">Chêm&nbsp;</span><span class="mw" style="display:inline-block">một&nbsp;</span><span id="chu" style="display:inline-block;background:#16150F;color:var(--lime);border-radius:30px;padding:0 30px">chữ,</span></div>
+    <div style="white-space:nowrap;margin-top:6px"><span class="mw" style="display:inline-block">nói&nbsp;</span><span class="mw" style="display:inline-block">cả&nbsp;</span><span class="mw" style="display:inline-block">câu.</span></div></div>
+  <img id="logo" src="../assets/lexica-wordmark-lime-bg.svg" style="position:absolute;left:130px;width:820px;top:1090px;opacity:0"></div>
+
+<script>
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const bez=(x1,y1,x2,y2)=>{const cx=3*x1,bx=3*(x2-x1)-cx,ax=1-cx-bx,cy=3*y1,by=3*(y2-y1)-cy,ay=1-cy-by;
+  const X=t=>((ax*t+bx)*t+cx)*t,Y=t=>((ay*t+by)*t+cy)*t,dX=t=>(3*ax*t+2*bx)*t+cx;
+  return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<8;i++){const e=X(t)-x;if(Math.abs(e)<1e-5)break;const d=dX(t);if(Math.abs(d)<1e-6)break;t-=e/d}return Y(t)}};
+const OUT=bez(.16,1,.3,1),IN=bez(.7,0,.84,0),IO=bez(.65,0,.35,1),OVER=bez(.34,1.56,.64,1);
+const P=(t,s,d,e=OUT)=>e(clamp((t-s)/d));
+const $=id=>document.getElementById(id);
+const tf=(el,x=0,y=0,s=1,o=1,r=0)=>{el.style.transform=`translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;el.style.opacity=o};
+function words(el,txt,hlFrom){el.innerHTML='';return txt.split(' ').map((w,i)=>{const s=document.createElement('span');s.className='w'+(hlFrom!=null&&i>=hlFrom?' hl':'');s.textContent=w;el.appendChild(s);return s})}
+function rise(ws,lt,s0=.1){ws.forEach((w,i)=>{const p=P(lt,s0+i*.07,.55);tf(w,0,(1-p)*60,1,p)})}
+function chip(parent,txt,x,y,css){const c=document.createElement('div');c.className='chip';c.style.cssText=`left:${x}px;top:${y}px;${css}`;c.textContent=txt;parent.appendChild(c);return c}
+function pop(el,lt,s,extra=''){const p=P(lt,s,.6,OVER);el.style.opacity=clamp(p*2);el.style.transform=`translateY(${(1-p)*110}px) scale(${.94+.06*p}) ${extra}`}
+
+// ---------- shared: swappable token sentence ----------
+function tokSentence(parent,pairs){ // pairs [vi,en,alwaysEn]
+  parent.innerHTML='';const out=[];
+  pairs.forEach(([vi,en,always])=>{
+    const a=document.createElement('span');a.className='tok';const b=document.createElement('span');b.className='tok';
+    if(always){a.innerHTML='<span class="mark">'+en+'</span> ';out.push({a,b:null,always:true});parent.appendChild(a);return}
+    a.textContent=vi+' ';b.innerHTML='<span class="mark">'+en+'</span> ';
+    parent.appendChild(a);parent.appendChild(b);out.push({a,b});
+  });
+  return out;
+}
+function measureTok(list){list.forEach(o=>{o.wa=o.a.scrollWidth;o.wb=o.b?o.b.scrollWidth:0})}
+function updTok(list,lt,t0,step){list.forEach((o,i)=>{
+  if(o.always)return;
+  const sw=P(lt,t0+i*step,.5,IO);o.a.style.width=(o.wa*(1-sw))+'px';o.a.style.opacity=1-sw;
+  o.b.style.width=(o.wb*sw)+'px';o.b.style.opacity=sw});}
+
+// ---------- HOOK 1 ----------
+const h1s1w=words($('h1s1h'),'Từ nào cũng có. Câu thì không ra.');
+h1s1w.slice(4).forEach(w=>w.className+=' hl');
+const c1=$('h1s1ch');
+const h1chips=[['send',70,40,-4],['me',470,10,3],['file',740,120,-3],['can',210,260,4],['the',590,330,-2],['you',780,420,3],['please',60,500,-3],['over',470,560,2]].map(([t,x,y,r])=>({el:chip(c1,t,x,y,'height:128px;padding:0 50px;font-size:68px;background:var(--sf2);color:var(--ink)'),x,y,r}));
+const h1s2w=words($('h1s2h'),'Ghép từng chữ ra. Nghe cộc.');h1s2w.slice(4).forEach(w=>w.className+=' hl');
+const h1s3w=words($('h1s3h'),'Người ta lấy một khung, rồi điền vào.');
+const h1s4w=words($('h1s4h'),'Một khung, điền được vô số câu.');
+const FR=[['Do you mind if I','open the window?'],['Would it be okay if','I join late?'],['I was wondering if','you\'re free?']];
+const h1fr=FR.map(([k,f],i)=>{const d=document.createElement('div');d.className='card';d.style.cssText=`position:relative;left:0;width:936px;padding:44px 52px;margin-bottom:44px;height:340px`;
+  d.innerHTML=`<div class="mono" style="font-weight:800;font-size:40px;color:var(--muted)">KHUNG ${i+1}</div><div style="font-size:78px;font-weight:700;margin-top:16px;line-height:1.15"><span class="mark">${k}</span><br><span class="fill" style="display:inline-block;margin-top:10px;background:var(--ink);color:var(--onblk);padding:0 22px;border-radius:16px">${f}</span></div>`;
+  $('h1s4l').appendChild(d);return d});
+
+function s_h1s1(lt){rise(h1s1w,lt);pop($('h1s1c'),lt,.35);
+  h1chips.forEach((o,i)=>{const p=P(lt,.8+i*.08,.6,OVER);const f=Math.sin(lt*2+i*1.3);tf(o.el,0,(1-p)*80+f*12,1,clamp(p*2),o.r+f*2)})}
+function s_h1s2(lt){rise(h1s2w,lt);pop($('h1s2c'),lt,.3);
+  const sent=['Can','you','send','me','the','file?'];
+  $('h1s2t').innerHTML=sent.map((w,i)=>`<span style="display:inline-block;margin-right:.24em;opacity:${P(lt,.7+i*.22,.3)};transform:translateY(${(1-P(lt,.7+i*.22,.4))*30}px)">${w}</span>`).join('');
+  pop($('h1s2s'),lt,2.2,`rotate(${-2}deg)`)}
+function s_h1s3(lt){rise(h1s3w,lt);pop($('h1s3c'),lt,.3);
+  const a=P(lt,.7,.5),b=P(lt,1.0,.5);$('h1s3f1').style.opacity=a;$('h1s3f2').style.opacity=b;
+  $('h1s3f1').style.transform=`translateY(${(1-a)*30}px)`;$('h1s3f2').style.transform=`translateY(${(1-b)*30}px)`;
+  const f=P(lt,1.9,.7,OVER);$('h1s3fill').style.transform=`translateY(${(1-f)*160}px)`;$('h1s3fill').style.opacity=clamp(f*3)}
+function s_h1s4(lt){rise(h1s4w,lt);h1fr.forEach((d,i)=>{pop(d,lt,.5+i*.5);const f=P(lt,1.0+i*.5,.5);d.querySelector('.fill').style.opacity=f;d.querySelector('.fill').style.transform=`translateY(${(1-f)*24}px)`})}
+
+// ---------- HOOK 2 ----------
+const h2s1w=words($('h2s1h'),'Bạn nói song ngữ từ lâu rồi.');h2s1w.slice(3).forEach(w=>w.className+=' hl');
+const h2s2w=words($('h2s2h'),'Mỗi ngày, đổi thêm một mảnh nhỏ.');
+const h2tok=tokSentence($('h2s2t'),[['Em gửi anh','I\'ll send you'],['cái','the'],['','deadline,',true],['anh','could you'],['','review',true],['giúp em nhé','it?']]);
+const h2s3w=words($('h2s3h'),'Không bắt đầu từ số không.');h2s3w.slice(3).forEach(w=>w.className+=' hl');
+const h2ch=[['deadline',60,40],['review',440,10],['meeting',720,120],['email',90,220],['schedule',380,260],['update',760,330],['plan',90,430],['report',360,480],['check',690,520]].map(([t,x,y])=>({el:chip(c2=$('h2s3ch'),t,x,y,'height:120px;padding:0 46px;font-size:64px;background:var(--lime);color:var(--onblk)'),x,y}));
+var c2;
+const newChip=chip($('h2s3ch'),'+ follow up',300,670,'height:130px;padding:0 54px;font-size:68px;background:var(--ink);color:var(--onblk);border-style:dashed');
+const h2s4w=words($('h2s4h'),'Mười phút mỗi ngày là đủ.');
+const names=['Ôn','Học','Đọc','Nói'];const h2rows=names.map((n,i)=>{const r=document.createElement('div');r.className='chip';r.style.cssText='position:relative;justify-content:flex-start;gap:40px;height:230px;border-radius:70px;padding:0 56px;margin-bottom:36px;background:var(--sf);overflow:hidden;font-size:140px;letter-spacing:-.03em;line-height:1';
+  r.innerHTML='<div class="num" style="width:120px;height:120px;border-radius:50%;background:var(--sf3);border:5px solid #000;display:flex;align-items:center;justify-content:center;font-size:62px;font-weight:800">'+(i+1)+'</div><div class="nm">'+n+'</div><div class="bar" style="position:absolute;left:0;bottom:0;height:14px;width:100%;background:var(--lime);transform-origin:0 50%;transform:scaleX(0)"></div>';
+  $('h2s4r').appendChild(r);return r});
+
+function s_h2s1(lt){rise(h2s1w,lt);pop($('h2s1b'),lt,.35)}
+function s_h2s2(lt){rise(h2s2w,lt);pop($('h2s2c'),lt,.3);
+  if(!h2tok.m){measureTok(h2tok);h2tok.m=1}
+  updTok(h2tok,lt,1.0,.62);
+  const k=Math.floor(clamp((lt-1.0)/.62,0,4));$('h2s2st').textContent=lt<1.0?'TIẾNG VIỆT':'ĐANG ĐỔI SANG TIẾNG ANH'}
+function s_h2s3(lt){rise(h2s3w,lt);$('h2s3l').style.opacity=P(lt,.4,.4);
+  h2ch.forEach((o,i)=>{const p=P(lt,.5+i*.09,.6,OVER);const f=Math.sin(lt*2+i);tf(o.el,0,(1-p)*80+f*8,1,clamp(p*2))});
+  const p=P(lt,1.9,.7,OVER);const pulse=1+.04*Math.sin(lt*7);tf(newChip,0,(1-p)*120,(.9+.1*p)*(lt>2.6?pulse:1),clamp(p*2))}
+function s_h2s4(lt){rise(h2s4w,lt);
+  h2rows.forEach((r,i)=>{const p=P(lt,.4+i*.09,.6,OVER);const f=P(lt,.9+i*.5,.5,IO);const on=P(lt,1.35+i*.5,.2)>.5;
+    tf(r,(1-p)*-220,0,1,clamp(p*2));r.querySelector('.bar').style.transform=`scaleX(${f})`;
+    r.style.background=on?'var(--sf2)':'var(--sf)';r.querySelector('.nm').style.color=on?'var(--lime)':'var(--ink)';r.querySelector('.num').style.background=on?'var(--lime)':'var(--sf3)';r.querySelector('.num').style.color=on?'#16150F':'var(--ink)'})}
+
+// ---------- HOOK 3 ----------
+const h3s1w=words($('h3s1h'),'Bạn mình sai chữ này hoài.');h3s1w.slice(4).forEach(w=>w.className+=' hl');
+const h3s2w=words($('h3s2h'),'Vì tiếng Việt có chữ "về".');
+const h3s3w=words($('h3s3h'),'Cùng một cái bẫy.');
+const PR=[['mention','about','đề cập (đến)'],['discuss','about','thảo luận (về)']];
+const h3pr=PR.map(([v,x,vi],i)=>{const d=document.createElement('div');d.className='card';d.style.cssText='position:relative;left:0;width:936px;margin-bottom:56px;height:420px;padding:48px 56px';
+  d.innerHTML=`<div class="mono" style="font-weight:800;font-size:40px;color:var(--muted)">${vi.toUpperCase()}</div><div style="margin-top:34px;font-size:116px;font-weight:800;letter-spacing:-.02em;display:flex;gap:26px;align-items:center"><span style="background:var(--lime);color:var(--onblk);padding:0 24px;border-radius:16px">${v}</span><span class="x" style="position:relative;color:var(--err)">${x}<i style="position:absolute;left:-6px;right:-6px;top:54%;height:10px;background:var(--err);border-radius:5px;transform-origin:0 50%;transform:scaleX(0)"></i></span></div>`;
+  $('h3s3l').appendChild(d);return d});
+const h3s4w=words($('h3s4h'),'Bỏ chữ thừa. Câu gọn hơn.');
+let h3t=null;
+function s_h3s1(lt){rise(h3s1w,lt);pop($('h3s1b'),lt,.35);
+  const u=P(lt,1.7,.4);$('h3s1u').style.transform=`scaleX(${u})`;
+  $('h3s1a').style.transform=`translateX(${Math.sin(lt*30)*3*(lt>1.7&&lt<2.2?1:0)}px)`}
+function s_h3s2(lt){rise(h3s2w,lt);pop($('h3s2c'),lt,.3);
+  const a=P(lt,.8,.5,OVER);$('h3s2ve').style.transform=`scale(${1+.18*Math.sin(Math.PI*clamp((lt-.8)/.6))})`;
+  $('h3s2d').style.opacity=P(lt,1.4,.4);$('h3s2g').style.opacity=P(lt,2.0,.4);
+  $('h3s2n').style.opacity=P(lt,2.6,.4);$('h3s2n').style.transform=`translateY(${(1-P(lt,2.6,.4))*20}px)`}
+function s_h3s3(lt){rise(h3s3w,lt);h3pr.forEach((d,i)=>{pop(d,lt,.45+i*.5);const x=P(lt,1.2+i*.5,.35);d.querySelector('i').style.transform=`scaleX(${x})`;d.querySelector('.x').style.opacity=1-.55*x})}
+function s_h3s4(lt){rise(h3s4w,lt);pop($('h3s4b'),lt,.3);
+  const base='Let\'s discuss ';const mid='about ';const tail='the plan';
+  const sh=P(lt,1.3,.6,IO);
+  // show text with "about" collapsing
+  const ab=`<span style="display:inline-block;overflow:hidden;vertical-align:bottom;color:var(--err);width:${(1-sh)*250}px;opacity:${1-sh};white-space:pre">${mid}</span>`;
+  $('h3s4t').innerHTML=base+ab+tail;
+  const done=P(lt,1.9,.4);
+  $('h3s4b').style.background=done>.5?'var(--lime)':'var(--sf)';$('h3s4b').style.color=done>.5?'#16150F':'var(--ink)';
+  $('h3s4m').style.color=done>.5?'#3F5A00':'var(--muted)';$('h3s4m').textContent=done>.5?'ĐÚNG HƠN':'BẠN MÌNH';
+  pop($('h3s4k'),lt,2.3,'rotate(-2deg)')}
+// ---------- END ----------
+function s_end(lt){const mw=[...document.querySelectorAll('.mw')];
+  [mw[0],mw[1]].forEach((w,i)=>{const p=P(lt,.1+i*.1,.55);tf(w,0,(1-p)*120,1,p)});
+  const pc=P(lt,.55,.7,OVER);$('chu').style.transform=`translateY(${(1-pc)*-260}px) scale(${.8+.2*pc})`;$('chu').style.opacity=clamp(pc*3);
+  [mw[2],mw[3],mw[4]].forEach((w,i)=>{const p=P(lt,1.1+i*.1,.55);tf(w,0,(1-p)*120,1,p)});
+  const po=P(lt,2.3,.7,IO);$('motto').style.transform=`translateY(${-po*330}px) scale(${1-.36*po})`;
+  const pl=P(lt,2.6,.7,OVER);tf($('logo'),0,(1-pl)*80,.9+.1*pl,pl)}
+
+// ---------- timelines ----------
+const FN={h1s1:s_h1s1,h1s2:s_h1s2,h1s3:s_h1s3,h1s4:s_h1s4,h2s1:s_h2s1,h2s2:s_h2s2,h2s3:s_h2s3,h2s4:s_h2s4,h3s1:s_h3s1,h3s2:s_h3s2,h3s3:s_h3s3,h3s4:s_h3s4,end:s_end};
+const TLS={
+ 1:[['h1s1',0],['h1s2',3.3],['h1s3',7.4],['h1s4',11.9],['end',15.4]],
+ 2:[['h2s1',0],['h2s2',3.3],['h2s3',8.3],['h2s4',12.4],['end',15.7]],
+ 3:[['h3s1',0],['h3s2',3.3],['h3s3',7.9],['h3s4',11.8],['end',15.3]]};
+const HK=+(new URLSearchParams(location.search).get('h')||1);
+const TL=TLS[HK];const TOTAL=TL[TL.length-1][1]+4.0;window.TOTAL=TOTAL;
+const TR=.55;
+function seek(t){
+  document.querySelectorAll('.scene').forEach(e=>e.style.display='none');
+  TL.forEach(([id,a],i)=>{
+    const b=i<TL.length-1?TL[i+1][1]:1e9;
+    if(t<a||t>=b+TR)return;
+    const el=$(id);el.style.display='block';el.style.zIndex=i+1;
+    let y=0;
+    if(i>0&&t<a+TR)y=(1-IO(clamp((t-a)/TR)))*1920;
+    if(t>=b)y=-IO(clamp((t-b)/TR))*380;
+    el.style.transform=`translateY(${y}px)`;
+    FN[id](t-a-(i>0?.25:0));
+  });
+}
+window.seek=seek;
+document.fonts.ready.then(()=>{document.querySelectorAll('.scene').forEach(e=>e.style.display='block');measureTok(h2tok);h2tok.m=1;document.querySelectorAll('.scene').forEach(e=>e.style.display='none');seek(0);window.__ready=true});
+</script></body></html>

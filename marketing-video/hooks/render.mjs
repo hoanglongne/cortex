@@ -9,7 +9,7 @@ const hook = process.argv[2], mode = process.argv[3], FPS = 60;
 const b = await chromium.launch({ args: ['--no-sandbox'] });
 const page = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
 page.on('pageerror', e => console.log('PAGEERR', e.message));
-await page.goto('file://' + dir + '/index.html?h=' + hook);
+await page.goto('file://' + dir + '/' + (process.env.PAGE||'index.html') + '?h=' + hook);
 await page.waitForFunction(() => window.__ready === true, null, { timeout: 15000 });
 const total = await page.evaluate(() => window.TOTAL);
 if (mode === 'total') console.log(total);
