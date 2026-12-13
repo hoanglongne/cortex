@@ -52,7 +52,7 @@ export function blendBadge(script: string, learned: number): string {
     return `(function(){if(window.__lexicaBlendOn)return;window.__lexicaBlendOn=1;function note(t,bad){try{var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:2147483647;padding:6px 12px;border-radius:999px;font:12px sans-serif;color:#fff;background:'+(bad?'#b3261e':'#1b7f4b');document.documentElement.appendChild(d);setTimeout(function(){d.remove()},5000)}catch(e){}}
 try{
 ${script}
-note('Blend bật · ${learned} từ đang học')}catch(e){note('Blend lỗi: '+(e&&e.message||e),true)}})();`;
+note('Blend bật · ${learned} từ đang học');try{window.mobileApp.postMessage({detail:{type:'lexica-blend-ready'}})}catch(e){}}catch(e){note('Blend lỗi: '+(e&&e.message||e),true)}})();`;
 }
 
 /** Events sent by the page script; only well-formed ones get through (same checks as the extension's). */
@@ -98,7 +98,12 @@ export async function openBlendSite(site: BlendSite, state: BlendState, intensit
         await InAppBrowser.addListener('browserPageLoaded', (e) => { if (mine(e)) inject(); }),
         // Threads changes pages without reloading; if the first injection met a page that was then replaced, this one runs.
         await InAppBrowser.addListener('urlChangeEvent', (e) => { if (mine(e)) inject(); }),
-        await InAppBrowser.addListener('messageFromWebview', (e) => { if (mine(e as { id?: string })) deliverEvents(eventsFromPage(e.detail)); }),
+        await InAppBrowser.addListener('messageFromWebview', (e) => {
+            if (!mine(e as { id?: string })) return;
+            // The script is running: the late retries are not needed any more.
+            if ((e.detail as { type?: unknown } | null)?.type === 'lexica-blend-ready') timers.forEach(clearTimeout);
+            else deliverEvents(eventsFromPage(e.detail));
+        }),
     ];
     const closed = await InAppBrowser.addListener('closeEvent', (e) => {
         if (!mine(e as { id?: string })) return;
