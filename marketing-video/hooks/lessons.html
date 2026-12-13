@@ -192,9 +192,10 @@ const TLS={
  2:[['h2s1',0],['h2s2',3.3],['h2s3',8.3],['h2s4',12.4],['end',15.7]],
  3:[['h3s1',0],['h3s2',3.3],['h3s3',7.9],['h3s4',11.8],['end',15.3]]};
 const HK=+(new URLSearchParams(location.search).get('h')||1);
-const TL=TLS[HK];const TOTAL=TL[TL.length-1][1]+4.0;window.TOTAL=TOTAL;
+const TL=TLS[HK];const SLOW=+(new URLSearchParams(location.search).get('slow')||1);const TOTAL=(TL[TL.length-1][1]+4.0)*SLOW;window.TOTAL=TOTAL;
 const TR=.55;
 function seek(t){
+  t=t/SLOW;
   document.querySelectorAll('.scene').forEach(e=>e.style.display='none');
   TL.forEach(([id,a],i)=>{
     const b=i<TL.length-1?TL[i+1][1]:1e9;
