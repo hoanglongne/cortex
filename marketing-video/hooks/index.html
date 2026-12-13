@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=1080,height=1920">
+<link rel="stylesheet" href="../assets/fonts.css">
+<style>
+:root{--bg:#101012;--sf:#1B1B1F;--sf2:#222227;--sf3:#2C2C33;--ink:#F4F2EA;--muted:#9C9AA3;--lime:#C6F432;--lime2:#DBFF6E;--yel:#F2C230;--grey:#B9BDC6;--grn:#7BD389;--onblk:#16150F}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+body{font-family:'Bricolage Grotesque',system-ui,sans-serif;color:var(--ink);position:relative}
+.scene{position:absolute;inset:0;display:none;overflow:hidden}
+.mono{font-family:'JetBrains Mono',monospace}
+.head{position:absolute;left:72px;right:72px;top:150px;font-weight:800;font-size:112px;line-height:1.02;letter-spacing:-.02em}
+.head .w{display:inline-block;margin-right:.22em}
+.sub{position:absolute;left:72px;right:72px;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:54px;color:var(--muted);letter-spacing:.02em}
+.card{position:absolute;left:72px;width:936px;background:var(--sf);border:6px solid #000;border-radius:60px;box-shadow:14px 14px 0 #000,0 0 0 2px var(--sf3) inset}
+.sticker{display:inline-flex;align-items:center;gap:16px;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:40px;letter-spacing:.06em;color:var(--onblk);background:var(--grey);border:4px solid #000;box-shadow:5px 5px 0 #000;border-radius:999px;padding:12px 34px}
+.mark{background:var(--lime);color:var(--onblk);padding:0 14px;border-radius:10px}
+.tok{display:inline-block;white-space:pre;overflow:hidden;vertical-align:bottom;padding-bottom:.14em;margin-bottom:-.14em;margin-right:.1em}
+.bub{position:absolute;border:5px solid #000;border-radius:56px;box-shadow:10px 10px 0 #000;padding:40px 52px}
+#h1dots i{width:30px;height:30px;border-radius:50%;background:var(--muted);display:block}
+#wipe{position:absolute;left:0;top:0;width:1080px;height:2000px;background:var(--lime);border-top:10px solid #000;transform:translateY(2000px);z-index:50}
+.pill{display:flex;align-items:center;justify-content:center;font-weight:800;border:5px solid #000;box-shadow:8px 8px 0 #000}
+</style></head>
+<body>
+<div id="wipe"></div>
+
+
+<!-- HOOK scenes (minh họa tự vẽ, không phải ảnh chụp app) -->
+<div class="scene" id="h1">
+  <div class="head" id="h1h" style="font-size:124px"></div>
+  <div id="h1chips" style="position:absolute;left:72px;right:72px;top:820px;height:760px"></div>
+  <div class="bub" id="h1b" style="left:72px;top:1560px;width:936px;background:var(--sf);padding:36px 52px"><div id="h1dots" style="display:flex;gap:22px;height:70px;align-items:center"><i></i><i></i><i></i></div></div>
+</div>
+<div class="scene" id="h2">
+  <div class="head" id="h2h" style="font-size:132px"></div>
+  <div class="card" id="h2card" style="top:820px;height:560px;padding:64px"><span class="sticker" style="background:var(--lime)">CÂU CHÊM</span>
+    <div id="h2s" style="margin-top:56px;font-size:96px;line-height:1.25;font-weight:500">Mình sẽ <span id="h2w" class="mark" style="display:inline-block">postpone</span> buổi họp</div></div>
+  <div class="sub" id="h2sub" style="top:1500px;color:var(--lime)">Một chữ Anh. Cả câu vẫn là của bạn.</div>
+</div>
+<div class="scene" id="h3">
+  <div class="head" id="h3h" style="font-size:124px"></div>
+  <div class="bub" id="h3a" style="left:72px;top:800px;width:880px;background:var(--sf)"><div class="mono" style="font-weight:800;font-size:38px;color:var(--muted);margin-bottom:14px">BẠN MÌNH</div><div style="font-weight:700;font-size:96px;line-height:1.1">I'm so <span id="h3bad" style="position:relative;display:inline-block">boring<i id="h3x" style="position:absolute;left:-6px;right:-6px;top:52%;height:10px;background:#FF6B5B;border-radius:5px;transform-origin:0 50%;transform:scaleX(0)"></i></span> today</div></div>
+  <div class="bub" id="h3b" style="right:72px;top:1250px;width:700px;background:var(--lime);color:var(--onblk)"><div class="mono" style="font-weight:800;font-size:38px;color:#3F5A00;margin-bottom:14px">NÓI LẠI</div><div style="font-weight:800;font-size:96px;line-height:1.1">I'm so bored today</div></div>
+</div>
+<!-- S0 hook -->
+<div class="scene" id="s0">
+  <div class="head" id="s0h"></div>
+  <div class="bub" id="b1" style="left:72px;top:760px;width:936px;background:var(--sf)">
+    <div class="mono" style="font-weight:800;font-size:38px;color:var(--muted);margin-bottom:14px">ĐỒNG NGHIỆP</div>
+    <div style="font-weight:700;font-size:104px;line-height:1.1">Can you give me a hand?</div>
+  </div>
+  <div class="bub" id="b2" style="right:72px;top:1360px;width:420px;background:var(--lime);color:var(--onblk);padding:36px 52px">
+    <div id="dots" style="display:flex;gap:22px;align-items:center;justify-content:center;height:84px"><i style="width:30px;height:30px;border-radius:50%;background:#16150F;display:block"></i><i style="width:30px;height:30px;border-radius:50%;background:#16150F;display:block"></i><i style="width:30px;height:30px;border-radius:50%;background:#16150F;display:block"></i></div>
+  </div>
+</div>
+
+<!-- SA card scene (câu chêm + rút dần) -->
+<div class="scene" id="sa">
+  <div class="head" id="ah1" style="position:absolute">Thẻ câu chêm</div>
+  <div class="head" id="ah2" style="position:absolute;opacity:0">Tiếng Việt rút dần</div>
+  <div class="card" id="acard" style="top:560px;height:1220px;padding:70px 64px">
+    <div class="sticker"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#16150F" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>ĐỜI SỐNG</div>
+    <div id="sent" style="margin-top:90px;font-size:104px;line-height:1.26;font-weight:500"></div>
+    <div id="trans" style="position:absolute;left:60px;right:60px;bottom:60px;border-left:10px solid var(--lime);padding-left:44px;display:flex;align-items:center;justify-content:space-between">
+      <div><div style="font-weight:800;font-size:90px;letter-spacing:-.02em;line-height:1;white-space:nowrap">let me help you</div><div style="font-size:52px;color:var(--muted);margin-top:14px">Để mình giúp bạn</div></div>
+      <div style="width:130px;height:130px;border-radius:36px;background:var(--sf2);border:3px solid var(--sf3);display:flex;align-items:center;justify-content:center"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#F4F2EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg></div>
+    </div>
+  </div>
+</div>
+
+<!-- S3 four stages -->
+<div class="scene" id="s3">
+  <div class="head" id="s3h"></div>
+  <div id="stages" style="position:absolute;left:72px;right:72px;top:520px"></div>
+  <div class="sub" id="s3sub" style="top:1790px;opacity:0"></div>
+</div>
+
+<!-- S4 speak -->
+<div class="scene" id="s4">
+  <div class="head" id="s4h"></div>
+  <div class="sub" id="s4sub" style="top:430px">Chấm ngay trên máy</div>
+  <div class="card" id="s4card" style="top:600px;height:440px;padding:60px;display:flex;align-items:center">
+    <div id="phrase" style="font-weight:800;font-size:116px;letter-spacing:-.02em;line-height:1.05;white-space:nowrap"></div>
+  </div>
+  <div id="rings" style="position:absolute;left:0;right:0;top:1240px;height:520px"></div>
+  <div id="bars" style="position:absolute;left:72px;right:72px;top:1120px;height:260px;display:flex;align-items:center;justify-content:center;gap:14px"></div>
+  <div id="mic" style="position:absolute;left:420px;top:1480px;width:240px;height:240px;border-radius:50%;background:var(--lime);border:6px solid #000;box-shadow:10px 10px 0 #000;display:flex;align-items:center;justify-content:center">
+    <svg width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="#16150F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4"/></svg>
+  </div>
+</div>
+
+<!-- S5 only usable words -->
+<div class="scene" id="s5">
+  <div class="head" id="s5h"></div>
+  <div id="chips" style="position:absolute;left:72px;right:72px;top:700px;display:flex;flex-direction:column;gap:44px"></div>
+  <div class="sub" id="s5sub" style="top:1660px;opacity:0;color:var(--lime)">✓ dùng được</div>
+</div>
+
+
+<!-- N1 your own sentence -->
+<div class="scene" id="n1">
+  <div class="head" id="n1h"></div>
+  <div class="card" id="n1card" style="top:620px;height:600px;padding:64px">
+    <span class="sticker" style="background:var(--lime)">CÂU CỦA BẠN</span>
+    <div id="typed" style="margin-top:64px;font-size:88px;line-height:1.22;font-weight:500;min-height:300px"></div>
+  </div>
+  <div class="bub" id="n1fb" style="left:72px;top:1340px;width:936px;background:var(--lime);color:var(--onblk);display:flex;align-items:center;gap:36px;padding:44px 52px">
+    <svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#16150F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>
+    <div style="font-weight:800;font-size:76px;line-height:1.05">Có nhận xét ngay</div>
+  </div>
+</div>
+
+<!-- N2 review at the right time -->
+<div class="scene" id="n2">
+  <div class="head" id="n2h"></div>
+  <div class="card" id="n2a" style="top:600px;height:340px;padding:52px 60px">
+    <div class="mono" style="font-weight:800;font-size:44px;color:var(--muted)">HÔM NAY</div>
+    <div style="font-weight:800;font-size:110px;margin-top:20px;letter-spacing:-.02em">let me help you</div>
+  </div>
+  <div id="n2line" style="position:absolute;left:540px;top:960px;width:8px;height:250px;background:repeating-linear-gradient(#3A3A42 0 22px,transparent 22px 44px)"></div>
+  <div id="n2dot" style="position:absolute;left:520px;top:960px;width:48px;height:48px;border-radius:50%;background:var(--lime);border:5px solid #000"></div>
+  <div class="card" id="n2b" style="top:1230px;height:340px;padding:52px 60px;background:var(--lime);color:var(--onblk)">
+    <div class="mono" style="font-weight:800;font-size:44px;color:#3F5A00;display:flex;align-items:center;gap:18px"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#3F5A00" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8"/><path d="M3 3v5h5"/></svg>VÀI NGÀY SAU</div>
+    <div style="font-weight:800;font-size:110px;margin-top:20px;letter-spacing:-.02em">let me help you</div>
+  </div>
+</div>
+
+<!-- N3 free core -->
+<div class="scene" id="n3">
+  <div class="head" id="n3h"></div>
+  <div class="card" id="n3a" style="top:640px;height:420px;padding:60px;display:flex;align-items:center;gap:44px">
+    <div style="width:150px;height:150px;border-radius:50%;background:var(--lime);border:5px solid #000;display:flex;align-items:center;justify-content:center;flex:none"><svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="#16150F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
+    <div><div style="font-weight:800;font-size:80px;letter-spacing:-.02em;line-height:1;white-space:nowrap">Phần học cốt lõi</div><div class="mono" style="font-weight:800;font-size:48px;color:var(--lime);margin-top:18px">MIỄN PHÍ</div></div>
+  </div>
+  <div class="card" id="n3b" style="top:1130px;height:420px;padding:60px;display:flex;align-items:center;gap:44px">
+    <div style="width:150px;height:150px;border-radius:50%;background:var(--sf3);border:5px solid #000;display:flex;align-items:center;justify-content:center;flex:none"><svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="#F4F2EA" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+    <div id="n3adtxt" style="font-weight:800;font-size:96px;letter-spacing:-.02em;line-height:1;position:relative;color:var(--muted)">Quảng cáo<div id="strike" style="position:absolute;left:-10px;top:50%;height:10px;background:var(--lime);width:0;border-radius:5px"></div></div>
+  </div>
+</div>
+
+<!-- S6 one button -->
+<div class="scene" id="s6">
+  <div class="head" id="s6h"></div>
+  <div id="phone" style="position:absolute;left:90px;width:900px;top:470px;height:1190px;border:6px solid #000;border-radius:64px;box-shadow:14px 14px 0 #000;overflow:hidden;background:var(--bg)">
+    <img src="../assets/shots/home.png" style="position:absolute;left:0px;top:-190px;width:900px">
+  </div>
+  <div id="ring" style="position:absolute;left:120px;width:852px;top:1230px;height:140px;border:8px solid var(--lime);border-radius:44px;opacity:0"></div>
+  <div id="tap" style="position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(244,242,234,.85);border:4px solid #000;opacity:0"></div>
+  <div class="sub" id="s6sub" style="top:1710px;opacity:0;color:var(--ink)">Chừng 10 phút.</div>
+</div>
+
+<!-- S7 motto + logo -->
+<div class="scene" id="s7" style="background:var(--lime)">
+  <div id="motto" style="position:absolute;left:72px;right:72px;top:760px;color:var(--onblk);font-weight:800;font-size:140px;line-height:1.04;letter-spacing:-.03em">
+    <div id="m1" style="white-space:nowrap"><span class="mw" style="display:inline-block">Chêm&nbsp;</span><span class="mw" style="display:inline-block">một&nbsp;</span><span id="chu" style="display:inline-block;background:#16150F;color:var(--lime);border-radius:30px;padding:0 30px;transform-origin:50% 100%">chữ,</span></div>
+    <div id="m2" style="white-space:nowrap;margin-top:6px"><span class="mw" style="display:inline-block">nói&nbsp;</span><span class="mw" style="display:inline-block">cả&nbsp;</span><span class="mw" style="display:inline-block">câu.</span></div>
+  </div>
+  <img id="logo" src="../assets/lexica-wordmark-lime-bg.svg" style="position:absolute;left:130px;width:820px;top:1090px;opacity:0">
+</div>
+
+<script>
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const bez=(x1,y1,x2,y2)=>{const cx=3*x1,bx=3*(x2-x1)-cx,ax=1-cx-bx,cy=3*y1,by=3*(y2-y1)-cy,ay=1-cy-by;
+  const X=t=>((ax*t+bx)*t+cx)*t,Y=t=>((ay*t+by)*t+cy)*t,dX=t=>(3*ax*t+2*bx)*t+cx;
+  return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<8;i++){const e=X(t)-x;if(Math.abs(e)<1e-5)break;const d=dX(t);if(Math.abs(d)<1e-6)break;t-=e/d}return Y(t)}};
+const OUT=bez(.16,1,.3,1),IN=bez(.7,0,.84,0),IO=bez(.65,0,.35,1),OVER=bez(.34,1.56,.64,1);
+const P=(t,s,d,e=OUT)=>e(clamp((t-s)/d));
+const $=id=>document.getElementById(id);
+const tf=(el,x=0,y=0,s=1,o=1,r=0)=>{el.style.transform=`translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;el.style.opacity=o};
+function words(el,txt,cls){el.innerHTML='';return txt.split(' ').map(w=>{const s=document.createElement('span');s.className='w';s.textContent=w;if(cls)s.className+=' '+cls;el.appendChild(s);return s})}
+
+// ---- build ----
+const s0w=words($('s0h'),'Biết nghĩa mà vẫn không nói ra được?');
+s0w.slice(4).forEach(s=>s.style.color='var(--lime)');
+const s3w=words($('s3h'),'4 chặng mỗi ngày');
+const s4w=words($('s4h'),'Nói thành tiếng');
+const s5w=words($('s5h'),'Chỉ đếm từ bạn dùng được');
+const s6w=words($('s6h'),'Một nút mỗi ngày');
+// SA sentence tokens
+const sent=$('sent');
+const toks=[];
+function addTok(txt,type){const s=document.createElement('span');s.className='tok';s.textContent=txt+' ';if(type==='mark'){s.innerHTML='<span class="mark">'+txt+'</span> '}s.dataset.type=type;sent.appendChild(s);toks.push(s)}
+addTok('let me help you','mark');['bê','cái','thùng','này','nhé.'].forEach(w=>addTok(w,'vi'));['carry','this','box.'].forEach(w=>addTok(w,'en'));
+// S3 strip + stage labels
+const names=['Ôn','Học','Đọc','Nói'];const segs=[],labs=[],rows=[],cks=[];
+names.forEach((n,i)=>{const r=document.createElement('div');r.className='pill';r.style.cssText='justify-content:flex-start;gap:44px;height:282px;border-radius:84px;padding:0 64px;margin-bottom:40px;background:var(--sf);position:relative;overflow:hidden';
+ r.innerHTML='<div class="num" style="width:148px;height:148px;border-radius:50%;background:var(--sf3);border:5px solid #000;display:flex;align-items:center;justify-content:center;font-size:78px;font-weight:800;color:var(--ink)">'+(i+1)+'</div><div class="nm" style="font-size:164px;letter-spacing:-.03em;line-height:1">'+n+'</div><div class="bar" style="position:absolute;left:0;bottom:0;height:16px;width:100%;background:var(--lime);transform-origin:0 50%;transform:scaleX(0)"></div>';
+ $('stages').appendChild(r);rows.push(r);segs.push(r.querySelector('.bar'));labs.push(r.querySelector('.nm'));cks.push(r.querySelector('.num'))});
+// S4
+const ph=$('phrase');const pw=['let','me','help','you'].map(w=>{const s=document.createElement('span');s.textContent=w+' ';s.style.color='var(--muted)';s.style.display='inline-block';s.style.whiteSpace='pre';ph.appendChild(s);return s});
+const bars=[];for(let i=0;i<27;i++){const b=document.createElement('div');b.style.cssText='width:20px;border-radius:10px;background:var(--lime);height:20px';$('bars').appendChild(b);bars.push(b)}
+const rings=[0,1,2].map(i=>{const r=document.createElement('div');r.style.cssText='position:absolute;left:420px;top:240px;width:240px;height:240px;border-radius:50%;border:6px solid var(--lime)';$('rings').appendChild(r);return r});
+// S5 chips
+const chipData=[['get used to',false],["I'll be there",true],['the bill please',true]];const chips=[];
+chipData.forEach(([t,ok])=>{const c=document.createElement('div');c.className='pill';c.style.cssText='justify-content:space-between;height:268px;border-radius:90px;padding:0 60px 0 72px;font-size:94px;background:var(--sf);color:var(--ink);box-shadow:10px 10px 0 #000';
+ c.innerHTML='<span class="t">'+t+'</span><span class="ck" style="width:116px;height:116px;border-radius:50%;background:var(--lime);border:5px solid #000;flex:none;display:flex;align-items:center;justify-content:center;opacity:0"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#16150F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>';
+ $('chips').appendChild(c);chips.push({c,ok,t:c.querySelector('.t'),ck:c.querySelector('.ck')})});
+
+const n1w=words($('n1h'),'Viết câu của riêng bạn');
+const n2w=words($('n2h'),'Từ cũ quay lại đúng lúc');
+const n3w=words($('n3h'),'Miễn phí. Không quảng cáo.');
+const TYPED='Mình sẽ postpone buổi họp';
+const SC=[['s0',0,3.0],['sa',3.0,9.7],['s3',9.7,13.0],['s4',13.0,16.2],['s5',16.2,19.5],['n1',19.5,24.0],['n2',24.0,28.5],['n3',28.5,33.0],['s6',33.0,36.3],['s7',36.3,45.01]];
+const WIPES=[3.0,9.7,13.0,16.2,19.5,24.0,28.5,33.0,36.3];
+let natural=null;
+function measure(){ // widths of vi tokens, en tokens
+  natural=toks.map(t=>{t.style.width='';return t.getBoundingClientRect().width});
+}
+
+function scene0(t){
+  s0w.forEach((w,i)=>{const p=P(t,.1+i*.07,.55);tf(w,0,(1-p)*60,1,p)});
+  const p1=P(t,.9,.6,OVER);tf($('b1'),(1-p1)*-120,0,.9+.1*p1,clamp(p1*2));
+  const p2=P(t,1.6,.5,OVER);tf($('b2'),(1-p2)*120,0,.9+.1*p2,clamp(p2*2));
+  [...$('dots').children].forEach((d,i)=>{const k=.5+.5*Math.sin((t-1.8)*9-i*.9);d.style.transform=`translateY(${-k*14}px)`;d.style.opacity=.5+.5*k});
+}
+function sceneA(t){
+  const lt=t-3.0;
+  // headlines
+  const h1o=P(lt,3.5,.3,IN);
+  const w1=P(lt,.1,.6);
+  tf($('ah1'),0,(1-w1)*50-h1o*140,1,clamp(w1*1.5)*(1-h1o));
+  const h2=P(lt,3.8,.6);
+  tf($('ah2'),0,(1-h2)*90,1,h2);
+  // card
+  const pc=P(lt,.25,.7,OVER);tf($('acard'),0,(1-pc)*160,.94+.06*pc,clamp(pc*2));
+  // tokens
+  if(!natural)measure();
+  toks.forEach((tk,i)=>{
+    const ty=tk.dataset.type;const full=natural[i];
+    let vis=1,w=full;
+    if(ty==='mark'||ty==='vi'){
+      const base=i===0?0:i;
+      const pin=P(lt,.55+base*.07,.35);
+      vis=pin;
+      if(ty==='vi'){const k=i-1;const pout=P(lt,4.0+k*.22,.5,IO);w=full*(1-pout);vis=pin*(1-pout)}
+    }else{ // en
+      const k=i-6;const pin=P(lt,4.9+k*.22,.5,OVER);w=full*pin;vis=pin;
+    }
+    tk.style.width=(ty==='mark'?full:w)+'px';tk.style.opacity=vis;
+    tk.style.transform=ty==='en'?`translateY(${(1-vis)*30}px)`:'';
+  });
+  const sh=P(lt,4.0,.9,IO);sent.style.transform=`translateY(${sh*230}px)`;
+  // translation panel
+  const pt=P(lt,1.5,.6),po=P(lt,3.6,.4,IN);
+  tf($('trans'),0,(1-pt)*180+po*180,1,clamp(pt*2)*(1-po));
+}
+function scene3(t){
+  const lt=t-9.7;
+  s3w.forEach((w,i)=>{const p=P(lt,.2+i*.08,.55);tf(w,0,(1-p)*60,1,p)});
+  rows.forEach((r,i)=>{const p=P(lt,.45+i*.09,.6,OVER);tf(r,(1-p)*-200,0,1,clamp(p*2));
+    const f=P(lt,.9+i*.55,.5,IO);segs[i].style.transform=`scaleX(${f})`;
+    const on=P(lt,1.35+i*.55,.2)>.5;r.style.background=on?'var(--sf2)':'var(--sf)';
+    labs[i].style.color=on?'var(--lime)':'var(--ink)';cks[i].style.background=on?'var(--lime)':'var(--sf3)';cks[i].style.color=on?'#16150F':'var(--ink)'});
+  const ps=P(lt,2.6,.5);$('s3sub').style.opacity=ps;$('s3sub').style.transform=`translateY(${(1-ps)*30}px)`;
+}
+function scene4(t){
+  const lt=t-13.0;
+  s4w.forEach((w,i)=>{const p=P(lt,.2+i*.08,.55);tf(w,0,(1-p)*60,1,p)});
+  tf($('s4sub'),0,(1-P(lt,.5,.5))*30,1,P(lt,.5,.5));
+  const pc=P(lt,.3,.7,OVER);tf($('s4card'),0,(1-pc)*140,1,clamp(pc*2));
+  const pm=P(lt,.4,.6,OVER);const pulse=1+.05*Math.sin(lt*8);
+  tf($('mic'),0,0,pm*(lt>.9?pulse:1),pm);
+  pw.forEach((w,i)=>{const on=P(lt,.9+i*.5,.25);w.style.color=on>.5?'var(--lime)':'var(--muted)'});
+  const speaking=lt>.9&&lt<3.0?1:0;
+  bars.forEach((b,i)=>{const env=speaking*(.35+.65*Math.abs(Math.sin(lt*7+i*.7)*Math.sin(lt*2.3+i*.31)));const idle=14;b.style.height=(idle+env*170)+'px';b.style.opacity=P(lt,.8,.3)});
+  rings.forEach((r,i)=>{const k=((lt-.9)*1.1+i/3)%1;const a=lt>.9?1-k:0;r.style.transform=`scale(${1+k*1.1})`;r.style.opacity=lt>.9?a*.7:0});
+}
+function scene5(t){
+  const lt=t-16.2;
+  s5w.forEach((w,i)=>{const p=P(lt,.2+i*.07,.55);tf(w,0,(1-p)*60,1,p)});
+  chips.forEach((o,i)=>{
+    const p=P(lt,.5+i*.12,.6,OVER);tf(o.c,(1-p)*-160,0,1,clamp(p*2));
+    const flip=o.ok?P(lt,1.4+i*.5,.35,OVER):0;
+    if(o.ok){o.c.style.background=flip>.5?'var(--lime)':'var(--sf)';o.c.style.color=flip>.5?'#16150F':'var(--ink)';
+      o.ck.style.opacity=flip>.5?1:0;o.ck.style.transform=`scale(${.4+.6*flip})`;o.ck.style.background=flip>.5?'#16150F':'var(--lime)';
+      o.ck.querySelector('svg').style.stroke=flip>.5?'#C6F432':'#16150F';
+      o.c.style.transform+=` scale(${1+.05*Math.sin(Math.PI*clamp((lt-1.4-i*.5)/.4))})`}
+    else{const f=P(lt,1.4,.5);o.t.style.opacity=1-.6*f}
+  });
+  const ps=P(lt,2.3,.5);$('s5sub').style.opacity=ps;$('s5sub').style.transform=`translateY(${(1-ps)*30}px)`;
+}
+function scene6(t){
+  const lt=t-33.0;
+  s6w.forEach((w,i)=>{const p=P(lt,.2+i*.08,.55);tf(w,0,(1-p)*60,1,p)});
+  const pp=P(lt,.3,.8,OVER);tf($('phone'),0,(1-pp)*220,.94+.06*pp,clamp(pp*2));
+  // tap on the main button around lt 1.6
+  const rp=P(lt,1.4,.4);const rr=1+.03*Math.sin(lt*7);
+  $('ring').style.opacity=rp;$('ring').style.transform=`scale(${rr})`;
+  const tp=P(lt,1.7,.5,IO),tr=P(lt,2.0,.5);
+  const tx=640+(1-tp)*240,ty=1300+(1-tp)*260;
+  tf($('tap'),tx-60,ty-60,1-.25*P(lt,2.0,.1)+tr*.6,lt>1.7?(1-tr)*(.5+.5*tp):0);
+  $('tap').style.opacity=lt>1.7&&lt<2.6?(lt<2.0?tp:1-tr):0;
+  $('s6sub').style.opacity=P(lt,2.4,.5);$('s6sub').style.transform=`translateY(${(1-P(lt,2.4,.5))*30}px)`;
+}
+function scene7(t){
+  const lt=t-36.3;
+  // line 1: "Chêm một chữ,"  line 2: "nói cả câu."
+  const mw=[...document.querySelectorAll('.mw')];
+  [mw[0],mw[1]].forEach((w,i)=>{const p=P(lt,.45+i*.1,.6);tf(w,0,(1-p)*120,1,p)});
+  const pc=P(lt,1.0,.75,OVER);$('chu').style.transform=`translateY(${(1-pc)*-260}px) scale(${.8+.2*pc})`;$('chu').style.opacity=clamp(pc*3);
+  [mw[2],mw[3],mw[4]].forEach((w,i)=>{const p=P(lt,1.9+i*.1,.6);tf(w,0,(1-p)*120,1,p)});
+  // outro: motto lifts and shrinks, logo in
+  const po=P(lt,4.6,.7,IO);
+  $('motto').style.transform=`translateY(${-po*330}px) scale(${1-.36*po})`;$('motto').style.transformOrigin='0 0';
+  const pl=P(lt,4.9,.7,OVER);tf($('logo'),0,(1-pl)*80,.9+.1*pl,pl);
+}
+function sceneN1(t){
+  const lt=t-19.5;
+  n1w.forEach((w,i)=>{const p=P(lt,.2+i*.08,.55);tf(w,0,(1-p)*60,1,p)});
+  const pc=P(lt,.3,.7,OVER);tf($('n1card'),0,(1-pc)*160,.95+.05*pc,clamp(pc*2));
+  const n=Math.floor(clamp((lt-.9)/1.9)*TYPED.length);const txt=TYPED.slice(0,n);
+  const i=txt.indexOf('postpone');
+  let html=txt;
+  if(i>=0){const e=Math.min(txt.length,i+8);html=txt.slice(0,i)+'<span class="mark">'+txt.slice(i,e)+'</span>'+txt.slice(e)}
+  const caret=(Math.floor(lt*2.2)%2===0||lt<2.8)&&lt>.8?'<span style="display:inline-block;width:8px;height:84px;background:var(--lime);vertical-align:-10px;margin-left:6px"></span>':'';
+  $('typed').innerHTML=html+caret;
+  const pf=P(lt,3.0,.6,OVER);tf($('n1fb'),(1-pf)*200,0,.95+.05*pf,clamp(pf*2));
+}
+function sceneN2(t){
+  const lt=t-24.0;
+  n2w.forEach((w,i)=>{const p=P(lt,.2+i*.08,.55);tf(w,0,(1-p)*60,1,p)});
+  const pa=P(lt,.3,.7,OVER);tf($('n2a'),0,(1-pa)*140,.95+.05*pa,clamp(pa*2));
+  const dl=P(lt,1.3,1.4,IO);
+  $('n2dot').style.transform=`translateY(${dl*200}px) scale(${1+.0*dl})`;$('n2dot').style.opacity=P(lt,1.2,.3);
+  $('n2line').style.opacity=P(lt,1.2,.3);
+  const pb=P(lt,2.6,.7,OVER);tf($('n2b'),0,(1-pb)*140,.95+.05*pb,clamp(pb*2));
+}
+function sceneN3(t){
+  const lt=t-28.5;
+  n3w.forEach((w,i)=>{const p=P(lt,.2+i*.08,.55);tf(w,0,(1-p)*60,1,p)});
+  const pa=P(lt,.4,.7,OVER);tf($('n3a'),(1-pa)*-200,0,1,clamp(pa*2));
+  const pb=P(lt,.8,.7,OVER);tf($('n3b'),(1-pb)*-200,0,1,clamp(pb*2));
+  const st=P(lt,2.0,.5,IO);$('strike').style.width=(st*105)+'%';
+  $('n3adtxt').style.opacity=1-.35*st;
+}
+const FNS={n1:sceneN1,n2:sceneN2,n3:sceneN3,s0:scene0,sa:sceneA,s3:scene3,s4:scene4,s5:scene5,s6:scene6,s7:scene7};
+
+const H=['h1','h2','h3'];
+const hw1=words($('h1h'),'Biết hết chữ mà không ra câu');hw1.slice(4).forEach(e=>e.style.color='var(--lime)');
+const hw2=words($('h2h'),'Chêm một chữ, nói cả câu.');hw2.slice(2,3).forEach(e=>{e.style.color='var(--lime)'});
+const hw3=words($('h3h'),'Bạn mình sai từ này hoài');hw3.slice(4).forEach(e=>e.style.color='var(--lime)');
+const CH=['can','you','give','me','a','hand'],CP=[[40,60],[330,330],[600,40],[110,420],[560,430],[330,40]];
+const chipEls=CH.map((w,i)=>{const c=document.createElement('div');c.className='pill';c.style.cssText='position:absolute;height:130px;border-radius:65px;padding:0 44px;font-size:72px;background:var(--lime);color:#16150F;left:'+CP[i][0]+'px;top:'+CP[i][1]+'px';c.textContent=w;$('h1chips').appendChild(c);return c});
+function sceneH1(lt){
+  hw1.forEach((w,i)=>{const p=P(lt,.1+i*.07,.5);tf(w,0,(1-p)*60,1,p)});
+  chipEls.forEach((c,i)=>{const p=P(lt,.5+i*.1,.5,OVER);const f=Math.sin(lt*2.2+i*1.7);tf(c,0,(1-p)*80+f*14,1,clamp(p*2),f*4)});
+  const pb=P(lt,1.5,.5,OVER);tf($('h1b'),0,(1-pb)*100,1,clamp(pb*2));
+  [...$('h1dots').children].forEach((d,i)=>{const k=.5+.5*Math.sin(lt*9-i*.9);d.style.transform=`translateY(${-k*12}px)`;d.style.opacity=.5+.5*k});
+}
+function sceneH2(lt){
+  hw2.forEach((w,i)=>{const p=P(lt,.1+i*.08,.5);tf(w,0,(1-p)*60,1,p)});
+  const pc=P(lt,.5,.6,OVER);tf($('h2card'),0,(1-pc)*140,.95+.05*pc,clamp(pc*2));
+  const pw=P(lt,1.1,.6,OVER);tf($('h2w'),0,(1-pw)*-120,.8+.2*pw,clamp(pw*2));
+  const ps=P(lt,2.0,.5);$('h2sub').style.opacity=ps;$('h2sub').style.transform=`translateY(${(1-ps)*30}px)`;
+}
+function sceneH3(lt){
+  hw3.forEach((w,i)=>{const p=P(lt,.1+i*.07,.5);tf(w,0,(1-p)*60,1,p)});
+  const pa=P(lt,.4,.6,OVER);tf($('h3a'),(1-pa)*-120,0,.92+.08*pa,clamp(pa*2));
+  $('h3x').style.transform=`scaleX(${P(lt,1.3,.35)})`;
+  const pb=P(lt,1.9,.6,OVER);tf($('h3b'),(1-pb)*120,0,.92+.08*pb,clamp(pb*2));
+}
+const HF={h1:sceneH1,h2:sceneH2,h3:sceneH3};
+const HOOK=+(new URLSearchParams(location.search).get('h')||1);
+const HID=H[HOOK-1];
+// timeline: [scene, local start, local end, source start, speed]
+const HD=4.0;
+const TL=[[HID,0,HD],['sa',HD,HD+6.7,3.0,1],['s4',HD+6.7,HD+9.9,13.0,1],['s7',HD+9.9,HD+14.4,36.3,1.3]];
+const TOTAL=HD+14.4+0.4;
+window.TOTAL=TOTAL;
+function seek(t){
+  document.querySelectorAll('.scene').forEach(e=>e.style.display='none');
+  let y=2000;
+  TL.forEach(([id,a,b,src,sp],k)=>{
+    const on=t>=a&&(t<b||(k==TL.length-1&&t>=a));
+    if(on){$(id).style.display='block';
+      if(HF[id])HF[id](t-a);else FNS[id](src+(t-a)*sp)}
+    if(k>0){if(t>=a-.32&&t<a)y=2000*(1-P(t,a-.32,.32,IO));else if(t>=a&&t<a+.32)y=-2000*P(t,a,.32,IO)}
+  });
+  $('wipe').style.transform=`translateY(${y}px)`;
+}
+window.seek=seek;
+document.fonts.ready.then(()=>{document.querySelectorAll('.scene').forEach(e=>e.style.display='block');measure();document.querySelectorAll('.scene').forEach(e=>e.style.display='none');seek(0);window.__ready=true});
+</script></body></html>
