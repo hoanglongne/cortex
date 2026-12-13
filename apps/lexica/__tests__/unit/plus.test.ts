@@ -7,7 +7,7 @@ vi.mock('../../app/lib/cortexAuth', () => ({
     authHeaders: (a: { token: string }) => ({ Authorization: `Bearer ${a.token}` }),
 }));
 
-import { formatVnd, perMonth, startCheckout, type PlusPlan } from '../../app/lib/plus';
+import { daysLeft, expiresSoon, formatVnd, perMonth, startCheckout, type PlusPlan } from '../../app/lib/plus';
 
 afterEach(() => {
     vi.unstubAllGlobals();
@@ -42,5 +42,27 @@ describe('Plus in the app', () => {
         expect(await startCheckout('m1')).toEqual({ error: 'failed' });
         session.mockResolvedValueOnce(null);
         expect(await startCheckout('m1')).toEqual({ error: 'signin' });
+    });
+});
+
+describe('Plus expiry reminder', () => {
+    const now = Date.parse('2027-02-10T08:00:00Z');
+    const until = (days: number) => new Date(now + days * 86_400_000).toISOString();
+
+    it('counts whole days left, rounded up, never below zero', () => {
+        expect(daysLeft(until(3), now)).toBe(3);
+        expect(daysLeft(new Date(now + 2.2 * 86_400_000).toISOString(), now)).toBe(3);
+        expect(daysLeft(until(-2), now)).toBe(0);
+        expect(daysLeft(null, now)).toBe(0);
+        expect(daysLeft('not a date', now)).toBe(0);
+    });
+
+    it('reminds only in the last three days of Plus', () => {
+        expect(expiresSoon({ plus: true, until: until(3), founder: false }, now)).toBe(true);
+        expect(expiresSoon({ plus: true, until: until(1), founder: false }, now)).toBe(true);
+        expect(expiresSoon({ plus: true, until: until(4), founder: false }, now)).toBe(false);
+        expect(expiresSoon({ plus: true, until: until(-1), founder: false }, now)).toBe(false);
+        expect(expiresSoon({ plus: false, until: until(2), founder: false }, now)).toBe(false);
+        expect(expiresSoon(null, now)).toBe(false);
     });
 });

@@ -172,7 +172,7 @@ Webhook có thể đến 2 lần, nên phải idempotent: đơn đã `paid` thì
 | 0 | Thuế, PayOS, chốt giá, điều khoản hoàn tiền | Bạn | 1 tuần (chờ giấy tờ) |
 | 1 ✅ | Migration 0019 + test SQL; module `plus` API (checkout, webhook, me); `AiQuota` đọc Plus; trang `/plus`, ô ở trang Tôi, nút ở chỗ hết lượt; sự kiện | Dev | **Đã làm** (mục 9) |
 | 1b | Thử thật với số tiền nhỏ (gói thử 2.000đ chỉ bật bằng biến môi trường), rồi tắt | Bạn + dev | 1 buổi |
-| 2 | Thẻ mốc ngày 14; nhắc sắp hết hạn; Plus cho học viên trong lớp; trang giá trên `landing` | Dev | 1 PR |
+| 2 ✅ (một phần) | Thẻ mốc ngày 14, thẻ sắp hết hạn (trong app, chưa có push), trang giá `/lexica-plus` trên `landing`. **Chưa làm:** Plus cho học viên trong lớp (chưa chốt ai trả tiền), push nhắc hết hạn | Dev | 1 PR |
 | 3 | Báo cáo âm theo tuần (giá trị Plus mới); thêm buổi Oratio cho Plus; thử 79/129k với nhóm khác | Dev, sau khi có số liệu | sau |
 
 ## 7. Khi nào mở bán
