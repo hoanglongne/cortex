@@ -113,10 +113,15 @@
         });
     }
 
+    // Feeds (Facebook, Threads) open or collapse the post from their own click/pointer handlers, which sit
+    // below the document: listen first (capture) and keep a tap on a Blend word from reaching them.
+    for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend']) {
+        document.addEventListener(type, (e) => { if (e.target.closest?.('.lx-dial')) e.stopPropagation(); }, true);
+    }
     document.addEventListener('click', (e) => {
         const s = e.target.closest?.('.lx-dial');
         if (!s) { if (!e.target.closest?.('.lx-tip')) closeTip(); return; }
-        e.preventDefault(); e.stopPropagation();
+        e.preventDefault(); e.stopImmediatePropagation();
         closeTip();
         const c = CARDS[s.dataset.card] || {};
         const id = s.dataset.card, key = ruleKey(id, s.dataset.vi);
