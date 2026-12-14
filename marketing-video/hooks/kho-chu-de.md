@@ -29,3 +29,13 @@ Khung 5 cảnh: (1) câu chat có lỗi, tô đỏ (2) đối chiếu tiếng Vi
 Nguồn dựng: lessons.html (thêm cảnh theo mẫu h3s1..h3s4), render: `PAGE=lessons.html SLOW=1.3 node render.mjs <hook> all <từ> <đến>`.
 
 Khuôn dựng mới: lesson.html (điền nội dung trong TOPICS, mỗi cảnh là chat/cards/fix). Render: `PAGE=lesson.html SLOW=1.5 node render.mjs <tên chủ đề> all <từ> <đến>`. Chủ đề cũ #0 và #6 nằm ở lessons.html.
+
+## Định hướng nội dung (cập nhật 2026-12-14): "kiến thức hơn"
+Mục tiêu: mỗi video dạy MỘT khái niệm cho thấy tiếng Anh vận hành thế nào và vì sao, không chỉ chỉ ra lỗi. Người xem rời video với một "mô hình trong đầu" dùng lại được.
+Cấu trúc 7 bước mỗi video: (1) quan sát gây tò mò, thường là cặp câu so sánh (2) khái niệm lõi trong một câu (3) ba ví dụ phủ hết cách dùng (4) ranh giới, trường hợp dễ nhầm (5) vì sao tiếng Việt làm ta thấy khó, nếu liên quan (6) hai câu hỏi tự kiểm để áp dụng (7) một câu ví dụ áp dụng + câu chốt.
+Bốn trụ chủ đề:
+1. Ngữ pháp có lý do: present perfect (ĐÃ DỰNG), giới từ in/on/at (điểm, ngày, khoảng), will và going to, câu điều kiện thật và tưởng tượng, thì tiếp diễn.
+2. Từ vựng theo hệ: tiền tố và hậu tố (re-, un-, -able), gốc Latin (spect, port, dict), collocation theo động từ, phrasal verb theo hướng (up, out, off).
+3. Sắc thái và ngữ dụng: can/could/would, trang trọng và thân mật, nói giảm.
+4. Cách người bản xứ nói: khung câu, từ nối hội thoại (anyway, by the way), rút gọn (gonna, wanna).
+Các video "lỗi do tiếng Việt" ở trên vẫn là mạch phụ, không làm thêm nữa nếu bạn không yêu cầu.

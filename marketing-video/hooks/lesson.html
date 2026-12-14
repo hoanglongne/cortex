@@ -235,6 +235,35 @@ chungu:{scenes:[
    {label:'CHAT NHANH, KHÔNG TRANG TRỌNG',html:'Sounds good.'}],
   cap:'Người bản xứ cũng bỏ chủ ngữ khi nhắn tắt. Nhưng đó là lối nhắn nhanh, không phải câu đầy đủ.'},
  {t:'fix',head:'Câu của bạn, sửa lại.',label:'ĐÚNG HƠN',html:'<m>It’s</m> raining a lot today.',chips:['It’s raining hard.','It’s pouring today.','It’s coming down hard.'],cap:'Ba cách nói mưa to: raining hard, pouring, coming down hard. Câu nào cũng bắt đầu bằng “It”.'}
+]}
+,perfect:{scenes:[
+ {t:'cards',head:'Hai câu, hai thế giới.',size:66,items:[
+   {label:'CHỈ NÓI VỀ QUÁ KHỨ',html:'I <m>lost</m> my keys.'},
+   {label:'NÓI VỀ BÂY GIỜ',html:'I <m>have lost</m> my keys.'}],
+  cap:'Cả hai đều nói về chuyện đã xảy ra. Khác ở chỗ: câu thứ hai nói về tình trạng ngay lúc này, tức là bạn vẫn chưa tìm thấy chìa khóa.'},
+ {t:'cards',head:'Present perfect: quá khứ, nhìn từ hiện tại.',size:64,items:[
+   {label:'CÔNG THỨC',html:'<m>have / has</m> + quá khứ phân từ'},
+   {label:'VÍ DỤ',html:'I <m>have finished</m> the report.'}],
+  cap:'Thì này trả lời câu hỏi: “vậy bây giờ thì sao?” Nó nói về một việc đã xảy ra, nhưng điều người nói quan tâm là kết quả ở hiện tại.'},
+ {t:'cards',head:'Ba việc nó thường làm.',size:60,items:[
+   {label:'1. KẾT QUẢ CÒN LẠI',html:'<m>I’ve lost</m> my keys.'},
+   {label:'2. TRẢI NGHIỆM TRONG ĐỜI',html:'<m>I’ve been</m> to Da Nang.'},
+   {label:'3. KÉO DÀI ĐẾN BÂY GIỜ',html:'<m>I’ve lived</m> here for five years.'}],
+  cap:'Kết quả còn lại ở hiện tại, trải nghiệm trong đời, và việc bắt đầu từ trước và còn kéo dài đến nay.'},
+ {t:'cards',head:'Có mốc thời gian đã qua thì đổi thì.',size:62,items:[
+   {label:'CÓ MỐC: YESTERDAY, LAST WEEK, IN 2019',html:'I <m>saw</m> him yesterday.'},
+   {label:'KHÔNG NÓI MỐC',html:'I <m>have seen</m> him.'},
+   {label:'THƯỜNG KHÔNG ĐI CÙNG NHAU',html:'I <x>have seen</x> him yesterday.'}],
+  cap:'Một dấu hiệu dễ nhớ: nếu câu có mốc thời gian đã qua, thường dùng quá khứ đơn. Present perfect không gắn với mốc cụ thể.'},
+ {t:'cards',head:'Vì sao tiếng Việt thấy khó?',size:64,items:[
+   {label:'TIẾNG VIỆT',html:'Tôi <m>đã</m> mất chìa khóa.'},
+   {label:'TIẾNG ANH BUỘC PHẢI CHỌN',html:'<m>lost</m> hay <m>have lost</m>?'}],
+  cap:'Tiếng Việt dùng chung chữ “đã” cho cả hai trường hợp, nên ta không tự động thấy sự khác nhau mà tiếng Anh bắt buộc phải thể hiện.'},
+ {t:'cards',head:'Hai câu hỏi để chọn thì.',size:62,items:[
+   {label:'HỎI 1',html:'Có <m>mốc thời gian đã qua</m> không?'},
+   {label:'HỎI 2',html:'Việc này còn <m>ảnh hưởng đến bây giờ</m> không?'}],
+  cap:'Có mốc thời gian thì chọn quá khứ đơn. Không có mốc mà chuyện vẫn liên quan đến hiện tại thì chọn present perfect.'},
+ {t:'fix',head:'Áp dụng vào một câu.',label:'VÍ DỤ ÁP DỤNG',html:'<m>I’ve finished</m> the report.',chips:['I finished it yesterday.','I’ve finished. Can you check?','I haven’t finished yet.'],cap:'Cùng một việc: có mốc thì dùng quá khứ đơn, nói về tình trạng bây giờ thì dùng have + phân từ.'}
 ]}};
 const TOPIC=new URLSearchParams(location.search).get('h')||'the';
 const SLOW=+(new URLSearchParams(location.search).get('slow')||1);
