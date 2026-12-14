@@ -162,7 +162,7 @@ function PlusPage() {
                         </div>
                     ))}
                     <p className="px-4 py-3 text-xs text-muted">
-                        Học từ, ôn, chấm phát âm trên máy, trò chơi và sao lưu: không giới hạn ở cả hai gói. Bài đọc và giọng đọc đã có sẵn không tính lượt.
+                        Học từ, ôn, chấm phát âm trên máy, trò chơi và sao lưu: không giới hạn ở cả hai gói. Bài đọc và giọng đọc đã có sẵn không tính lượt. Gói miễn phí vẫn nghe được giọng làm sẵn và giọng của máy.
                     </p>
                 </section>
 

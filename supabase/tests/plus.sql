@@ -19,6 +19,7 @@ begin
   perform tests.person('ben');
   perform tests.person('cam');
   perform tests.person('teacher');
+  perform tests.person('guest');
 
   st := tests.value_as('ana', 'select lexica_plus_status()');
   perform tests.check('plus: a new learner has no Plus', st ->> 'plus' = 'false' and st -> 'until' = 'null'::jsonb, st::text);
@@ -90,4 +91,13 @@ begin
   update cortex_classes set apps = array['lexica'] where id = '00000000-0000-0000-0000-0000000000c1';
   delete from cortex_class_members where user_id = tests.id('cam');
   perform tests.check('plus: leaving the class ends it', lexica_plus_until(tests.id('cam')) is null, null);
+
+  -- A guest (anonymous account) in the same class gets nothing: guests are free to make in bulk
+  update auth.users set is_anonymous = true where id = tests.id('guest');
+  insert into cortex_class_members (class_id, user_id, display_name)
+    values ('00000000-0000-0000-0000-0000000000c1', tests.id('guest'), 'Khach');
+  insert into cortex_class_members (class_id, user_id, display_name)
+    values ('00000000-0000-0000-0000-0000000000c1', tests.id('cam'), 'Cam');
+  perform tests.check('plus: a real account in the class has Plus', lexica_plus_until(tests.id('cam')) > now(), null);
+  perform tests.check('plus: a guest in the class does not', lexica_plus_until(tests.id('guest')) is null, null);
 end $$;

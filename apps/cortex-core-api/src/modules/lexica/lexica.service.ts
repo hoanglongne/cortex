@@ -4,6 +4,7 @@ import {
   HttpStatus,
   Injectable,
   Logger,
+  ForbiddenException,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -178,6 +179,12 @@ export class LexicaService {
     }
     const running = this.making.get(key);
     if (running) return running;
+    // A new voice costs money: free accounts hear the pre-made clips and the device's voice. LEXICA_TTS_FREE=on lets them make new ones.
+    if (
+      this.config.get<string>('LEXICA_TTS_FREE') !== 'on' &&
+      !(await this.quota.isPlusAsker(who))
+    )
+      throw new ForbiddenException('New voices are part of Lexica Plus');
     await this.take('tts', who);
     // Someone may have started the same clip while the count was taken
     const started = this.making.get(key);

@@ -128,6 +128,13 @@ export class AiQuota {
     );
   }
 
+  /** Whether this asker has Lexica Plus (a signed-in account with a paid or class Plus). */
+  async isPlusAsker(asker: Asker): Promise<boolean> {
+    if (!asker.token) return false;
+    const user = await this.auth.userOf(asker.token);
+    return Boolean(user && (await this.plusStatus.isPlus(user)));
+  }
+
   /** True when one more AI result of this kind is allowed today; counts it. */
   async take(kind: AiKind, asker: Asker, now = new Date()): Promise<boolean> {
     const free = this.free[kind];
