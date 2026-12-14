@@ -21,7 +21,7 @@ Rà từ code, chưa đối chiếu hoá đơn thật. Số lượt dưới đâ
 3. **Đặt hạn mức ngân sách Google Cloud / AI Studio.** Đây là lưới an toàn duy nhất khi mọi trần trên sai. Chưa có trong repo; việc của anh.
 4. **Supabase đăng nhập ẩn danh.** Tắt nếu không cần, hoặc bật CAPTCHA. Mỗi khách là một "người" mới trong hạn mức miễn phí (đã có trần IP và cả app chặn lại).
 5. **Nếu đặt Cloudflare hoặc proxy khác trước Railway**, `trust proxy 1` sẽ thấy IP của proxy, mọi người dùng chung một IP và trần IP chặn nhầm tất cả. Đổi số proxy khi đó.
-6. **Plus giá 79k/tháng**: người dùng hết hạn mức Plus (135 lượt/ngày) vẫn có lãi nếu mỗi lượt rẻ hơn khoảng 0,6k đồng. Đo chi phí thật sau tuần đầu bán rồi mới chỉnh `LEXICA_AI_PLUS`.
+6. **Plus giá 79k/tháng**: người dùng hết hạn mức Plus (135 lượt/ngày) vẫn có lãi chỉ khi trung bình mỗi lượt tốn dưới khoảng 19 đồng (79.000đ chia 31 ngày chia 135 lượt), chưa tính phí PayOS và thuế. Đa số người không dùng hết hạn mức, nhưng cần đo. Đo chi phí thật sau tuần đầu bán rồi mới chỉnh `LEXICA_AI_PLUS`.
 7. **Phí khác ngoài code:** Supabase (egress, lưu trữ âm thanh trong `cache/tts`), Vercel (băng thông), LiveKit của Oratio (tính theo phút gọi), PayOS (phí giao dịch). Chưa có trần nào trong repo; xem trang Usage của từng dịch vụ hằng tuần trong tháng đầu.
 
 ## Đã kiểm, ổn
