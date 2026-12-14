@@ -13,6 +13,7 @@ Rà từ code, chưa đối chiếu hoá đơn thật. Số lượt dưới đâ
 | Video (GitHub Actions) | chỉ chạy tay hoặc admin dashboard | có |
 
 ## Đã sửa
+- **Giọng tự nhiên cho câu mới chỉ còn cho Plus** (mục tốn nhất, khoảng 95% chi phí AI tối đa). Gói miễn phí nghe giọng làm sẵn (workflow Lexica voices) và giọng máy. Bật lại cho gói miễn phí bằng `LEXICA_TTS_FREE=on`. Nhớ chạy lại workflow Lexica voices sau mỗi lần xuất bản nội dung mới.
 - **Plus qua lớp cho cả khách ẩn danh (lỗ hổng do 0020 tạo ra).** Khách tạo không giới hạn, mã lớp dễ lan, mà Plus lại không bị trần cả app. Migration `0021_plus_class_real_accounts.sql`: chỉ tài khoản thật mới có Plus qua lớp.
 
 - **Synapse:** trần ngày hạ từ 3.000 xuống 500 và đếm bằng Redis, nên khởi động lại hoặc chạy nhiều bản không làm sai trần.

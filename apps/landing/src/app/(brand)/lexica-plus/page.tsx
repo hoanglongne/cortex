@@ -21,7 +21,7 @@ const ROWS: [string, string, string][] = [
   ["Bài đọc viết riêng cho từ của bạn", "2 mỗi ngày", "5 mỗi ngày"],
   ["AI chữa câu của bạn", "5 mỗi ngày", "30 mỗi ngày"],
   ["Nhận dạng giọng trên máy chủ", "10 mỗi ngày", "50 mỗi ngày"],
-  ["Giọng đọc tự nhiên cho câu mới", "20 mỗi ngày", "50 mỗi ngày"],
+  ["Giọng tự nhiên cho câu chưa có sẵn", "Dùng giọng làm sẵn và giọng máy", "50 mỗi ngày"],
 ];
 
 const FAQ: [string, string][] = [

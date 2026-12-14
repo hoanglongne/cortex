@@ -35,7 +35,7 @@ export const AI_LIMITS = [
     { label: 'Bài đọc viết riêng cho từ của bạn', free: 2, plus: 5 },
     { label: 'AI chữa câu của bạn', free: 5, plus: 30 },
     { label: 'Nhận dạng giọng trên máy chủ', free: 10, plus: 50 },
-    { label: 'Giọng đọc tự nhiên cho câu mới', free: 20, plus: 50 },
+    { label: 'Giọng tự nhiên cho câu chưa có sẵn', free: 0, plus: 50 },
 ] as const;
 
 export const formatVnd = (n: number) => `${n.toLocaleString('vi-VN')}đ`;
