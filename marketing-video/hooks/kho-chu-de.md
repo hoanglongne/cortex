@@ -9,8 +9,8 @@ Ghi chú kiểm chứng: nội dung do Claude viết từ trí nhớ, cần foun
 | 0 | Động từ ôm sẵn giới từ | discuss about → discuss (+ mention about) | VN "thảo luận về", EN đã gói nghĩa | ĐÃ DỰNG: bai-discuss-about-1080x1920.mp4 |
 | 1 | Động từ ôm sẵn giới từ | marry with / contact with → marry / contact | VN "kết hôn với", "liên lạc với" | chưa làm, chờ kiểm chứng |
 | 2 | Người nhận | explain me → explain it to me / tell me | VN "giải thích cho tôi"; EN cần "to" | ĐÃ DỰNG: bai-explain-me-to-me-1080x1920.mp4 |
-| 3 | Chữ thừa | return back, repeat again → return, repeat | VN "quay lại", "lặp lại" | chưa làm |
-| 4 | Đổi nghĩa | attend to the meeting → attend the meeting | "attend to" = lo/xử lý, không phải tham dự | chưa làm, cần người bản xứ kiểm |
+| 3 | Chữ thừa | return back, repeat again → return, repeat | VN "quay lại", "lặp lại"; re- = lại | ĐÃ DỰNG: bai-return-back-chu-thua-1080x1920.mp4 |
+| 4 | Đổi nghĩa | attend to the meeting → attend the meeting | "attend to" = lo/xử lý, không phải tham dự | ĐÃ DỰNG (cần kiểm chứng): bai-attend-to-doi-nghia-1080x1920.mp4 |
 | 5 | "to" là giới từ | looking forward to meet → to meeting | thấy "to" tưởng "để"; mẹo thay bằng it | ĐÃ DỰNG: bai-to-looking-forward-to-meeting-1080x1920.mp4 |
 
 ## Tầng 2: sâu và lạ hơn (cách nghĩ khác nhau giữa hai ngôn ngữ)
@@ -21,7 +21,7 @@ Ghi chú kiểm chứng: nội dung do Claude viết từ trí nhớ, cần foun
 | 8 | Người Anh nói giảm | Chỉ là xu hướng của tiếng Anh kiểu Anh, đã ghi rõ phạm vi | not bad; a bit of a problem; I'll bear it in mind | ĐÃ DỰNG (cần kiểm chứng): bai-nguoi-anh-noi-nhe-1080x1920.mp4 |
 | 9 | Yes/No theo sự thật, không theo câu hỏi | "Nhiều người Việt" đồng ý với câu hỏi | Don't you want coffee? No, I don't | ĐÃ DỰNG (cần kiểm chứng): bai-yes-no-theo-su-that-1080x1920.mp4 |
 | 10 | "Làm" = do/make/take/have | VN một chữ, EN chọn theo cụm đi kèm | make a decision, take a break | ĐÃ DỰNG: bai-lam-do-make-take-have-1080x1920.mp4 |
-| 11 | Câu tiếng Anh bắt buộc có chủ ngữ | VN bỏ chủ ngữ thoải mái | Is raining sai; It's raining | chưa làm |
+| 11 | Câu tiếng Anh bắt buộc có chủ ngữ | VN bỏ chủ ngữ thoải mái | Is raining sai; It's raining; there is | ĐÃ DỰNG: bai-chu-ngu-bat-buoc-1080x1920.mp4 |
 
 Kiểu khác (đã đề xuất, chưa làm): Cộc hay lịch sự; Viết lại cho tự nhiên (trước/sau); Nói gọn lại (look into, find out); Nói thế nào khi...; Hai chữ, hai nghĩa.
 
