@@ -28,7 +28,7 @@ Giá và chi phí là ước tính, chưa kiểm bằng người trả tiền th
 | Bài đọc viết riêng cho từ của bạn | 2/ngày | 5/ngày |
 | AI chữa câu của bạn | 5/ngày | 30/ngày |
 | Nhận dạng giọng trên máy chủ (khi trình duyệt không nghe được) | 10/ngày | 50/ngày |
-| Giọng đọc tự nhiên cho câu mới (câu chưa có trong cache) | 20/ngày | 50/ngày |
+| Giọng tự nhiên cho câu mới (câu chưa có trong kho giọng) | Không (nghe giọng làm sẵn và giọng máy; `LEXICA_TTS_FREE=on` mở lại) | 50/ngày |
 | Báo cáo âm hay sai theo tuần | – | Có, **khi làm xong** (mục 6, giai đoạn 3) |
 | Oratio | Miễn phí, có giới hạn | Thêm buổi gửi đi chấm, **khi làm xong** |
 
