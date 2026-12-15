@@ -254,7 +254,7 @@ interface LexicaStore {
     /** A class quiz's results: wrong words back into review, quick right ones as a right recall. */
     applyArena: (results: ArenaResult[]) => { again: number; recalled: number; queued: number };
     /** A finished game: wrong words come again, right ones count as a recall (lib/games/rounds.ts). */
-    applyGame: (answers: GameAnswer[], score?: number) => { again: number; recalled: number };
+    applyGame: (answers: GameAnswer[], score?: number, words?: number) => { again: number; recalled: number };
     /** Rounds played and best score per day, 14 days (lib/games/daily.ts). */
     gameLog: GameLog;
     /** Words the learner said they already know at the first meeting (lib/journey/known.ts). */
@@ -1010,8 +1010,8 @@ export const useLexicaStore = create<LexicaStore>()(
                 return true;
             },
             unmarkKnown: (cardId) => set({ knownWords: dropKnown(get().knownWords, cardId) }),
-            applyGame: (answers, score = 0) => {
-                set({ gameLog: addPlay(get().gameLog ?? {}, localDate(), score) });
+            applyGame: (answers, score = 0, words = answers.length) => {
+                set({ gameLog: addPlay(get().gameLog ?? {}, localDate(), score, words) });
                 const plan = gameReview(answers, (id) => Boolean(get().cardProgress[id]));
                 for (const id of plan.again) get().submitReviewAnswer(id, false);
                 for (const id of plan.recalled) get().submitReviewAnswer(id, true, 'good');

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronDown, Check, Flame } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
-import { GAME_GOAL, goalMet, playsOn, weekSummary } from '../lib/games/daily';
+import { GAME_GOAL, goalMet, playsOn, wordsOn, weekSummary } from '../lib/games/daily';
 import { localDate } from '../lib/engagement/ghost';
 import { todaysPicks } from '../lib/games/picks';
 import { blockedReason } from '../lib/games/playable';
@@ -15,7 +15,7 @@ import { GAME_COLOR, type GameId } from './theme';
 
 /** Games built on something other than picking one of four. */
 const FEATURED: { id: GameId; name: string; hint: string; tag: string }[] = [
-    { id: 'market', name: 'Chợ Đêm', hint: 'Bày sạp bằng chính từ của bạn. Khách hỏi mua, bạn nhớ ra từ để bán. Từ sắp quên bán giá cao nhất', tag: 'Thử' },
+    { id: 'market', name: 'Chợ Đêm', hint: 'Bày sạp bằng chính từ của bạn. Khách hỏi mua, bạn nhớ ra từ để bán. Từ sắp quên bán giá cao nhất', tag: 'Chính' },
     { id: 'run', name: 'Hành trình', hint: 'Bảy tầng, mỗi tầng chọn một trong hai cánh cửa: chiến đấu, kho báu, nghỉ chân. Tim không tự hồi', tag: 'Mới' },
     { id: 'rain', name: 'Mưa từ', hint: 'Nghĩa rơi từ trên xuống, gõ từ tiếng Anh để phá trước khi chạm đất', tag: 'Mới' },
     { id: 'boss', name: 'Trùm cuối', hint: 'Đánh bại trùm bằng cả 12 câu: đúng nhanh gây đau, đúng liền là đòn mạnh, sai mất tim', tag: 'Mới' },
@@ -71,7 +71,8 @@ export default function PlayPage() {
     const week = weekSummary(log ?? {}, today);
     const ready = known.length >= MIN_WORDS;
     const plays = playsOn(log ?? {}, today);
-    const pct = Math.min(100, Math.round((plays / GAME_GOAL) * 100));
+    const words = wordsOn(log ?? {}, today);
+    const pct = Math.min(100, Math.round((words / GAME_GOAL) * 100));
     const branch = useLexicaStore((s) => s.path?.branch ?? null);
     const progress = useLexicaStore((s) => s.cardProgress);
     const [now] = useState(() => Date.now());
@@ -105,9 +106,9 @@ export default function PlayPage() {
                             <span className="absolute inset-0 flex items-center justify-center text-accent">{met ? <Check className="h-6 w-6" /> : <Flame className="h-6 w-6" />}</span>
                         </div>
                         <div>
-                            <p className="font-semibold text-ink">{met ? 'Xong mục tiêu hôm nay' : `Hôm nay chơi ${GAME_GOAL} ván`}</p>
+                            <p className="font-semibold text-ink">{met ? 'Xong mục tiêu hôm nay' : `Hôm nay ôn ${GAME_GOAL} từ qua chơi`}</p>
                             <p className="text-sm text-muted">
-                                {plays} ván hôm nay · tuần này {week.plays} ván{week.best ? `, cao nhất ${week.best} điểm` : ''}
+                                {Math.min(words, GAME_GOAL)}/{GAME_GOAL} từ · {plays} ván hôm nay · tuần này {week.plays} ván{week.best ? `, cao nhất ${week.best} điểm` : ''}
                             </p>
                         </div>
                     </div>
