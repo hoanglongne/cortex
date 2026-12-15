@@ -15,16 +15,19 @@ Văn "máy" gần như luôn đến từ hai chỗ: thiếu đầu vào (không 
 - **Xưng hô:** ai nói với ai (mình/bạn, em/anh chị, tôi/quý khách). Không tự đoán khi người nhận có thể lớn tuổi hơn hoặc là khách hàng. Mặc định: "mình" gọi "bạn".
 - **Mẫu giọng:** 2-3 đoạn người dùng tự viết, hoặc của người viết họ thích. Không có thì xin; thật sự không có thì dùng giọng thương hiệu bên dưới và nói rõ là đang dùng giả định.
 
-Nếu là content cho Lexica/Cortex: đọc mục **Brand Voice** và các dòng **Learnings** về giọng trong `.agents/product-marketing.md` trước khi viết, và làm theo (ví dụ: bài mạng xã hội nói như nhắn cho bạn, ngắn, một ý, không giọng giáo viên, không link trong bài).
+Nếu là content cho Lexica/Cortex: đọc mục **Brand Voice** và các dòng **Learnings** về giọng trong `.agents/product-marketing.md` trước khi viết, và làm theo (ví dụ: bài mạng xã hội nói như nhắn cho bạn, một ý, không giọng giáo viên, không link trong bài). Chữ "ngắn" ở đó là không dài dòng, **không phải câu cụt lủn**: nếu hai ý đó va nhau thì ưu tiên câu chạy liền, nói như đang nhắn tin.
+
+Giới hạn ký tự của kênh (Threads 500, v.v.) thì đếm thật bằng `wc -m`, đừng ước chừng. Quá thì cắt ý, đừng cắt thành câu cụt để cho vừa.
 
 ### 2. Đọc giọng trước khi viết
-Tóm tắt mẫu giọng bằng 5 gạch đầu dòng: độ dài câu, chọn từ (thuần Việt hay Hán-Việt, có chêm tiếng Anh không), xưng hô, cách mở, cách kết. Chỉ bắt chước *cách viết*, không copy chủ đề hay dữ kiện của bài mẫu, và không dùng từ mà mẫu chưa từng có. Cho người dùng xem 5 dòng này một lần, họ sửa nhanh hơn là sửa cả bài.
+Tóm tắt mẫu giọng bằng 5 gạch đầu dòng: độ dài câu (và câu có chạy liền không hay cụt), chọn từ (thuần Việt hay Hán-Việt, có chêm tiếng Anh không), xưng hô, cách mở, cách kết. Chỉ bắt chước *cách viết*, không copy chủ đề hay dữ kiện của bài mẫu, và không dùng từ mà mẫu chưa từng có. Cho người dùng xem 5 dòng này một lần, họ sửa nhanh hơn là sửa cả bài.
 
 ### 3. Viết
 - Câu đầu nói thẳng ý chính hoặc một chi tiết cụ thể. Không mở bằng câu hỏi tu từ, không dẫn nhập "Trong bối cảnh…".
-- Nhịp như đang nói chuyện: câu ngắn xen câu dài, được phép có câu đứt. Không để mỗi đoạn đúng ba ý.
+- Nhịp như đang nói chuyện, nghĩa là câu chạy liền: nối ý bằng "mà", "nên", "với lại", "thì", "kiểu như", thêm tiếng đệm cuối câu ("nhe", "nha", "á", "hoài", "thiệt") đúng giọng mẫu. **Không viết thành chuỗi câu cụt** ("Không ai thấy lạ. Mỗi ngày tầm 10 phút."): nghe như đang diễn và là một dấu hiệu AI rõ. Chỉ chen một câu ngắn khi nó thật sự là điểm nhấn. Không để mỗi đoạn đúng ba ý.
 - Từ thuần Việt hơn Hán-Việt. "Là/có/làm" thay cho "đóng vai trò/sở hữu/mang lại giá trị". Có cách nói đúng nghĩa thì dùng, không ẩn dụ hoa mỹ.
 - Có chính kiến: nêu nhược điểm, ngoại lệ, chỗ "thực tế thì không như vậy". Giọng không lạc quan đều đều.
+- **Khiêm tốn thì nói bằng lời giải thích thật, không bằng khẩu hiệu.** Không viết "còn thô lắm" cho có. Nói rõ mình thiếu gì và mong gì ("mình không có nhiều chuyên môn sư phạm nên còn nhiều điều phải học hỏi, mong mọi người ngó qua góp ý giúp mình nhe"). Chỉ nhắc điều người dùng thật sự nói về bản thân, không tự bịa lý lịch hay hoàn cảnh.
 - Dùng đại từ ("nó", "cái này") thay vì nhắc lại tên chủ đề liên tục.
 - Văn xuôi liền mạch. Bullet và in đậm chỉ khi nội dung thật sự là danh sách. Kết bằng ý cuối hoặc bước tiếp theo, không tóm tắt lại.
 - Thuật ngữ người Việt vẫn nói bằng tiếng Anh (deploy, KPI, app…) thì giữ nguyên, đừng dịch cho gượng. Nhất quán trong cả bài.

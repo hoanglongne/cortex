@@ -12,7 +12,9 @@ Dùng ở bước tự kiểm. Đây là **dấu hiệu, không phải lệnh c�
 | Né "là/có" | "đóng vai trò là", "sở hữu", "mang đến", "sở hữu nhiều ưu điểm" | Dùng "là", "có", "làm". |
 | Hán-Việt dày | "giá trị tinh thần to lớn", "quý báu", "thiết thực" | Đổi sang từ thuần Việt, nói như ngoài đời: "dạy mình nhiều thứ lắm". |
 | Dẫn nguồn mơ hồ | "nhiều nghiên cứu cho thấy", "các chuyên gia cho rằng" | Nêu tên nguồn và số liệu, hoặc bỏ câu. |
-| Nhịp đều | Câu dài gần bằng nhau; mỗi đoạn ba ý | Xen câu rất ngắn (3-5 từ) với câu dài. Cho phép câu đứt. |
+| Nhịp đều | Câu dài gần bằng nhau; mỗi đoạn ba ý | Đổi cấu trúc câu và độ dài một cách tự nhiên, nối ý bằng "mà", "nên", "với lại". Đừng chữa bằng cách chặt thành câu cụt. |
+| **Chuỗi câu cụt** | "Không ai thấy lạ. App cho từ mới vào bằng đúng kiểu câu đó. Mỗi ngày tầm 10 phút." Nghe như diễn, ra vẻ, khó gần | Gộp lại thành câu chạy liền, có từ nối và tiếng đệm: "người mình nói chuyện hay chêm tiếng Anh nên app cho từ mới vào bằng đúng kiểu câu đó, mỗi ngày học tầm 10 phút thôi nhe". |
+| Khiêm tốn bằng khẩu hiệu | "còn thô lắm", "mình chỉ là người làm nhỏ" | Nói rõ mình thiếu gì và mong gì: "mình không có nhiều chuyên môn sư phạm nên còn nhiều điều phải học hỏi, mong mọi người góp ý giúp nhe". |
 | Lạc quan đều đều | Mọi thứ đều dễ, không ngoại lệ, không cảnh báo | Thêm nhược điểm, trường hợp không áp dụng được, "thực tế thì…". |
 | Bullet kiểu liệt kê | "Dưới đây là một số gợi ý…", năm gạch đầu dòng chung chung | Viết thành đoạn có luận điểm và ví dụ. |
 | Lặp từ khóa | Nhắc tên chủ đề ở mỗi câu | Dùng "nó", "cái này", "chuyện này", hoặc bỏ chủ ngữ. |
@@ -26,8 +28,10 @@ Dùng ở bước tự kiểm. Đây là **dấu hiệu, không phải lệnh c�
 
 ## Ví dụ trước/sau
 
-Trước: "Không chỉ góp phần nâng cao trải nghiệm học tập, việc luyện nói mỗi ngày còn mang lại những giá trị to lớn cho sự tự tin của người học."
+Trước (máy): "Không chỉ góp phần nâng cao trải nghiệm học tập, việc luyện nói mỗi ngày còn mang lại những giá trị to lớn cho sự tự tin của người học."
 
-Sau: "Luyện nói mỗi ngày 10 phút. Sau vài tuần bạn thấy mình bớt run khi mở miệng, chuyện này mình thấy rõ nhất."
+Sau (cụt, vẫn nghe AI): "Luyện nói mỗi ngày 10 phút. Bớt run hơn. Thấy rõ liền."
 
-(Câu "sau" chỉ là minh họa nhịp và cách nói. Chi tiết như "vài tuần" phải do người dùng xác nhận, đừng đưa vào bài thật nếu không có thật.)
+Sau (chạy liền, nghe người): "Mình luyện nói mỗi ngày tầm 10 phút thôi mà thấy đỡ run hơn hẳn khi mở miệng, chắc là quen dần á."
+
+(Các câu "sau" chỉ để minh họa nhịp và cách nói. Chi tiết như "đỡ run hơn hẳn" phải do người dùng xác nhận là có thật, đừng đưa vào bài nếu không có.)
