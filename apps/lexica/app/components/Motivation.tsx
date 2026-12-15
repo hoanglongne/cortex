@@ -40,7 +40,7 @@ export default function Motivation({ variant }: { variant: 'strip' | 'column' })
                     </span>
                 )}
                 {nextSet && (
-                    <Link href="/album" className="flex items-center gap-1 shrink-0 hover:text-ink">
+                    <Link href="/learned?view=album" className="flex items-center gap-1 shrink-0 hover:text-ink">
                         <LayoutGrid className="w-3.5 h-3.5" /> Album {nextSet.owned}/{nextSet.total}
                     </Link>
                 )}
@@ -59,7 +59,7 @@ export default function Motivation({ variant }: { variant: 'strip' | 'column' })
     // One quiet row: where the collection and the study friends are. Bụi, Hộp and the rival live on the Album page.
     return (
         <aside data-testid="motivation-column" aria-label="Sưu tầm và bạn học" className="lx-soft hidden lg:flex items-center justify-between gap-3 rounded-[18px] bg-surface-2 px-4 py-3 text-sm text-muted w-full">
-            <Link href="/album" className="flex min-w-0 items-center gap-2 hover:text-ink">
+            <Link href="/learned?view=album" className="flex min-w-0 items-center gap-2 hover:text-ink">
                 <LayoutGrid className="w-4 h-4 shrink-0" />
                 <span className="truncate">{nextSet ? `Album ${nextSet.owned}/${nextSet.total}` : 'Album'}</span>
             </Link>

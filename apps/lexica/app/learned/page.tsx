@@ -8,12 +8,25 @@ import { useLexicaStore } from '../store/lexicaStore';
 import LearnedWordsList from '../components/LearnedWordsList';
 import KnownWordsList from '../components/KnownWordsList';
 import OnboardingModal from '../components/OnboardingModal';
-import { useState, useMemo } from 'react';
+import { Suspense, useState, useMemo } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import AlbumView from '../components/AlbumView';
 import { useSoundEffects } from '../hooks/useSoundEffects';
 import { getCard } from '../lib/content/repository';
 import { hardWords } from '../lib/engagement/hard';
 
 export default function LearnedPage() {
+    return (
+        <Suspense fallback={null}>
+            <LearnedContent />
+        </Suspense>
+    );
+}
+
+function LearnedContent() {
+    const router = useRouter();
+    const view: 'words' | 'album' = useSearchParams().get('view') === 'album' ? 'album' : 'words';
+    const setView = (v: 'words' | 'album') => router.replace(v === 'album' ? '/learned?view=album' : '/learned', { scroll: false });
     const [showHelp, setShowHelp] = useState(false);
     const { buttonPress, click } = useSoundEffects();
     const learnedCount = useLexicaStore(state => state.learnedWords.size);
@@ -61,6 +74,24 @@ export default function LearnedPage() {
                     </p>
                 </header>
 
+                <div role="tablist" aria-label="Chế độ xem" className="grid grid-cols-2 gap-1 rounded-xl bg-surface p-1">
+                    {([['words', 'Từ đã học'], ['album', 'Bộ sưu tập']] as const).map(([id, label]) => (
+                        <button
+                            key={id}
+                            role="tab"
+                            aria-selected={view === id}
+                            data-testid={`view-${id}`}
+                            onClick={() => { click(); setView(id); }}
+                            className={`h-11 rounded-lg text-sm font-semibold transition-colors ${view === id ? 'bg-bg text-ink' : 'text-muted hover:text-ink'}`}
+                        >
+                            {label}
+                        </button>
+                    ))}
+                </div>
+
+                {view === 'album' ? <AlbumView /> : (
+                <>
+
                 {next && (
                     <Link
                         href={next.href}
@@ -102,6 +133,8 @@ export default function LearnedPage() {
                         )}
                     </div>
                 </details>
+                )}
+                </>
                 )}
             </div>
         </div>
