@@ -12,7 +12,7 @@ const who = { ip: '1.1.1.1', token: 'jwt' };
 function make(env: Record<string, string>, plus: boolean) {
   const quota = {
     take: jest.fn(() => Promise.resolve(true)),
-    isPlusAsker: jest.fn(() => Promise.resolve(plus)),
+    isPaidAsker: jest.fn(() => Promise.resolve(plus)),
   };
   const svc = new LexicaService(
     new ConfigService(env),

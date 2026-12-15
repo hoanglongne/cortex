@@ -101,3 +101,69 @@ begin
   perform tests.check('plus: a real account in the class has Plus', lexica_plus_until(tests.id('cam')) > now(), null);
   perform tests.check('plus: a guest in the class does not', lexica_plus_until(tests.id('guest')) is null, null);
 end $$;
+
+-- Operations (0022): kind, refund, revoke, admin numbers
+do $$
+declare
+  res text;
+  r jsonb;
+  code bigint;
+  code2 bigint;
+  n int;
+begin
+  perform tests.person('ops_paid');
+  perform tests.person('ops_admin');
+  perform tests.person('ops_user');
+  insert into dash_admins (user_id) values (tests.id('ops_admin')) on conflict do nothing;
+
+  perform tests.check('plus: nobody is kind null', lexica_plus_kind(tests.id('ops_paid')) is null, null);
+  insert into lexica_orders (user_id, plan, amount, days) values (tests.id('ops_paid'), 'm1', 79000, 31) returning order_code into code;
+  perform lexica_order_paid(code, 79000, 'ref');
+  perform tests.check('plus: paid is kind paid', lexica_plus_kind(tests.id('ops_paid')) = 'paid', null);
+
+  -- Refund takes the days back, once, and a late paid notice does not give them again
+  r := lexica_refund_order(code);
+  perform tests.check('plus: refund works', (r ->> 'ok') = 'true' and lexica_plus_until(tests.id('ops_paid')) is null, r::text);
+  perform tests.check('plus: the order is refunded', (select status from lexica_orders where order_code = code) = 'refunded', null);
+  r := lexica_refund_order(code);
+  perform tests.check('plus: refunding twice does nothing', (r ->> 'already') = 'true', r::text);
+  r := lexica_order_paid(code, 79000, 'again');
+  perform tests.check('plus: a late paid notice on a refunded order gives nothing',
+    (r ->> 'already') = 'true' and lexica_plus_until(tests.id('ops_paid')) is null, r::text);
+  r := lexica_refund_order(99999999);
+  perform tests.check('plus: refunding an unknown order is refused', (r ->> 'ok') = 'false', r::text);
+
+  -- A founder refund frees the place
+  insert into lexica_orders (user_id, plan, amount, days) values (tests.id('ops_user'), 'founder', 499000, 365) returning order_code into code2;
+  perform lexica_order_paid(code2, 499000, 'ref');
+  n := lexica_founders_sold();
+  perform lexica_refund_order(code2);
+  perform tests.check('plus: a founder refund frees the place', lexica_founders_sold() = n - 1
+    and not (select founder from lexica_plus where user_id = tests.id('ops_user')), null);
+
+  -- Revoke: take days, or end now
+  perform lexica_grant_plus(tests.id('ops_user'), 30);
+  perform lexica_revoke_plus(tests.id('ops_user'), 10);
+  perform tests.check('plus: revoke takes days off',
+    (select plus_until from lexica_plus where user_id = tests.id('ops_user')) < now() + interval '21 days'
+    and lexica_plus_until(tests.id('ops_user')) is not null, null);
+  perform lexica_revoke_plus(tests.id('ops_user'));
+  perform tests.check('plus: revoke with no days ends it', lexica_plus_until(tests.id('ops_user')) is null, null);
+  r := lexica_revoke_plus(tests.id('ops_admin'));
+  perform tests.check('plus: revoke for someone without Plus says so', (r ->> 'ok') = 'false', r::text);
+
+  -- Only the service role may run these; the admin numbers are for admins only
+  res := tests.run_as('ops_admin', format('select lexica_revoke_plus(%L)::text', tests.id('ops_paid')));
+  perform tests.check('plus: revoke is not for learners or admins', res like 'error: %', res);
+  res := tests.run_as('ops_admin', format('select lexica_refund_order(%s)::text', code));
+  perform tests.check('plus: refund is not for learners or admins', res like 'error: %', res);
+  res := tests.run_as('ops_user', 'select lexica_plus_admin()::text');
+  perform tests.check('plus: admin numbers refuse a learner', res like 'error: %', res);
+  res := tests.run_as('ops_admin', 'select (lexica_plus_admin() ->> ''refunded_all'')::text');
+  perform tests.check('plus: admin numbers work for an admin and count refunds', res like 'ok: %' and res <> 'ok: 0', res);
+
+  -- A pending order older than an hour shows as stuck
+  insert into lexica_orders (user_id, plan, amount, days, created_at) values (tests.id('ops_user'), 'm1', 79000, 31, now() - interval '3 hours');
+  res := tests.run_as('ops_admin', 'select jsonb_array_length(lexica_plus_admin() -> ''stuck'')::text');
+  perform tests.check('plus: a stuck order is listed', res like 'ok: %' and res <> 'ok: 0', res);
+end $$;

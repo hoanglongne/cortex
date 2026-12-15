@@ -128,11 +128,11 @@ export class AiQuota {
     );
   }
 
-  /** Whether this asker has Lexica Plus (a signed-in account with a paid or class Plus). */
-  async isPlusAsker(asker: Asker): Promise<boolean> {
+  /** Whether this asker paid for Lexica Plus (class Plus does not make new Gemini voices). */
+  async isPaidAsker(asker: Asker): Promise<boolean> {
     if (!asker.token) return false;
     const user = await this.auth.userOf(asker.token);
-    return Boolean(user && (await this.plusStatus.isPlus(user)));
+    return Boolean(user && (await this.plusStatus.isPaid(user)));
   }
 
   /** True when one more AI result of this kind is allowed today; counts it. */

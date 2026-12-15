@@ -15,7 +15,7 @@ import { PAYOS_API, signPaymentRequest, verifiedWebhook } from './payos';
 type Res<T = unknown> = { data: T; error: { message: string } | null };
 
 /** How long a learner's Plus status is remembered by the AI limits. */
-const STATUS_MS = 5 * 60_000;
+const STATUS_MS = 60_000;
 /** A payment link lasts this long. */
 const LINK_MINUTES = 15;
 /** New orders per learner per hour (a loop of checkouts makes nothing but rows). */
@@ -29,7 +29,10 @@ export interface PlusOffer {
 @Injectable()
 export class PlusService {
   private readonly log = new Logger(PlusService.name);
-  private readonly status = new Map<string, { plus: boolean; at: number }>();
+  private readonly status = new Map<
+    string,
+    { kind: 'paid' | 'class' | null; at: number }
+  >();
   private readonly checkouts = new Map<string, number[]>();
 
   constructor(
@@ -60,25 +63,36 @@ export class PlusService {
     ).replace(/\/+$/, '');
   }
 
-  /** Whether a learner has Plus now. Remembered for a few minutes; false when unknown. */
-  async isPlus(userId: string): Promise<boolean> {
+  /** Which Plus a learner has now: 'paid', 'class' or none. Remembered for a minute; none when unknown. */
+  async kind(userId: string): Promise<'paid' | 'class' | null> {
     const hit = this.status.get(userId);
-    if (hit && Date.now() - hit.at < STATUS_MS) return hit.plus;
+    if (hit && Date.now() - hit.at < STATUS_MS) return hit.kind;
     const db = this.supabase.serviceClient();
-    if (!db) return false;
+    if (!db) return null;
     try {
-      const res = (await db.rpc('lexica_plus_until', {
+      const res = (await db.rpc('lexica_plus_kind', {
         p_user: userId,
       })) as Res<string | null>;
       if (res.error) throw new Error(res.error.message);
-      const plus = Boolean(res.data);
+      const kind =
+        res.data === 'paid' || res.data === 'class' ? res.data : null;
       if (this.status.size > 5000) this.status.clear();
-      this.status.set(userId, { plus, at: Date.now() });
-      return plus;
+      this.status.set(userId, { kind, at: Date.now() });
+      return kind;
     } catch (e) {
       this.log.warn(`plus status failed: ${String(e)}`);
-      return false;
+      return null;
     }
+  }
+
+  /** Whether a learner has Plus now (bought it, or through a class). */
+  async isPlus(userId: string): Promise<boolean> {
+    return (await this.kind(userId)) !== null;
+  }
+
+  /** Whether a learner paid for Plus. Class Plus does not count: it has no new Gemini voices. */
+  async isPaid(userId: string): Promise<boolean> {
+    return (await this.kind(userId)) === 'paid';
   }
 
   /** The plans on sale, and how many founder places are left. */
