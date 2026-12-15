@@ -359,3 +359,14 @@ svg.lucide { stroke-width: 2.25; }
 
 /* Text on a colour block (topic or game colour): always near-black, whatever the theme. */
 .lx-onblock, .lx-onblock .text-ink, .lx-onblock .text-ink-2, .lx-onblock .text-muted, .lx-onblock .text-subtle { color: var(--on-block); }
+
+/* Reduced motion (issue #216): one rule for every CSS animation and transition; framer-motion follows it through MotionPrefs. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-spin { animation-duration: 1.2s !important; animation-iteration-count: infinite !important; }
+}

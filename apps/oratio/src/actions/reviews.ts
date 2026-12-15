@@ -35,7 +35,7 @@ export interface ReviewTask {
   audioUrl: string;
 }
 
-export async function getReviewStatus(): Promise<{ status: ReviewStatus | null; error?: string }> {
+export async function getReviewStatus(opts: { skipWaiting?: boolean } = {}): Promise<{ status: ReviewStatus | null; error?: string }> {
   if (DEMO) return { status: { reviewsGiven: 0, submitted: 0, submissionsLeft: 1, reliability: null, trusted: false, waiting: 0 } };
   try {
     const userId = await currentUserId();
@@ -44,7 +44,8 @@ export async function getReviewStatus(): Promise<{ status: ReviewStatus | null; 
     const [{ given, submitted }, rel, candidates] = await Promise.all([
       exchangeCounts(admin, userId),
       reliabilities(admin, [userId]),
-      queueFor(admin, userId),
+      // The waiting count scans the open pool; screens that do not show it skip the scan
+      opts.skipWaiting ? Promise.resolve([] as QueueCandidate[]) : queueFor(admin, userId),
     ]);
     const r = rel.get(userId);
     return {

@@ -43,6 +43,27 @@ Không có khoá thì không gửi gì và app chạy bình thường. Sau khi �
 | `question_answered` | trả lời một câu/cảnh | `correct`, `where`, `stage` | Synapse |
 | `forecast_wrong` | giáo viên bấm "Dự báo này sai" | `kind`, `urgency` | Teach |
 | `students_added` | trung tâm thêm học viên chưa có tài khoản | `count` | Teach |
+| `blend_card_view` | thẻ giới thiệu Blend hiện ở Home (#221) | `from` | Lexica |
+| `talk_ran_out_switch` | người học Giao tiếp hết cụm mới ở mức mình và bấm chuyển sang Chứng chỉ (#218) | `level` | Lexica |
+| `game_start` | bắt đầu một ván ở trang Chơi (cả "Chơi lại") (#220) | `game`, `round`, `branch` | Lexica |
+| `game_finish` | ván tới màn kết thúc | `game`, `score`, `right`, `total`, `branch`, `ms` | Lexica |
+| `game_abandon` | rời ván trước màn kết thúc | `game`, `round`, `branch`, `ms` | Lexica |
+| `market_night_start` | mở sạp một đêm Chợ Đêm (#220) | `stock`, `daily` (phiên chung), `events` (`rain,blackout`… hoặc `none`), `regulars` | Lexica |
+| `market_session_end` | hết một phiên, tới lúc nhập hàng | `session`, `revenue`, `target`, `made`, `reputation`, `event` | Lexica |
+| `market_pick` | chọn món khi nhập hàng | `kind` (`charm`, `tidy`, `restock`), `charm`, `session` | Lexica |
+| `market_night_end` | đóng sạp (cùng lúc với `game_finish`) | `sessions`, `reached`, `reputation`, `score`, `sold`, `spoiled`, `daily`, `events`, `haggle_won`, `haggle_lost`, `haggle_took`, `swindle_caught`, `swindle_fooled`, `swindle_wronged`, `regulars`, `regulars_right`, `owed_right` | Lexica |
+| `market_haggle` | trả lời câu mặc cả | `won`, `session` | Lexica |
+| `market_swindle` | phán một khách gian | `honest`, `said_true`, `right`, `session` | Lexica |
+| `market_share` | khoe kết quả phiên chợ chung | `score` | Lexica |
+| `plus_view` | mở trang Lexica Plus | `from` (`me`, `limit`, `paid`, `cancelled`, `direct`) | Lexica |
+| `plus_checkout` | bấm Mua một gói Plus | `plan`, `amount` | Lexica |
+| `plus_paid` | quay về sau khi trả tiền và thấy Plus đã bật | `order` | Lexica |
+| `plus_card_view` | thẻ Plus hiện (cuối ngày 14, hoặc Plus còn ≤3 ngày ở màn tổng kết) | `at` (`day14`, `expiry`) | Lexica |
+| `plus_card_dismiss` | bấm "Để sau" trên thẻ Plus; thẻ không hiện lại | `at` | Lexica |
+| `blend_card_click` | bấm "Thử Blend" trên thẻ | `from` | Lexica |
+| `blend_open` | mở trang Blend | `from` (`home`, `practice`, `guide`, `other`) | Lexica |
+| `blend_tried` | lần đầu thử Blend trên máy này: đổi cỡ chêm ở đoạn mẫu hoặc mở một bài | `how` (`demo`, `article`) | Lexica |
+| `blend_browse_open` | mở Facebook hoặc Threads trong tab Lướt của app (#222) | `site` (`threads`, `facebook`) | Lexica |
 
 Lexica giữ thêm các sự kiện riêng (`today_start`, `swipe`, `story_*`, `buddy_*`, `speak_attempt`…); chúng vẫn gửi như cũ và được gắn `track` theo tiền tố tên.
 

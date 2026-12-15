@@ -1,5 +1,6 @@
 'use client';
 
+import { NotFound } from '../components/brand/Art';
 import Link from 'next/link';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -10,7 +11,6 @@ import { localDate } from '../lib/engagement/ghost';
 import { spotWords } from '../lib/journey/outside';
 import { collection, huntCaught, pickHunt, placeLabel, placeMap, PLACES, snippetAround, weekOf, type PlaceId } from '../lib/journey/sightings';
 import { EmptyState } from '../components/ui';
-import { Cloud } from '../components/brand/Decor';
 
 /**
  * "Bắt gặp" (lib/journey/sightings.ts): learned words met outside the app.
@@ -358,7 +358,7 @@ function CollectionSection() {
                 {total > 0 && <p className="text-xs text-muted">{total} từ</p>}
             </div>
             {sightings.length === 0 ? (
-                <EmptyState art={<Cloud className="h-14 w-24" />} title="Chưa có từ nào" text="Từ bạn gặp ngoài đời sẽ nằm ở đây, kèm câu và nơi bạn gặp." />
+                <EmptyState art={<NotFound />} title="Chưa có từ nào" text="Từ bạn gặp ngoài đời sẽ nằm ở đây, kèm câu và nơi bạn gặp." />
             ) : (
                 <>
                     {map.length > 1 && (

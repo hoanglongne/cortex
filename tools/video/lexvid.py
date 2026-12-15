@@ -3,6 +3,7 @@
 
   python tools/video/lexvid.py setup                                    # once: English voice model
   python tools/video/lexvid.py check
+  python tools/video/lexvid.py lint kich-ban.txt                        # check a script before building (no extra libraries)
   python tools/video/lexvid.py faceless goi.video.json giong.m4a        # you recorded the Vietnamese
   python tools/video/lexvid.py cam goi.video.json clip.mp4              # you filmed the whole script
   python tools/video/lexvid.py faceless slide.md [giong.m4a]            # explainer slides (Markdown)
@@ -17,6 +18,11 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+if sys.argv[1:2] == ['lint']:  # needs no audio libraries, so an AI author can run it anywhere
+    from lexvid import lint
+
+    sys.exit(lint.main(sys.argv[2:]))
 
 from lexvid import audio, models, script, studio  # noqa: E402
 
@@ -60,7 +66,8 @@ def main(argv=None) -> int:
     f = sub.add_parser('faceless', help='bạn thu tiếng Việt, máy đọc câu tiếng Anh')
     common(f)
     f.add_argument('recording', nargs='?', help='file giọng (m4a, mp3, wav…); bỏ trống nếu kịch bản chỉ có tiếng Anh')
-    f.add_argument('--en-voice', default='af_heart', help='giọng Kokoro cho câu tiếng Anh')
+    f.add_argument('--music', help='file nhạc nền (bạn có quyền dùng): nhỏ lại khi có lời nói')
+    f.add_argument('--en-voice', default=None, help='giọng Kokoro cho câu tiếng Anh (mặc định: giọng chọn trong gói dựng, không có thì af_heart)')
 
     c = sub.add_parser('cam', help='video bạn quay cả kịch bản')
     common(c)
@@ -101,10 +108,10 @@ def main(argv=None) -> int:
     video = script.load(a.script)
     try:
         if a.cmd == 'faceless':
-            from lexvid import faceless, voices
+            from lexvid import faceless, options, voices
 
             print(f'{video.title}: {len(video.scenes)} cảnh, {len(video.vi_pieces)} đoạn tiếng Việt cần thu')
-            r = faceless.build(video, a.recording, a.out, voices.English(a.en_voice), a.cuts, a.denoise == 'deep', a.size)
+            r = faceless.build(video, a.recording, a.out, voices.English(a.en_voice or options.normalize(video.extra.get('options'))['voice'], options.normalize(video.extra.get('options'))['speed']), a.cuts, a.denoise == 'deep', a.size, music=a.music)
             report(r, video, 'đoạn')
         else:
             from lexvid import cam

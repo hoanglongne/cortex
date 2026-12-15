@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Suspense, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { PartyPopper, Plus } from 'lucide-react';
 import { Card, CopyChip, Empty, Label, LinkButton, PageHeader, SectionTitle, Stat } from '../components/ui';
 import { useTeaching } from '../lib/teaching';
@@ -16,6 +16,7 @@ import { useDone, useScoreHistories } from '../lib/useForecasts';
 import { loadBoard } from '../lib/teaching';
 import { ForecastBlock } from '../components/Forecast';
 import Welcome from '../components/Welcome';
+import { logResolved, logShown } from '../lib/forecastLog';
 
 /**
  * "Hôm nay": the question is "what do I need to do today?". A to-do list,
@@ -44,6 +45,10 @@ export default function TodayPage() {
         const names = n.names.filter((name) => !board?.students.some((s) => s.name === name && leaving.has(`${n.classId}:${s.user_id}`)));
         return names.length ? [{ ...n, names }] : [];
     });
+    // Record what was shown (once a day per forecast), for tuning the thresholds
+    useEffect(() => {
+        if (histories && forecasts.todo.length > 0) logShown([...forecasts.todo, ...forecasts.good], localDay(now));
+    }, [histories, forecasts, now]);
     const urgent = forecasts.todo.filter((i) => i.forecast.urgency === 'urgent');
     const watch = forecasts.todo.filter((i) => i.forecast.urgency !== 'urgent');
     // A student the dropout forecast already names gets the missed lessons on that row, not a second one
@@ -66,7 +71,10 @@ export default function TodayPage() {
                     board={board}
                     userId={i.userId}
                     onAssigned={() => void loadBoard(i.classId)}
-                    onDone={() => markDone(i.key)}
+                    onDone={() => {
+                        markDone(i.key);
+                        logResolved(i.classId, i.userId, i.forecast.kind, 'done');
+                    }}
                     who={{ name: i.name, className: i.className }}
                     note={missedNote(i)}
                 />

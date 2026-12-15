@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
+import { ANSWER, answerAnim, SPRING } from '../lib/motion';
 import { Check, Flame, Volume2, X } from 'lucide-react';
 import { AudioService } from '../lib/audio/AudioService';
 import { detectivePoints, ruledOut, type Choice, type GameAnswer } from '../lib/games/rounds';
@@ -78,7 +79,7 @@ export default function McqGame({ mode, rounds, onAgain }: { mode: McqMode; roun
                     </p>
                 ) : (
                     streak >= 2 && (
-                        <motion.p key={streak} initial={{ scale: 1.4 }} animate={{ scale: 1 }} className="flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-semibold text-warning" style={{ background: edge('var(--color-warning)', 16) }}>
+                        <motion.p key={streak} initial={{ scale: 1.4 }} animate={{ scale: 1 }} transition={SPRING.pop} className="flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-semibold text-warning" style={{ background: edge('var(--color-warning)', 16) }}>
                             <Flame className="h-3.5 w-3.5" /> Chuỗi đúng ×{streak}
                         </motion.p>
                     )
@@ -120,8 +121,8 @@ export default function McqGame({ mode, rounds, onAgain }: { mode: McqMode; roun
                             key={`${i}-${n}`}
                             onClick={() => choose(n)}
                             disabled={picked !== null}
-                            animate={isWrong ? { x: [0, -8, 8, -6, 6, 0] } : isRight ? { scale: [1, 1.03, 1] } : {}}
-                            transition={{ duration: 0.4 }}
+                            animate={answerAnim(isWrong ? 'wrong' : isRight ? 'right' : null)}
+                            transition={ANSWER.transition}
                             className={`flex min-h-14 items-center gap-3 rounded-2xl border px-3 py-2 text-left text-ink transition-colors ${picked !== null && !isRight && !isWrong ? 'opacity-40' : ''} ${struck ? 'opacity-45' : ''} ${isRight ? 'border-accent bg-accent text-on-accent' : isWrong ? 'border-danger bg-danger/15' : 'border-line bg-surface hover:border-line-strong'}`}
                         >
                             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-mono text-sm font-bold text-on-arena" style={{ background: isRight ? 'rgb(0 0 0 / 0.25)' : ANSWER_TILE[n % 4] }}>

@@ -33,7 +33,21 @@ async function admin(req: Request) {
 /** Whether the server can start builds, so the page can explain what is missing. */
 export async function GET(req: Request) {
     if (!(await admin(req))) return json({ error: 'forbidden' }, 403);
-    return json({ configured: !!process.env.GITHUB_DISPATCH_TOKEN });
+    const configured = !!process.env.GITHUB_DISPATCH_TOKEN;
+    if (!new URL(req.url).searchParams.has('check')) return json({ configured });
+    // Setup check: can this token see the workflow? (read only: lists the workflow, starts nothing)
+    const repo = process.env.GITHUB_VIDEO_REPO || 'hoanglongne/cortex';
+    if (!configured) return json({ configured, workflow: 'no-token', repo });
+    try {
+        const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/video.yml`, {
+            headers: { authorization: `Bearer ${process.env.GITHUB_DISPATCH_TOKEN}`, accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28' },
+            cache: 'no-store',
+        });
+        const workflow = res.ok ? 'ok' : res.status === 401 ? 'bad-token' : res.status === 403 ? 'forbidden' : res.status === 404 ? 'missing' : `error-${res.status}`;
+        return json({ configured, workflow, repo });
+    } catch {
+        return json({ configured, workflow: 'unreachable', repo });
+    }
 }
 
 export async function POST(req: Request) {
@@ -58,7 +72,11 @@ export async function POST(req: Request) {
     if (!res.ok) {
         const detail = (await res.text()).slice(0, 300);
         const why =
-            res.status === 401 ? 'Token GitHub sai hoặc hết hạn.' : res.status === 403 || res.status === 404 ? 'Token GitHub không có quyền chạy workflow (cần Actions: Read and write) hoặc chưa có workflow video.yml trên nhánh main.' : `GitHub trả lỗi ${res.status}.`;
+            res.status === 401
+                ? 'Token GitHub sai hoặc hết hạn.'
+                : res.status === 403 || res.status === 404
+                  ? 'Token GitHub không có quyền chạy workflow (cần Actions: Read and write) hoặc chưa có workflow video.yml trên nhánh main.'
+                  : `GitHub trả lỗi ${res.status}.`;
         return json({ error: why, detail }, 502);
     }
     return json({ ok: true, actions: `https://github.com/${repo}/actions/workflows/video.yml` });

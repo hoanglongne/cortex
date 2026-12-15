@@ -19,6 +19,13 @@ pnpm native:build          # build tĩnh + cap sync
 npx cap open android       # mở Android Studio, bấm Run
 ```
 
+Build bằng dòng lệnh và cài lên điện thoại (đã chạy thật):
+- `cap sync` cần Node 22 trở lên (Node 20 báo lỗi); Gradle cần JDK 17 trở lên (đã thử JDK 21).
+- Đặt `ANDROID_HOME` (Mac: `~/Library/Android/sdk`) hoặc tạo `android/local.properties` có `sdk.dir=...`, không thì Gradle báo "SDK location not found".
+- `cd android && ./gradlew assembleDebug`, file ra ở `android/app/build/outputs/apk/debug/app-debug.apk`.
+- Cài: `adb install -r app-debug.apk` (`-r` giữ dữ liệu cũ trong app).
+- Nếu USB không hiện hộp thoại cho phép: dùng Wireless debugging. Trong Developer options chọn "Pair device with pairing code", rồi `adb pair <ip:cổng ghép đôi> <mã>`, sau đó `adb connect <ip:cổng kết nối>`. Mã hết hạn khi đóng hộp thoại; cổng ghép đôi lấy từ `adb mdns services`.
+
 ## Chạy iOS (chỉ Mac, cần Xcode và CocoaPods)
 ```
 cd apps/lexica
@@ -42,8 +49,8 @@ npx cap open ios           # chọn máy thật, đặt Team (tài khoản Apple
 **Việc trên Mac (một lần):** trong Xcode mở `ios/App/App.xcodeproj`, File → New → Target → **Safari Extension** (iOS), đặt tên `LexicaBlend`, bundle id `app.cortexlearn.lexica.blend`. Thay nội dung thư mục Resources của target bằng nội dung `extension/dist-safari/`. Có thể thử nhanh cách khác: `xcrun safari-web-extension-converter extension/dist-safari --app-name "Lexica Blend" --bundle-identifier app.cortexlearn.lexica.blend` (kiểm tra `--help`), nó tạo một app riêng để thử. Bật tiện ích: Cài đặt iPhone → Safari → Tiện ích mở rộng.
 
 **Chưa kiểm chứng, nên mong sẽ phải sửa khi thử thật:**
-- `permissions.request` cho từng trang: Apple không ghi rõ cho Safari. Nếu popup không xin được quyền, cách sửa là bỏ bước xin quyền ở bản Safari và để Safari tự hỏi.
-- `scripting.registerContentScripts`: Safari hỗ trợ từ 16.4, có báo cáo lỗi ở 16.6 làm mất content script khai trong manifest. Cần thử trên bản Safari bạn dùng.
+- `permissions.request` cho từng trang: Apple không ghi rõ cho Safari. **Đã xử lý trong mã:** popup coi như đã có quyền khi `permissions.request` không có hoặc lỗi, nên Safari tự hỏi theo từng trang (chưa thử trên máy).
+- `scripting.registerContentScripts`: Safari hỗ trợ từ 16.4, có báo cáo lỗi ở 16.6 làm mất content script khai trong manifest. **Đã thêm đường lùi trong mã:** nếu đăng ký script lỗi, worker tự chèn script khi trang đã bật tải xong (`tabs.onUpdated`); script chỉ chạy một lần mỗi trang nên hai đường không chồng nhau. Vẫn cần thử trên bản Safari bạn dùng.
 - Cầu nối tài khoản (`bridge.js`) chỉ chạy khi bạn mở `lexica.cortexlearn.app` **trong Safari**, không chạy trong WebView của app. Vậy muốn nối tài khoản phải mở trang web Lexica trong Safari một lần.
 - Đồng bộ mức và trang đã bật giữa app và tiện ích (App Group, native messaging): **chưa làm**.
 - Apple xét duyệt tiện ích cùng app. Trang web trên `host_permissions` rộng có thể bị hỏi lý do: ghi trong mô tả rằng tiện ích chỉ chạy trên trang người dùng bật, không bao giờ trên trang ngân hàng, email, đăng nhập (đúng như `/privacy`).
@@ -53,3 +60,21 @@ npx cap open ios           # chọn máy thật, đặt Team (tài khoản Apple
 - Thông báo đẩy (APNs, FCM): cần khóa của bạn, nối với `docs/LEXICA_PUSH_SPEC.md`.
 - Deep link `lexica://` đã khai báo scheme trong `Info.plist` và `AndroidManifest.xml`, chưa thử trên máy. Chưa có Universal Links (link `https://lexica.cortexlearn.app` mở thẳng app): cần file `apple-app-site-association` và `assetlinks.json` trên web, và Team ID của bạn.
 - TestFlight, Play Internal Testing.
+
+
+## Tab "Lướt": Blend trong Facebook và Threads (#222, thử nghiệm)
+
+Bản thử: app mở `threads.com` hoặc `m.facebook.com` trong một tab trình duyệt của app (plugin `@capgo/inappbrowser`) và chèn script Blend. Người học lướt như thường, các từ đang học tự đổi sang tiếng Anh, chạm vào từ để xem nghĩa. Chạm và "Đã thuộc" được đưa về app (cùng đường với tiện ích Chrome).
+
+**Đã kiểm trên máy dựng (trình duyệt giả lập):** script đổi chữ đúng trên một bảng tin giả có bài tải thêm khi cuộn; thẻ nghĩa hiện; chạm được báo về app qua `window.mobileApp.postMessage`. **Chưa kiểm:** trên Threads và Facebook thật, và trong web view thật của iOS/Android.
+
+Cách thử (Android, không cần Mac):
+```
+cd apps/lexica
+pnpm install
+pnpm native:build          # tạo public/blend-webview.js, build tĩnh, cap sync
+npx cap open android       # Android Studio, bấm Run
+```
+Trong app: vào Blend → "Lướt Facebook, Threads với Blend", hoặc mở `/browse`. Đăng nhập, cuộn, xem có chữ đổi không.
+
+Cần xem khi thử: (1) đăng nhập Facebook/Threads trong tab có bị hỏi xác minh không; (2) chữ có đổi trên bài mới khi cuộn không; (3) bài có bị lỗi hiển thị (React vẽ lại) không; (4) chạm một từ rồi quay lại Lexica, từ có vào lượt ôn không; (5) cuộn có mượt không.

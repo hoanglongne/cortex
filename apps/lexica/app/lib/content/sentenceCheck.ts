@@ -5,6 +5,7 @@
  */
 import { CORTEX_API_URL } from '../cortexConfig';
 import { capture } from '../productAnalytics';
+import { authHeaders, getCortexAuth } from '../cortexAuth';
 
 export interface SentenceFeedback {
     uses: boolean;
@@ -23,9 +24,11 @@ export const isSentenceLimit = (r: SentenceFeedback | SentenceLimit | null): r i
 export async function checkSentence(word: string, meaning: string, sentence: string): Promise<SentenceFeedback | SentenceLimit | null> {
     if (!CORTEX_API_URL) return null;
     try {
+        // Signed in (guests too): the free checks are counted per account, not per IP
+        const auth = await getCortexAuth().catch(() => null);
         const res = await fetch(`${CORTEX_API_URL}/v1/lexica/sentence`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', ...(auth ? authHeaders(auth) : {}) },
             body: JSON.stringify({ word: word.toLowerCase(), meaning: meaning.slice(0, 60), sentence }),
         });
         if (res.status === 429) {

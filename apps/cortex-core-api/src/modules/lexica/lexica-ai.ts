@@ -182,27 +182,6 @@ export function pcmToWav(pcm: Buffer, rate: number): Buffer {
   return Buffer.concat([header, pcm]);
 }
 
-// ─── Limits ────────────────────────────────────────────────────────────
-
-/** Calls per key (an IP or a user) per UTC day; in memory, enough for one instance. */
-export class DailyLimit {
-  private day = '';
-  private used = new Map<string, number>();
-  constructor(private readonly max: number) {}
-
-  take(key: string, now = new Date()): boolean {
-    const day = now.toISOString().slice(0, 10);
-    if (day !== this.day) {
-      this.day = day;
-      this.used.clear();
-    }
-    const n = this.used.get(key) ?? 0;
-    if (n >= this.max) return false;
-    this.used.set(key, n + 1);
-    return true;
-  }
-}
-
 /** A string field, or empty. */
 export const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 

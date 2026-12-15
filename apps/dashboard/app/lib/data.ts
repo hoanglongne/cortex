@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { getSupabase } from './supabase';
 import type { LiveNumbers } from './types';
 
-export type Table = 'dash_weekly' | 'dash_tasks' | 'dash_people' | 'dash_posts' | 'dash_decisions' | 'dash_channels' | 'dash_content' | 'dash_quotes';
+export type Table = 'dash_weekly' | 'dash_tasks' | 'dash_people' | 'dash_posts' | 'dash_decisions' | 'dash_channels' | 'dash_content' | 'dash_quotes' | 'dash_video_presets';
 
 function db() {
     const s = getSupabase();

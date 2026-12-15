@@ -182,3 +182,18 @@ def normalize(a: np.ndarray, target_db: float = -19.0) -> np.ndarray:
 
 def silence(seconds: float) -> np.ndarray:
     return np.zeros(int(seconds * SR), dtype='float32')
+
+
+# Linear volume of the music before it is ducked under the voice
+MUSIC_VOLUME = {'nho': 0.08, 'vua': 0.14, 'to': 0.24}
+
+
+def music_filter(level: str = 'vua') -> str:
+    """ffmpeg filter for `-i voice -stream_loop -1 -i music`: the music (looped) sits under the voice and
+    dips while someone speaks (side-chain compression), then both are levelled for social apps."""
+    v = MUSIC_VOLUME.get(level, MUSIC_VOLUME['vua'])
+    return (
+        f'[1:a]volume={v}[m];[0:a]asplit=2[voice][key];'
+        '[m][key]sidechaincompress=threshold=0.02:ratio=10:attack=30:release=600[duck];'
+        '[voice][duck]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[out]'
+    )

@@ -37,3 +37,16 @@ npm test                                                             # kiểm sp
 Remotion **không phải mã nguồn mở hoàn toàn**. Miễn phí cho cá nhân và công ty **tối đa 3 người**. Khi Cortex có hơn 3 người, phải mua giấy phép công ty (khoảng $25/người/tháng theo trang giá lúc lập kế hoạch, cần kiểm lại khi tới lúc) và ghi vào Sổ quyết định. Đã ghim bản `4.0.545`.
 
 Font Inter (`@fontsource/inter`): SIL OFL, dùng thương mại được.
+
+## Thử xem CSS nào chạy khi dựng trên trình duyệt
+`scripts/css-probe/` vẽ một lưới mẫu CSS bằng Chromium và bằng `@remotion/web-renderer`. Kết quả: `.agents/web-renderer-css-2026-12.md`. Chạy lại sau khi nâng phiên bản Remotion:
+```
+node scripts/css-probe/build.mjs && NODE_PATH=$(npm root -g) node scripts/css-probe/run.cjs
+```
+
+## Chụp khung để so sánh trước/sau
+```
+node scripts/snap.mjs --spec spec.json --times 1,4.5,9 --out dir          # Chromium (như GitHub Actions)
+NODE_PATH=$(npm root -g) node scripts/snap.mjs --spec spec.json --times 1,4.5,9 --out dir --web   # như "Dựng trên máy này"
+```
+Cần `npm run build:web` trước khi dùng `--web`. Ra mỗi mốc một PNG và `sheet.png` ghép tất cả. Spec mẫu: ca "mọi kiểu cảnh" trong `../fixtures/specs.json`. Cờ `--web` chạy Chromium của Playwright nên cần `NODE_PATH` như trên.

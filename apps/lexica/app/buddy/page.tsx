@@ -1,5 +1,6 @@
 'use client';
 
+import { BuddyEmpty } from '../components/brand/Art';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -27,13 +28,16 @@ import { upsertProfile } from '../lib/auth';
 import { localDate } from '../lib/engagement/ghost';
 import { DUEL_GAMES, duelInbox, type DuelGame } from '../lib/duels';
 import DuelsSection, { useStartDuel } from './DuelsSection';
+import RacesSection from './RacesSection';
+import AnonCard from './AnonCard';
+import PlanCard from './PlanCard';
+import ExplainSection from './ExplainSection';
 import { CheerButtons, CheersBanner } from './TeamCard';
 import { cheersToday, type CheerKind, type CheersToday } from '../lib/cheers';
 import { askInbox, buddyBlock, dateList, dateStatus, giftInbox, questWeek, shiftDate, shieldsTeam, weekDates, weekStart, type Quest, type Shield } from '../lib/buddySocial';
 import { capture } from '../lib/productAnalytics';
 import { AsksCard, DatesCard, GiftsCard, GivePanel, PushCard, QuestCard, TodayWordsCard } from './Social';
 import { EmptyState } from '../components/ui';
-import { Smiley } from '../components/brand/Decor';
 
 type Week = Record<string, Record<string, DailyActivity>>;
 
@@ -96,6 +100,7 @@ function Buddy() {
     const [social, setSocial] = useState(0);
     const [tab, setTab] = useState<'friends' | 'inbox' | 'week'>('friends');
     const [waiting, setWaiting] = useState(0);
+    const [anonPaired, setAnonPaired] = useState(false);
 
     const load = useCallback(async (userId: string) => {
         setLoading(true);
@@ -247,10 +252,13 @@ function Buddy() {
                     <div className="space-y-4">
                         <CheersBanner cheers={cheers} />
                         <PushCard />
-                        {buddies.length > 0 && <DuelsSection reloadKey={buddies.length + social} startError={duel.error} />}
+                        {(buddies.length > 0 || anonPaired) && <DuelsSection reloadKey={buddies.length + social} startError={duel.error} />}
                         {buddies.length > 0 && <GiftsCard reloadKey={buddies.length + social} />}
+                        {(buddies.length > 0 || anonPaired) && <RacesSection reloadKey={buddies.length + social} />}
+                        {(buddies.length > 0 || anonPaired) && <ExplainSection reloadKey={buddies.length + social + (anonPaired ? 1000 : 0)} />}
                         {buddies.length > 0 && <AsksCard reloadKey={buddies.length + social} />}
                         <DatesCard buddies={buddies} reloadKey={buddies.length} />
+                        {buddies.length > 0 && <PlanCard buddies={buddies} reloadKey={buddies.length + social} />}
                         {buddies.length > 0 && <TodayWordsCard reloadKey={buddies.length + social} />}
                     </div>
                 )}
@@ -307,7 +315,7 @@ function Buddy() {
                         <Loader2 className="w-6 h-6 text-accent animate-spin" />
                     </div>
                 ) : buddies.length === 0 ? (
-                    <EmptyState art={<Smiley className="h-14 w-14" />} title="Chưa có bạn học nào" text="Bấm “Thêm bạn”, gửi link mời qua Zalo hoặc Messenger. Bạn ấy mở link là kết nối." />
+                    <EmptyState art={<BuddyEmpty className="h-28 w-44 text-ink" />} title="Chưa có bạn học nào" text="Bấm “Thêm bạn”, gửi link mời qua Zalo hoặc Messenger. Bạn ấy mở link là kết nối." />
                 ) : (
                     <div className="space-y-3">
                         <div className="flex items-center gap-1.5 text-xs" role="group" aria-label="Chọn game thách đấu">
@@ -343,6 +351,7 @@ function Buddy() {
                         ))}
                     </div>
                 )}
+                <AnonCard hasBuddies={buddies.length > 0} onChange={setAnonPaired} />
                     </div>
                 )}
             </div>

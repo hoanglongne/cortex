@@ -166,7 +166,7 @@ function InClass({ sessions, userId, classId }: { sessions: Parameters<typeof st
             {r.held === 0 ? (
                 <p className="text-[15px] text-muted">
                     Chưa có buổi điểm danh nào có em.{' '}
-                    <Link href={`/classes/${classId}?tab=lessons`} className="text-accent-strong hover:underline">
+                    <Link href={`/classes/${classId}?tab=lessons`} className="text-accent-strong underline">
                         Điểm danh
                     </Link>
                 </p>

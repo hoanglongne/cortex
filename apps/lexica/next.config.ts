@@ -15,7 +15,15 @@ const nextConfig: NextConfig = {
   // The speed lab needs cross-origin isolation (multi-threaded WASM); nothing else in the app does
   async headers() {
     if (NATIVE) return [];
-    return [{ source: '/tts-lab.html', headers: [{ key: 'Cross-Origin-Opener-Policy', value: 'same-origin' }, { key: 'Cross-Origin-Embedder-Policy', value: 'require-corp' }] }];
+    // Safe defaults for every page: no framing by other sites, no type sniffing, https only,
+    // short referrers. (A full Content-Security-Policy comes later, report-only first.)
+    const safe = [
+        { key: 'X-Frame-Options', value: 'DENY' },
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+    ];
+    return [{ source: '/:path*', headers: safe }, { source: '/tts-lab.html', headers: [{ key: 'Cross-Origin-Opener-Policy', value: 'same-origin' }, { key: 'Cross-Origin-Embedder-Policy', value: 'require-corp' }] }];
   },
   async redirects() {
     if (NATIVE) return [];

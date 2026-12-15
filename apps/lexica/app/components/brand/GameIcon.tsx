@@ -109,6 +109,17 @@ export default function GameIcon({ game, className = 'w-12 h-12' }: { game: Game
                     <rect x="24" y="27" width="8" height="6" rx="2" {...F} />
                 </>
             )}
+            {game === 'market' && (
+                <>
+                    {/* A paper lantern over a stall awning */}
+                    <path d="M28 4v6" {...P} />
+                    <path d="M20 12h16M20 28h16" {...P} />
+                    <path d="M21 12c-4 4-4 12 0 16h14c4-4 4-12 0-16z" {...P} />
+                    <path d="M28 28v4" {...P} />
+                    <path d="M6 40h44l-4 8H10z" {...P} />
+                    <path d="M17 40l-2 8M28 40v8M39 40l2 8" {...P} strokeWidth={3} />
+                </>
+            )}
             {game === 'upgrade' && (
                 <>
                     <path d="M28 46V12M14 26l14-14 14 14" {...P} />

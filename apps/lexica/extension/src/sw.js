@@ -11,13 +11,19 @@ async function syncScripts() {
     const { sites = {} } = await chrome.storage.sync.get({ sites: {} });
     const granted = [];
     for (const host of Object.keys(sites)) {
-        if (await chrome.permissions.contains({ origins: pattern(host) })) granted.push(...pattern(host));
+        if (!chrome.permissions?.contains || await chrome.permissions.contains({ origins: pattern(host) })) granted.push(...pattern(host));
     }
-    const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [ID] });
-    if (existing.length) await chrome.scripting.unregisterContentScripts({ ids: [ID] });
-    if (granted.length) {
-        await chrome.scripting.registerContentScripts([{ id: ID, matches: granted, js: ['content.js'], css: ['content.css'], runAt: 'document_idle', persistAcrossSessions: true }]);
-    }
+    // Safari 16.x loses scripts registered this way (docs/LEXICA_NATIVE_BUILD.md, N3): when registering fails,
+    // fall back to injecting from tabs.onUpdated below. content.js runs once per page, so both paths together are safe.
+    let registered = true;
+    try {
+        const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [ID] });
+        if (existing.length) await chrome.scripting.unregisterContentScripts({ ids: [ID] });
+        if (granted.length) {
+            await chrome.scripting.registerContentScripts([{ id: ID, matches: granted, js: ['content.js'], css: ['content.css'], runAt: 'document_idle', persistAcrossSessions: true }]);
+        }
+    } catch { registered = false; }
+    await chrome.storage.local.set({ injectFallback: !registered });
 }
 
 async function api(path, init = {}) {
@@ -55,8 +61,20 @@ async function injectOpenTabs(origins) {
     }
 }
 // Chrome closes the popup when it shows the permission dialog, so the popup cannot finish the job: the worker does.
-chrome.permissions.onAdded.addListener(async (p) => { await syncScripts(); if (p.origins?.length) await injectOpenTabs(p.origins); });
-chrome.permissions.onRemoved.addListener(syncScripts);
+chrome.permissions?.onAdded?.addListener(async (p) => { await syncScripts(); if (p.origins?.length) await injectOpenTabs(p.origins); });
+chrome.permissions?.onRemoved?.addListener(syncScripts);
+// Fallback when registerContentScripts is unavailable or broken (see syncScripts): inject when a turned-on site finishes loading.
+chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
+    if (info.status !== 'complete' || !tab.url) return;
+    const { injectFallback } = await chrome.storage.local.get({ injectFallback: false });
+    if (!injectFallback) return;
+    let host = '';
+    try { const u = new URL(tab.url); if (!/^https?:$/.test(u.protocol)) return; host = u.hostname; } catch { return; }
+    const { sites = {} } = await chrome.storage.sync.get({ sites: {} });
+    if (!sites[host]) return;
+    await chrome.scripting.insertCSS({ target: { tabId }, files: ['content.css'] }).catch(() => {});
+    await chrome.scripting.executeScript({ target: { tabId }, files: ['content.js'] }).catch(() => {});
+});
 chrome.runtime.onMessage.addListener((msg) => {
     if (msg?.type === 'dial-refresh' || msg?.type === 'dial-tap') void refresh();
 });

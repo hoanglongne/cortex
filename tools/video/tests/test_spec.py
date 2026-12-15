@@ -56,6 +56,56 @@ class Scenes(unittest.TestCase):
         self.assertGreater(b[2], b[1])
         self.assertEqual(b, sorted(b))
 
+    def test_a_clip_can_start_part_way_in(self):
+        s = script.parse_script('KIỂU: clip\nCHỮ: canh-quay.mp4 @2,5\nCHỮ: Ở quán')[0]
+        self.assertEqual(spec.scene(s, 0, 3), {'start': 0, 'end': 3, 'type': 'clip', 'src': 'canh-quay.mp4', 'caption': 'Ở quán', 'trim': 2.5})
+        s = script.parse_script('KIỂU: clip\nCHỮ: canh-quay.mp4 @0')[0]
+        self.assertNotIn('trim', spec.scene(s, 0, 3))
+
+    def test_a_clip_is_copied_next_to_the_spec(self):
+        import tempfile
+        from pathlib import Path
+
+        s = script.parse_script('KIỂU: clip\nCHỮ: canh-quay.MP4\nCHỮ: Ở quán cà phê')[0]
+        self.assertEqual(spec.scene(s, 0, 3), {'start': 0, 'end': 3, 'type': 'clip', 'src': 'canh-quay.MP4', 'caption': 'Ở quán cà phê'})
+        warnings: list[str] = []
+        self.assertEqual(spec.scene(script.parse_script('KIỂU: clip\nCHỮ: chỉ chữ')[0], 0, 3, warnings=warnings)['type'], 'card')
+        self.assertTrue(any('KIỂU clip cần một dòng' in w for w in warnings))
+        with tempfile.TemporaryDirectory() as d:
+            v = script.Video('x', 'x', [s], extra={'base': d})
+            with self.assertRaisesRegex(ValueError, 'Không thấy file clip'):
+                spec.build(v, [(0, 0, 3)], [], 3)
+            (Path(d) / 'canh-quay.MP4').write_bytes(b'x')
+            out = spec.build(v, [(0, 0, 3)], [], 3)
+            self.assertEqual(out['scenes'][0]['src'], 'clip-0-canh-quay.MP4')
+            self.assertEqual(list(out['_files']), ['clip-0-canh-quay.MP4'])
+
+    def test_a_picture_file_and_a_picture_inside_the_package(self):
+        s = script.parse_script('KIỂU: hình\nCHỮ: Cat-Meo.PNG\nCHỮ: Con mèo')[0]
+        x = spec.scene(s, 0, 3)
+        self.assertEqual((x['svg'], x['recolor']), ('Cat-Meo.PNG', False))  # a PNG is shown as it is, not recoloured
+        png = 'data:image/png;base64,iVBORw0KGgo='
+        v = script.Video('x', 'x', [s], extra={'base': '.', 'images': {'cat-meo.png': png}})
+        out = spec.build(v, [(0, 0, 3)], [], 3)
+        self.assertEqual(out['scenes'][0]['svg'], png)
+        self.assertNotIn('_files', out)
+
+    def test_package_images_are_checked(self):
+        got = script._images({'a.png': 'data:image/png;base64,AAAA', 'b.png': 'http://x/b.png', 'c.png': 'data:image/png;base64,' + 'A' * 600_001, 5: 'x'})
+        self.assertEqual(list(got), ['a.png'])
+        self.assertEqual(script._images('nope'), {})
+
+    def test_a_scene_can_name_its_own_transition(self):
+        warnings: list[str] = []
+        s = [script.parse_script('[0-3s]\nNÓI: Một.\nCHỮ: Một')[0], script.parse_script('[3-6s]\nNÓI: Hai.\nCHỮ: Hai\nCHUYỂN: lật')[0], script.parse_script('[6-9s]\nNÓI: Ba.\nCHỮ: Ba\nCHUYỂN: bay')[0]]
+        v = script.Video('x', 'x', s)
+        out = spec.build(v, [(0, 0, 3), (1, 3, 6), (2, 6, 9)], [], 9, warnings=warnings)
+        self.assertEqual([x.get('transition') for x in out['scenes']], [None, 'lat', None])
+        self.assertTrue(any('CHUYỂN không có từ khoá "bay"' in w for w in warnings))
+        # The first scene does not arrive from anywhere, so a CHUYỂN there is dropped
+        first = script.parse_script('[0-3s]\nNÓI: Một.\nCHỮ: Một\nCHUYỂN: lật')[0]
+        self.assertNotIn('transition', spec.build(script.Video('x', 'x', [first]), [(0, 0, 3)], [], 3)['scenes'][0])
+
     def test_illustration(self):
         import tempfile
         from pathlib import Path

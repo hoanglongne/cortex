@@ -86,6 +86,8 @@ export default function BossGame({ rounds, onAgain }: { rounds: BossRound[]; onA
         return () => clearInterval(t);
     }, [finished, picked, i]);
     useEffect(() => {
+        // The clock ran out: one state change in answer to a timer, not a derived value
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         if (left <= 0) settle(false, true, null);
         // eslint-disable-next-line react-hooks/exhaustive-deps -- once when the clock runs out
     }, [left]);

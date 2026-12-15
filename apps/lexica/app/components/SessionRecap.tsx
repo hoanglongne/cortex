@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { popIn } from '../lib/motion';
 import { ArrowRight, BookOpen, Flame, Hammer, LayoutGrid, Mic, PenLine, Sparkles, Swords } from 'lucide-react';
 import { getCard, getPassages, sameWordIds } from '../lib/content/repository';
 import { passageWith, readPassages } from '../lib/engagement/reading';
@@ -52,8 +53,7 @@ export default function SessionRecap({
 
     return (
         <motion.div
-            initial={{ opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1 }}
+            {...popIn}
             className="absolute z-[200] w-full top-1/2 -translate-y-1/2 px-2 sm:px-4"
         >
             <div className="lx-soft h-[460px] rounded-[18px] bg-surface p-5 sm:p-6 flex flex-col">

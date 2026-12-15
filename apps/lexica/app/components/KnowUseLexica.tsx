@@ -16,7 +16,7 @@ export default function KnowUseLexica() {
     const pct = Math.round((k.used / k.learned) * 100);
     const practice = k.unused.slice(0, 10);
     return (
-        <section className="lx-soft max-w-5xl mx-auto mb-6 sm:mb-8 rounded-xl bg-surface/40 p-4" data-testid="know-use-lexica">
+        <section className="rounded-xl bg-surface-2 p-4" data-testid="know-use-lexica">
             <div className="flex items-center gap-2">
                 <MessageCircleMore className="w-5 h-5 text-accent" />
                 <h2 className="text-base font-bold text-ink">Biết {k.learned} · Dùng {k.used}</h2>

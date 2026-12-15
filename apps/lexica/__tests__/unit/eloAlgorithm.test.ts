@@ -23,11 +23,10 @@ import {
   calculateStruggleRate,
   getAdaptiveEloRange,
   updateUserElo,
-  recordSwipe,
   isCardDue,
   getDueCards,
 } from '../../app/lib/eloAlgorithm';
-import type { UserCardProgress, UserStats, SwipeHistory } from '../../app/lib/eloAlgorithm';
+import type { UserCardProgress, SwipeHistory } from '../../app/lib/eloAlgorithm';
 
 // ---------------------------------------------------------------------------
 // Hằng số khoảng thời gian (phải khớp với code thực tế trong eloAlgorithm.ts)
@@ -57,18 +56,6 @@ function makeExistingProgress(
     nextReviewAt: Date.now() - 1000,           // đã đến hạn ôn
     reviewCount: 0,
     wrongCount: 0,
-    ...overrides,
-  };
-}
-
-function makeUserStats(overrides: Partial<UserStats> = {}): UserStats {
-  return {
-    currentElo: 1000,
-    totalSwipes: 0,
-    correctSwipes: 0,
-    wrongSwipes: 0,
-    recentSwipes: [],
-    seenCardIds: [],
     ...overrides,
   };
 }
@@ -310,7 +297,7 @@ describe('getAdaptiveEloRange()', () => {
   });
 
   it('khi struggleRate <= 20: minElo và maxElo cao hơn baseline', () => {
-    const [min, max] = getAdaptiveEloRange(1000, 10);
+    const [, max] = getAdaptiveEloRange(1000, 10);
     // userElo tăng 100 → 1100, range ±150 → [950, 1250]
     expect(max).toBeGreaterThan(1000);
   });

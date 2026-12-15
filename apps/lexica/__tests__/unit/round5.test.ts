@@ -98,12 +98,14 @@ describe('guide', () => {
         expect(showChecklist(facts(), false)).toBe(true);
         expect(showChecklist(facts(), true)).toBe(false);
         expect(showChecklist(facts({ daysSinceStart: 20 }), false)).toBe(false);
-        expect(showChecklist(facts({ words: 10, recalls: 1, spoken: 1, sentences: 1, met: 1, pledged: true, daysStudied: 3 }), false)).toBe(false);
+        expect(showChecklist(facts({ words: 10, recalls: 1, spoken: 1, sentences: 1, met: 1, pledged: true, daysStudied: 3, blendTried: true }), false)).toBe(false);
     });
 
     it('leaves out items and tips about places the learner has not opened yet (lib/tiers.ts)', () => {
         expect(checklist(facts({ tier: 0 })).map((i) => i.id)).toEqual(['learn', 'review', 'speak', 'days']);
         expect(checklist(facts({ tier: 1 })).map((i) => i.id)).toContain('pledge');
+        expect(checklist(facts({ tier: 1 })).map((i) => i.id)).toContain('blend');
+        expect(checklist(facts({ tier: 0 })).map((i) => i.id)).not.toContain('blend');
         expect(checklist(facts({ tier: 1 })).map((i) => i.id)).not.toContain('spot');
         expect(nextTip(facts({ remembered: 4, tier: 1 }), {}, '2026-10-19')).toBeNull();
     });

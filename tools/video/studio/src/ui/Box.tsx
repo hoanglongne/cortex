@@ -1,17 +1,34 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { C } from '../theme';
+import { edge, shadowOf, useTheme } from '../theme';
 import { useLayout } from '../layout';
 
 /** The dashboard's outlined block: 2px ink line, small hard shadow, rounded. Scaled for video. */
-export function Box({ children, fill = C.surface, style, radius = 36, line = 6, shadow = 8 }: { children: ReactNode; fill?: string; style?: CSSProperties; radius?: number; line?: number; shadow?: number }) {
+export function Box({
+    children,
+    fill: fillIn,
+    style,
+    radius = 36,
+    line = 6,
+    shadow = 8,
+}: {
+    children: ReactNode;
+    fill?: string;
+    style?: CSSProperties;
+    radius?: number;
+    line?: number;
+    shadow?: number;
+}) {
+    const C = useTheme();
+    const fill = fillIn ?? C.surface;
     const { px } = useLayout();
     return (
         <div
             style={{
                 background: fill,
-                border: `${px(line)}px solid ${C.line}`,
-                borderRadius: px(radius),
-                boxShadow: `${px(shadow)}px ${px(shadow)}px 0 ${C.line}`,
+                border: edge(C, px, line),
+                borderRadius: px(radius * C.radiusK),
+                boxShadow: shadowOf(C, px, shadow),
+                color: C.ink,
                 ...style,
             }}
         >
@@ -22,6 +39,7 @@ export function Box({ children, fill = C.surface, style, radius = 36, line = 6, 
 
 /** ✗ / ✓ chip for wrong and right lines. */
 export function Mark({ mark }: { mark?: 'wrong' | 'right' }) {
+    const C = useTheme();
     const { px } = useLayout();
     if (!mark) return null;
     const wrong = mark === 'wrong';
@@ -34,7 +52,7 @@ export function Mark({ mark }: { mark?: 'wrong' | 'right' }) {
                 width: px(56),
                 height: px(56),
                 borderRadius: px(28),
-                border: `${px(4)}px solid ${C.line}`,
+                border: edge(C, px, 4),
                 background: wrong ? C.rose : C.lime,
                 fontSize: px(34),
                 fontWeight: 800,

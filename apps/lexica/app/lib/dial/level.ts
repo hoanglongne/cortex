@@ -20,7 +20,10 @@ export function readDialLevel(): number {
 
 export function useDialLevel(): [number, (v: number) => void] {
     const [level, setLevel] = useState(DEFAULT_DIAL_LEVEL);
-    useEffect(() => setLevel(readDialLevel()), []);
+    useEffect(() => {
+        const t = setTimeout(() => setLevel(readDialLevel()), 0); // after mount: the server cannot read localStorage
+        return () => clearTimeout(t);
+    }, []);
     const set = (v: number) => {
         setLevel(v);
         try { localStorage.setItem(KEY, String(v)); } catch { /* private mode */ }
@@ -73,7 +76,10 @@ export function readDialPrefs(learnedWords: number): DialPrefs {
 
 export function useDialPrefs(learnedWords: number): [DialPrefs, (p: Partial<DialPrefs>) => void] {
     const [prefs, setPrefs] = useState<DialPrefs>({ intensity: 'medium', mode: 'replace' });
-    useEffect(() => setPrefs(readDialPrefs(learnedWords)), [learnedWords]);
+    useEffect(() => {
+        const t = setTimeout(() => setPrefs(readDialPrefs(learnedWords)), 0);
+        return () => clearTimeout(t);
+    }, [learnedWords]);
     const set = (p: Partial<DialPrefs>) => {
         setPrefs((cur) => {
             const next = { ...cur, ...p };

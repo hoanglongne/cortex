@@ -4,18 +4,15 @@ import { useRef, useState } from 'react';
 import { Download, Loader2, Monitor, X } from 'lucide-react';
 import { Button, ErrorLine, inputCls } from '../components/ui';
 import { slug, type Scene } from '../lib/script';
-import { SR, decode, mix, normalize, split, trim, wav } from '../lib/video-audio';
+import { SR, decode, denoise, mix, normalize, split, trim, wav } from '../lib/video-audio';
+import { loadClips } from '../lib/clips';
+import { loadStudio } from '../lib/lexvid-web';
+import type { VideoOptions } from '../lib/video-options';
 import { buildSpec, timeline, type Size } from '../lib/video-spec';
 
-const BASE = '/lexvid-web/';
 const KOKORO = 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm';
 const VOICE = 'af_heart';
-const SPEED = 0.92; // the same as tools/video/lexvid/voices.py
 
-type Studio = {
-    renderVideo: (spec: unknown, o: { onProgress?: (p: number) => void; signal?: AbortSignal }) => Promise<{ blob: Blob; ext: string }>;
-    renderCover: (spec: unknown) => Promise<Blob>;
-};
 type Tts = { generate: (text: string, o: { voice: string; speed: number }) => Promise<{ audio: Float32Array; sampling_rate: number }> };
 
 const SIZES: [Size, string][] = [
@@ -23,22 +20,6 @@ const SIZES: [Size, string][] = [
     ['1:1', 'Vuông 1:1'],
     ['16:9', 'Ngang 16:9'],
 ];
-
-let studio: Promise<Studio> | null = null;
-function loadStudio(): Promise<Studio> {
-    studio ??= (async () => {
-        if (!document.querySelector('link[data-lexvid]')) {
-            const l = document.createElement('link');
-            l.rel = 'stylesheet';
-            l.href = `${BASE}lexvid.css`;
-            l.dataset.lexvid = '1';
-            document.head.appendChild(l);
-        }
-        return (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ `${BASE}lexvid.js`)) as Studio;
-    })();
-    studio.catch(() => (studio = null));
-    return studio;
-}
 
 let tts: Promise<Tts> | null = null;
 function loadTts(onStatus: (s: string) => void): Promise<Tts> {
@@ -63,9 +44,10 @@ type Out = { name: string; url: string; label: string };
  * "Dựng ngay trên máy này" (experimental): the same video as the machine build, made in this
  * browser. Voice is read by Kokoro (WASM), the picture drawn by the Remotion web renderer.
  */
-export function BrowserBuild({ title, hook, scenes, pieces }: { title: string; hook: string | null; scenes: Scene[]; pieces: number }) {
+export function BrowserBuild({ title, hook, scenes, pieces, options }: { title: string; hook: string | null; scenes: Scene[]; pieces: number; options: VideoOptions }) {
     const [file, setFile] = useState<File | null>(null);
     const [size, setSize] = useState<Size>('9:16');
+    const [clean, setClean] = useState(true);
     const [status, setStatus] = useState('');
     const [error, setError] = useState('');
     const [warnings, setWarnings] = useState<string[]>([]);
@@ -86,10 +68,12 @@ export function BrowserBuild({ title, hook, scenes, pieces }: { title: string; h
         const urls: string[] = [];
         try {
             const warn: string[] = [];
+            await loadClips(); // the clips a script names are played from the saved ones
             let vi: Float32Array[] = [];
             if (pieces > 0 && file) {
                 setStatus('Đang nghe file giọng và tách các đoạn…');
-                const r = split(await decode(file), pieces);
+                const heard = await decode(file);
+                const r = split(clean ? denoise(heard) : heard, pieces);
                 vi = r.pieces;
                 warn.push(...r.warnings);
             }
@@ -103,16 +87,20 @@ export function BrowserBuild({ title, hook, scenes, pieces }: { title: string; h
                 if (p.lang === 'vi') audio.push(normalize(vi[v++]));
                 else {
                     setStatus(`Đang đọc tiếng Anh ${++done}/${parts.filter(x => x.lang === 'en').length}…`);
-                    const out = await english!.generate(p.text, { voice: VOICE, speed: SPEED });
+                    const out = await english!.generate(p.text, { voice: options.voice, speed: options.speed });
                     if (out.sampling_rate !== SR) throw new Error(`Giọng đọc ra ${out.sampling_rate} Hz, cần ${SR} Hz.`);
                     audio.push(normalize(trim(out.audio)));
                 }
             }
-            const t = timeline(scenes, audio.map(a => a.length / SR));
+            const t = timeline(
+                scenes,
+                audio.map(a => a.length / SR),
+                options,
+            );
             const track = wav(mix(audio, t.place, t.duration));
             const audioUrl = URL.createObjectURL(new Blob([track], { type: 'audio/wav' }));
             urls.push(audioUrl);
-            const spec = buildSpec({ title, hook }, scenes, t, { size, audio: audioUrl, aiVoice: parts.some(p => p.lang === 'en'), warnings: warn });
+            const spec = buildSpec({ title, hook }, scenes, t, { size, audio: audioUrl, aiVoice: parts.some(p => p.lang === 'en'), warnings: warn, options });
             setWarnings(warn);
 
             setStatus('Đang nạp bộ dựng hình…');
@@ -125,7 +113,11 @@ export function BrowserBuild({ title, hook, scenes, pieces }: { title: string; h
             const name = slug(title) || 'video';
             const srt = t.cues.map((c, i) => `${i + 1}\n${srtTime(c.start)} --> ${srtTime(Math.min(c.end, t.duration))}\n${c.text}\n`).join('\n');
             const mk = (file: string, blob: Blob, label: string): Out => ({ name: file, url: URL.createObjectURL(blob), label });
-            setOuts([mk(`${name}.${video.ext}`, video.blob, `Video (${video.ext})`), mk(`${name}.srt`, new Blob([srt], { type: 'application/x-subrip' }), 'Phụ đề (.srt)'), mk(`${name}.cover.png`, cover, 'Ảnh bìa')]);
+            setOuts([
+                mk(`${name}.${video.ext}`, video.blob, `Video (${video.ext})`),
+                mk(`${name}.srt`, new Blob([srt], { type: 'application/x-subrip' }), 'Phụ đề (.srt)'),
+                mk(`${name}.cover.png`, cover, 'Ảnh bìa'),
+            ]);
         } catch (e) {
             setError(e instanceof Error ? e.message : String(e));
         } finally {
@@ -138,12 +130,23 @@ export function BrowserBuild({ title, hook, scenes, pieces }: { title: string; h
     return (
         <div className="space-y-2 text-xs text-ink-2">
             <p>
-                Dựng ngay trong trình duyệt này, không cần GitHub. <b>Thử nghiệm</b>: dùng Chrome hoặc Edge bản mới trên máy tính, giữ tab mở và đừng chuyển tab khi đang dựng. Chậm hơn máy dựng, và chưa lọc ồn giọng bạn thu.
+                Dựng ngay trong trình duyệt này, không cần GitHub. <b>Thử nghiệm</b>: dùng Chrome hoặc Edge bản mới trên máy tính, giữ tab mở và đừng chuyển tab khi đang dựng. Chậm hơn máy dựng. Giọng
+                bạn thu chỉ được lọc ồn nhẹ (bỏ ù thấp, hạ tiếng xì giữa các câu); &quot;Để máy dựng&quot; lọc kỹ hơn.
             </p>
             {pieces > 0 && (
                 <label className="block font-bold">
                     File giọng (m4a, mp3, wav…)
-                    <input type="file" accept="audio/*,.m4a" onChange={e => setFile(e.target.files?.[0] ?? null)} className="mt-1 block w-full text-xs file:mr-2 file:rounded-lg file:border-2 file:border-ink file:bg-surface file:px-2.5 file:py-1 file:font-bold" />
+                    <input
+                        type="file"
+                        accept="audio/*,.m4a"
+                        onChange={e => setFile(e.target.files?.[0] ?? null)}
+                        className="mt-1 block w-full text-xs file:mr-2 file:rounded-lg file:border-2 file:border-ink file:bg-surface file:px-2.5 file:py-1 file:font-bold"
+                    />
+                </label>
+            )}
+            {pieces > 0 && (
+                <label className="flex items-center gap-1.5 font-bold">
+                    <input type="checkbox" checked={clean} onChange={e => setClean(e.target.checked)} disabled={busy} className="accent-ink" /> Lọc ồn nhẹ giọng thu
                 </label>
             )}
             <div className="flex gap-2">

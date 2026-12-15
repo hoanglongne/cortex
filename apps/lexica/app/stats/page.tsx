@@ -1,7 +1,9 @@
 'use client';
 
+import { FanCards, LockedBadge, StreakBadge, WordBadge } from '../components/brand/Art';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { capture } from '../lib/productAnalytics';
 import { ArrowDown, ArrowUp, ChevronRight, Flame, Mic, Swords } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { getCard, useContentVersion } from '../lib/content/repository';
@@ -9,6 +11,9 @@ import { countSteps, STEP_HINT, STEP_LABEL, STEPS, type StepCounts } from '../li
 import { localDate } from '../lib/engagement/ghost';
 import { hardWords } from '../lib/engagement/hard';
 import { hardToSay } from '../lib/pronunciation/drill';
+import { EmptyState } from '../components/ui';
+import StatsStory from '../components/StatsStory';
+import { statsStory } from '../lib/statsStory';
 import { actionsByDay, calendar, DAY_LABELS, dueForecast, intensity, stepSeries, weeks } from '../lib/stats';
 
 const CELL = ['bg-surface-2', 'bg-surface-2', 'bg-surface-2', 'bg-surface-2', 'bg-accent'] as const;
@@ -49,6 +54,32 @@ export default function StatsPage() {
     const hard = hardWords(cardProgress).slice(0, 6);
     const hardSay = hardToSay(speakMisses).filter((h) => getCard(h.cardId)).slice(0, 6);
     const empty = Object.keys(journeys).length === 0;
+    const learned = useLexicaStore((s) => s.learnedWords.size);
+    const sum = (r: Record<string, number>) => Object.values(r).reduce((n, x) => n + x, 0);
+    const story = statsStory({
+        reachedNow: sum(week.now.reached),
+        reachedBefore: sum(week.before.reached),
+        activeNow: week.now.activeDays,
+        activeBefore: week.before.activeDays,
+        streak: currentStreak,
+        longest: longestStreak,
+        learned,
+    });
+
+    // Issue #215: does anyone open Thống kê, and do they scroll down to the badges?
+    const sent = useRef(false);
+    useEffect(() => {
+        if (sent.current) return;
+        sent.current = true;
+        capture('stats_view', {
+            empty,
+            tone: story.tone,
+            reached: story.reached ? `${story.reached.kind}_${story.reached.n}` : null,
+            badges: shelfCount(longestStreak, learned),
+            streak: currentStreak,
+            learned,
+        });
+    });
 
     return (
         <div className="min-h-screen bg-bg px-4 py-6">
@@ -62,9 +93,11 @@ export default function StatsPage() {
                 </div>
 
                 {empty ? (
-                    <p className="rounded-2xl border border-dashed border-line-strong p-6 text-center text-sm text-muted">Học vài từ đầu tiên, số liệu của bạn sẽ hiện ở đây.</p>
+                    <EmptyState art={<FanCards />} title="Chưa có số liệu" text="Học vài từ đầu tiên, số liệu của bạn sẽ hiện ở đây." />
                 ) : (
                     <>
+                        <StatsStory story={story} />
+                        <Shelf longest={longestStreak} learned={learned} />
                         <Week now={week.now} before={week.before} />
                         <Steps counts={counts} series={series} />
                         <section className="lx-soft rounded-[18px] bg-surface p-4">
@@ -242,5 +275,53 @@ function WordList({ title, href, action, icon, items }: { title: string; href: s
                 ))}
             </ul>
         </div>
+    );
+}
+
+const SHELF_DAYS = [3, 7, 14, 30, 100];
+const SHELF_WORDS = [10, 50, 100, 500, 1000];
+
+/** Kệ huy hiệu: every streak and word milestone, earned ones in colour, the rest locked with how far they are. */
+/** How many shelf badges are earned (also sent with `stats_view`). */
+function shelfCount(longest: number, learned: number): number {
+    return SHELF_DAYS.filter((n) => longest >= n).length + SHELF_WORDS.filter((n) => learned >= n).length;
+}
+
+function Shelf({ longest, learned }: { longest: number; learned: number }) {
+    const ref = useRef<HTMLElement>(null);
+    useEffect(() => {
+        const el = ref.current;
+        if (!el || typeof IntersectionObserver === 'undefined') return;
+        const io = new IntersectionObserver((entries) => {
+            if (!entries.some((e) => e.isIntersecting)) return;
+            capture('stats_shelf_seen', { badges: shelfCount(longest, learned) });
+            io.disconnect();
+        }, { threshold: 0.5 });
+        io.observe(el);
+        return () => io.disconnect();
+        // Once per visit: later store changes should not send it again.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+    const items = [
+        ...SHELF_DAYS.map((n) => ({ key: `d${n}`, got: longest >= n, art: <StreakBadge days={n} className="h-full w-full" />, hint: `còn ${n - longest} ngày`, label: `Chuỗi ${n} ngày` })),
+        ...SHELF_WORDS.map((n) => ({ key: `w${n}`, got: learned >= n, art: <WordBadge words={n} className="h-full w-full" />, hint: `còn ${n - learned} từ`, label: `${n} từ` })),
+    ];
+    const got = shelfCount(longest, learned);
+    return (
+        <section ref={ref} data-testid="badge-shelf" className="lx-soft rounded-[18px] bg-surface p-4">
+            <div className="flex items-baseline justify-between gap-2">
+                <h2 className="font-semibold text-ink">Kệ huy hiệu</h2>
+                <span className="text-sm text-muted">
+                    {got}/{items.length}
+                </span>
+            </div>
+            <ul className="mt-3 grid grid-cols-5 gap-2">
+                {items.map((i) => (
+                    <li key={i.key} className="aspect-[6/7]" title={i.got ? i.label : `${i.label}: ${i.hint}`}>
+                        {i.got ? i.art : <LockedBadge className="h-full w-full" label={`${i.label}, chưa có`} />}
+                    </li>
+                ))}
+            </ul>
+        </section>
     );
 }

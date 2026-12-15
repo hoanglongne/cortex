@@ -25,6 +25,7 @@ import SpeakDrill from '../components/SpeakDrill';
 import StepNumbers from '../components/StepNumbers';
 import InstallCard from '../components/InstallCard';
 import SaveProgressCard from '../components/SaveProgressCard';
+import { ExpiryPlusCard } from '../components/PlusCard';
 import PledgeCard from '../components/PledgeCard';
 import { useFeatureTier } from '../hooks/useFeatureTier';
 import RecapHero from '../components/RecapHero';
@@ -279,6 +280,8 @@ function Recap({ lucky, firstDay }: { lucky: LuckyReward[]; firstDay: boolean })
             )}
 
             <SaveProgressCard />
+
+            <ExpiryPlusCard />
 
             {/* Asked once the learner has a habit (tier 1), not after the first session; it remembers a dismissal */}
             {tier >= 1 && <InstallCard />}

@@ -11,6 +11,7 @@ import { BRANCH_LABEL, expectedBy, finalTestWords, finishLine, mostMissed, pathD
 import { countSteps } from '../../lib/journey/steps';
 import { getAllCards, getCard } from '../../lib/content/repository';
 import { sharePathImage } from '../../lib/engagement/shareCard';
+import { Day14PlusCard } from '../../components/PlusCard';
 
 /**
  * Path checkpoints (docs/LEXICA_DIRECTION.md): days 7, 14, 21 show how far
@@ -87,6 +88,7 @@ function Weekly({ day }: { day: number }) {
                     </Link>
                 </section>
             )}
+            {day === 14 && <Day14PlusCard remembered={counts.nho} />}
             <Link href="/" className="block text-center h-12 leading-[3rem] lx-soft rounded-xl text-ink">
                 Tiếp tục học
             </Link>

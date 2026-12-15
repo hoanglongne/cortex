@@ -39,8 +39,11 @@ async function bodyText(init: RequestInit): Promise<string> {
     return gunzipSync(bytes).toString('utf8');
 }
 /** Cortex API's own caps (apps/cortex-core-api/src/modules/sync/sync.service.ts). */
-const MAX_BACKUP_BYTES = 3 * 1024 * 1024;
+const DEFAULT_CAP = 3 * 1024 * 1024;
+let MAX_BACKUP_BYTES = DEFAULT_CAP;
 const sent: { gzip: boolean; wire: number; decoded: number }[] = [];
+/** Runs once the server has accepted an upload, before it stores it (a test can sneak in another device's save first). */
+let beforeSave: (() => void) | null = null;
 
 async function fakeFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
     const url = String(input);
@@ -48,11 +51,17 @@ async function fakeFetch(input: RequestInfo | URL, init?: RequestInit): Promise<
     if (!who) return new Response('{}', { status: 401 });
     if (init?.method === 'POST' && url === `${API}/v1/sync/backup`) {
         const text = await bodyText(init);
-        const body = JSON.parse(text) as { userId: string; data: unknown };
+        const body = JSON.parse(text) as { userId: string; data: unknown; baseSavedAt?: string | null };
         const wire = typeof init.body === 'string' ? init.body.length : (init.body as Blob).size;
         sent.push({ gzip: new Headers(init.headers).get('Content-Encoding') === 'gzip', wire, decoded: text.length });
         if (body.userId !== who) return new Response('{}', { status: 403 });
         if (JSON.stringify(body.data).length > MAX_BACKUP_BYTES) return new Response('{}', { status: 400 });
+        // Compare-and-set, as Cortex does (issue #298): the upload must be based on what the server holds.
+        if ('baseSavedAt' in body) {
+            const held = server.get(body.userId) as { savedAt?: string } | undefined;
+            if (body.baseSavedAt === null ? held : held?.savedAt !== body.baseSavedAt) return new Response('{}', { status: 409 });
+        }
+        beforeSave?.();
         server.set(body.userId, body.data);
         return new Response('{}', { status: 201 });
     }
@@ -84,6 +93,8 @@ beforeAll(async () => {
 beforeEach(() => {
     server = new Map();
     sent.length = 0;
+    beforeSave = null;
+    MAX_BACKUP_BYTES = DEFAULT_CAP;
     vi.stubGlobal('CompressionStream', nodeCompressionStream);
     session = { userId: USER, token: 'token-for-user' };
     localStorage.clear();
@@ -112,6 +123,72 @@ describe('cloud sync across devices', { timeout: 20_000 }, () => {
         expect(Object.keys(b.store.getState().cardProgress)).toHaveLength(0);
         await b.sync.syncNow();
         expect(Object.keys(b.store.getState().cardProgress)).toEqual(['v001']);
+    });
+
+    it('merges two devices on one account that both learned since their last sync', async () => {
+        const card = (id: string) => ({ cardId: id, lastReviewedAt: 1 }) as never;
+        const dump = () => Object.fromEntries(Object.entries(localStorage));
+        const load = (d: Record<string, string>) => {
+            localStorage.clear();
+            for (const [k, v] of Object.entries(d)) localStorage.setItem(k, v);
+        };
+
+        // A learns v001 and backs up; B restores it
+        const a = await bootDevice();
+        a.store.setState({ cardProgress: { v001: card('v001') } });
+        await a.sync.syncNow();
+        const aDump = dump();
+        localStorage.clear();
+        const b = await bootDevice();
+        await b.sync.syncNow();
+        const bDump = dump();
+
+        // A learns v002 and syncs (cloud: v001+v002)
+        load(aDump);
+        const a2 = await bootDevice();
+        a2.sync.startCloudSync();
+        a2.store.setState({ cardProgress: { v001: card('v001'), v002: card('v002') } });
+        await Promise.resolve();
+        await a2.sync.syncNow();
+
+        // B, still on the old copy, learns v003: it must not overwrite v002
+        load(bDump);
+        const b2 = await bootDevice();
+        b2.sync.startCloudSync();
+        b2.store.setState({ cardProgress: { v001: card('v001'), v003: card('v003') } });
+        await Promise.resolve();
+        await b2.sync.syncNow();
+
+        const cloud = (server.get(USER) as { state: { state: { cardProgress: object } } }).state.state.cardProgress;
+        expect(Object.keys(cloud).sort()).toEqual(['v001', 'v002', 'v003']);
+        expect(Object.keys(b2.store.getState().cardProgress).sort()).toEqual(['v001', 'v002', 'v003']);
+    });
+
+    it('keeps a 100-word account when a new phone with 4 words signs in (data-loss bug)', async () => {
+        const ids = Array.from({ length: 100 }, (_, i) => `w${String(i).padStart(3, '0')}`);
+        const card = (cardId: string, lastReviewedAt: number) => ({ cardId, state: 'sprout', lastReviewedAt, nextReviewAt: 0, reviewCount: 2, wrongCount: 0 });
+        server.set(USER, {
+            savedAt: '2026-10-01T00:00:00Z', // weeks ago: older than anything done on the new phone
+            state: { state: { cardProgress: Object.fromEntries(ids.map((id) => [id, card(id, 1)])), learnedWords: ids }, version: 0 },
+        });
+
+        // New phone, signed out: the person tries 4 words
+        session = null;
+        const phone = await bootDevice();
+        const stop = phone.sync.startCloudSync();
+        const four = ['n1', 'n2', 'n3', 'n4'];
+        phone.store.setState({ cardProgress: Object.fromEntries(four.map((id) => [id, card(id, Date.now())] as const)) as never, learnedWords: new Set(four) });
+
+        // ...then signs in to the 100-word account
+        session = { userId: USER, token: 'token-for-user' };
+        await phone.sync.syncNow();
+        stop();
+
+        const cloud = server.get(USER) as { state: { state: { learnedWords: string[]; cardProgress: object } } };
+        expect(cloud.state.state.learnedWords).toHaveLength(104); // nothing of the account was lost
+        expect(Object.keys(cloud.state.state.cardProgress)).toHaveLength(104);
+        expect(phone.store.getState().learnedWords.size).toBe(104);
+        expect(Object.keys(phone.store.getState().cardProgress)).toHaveLength(104);
     });
 
     it('does not upload when only non-progress state changes', async () => {
@@ -154,6 +231,103 @@ describe('cloud sync across devices', { timeout: 20_000 }, () => {
     });
 });
 
+describe('two devices on one account, learning at the same time (#298)', { timeout: 30_000 }, () => {
+    const card = (cardId: string) => ({ cardId, state: 'sprout', lastReviewedAt: Date.now(), nextReviewAt: 0, reviewCount: 1, wrongCount: 0 });
+    const learn = (store: Store['useLexicaStore'], ids: string[]) => {
+        const s = store.getState();
+        store.setState({
+            cardProgress: { ...s.cardProgress, ...Object.fromEntries(ids.map((id) => [id, card(id)])) } as never,
+            learnedWords: new Set([...s.learnedWords, ...ids]),
+        });
+    };
+    const words = (n: number, p: string) => Array.from({ length: n }, (_, i) => `${p}${i}`);
+    const cloudWords = () => (server.get(USER) as { state: { state: { learnedWords: string[] } } }).state.state.learnedWords;
+
+    /** A device that has synced with the account; its storage is kept aside so two can take turns. */
+    async function device() {
+        let saved: Record<string, string> = {};
+        const swapIn = async () => {
+            localStorage.clear();
+            for (const [k, v] of Object.entries(saved)) localStorage.setItem(k, v);
+            const d = await bootDevice();
+            return d;
+        };
+        const swapOut = () => {
+            saved = Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)!]));
+        };
+        return { swapIn, swapOut };
+    }
+
+    it('keeps what both learned, whichever uploads last', async () => {
+        // Both devices start in sync with a 10-word account.
+        const A = await device();
+        let a = await A.swapIn();
+        let stopA = a.sync.startCloudSync();
+        learn(a.store, words(10, 'base'));
+        await a.sync.syncNow();
+        stopA();
+        A.swapOut();
+        const B = await device();
+        let b = await B.swapIn();
+        await b.sync.syncNow(); // restores the 10
+        B.swapOut();
+
+        // Offline, each learns different words; neither has synced since.
+        session = null;
+        a = await A.swapIn();
+        stopA = a.sync.startCloudSync();
+        learn(a.store, words(20, 'a'));
+        await Promise.resolve(); // the change is noted a microtask after it is made
+        stopA();
+        A.swapOut();
+        b = await B.swapIn();
+        const stopB = b.sync.startCloudSync();
+        learn(b.store, words(10, 'b'));
+        await Promise.resolve(); // the change is noted a microtask after it is made
+        stopB();
+        B.swapOut();
+
+        // Back online: A syncs first, then B. Before #298 B's upload replaced A's 20 words.
+        session = { userId: USER, token: 'token-for-user' };
+        a = await A.swapIn();
+        await a.sync.syncNow();
+        A.swapOut();
+        expect(cloudWords()).toHaveLength(30);
+        b = await B.swapIn();
+        await b.sync.syncNow();
+        expect(cloudWords()).toHaveLength(40);
+        expect(b.store.getState().learnedWords.size).toBe(40);
+        B.swapOut();
+
+        // A sees B's words on its next sync.
+        a = await A.swapIn();
+        await a.sync.syncNow();
+        expect(a.store.getState().learnedWords.size).toBe(40);
+    });
+
+    it('merges and retries when another device saves between fetching and uploading', async () => {
+        server.set(USER, { savedAt: '2026-12-01T00:00:00Z', state: { state: { cardProgress: { s0: card('s0') }, learnedWords: ['s0'] }, version: 0 } });
+        const d = await bootDevice();
+        await d.sync.syncNow(); // in sync with s0
+        const stop = d.sync.startCloudSync();
+        learn(d.store, ['mine']);
+        // Just as this upload arrives, another device saves first: the upload is refused (409) and this device merges.
+        let sneaked = false;
+        const realFetch = fetch as unknown as ReturnType<typeof vi.fn>;
+        realFetch.mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+            if (!sneaked && init?.method === 'POST') {
+                sneaked = true;
+                server.set(USER, { savedAt: '2026-12-02T00:00:00Z', state: { state: { cardProgress: { s0: card('s0'), theirs: card('theirs') }, learnedWords: ['s0', 'theirs'] }, version: 0 } });
+            }
+            return fakeFetch(input, init);
+        });
+        await d.sync.syncNow();
+        stop();
+        expect([...cloudWords()].sort()).toEqual(['mine', 's0', 'theirs']);
+        expect([...d.store.getState().learnedWords].sort()).toEqual(['mine', 's0', 'theirs']);
+    });
+});
+
 describe('a big backup (2,000 words learned)', { timeout: 60_000 }, () => {
     /** About `words` learned words: progress, journeys and the learned list, like a real learner's state. */
     const heavy = (words: number) => {
@@ -192,8 +366,9 @@ describe('a big backup (2,000 words learned)', { timeout: 60_000 }, () => {
     });
 
     it('says so when the server refuses it (over the cap), instead of failing silently', async () => {
+        MAX_BACKUP_BYTES = 200 * 1024; // the server's cap, lowered so the test needs only a small state
         const dev = await bootDevice();
-        dev.store.setState(heavy(10_500) as never); // over 3 MB
+        dev.store.setState(heavy(1000) as never); // about 330 KB
         await dev.sync.syncNow();
         expect(dev.sync.getSyncStatus().error).toBe('too_big');
     });

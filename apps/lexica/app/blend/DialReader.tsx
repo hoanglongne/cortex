@@ -11,6 +11,8 @@ import { useLexicaStore } from '../store/lexicaStore';
 import { INTENSITY } from '../lib/dial/prefs';
 import DialCheck from '../components/DialCheck';
 import { useDialPrefs } from '../lib/dial/level';
+import { capture } from '../lib/productAnalytics';
+import { markBlendTried } from '../lib/dial/seen';
 import { allowedUrl, firstUrl, DIAL_SITES } from '../lib/dial/extract';
 
 const SAMPLE = `Sau nhiều tháng chuẩn bị, công ty quyết định triển khai phương án mới vì nó khả thi và tiết kiệm chi phí. Ban giám đốc thừa nhận kế hoạch cũ thiếu minh bạch và không mang lại lợi ích như mong đợi.
@@ -37,6 +39,15 @@ export default function DialReader() {
     const [prefs, setPrefs] = useDialPrefs(learned);
     const sheet = useDialSheet();
 
+    // Where people come from, and whether they try it (issue #221); `blend_tried` is sent once per device
+    useEffect(() => {
+        const from = new URLSearchParams(location.search).get('from');
+        capture('blend_open', { from: from === 'home' || from === 'practice' || from === 'guide' ? from : 'other' });
+    }, []);
+    const tried = useCallback((how: 'demo' | 'article') => {
+        if (markBlendTried()) capture('blend_tried', { how });
+    }, []);
+
     // Words due for review first, then the learner's other words.
     const priority = useDialRank();
 
@@ -52,6 +63,7 @@ export default function DialReader() {
                 const body = await res.json();
                 if (!res.ok) { setError(ERRORS[body.error] ?? ERRORS.fetch); return; }
                 setArticle(body);
+                tried('article');
             } catch {
                 setError(ERRORS.fetch);
             } finally {
@@ -60,18 +72,20 @@ export default function DialReader() {
             return;
         }
         const paragraphs = raw.split(/\n+/).map((p) => p.trim()).filter(Boolean);
-        if (paragraphs.length) setArticle({ title: '', paragraphs });
-    }, []);
+        if (paragraphs.length) { setArticle({ title: '', paragraphs }); tried('article'); }
+    }, [tried]);
 
     // Shared to Lexica (Android share sheet → manifest share_target → ?url=&text=).
     useEffect(() => {
         const q = new URLSearchParams(location.search);
         const shared = q.get('url') || q.get('text') || '';
-        if (shared) {
+        if (!shared) return;
+        history.replaceState(null, '', '/blend');
+        const t = setTimeout(() => {
             setInput(shared);
             void open(shared);
-            history.replaceState(null, '', '/blend');
-        }
+        }, 0);
+        return () => clearTimeout(t);
     }, [open]);
 
     const paras = useMemo(() => article?.paragraphs ?? [], [article]);
@@ -87,6 +101,11 @@ export default function DialReader() {
                 <span className="text-[11px] font-mono uppercase tracking-wider text-accent border border-line-strong rounded px-1.5 py-0.5">Thử nghiệm</span>
             </div>
 
+            {!article && (
+                <Link href="/browse" className="block rounded-xl border border-line-strong p-3 mb-3 text-sm font-semibold">
+                    Lướt Facebook, Threads với Blend (trong app) →
+                </Link>
+            )}
             {!article && <DialMission />}
             {!article && <DialCheck />}
             {!article ? (
@@ -105,7 +124,7 @@ export default function DialReader() {
                         </button>
                         <button onClick={() => setInput(SAMPLE)} className="lx-soft rounded-xl px-4 text-sm text-ink-2">Đoạn mẫu</button>
                     </div>
-                    <DialDemo text={SAMPLE} prefs={prefs} onChange={setPrefs} />
+                    <DialDemo text={SAMPLE} prefs={prefs} onChange={(p) => { setPrefs(p); tried('demo'); }} />
                     <details className="text-xs text-muted">
                         <summary className="cursor-pointer">Link từ những trang nào?</summary>
                         <p className="mt-1">{DIAL_SITES.join(', ')}. Trên Android, bấm Chia sẻ trong trình duyệt hoặc app báo rồi chọn Lexica.</p>

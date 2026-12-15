@@ -71,9 +71,9 @@ declare
   c uuid;
 begin
   res := tests.run_as('dash_admin', $q$select count(*)::text from dash_content where status = 'cho_duyet' and format = 'bai_viet'$q$);
-  perform tests.check('dash_content: the 6 drafts are seeded for review', res = 'ok: 6', res);
+  perform tests.check('dash_content: the 16 drafts (6 from 0005, 10 text posts from 0013-0014) are seeded for review', res = 'ok: 16', res);
   res := tests.run_as('dash_admin', $q$select count(*)::text from dash_content v join dash_content p on p.id = v.parent_id where v.format = 'video_ngan' and v.script like '[0-%' $q$);
-  perform tests.check('dash_content: 6 video scripts are seeded, each linked to its post', res = 'ok: 6', res);
+  perform tests.check('dash_content: 12 video scripts are seeded (6 from 0005, 6 from 0015), each linked to its post', res = 'ok: 12', res);
   res := tests.attempt('dash_admin', $q$insert into dash_content (title, format, checklist) values ('Clip check in', 'video_ngan', '[{"label":"Quay","done":false}]') returning format$q$);
   perform tests.check('dash_content: admin can add a short video', res = 'ok: video_ngan', res);
   res := tests.attempt('dash_admin', $q$insert into dash_content (title, format) values ('x', 'podcast') returning id::text$q$);
@@ -90,6 +90,35 @@ begin
   perform tests.check('dash_quotes: admin can save a quote', res = 'ok: comment', res);
   res := tests.attempt('dash_other', $q$insert into dash_quotes (text) values ('x') returning id::text$q$);
   perform tests.check('dash_quotes: another account cannot insert', res like 'error: %', res);
+  -- Ask an AI to write the script (0008)
+  res := tests.attempt('dash_admin', $q$insert into dash_content (title, format, brief, revisions) values ('Brief check', 'video_ngan', 'Video về câu nhắn khi kẹt xe', '[{"id":"a","text":"Nhanh hơn","done":false}]') returning jsonb_array_length(revisions)::text$q$);
+  perform tests.check('dash_content: admin can save the brief and change requests', res = 'ok: 1', res);
+  res := tests.attempt('dash_admin', $q$insert into dash_content (title, format, revisions) values ('x', 'video_ngan', '{"a":1}') returning id::text$q$);
+  perform tests.check('dash_content: change requests must be a list', res like 'error: %', res);
+  res := tests.attempt('dash_other', $q$insert into dash_content (title, brief) values ('x', 'y') returning id::text$q$);
+  perform tests.check('dash_content: another account cannot add a brief', res like 'error: %', res);
+  -- Script versions (0009)
+  res := tests.attempt('dash_admin', $q$insert into dash_content (title, format, versions) values ('Versions check', 'video_ngan', '[{"at":"2026-12-06T10:00:00Z","script":"a"}]') returning jsonb_array_length(versions)::text$q$);
+  perform tests.check('dash_content: admin can keep script versions', res = 'ok: 1', res);
+  res := tests.attempt('dash_admin', $q$insert into dash_content (title, versions) values ('x', '[1,2,3,4,5,6]') returning id::text$q$);
+  perform tests.check('dash_content: at most 5 script versions', res like 'error: %', res);
+  res := tests.attempt('dash_other', $q$insert into dash_content (title, versions) values ('x', '[]') returning id::text$q$);
+  perform tests.check('dash_content: another account cannot add versions', res like 'error: %', res);
+  -- Build presets (0010)
+  res := tests.attempt('dash_admin', $q$insert into dash_video_presets (name, options) values ('Chậm rãi', '{"speed":0.8}') returning options->>'speed'$q$);
+  perform tests.check('dash_video_presets: admin can save a preset', res = 'ok: 0.8', res);
+  res := tests.attempt('dash_admin', $q$insert into dash_video_presets (name) values ('Chậm rãi'), ('Chậm rãi') returning id::text$q$);
+  perform tests.check('dash_video_presets: a name is used once per product', res like 'error: %', res);
+  res := tests.attempt('dash_admin', $q$insert into dash_video_presets (name, options) values ('x', '[1]') returning id::text$q$);
+  perform tests.check('dash_video_presets: options must be an object', res like 'error: %', res);
+  res := tests.attempt('dash_admin', $q$insert into dash_video_presets (name, options) values ('Có logo', jsonb_build_object('watermarkImage', 'data:image/png;base64,' || repeat('A', 100000))) returning name$q$);
+  perform tests.check('dash_video_presets: a preset with a logo of ordinary size is saved', res = 'ok: Có logo', res);
+  res := tests.attempt('dash_admin', $q$insert into dash_video_presets (name, options) values ('Quá lớn', jsonb_build_object('x', (select string_agg(md5(i::text), '') from generate_series(1, 20000) i))) returning name$q$);
+  perform tests.check('dash_video_presets: an oversize options object is refused', res like 'error: %', res);
+  res := tests.attempt('dash_other', $q$insert into dash_video_presets (name) values ('y') returning id::text$q$);
+  perform tests.check('dash_video_presets: another account cannot add one', res like 'error: %', res);
+  res := tests.attempt('dash_admin', $q$with p as (insert into dash_video_presets (name) values ('Tạm') returning id), c as (insert into dash_content (title, preset_id) select 'Dùng mẫu', id from p returning id, preset_id), d as (delete from dash_video_presets where id = (select id from p) returning id) select (select count(*) from c)::text$q$);
+  perform tests.check('dash_content: can point at a preset', res = 'ok: 1', res);
   -- Video builds (0006): admin adds a job and its files; nobody else sees or adds them
   res := tests.attempt('dash_admin', $q$insert into dash_video_jobs (title, size, recording) values ('Running late', '9:16', 'giong.m4a') returning status$q$);
   perform tests.check('dash_video_jobs: a new build waits', res = 'ok: cho', res);

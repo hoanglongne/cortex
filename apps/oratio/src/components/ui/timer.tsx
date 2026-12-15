@@ -20,6 +20,24 @@ export function useElapsed(running = true) {
   return elapsed;
 }
 
+/**
+ * The call's running clock. It ticks in its own component: a per-second state in the call screen
+ * (about a thousand lines with the room, the notes and the controls) re-rendered all of it every second.
+ * `startedAt` is a ref set by the screen when the call starts (ms).
+ */
+export function CallClock({ startedAt, className }: { startedAt: React.RefObject<number>; className?: string }) {
+  const [seconds, setSeconds] = React.useState(0);
+  React.useEffect(() => {
+    const t = setInterval(() => setSeconds(Math.floor((Date.now() - startedAt.current) / 1000)), 1000);
+    return () => clearInterval(t);
+  }, [startedAt]);
+  return (
+    <span className={className} aria-label={`Đã gọi ${formatClock(seconds)}`}>
+      {formatClock(seconds)}
+    </span>
+  );
+}
+
 /** IELTS Part 2 timing: one minute to prepare, then up to two minutes to speak. */
 export function Part2Timer({ prepS = 60, speakS = 120, className }: { prepS?: number; speakS?: number; className?: string }) {
   const elapsed = useElapsed();

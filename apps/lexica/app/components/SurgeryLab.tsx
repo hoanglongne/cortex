@@ -126,10 +126,10 @@ export default function SurgeryLab({ word, module, onSuccess, onFail, onClose }:
  : 'border-line bg-surface hover:bg-surface-2'
  }`}
                 >
-                  <span className={`text-[8px] md:text-[9px] font-bold uppercase font-mono mb-1 ${selected.includes(part.id) ? 'text-accent' : 'text-muted'}`}>
+                  <span className={`text-[8px] md:text-[9px] font-bold uppercase font-mono mb-1 ${selected.includes(part.id) ? 'text-bg/70' : 'text-muted'}`}>
                     {part.type}
                   </span>
-                  <span className={`text-lg md:text-2xl font-bold ${selected.includes(part.id) ? 'text-ink' : 'text-muted'}`}>
+                  <span className={`text-lg md:text-2xl font-bold ${selected.includes(part.id) ? 'text-bg' : 'text-muted'}`}>
                     {part.text}
                   </span>
 

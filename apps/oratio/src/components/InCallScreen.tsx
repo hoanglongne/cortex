@@ -29,7 +29,7 @@ import { Card, EmptyState, Label, Notice } from "@/components/ui/card";
 import { CueCard } from "@/components/ui/cue-card";
 import { LiveWaveform, SpeakingPill } from "@/components/ui/on-air";
 import { FlowShell } from "@/components/ui/shell";
-import { Part2Timer, formatClock } from "@/components/ui/timer";
+import { CallClock, Part2Timer } from "@/components/ui/timer";
 import { cn } from "@/lib/utils";
 import { ExaminerPanel } from "@/components/live/ExaminerPanel";
 import { SelfRecordNote } from "@/components/live/SelfRecordNote";
@@ -400,7 +400,8 @@ function InCallContent({
   userId?: string;
   mediaError: string | null;
 }) {
-  const [elapsedTime, setElapsedTime] = useState(0);
+  // True once the partner has had PARTNER_JOIN_TIMEOUT_S to join (one timer, not a per-second state)
+  const [joinWaitOver, setJoinWaitOver] = useState(false);
   const [isMutedLocal, setIsMutedLocal] = useState(false);
   // Private examiner notes, never sent anywhere until the rating step
   const [notes, setNotes] = useState("");
@@ -485,13 +486,11 @@ function InCallContent({
   // Remember that the partner was here (state adjusted during render, not in an effect)
   if (isLiveKit && isPartnerConnected && !partnerEverJoined) setPartnerEverJoined(true);
 
-  // Timer: count up from mount
+  // The call starts now; the clock is <CallClock>, and one timer says when waiting for the partner is over
   useEffect(() => {
     startTimeRef.current = Date.now();
-    const timer = setInterval(() => {
-      setElapsedTime(Math.floor((Date.now() - startTimeRef.current) / 1000));
-    }, 1000);
-    return () => clearInterval(timer);
+    const wait = setTimeout(() => setJoinWaitOver(true), PARTNER_JOIN_TIMEOUT_S * 1000);
+    return () => clearTimeout(wait);
   }, []);
 
   // Own-mic recording while this user is the candidate (never in demo, never the partner)
@@ -593,7 +592,11 @@ function InCallContent({
       setSwapRequestedBy(state.swap_requested_by ?? null);
 
       const count = state.questions_asked_count ?? 0;
-      if (count > 0) setProgress(getPartAndPosition(count - 1));
+      // Keep the same object when nothing changed: a new one re-rendered this whole screen on every 3s poll
+      if (count > 0) {
+        const next = getPartAndPosition(count - 1);
+        setProgress((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+      }
       if (count >= TOTAL_QUESTIONS) setSessionCompleted(true);
 
       if (state.current_question_id && state.current_question_id !== currentQuestionRef.current?.id) {
@@ -743,7 +746,7 @@ function InCallContent({
   }, [isInterviewer]);
 
   const partnerMissing =
-    isLiveKit && !isPartnerConnected && !partnerEverJoined && elapsedTime >= PARTNER_JOIN_TIMEOUT_S;
+    isLiveKit && !isPartnerConnected && !partnerEverJoined && joinWaitOver;
 
   const statusText = isLiveKit ? (isPartnerConnected ? "Đã kết nối" : "Đang chờ bạn kia vào phòng…") : "Chế độ demo (không có âm thanh)";
   const swapProps = {
@@ -761,9 +764,7 @@ function InCallContent({
         wide
         progress={<PartProgress currentPart={progress.part} questionInTurn={progress.questionInTurn} turnInPart={progress.turnInPart} />}
         right={
-          <span className="text-sm font-extrabold text-ink-2 tabular" aria-label={`Đã gọi ${formatClock(elapsedTime)}`}>
-            {formatClock(elapsedTime)}
-          </span>
+          <CallClock startedAt={startTimeRef} className="text-sm font-extrabold text-ink-2 tabular" />
         }
         footer={<ControlBar isMuted={isMuted} onMuteToggle={handleMuteToggle} onEndCall={finish} />}
       >

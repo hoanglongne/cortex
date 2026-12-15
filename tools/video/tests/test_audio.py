@@ -75,3 +75,35 @@ class Subtitles(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Music(unittest.TestCase):
+    def test_music_is_mixed_under_the_voice_and_ducks_while_speaking(self):
+        import subprocess
+        import tempfile
+        from pathlib import Path
+
+        from lexvid import studio
+
+        def volume(path, start, dur):
+            r = subprocess.run(['ffmpeg', '-v', 'info', '-ss', str(start), '-t', str(dur), '-i', str(path), '-vn', '-af', 'volumedetect', '-f', 'null', '-'], capture_output=True, text=True)
+            return float(r.stderr.split('mean_volume:')[1].split('dB')[0])
+
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            # 4 s: a tone ("voice") in the first 2 s, silence after
+            audio.ffmpeg('-f', 'lavfi', '-i', 'color=c=white:s=64x64:d=4', '-f', 'lavfi', '-i', 'sine=f=440:d=2', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=mono:d=2',
+                         '-filter_complex', '[1:a][2:a]concat=n=2:v=0:a=1[a]', '-map', '0:v', '-map', '[a]', '-t', '4', '-pix_fmt', 'yuv420p', str(d / 'raw.mp4'))  # fmt: skip
+            audio.ffmpeg('-f', 'lavfi', '-i', 'sine=f=220:d=1', str(d / 'music.wav'))  # shorter than the video: it must loop
+            studio._finish(d / 'raw.mp4', d / 'out.mp4', d / 'music.wav', 'to')
+            r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=codec_type:format=duration', '-of', 'csv=p=0', str(d / 'out.mp4')], capture_output=True, text=True).stdout
+            self.assertIn('video', r)
+            self.assertIn('audio', r)
+            self.assertAlmostEqual(float(r.split()[-1]), 4.0, delta=0.3)
+            # Music keeps playing after the voice stops (so it looped), and is audible there
+            self.assertGreater(volume(d / 'out.mp4', 2.6, 1.2), -60)
+
+    def test_levels(self):
+        self.assertIn('volume=0.08', audio.music_filter('nho'))
+        self.assertIn('volume=0.24', audio.music_filter('to'))
+        self.assertIn('volume=0.14', audio.music_filter('zzz'))

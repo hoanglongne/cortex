@@ -14,6 +14,8 @@ declare
     'studio_capture_token_name', 'studio_capture_with_token',
     -- Feedback and reports anyone may send (each checks its input; most cap the rows per hour)
     'lexica_send_feedback', 'card_report', 'synapse_report', 'studio_record_events',
+    -- Beta waiting list sign-up (apps/landing /beta): checks its input, caps the rows per hour, never says who signed up
+    'beta_waitlist_join',
     -- Says false for anon
     'is_studio_editor'
   ];

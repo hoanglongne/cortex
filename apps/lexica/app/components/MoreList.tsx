@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { BookOpen, ChevronRight, Compass, Gamepad2, Mic, PenLine, Plus, RotateCcw, ScanSearch, Swords, TrendingUp } from 'lucide-react';
+import { BookOpen, ChevronRight, Compass, Layers, Gamepad2, Mic, PenLine, Plus, RotateCcw, ScanSearch, Swords, TrendingUp } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { getProgressStats } from '../lib/eloAlgorithm';
 import { hardWords } from '../lib/engagement/hard';
@@ -41,6 +41,9 @@ export default function MoreList({ onLearnMore }: { onLearnMore: () => void }) {
                     <Tile href="/read" icon={<BookOpen className="w-5 h-5" />} title="Đọc" color="var(--color-game-sky)" hint="Đoạn ngắn" />
                     <Tile href="/speak" icon={<Mic className="w-5 h-5" />} title="Nói" color="var(--color-game-coral)" hint="Nghe và nói" />
                     <Tile href="/write" icon={<PenLine className="w-5 h-5" />} title="Viết" color="var(--color-game-violet)" hint="Câu đến bài" />
+                </div>
+                <div className="lx-soft mt-2 rounded-[18px] bg-surface">
+                    <Row href="/blend?from=practice" icon={<Layers className="w-4 h-4" />} title="Blend" color="var(--color-game-mint)" hint="Đọc bài tiếng Việt có từ của bạn chêm vào" />
                 </div>
             </section>
 

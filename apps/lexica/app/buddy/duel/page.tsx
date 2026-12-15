@@ -110,6 +110,7 @@ function Duel({ id }: { id: string }) {
         if (!q || picked !== null) return;
         setPicked(choice);
         try {
+            // eslint-disable-next-line react-hooks/purity -- the time of the tap, in an event handler
             await duelAnswer(id, q.idx, choice, Date.now() - shownAt.current);
         } catch (e) {
             setError(e instanceof Error ? e.message : String(e));

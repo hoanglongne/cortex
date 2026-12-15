@@ -67,3 +67,31 @@ test('sounds: one per item at its beat, marks get their own, none at the very st
         ['scene@2', 'wrong@2.5', 'right@4', 'scene@6', 'tap@7'],
     );
 });
+
+test('every word after the first keeps its space, also on a joined last page', () => {
+    for (const text of ['Short and polite beats long and sorry.', 'đoạn, nhắn gọn thôi.', 'Running late, be there in 15.']) {
+        const pages = pagesOf([{ start: 0, end: 3, text, lang: 'en' }]);
+        const said = pages.map(p => p.tokens.map(t => t.text).join('')).join(' ');
+        assert.equal(said, text, text);
+        for (const p of pages)
+            assert.ok(
+                p.tokens.every((t, i) => i === 0 || t.text.startsWith(' ')),
+                `${text}: ${JSON.stringify(p.tokens.map(t => t.text))}`,
+            );
+    }
+});
+
+test('pages of at most N words split the line evenly, in order, with no stray last page', () => {
+    const cue = { start: 0, end: 4, text: 'one two three four five six seven', lang: 'en' as const };
+    const pages = pagesOf([cue], undefined, 3);
+    assert.deepEqual(
+        pages.map(p => p.tokens.length),
+        [3, 2, 2],
+    );
+    assert.equal(pages[0].text, 'one two three');
+    assert.equal(pages[0].startMs, 0);
+    for (let i = 1; i < pages.length; i++) assert.equal(pages[i].startMs, pages[i - 1].startMs + pages[i - 1].durationMs, 'each page lasts until the next starts');
+    assert.equal(pages.at(-1)!.startMs + pages.at(-1)!.durationMs, 4000, 'the last page holds to the end of the line');
+    assert.equal(pages[1].tokens[0].text, 'four', 'a page starts without a leading space');
+    assert.equal(pagesOf([cue]).length, pagesOf([cue], undefined, undefined).length, 'without a limit the old pages are unchanged');
+});

@@ -32,9 +32,60 @@ export interface Scene {
     shot: string;
     /** Kind of scene for the video tool (KIỂU:); 'card' when not given */
     kind: string;
+    /** DÁNG: words as written (see LOOK_WORDS) */
+    look: string[];
+    /** A small tilted sticker in the corner of the scene (NHÃN:); empty when not given */
+    sticker: string;
+    /** CHUYỂN: how this scene arrives, as written (see TRANSITION_WORDS); empty when not given */
+    transition: string;
+}
+
+/** DÁNG: keywords per look id. Same as LOOK_WORDS in tools/video/lexvid/script.py */
+export const LOOK_WORDS: Record<string, string[]> = {
+    toi: ['tối', 'toi'],
+    'nen-nhan': ['nhấn', 'nền nhấn', 'nhan nen', 'nen nhan'],
+    to: ['to'],
+    nghieng: ['nghiêng', 'nghieng'],
+    chip: ['nhãn', 'nhan'],
+    xep: ['thẻ', 'the', 'xếp', 'xep'],
+    that: ['thật', 'that', 'giống app', 'giong app', 'app'],
+    tran: ['trần', 'tran', 'không khung', 'khong khung', 'không hộp', 'khong hop'],
+};
+
+/** CHUYỂN: keywords per transition id. Same as TRANSITION_WORDS in tools/video/lexvid/script.py */
+export const TRANSITION_WORDS: Record<string, string[]> = {
+    mo: ['mờ', 'mo', 'mờ dần', 'mo dan'],
+    truot: ['trượt', 'truot'],
+    'day-len': ['đẩy lên', 'day len', 'đẩy', 'day'],
+    phong: ['phóng', 'phong', 'phóng to', 'phong to', 'zoom'],
+    lat: ['lật', 'lat', 'lật thẻ', 'lat the'],
+    quet: ['quét', 'quet', 'quét màu', 'quet mau'],
+    cat: ['cắt', 'cat', 'cắt thẳng', 'cat thang'],
+};
+
+/** CHUYỂN: word → transition id, or null when it matches nothing. */
+export function transitionId(word: string): string | null {
+    const n = word.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
+    return Object.keys(TRANSITION_WORDS).find(k => TRANSITION_WORDS[k].includes(n)) ?? null;
+}
+
+/** DÁNG: words → look ids in order, plus the words that match nothing. */
+export function lookIds(words: string[]): { ids: string[]; unknown: string[] } {
+    const ids: string[] = [];
+    const unknown: string[] = [];
+    for (const w of words) {
+        const n = w.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
+        const hit = Object.keys(LOOK_WORDS).find(k => LOOK_WORDS[k].includes(n));
+        if (!hit) unknown.push(w);
+        else if (!ids.includes(hit)) ids.push(hit);
+    }
+    return { ids, unknown };
 }
 
 /** Kinds of scene tools/video can draw, with the Vietnamese names you can write after KIỂU:. */
+/** Drawings the studio has. Keep in step with ARTWORK_NAMES in studio/src/artwork/index.tsx and lexvid/spec.py. */
+export const ARTWORK_NAMES = ['cafe', 'laptop', 'phone', 'lich', 'dong-ho', 'may-bay', 'vali', 'tui', 'bong-den', 'sach', 'thu', 'xe', 'nha', 'mua', 'hoi-thoai', 'micro', 'kinh-lup', 'tick'];
+
 export const SCENE_KINDS: Record<string, { label: string; aliases: string[] }> = {
     card: { label: 'Thẻ chữ', aliases: ['thẻ', 'the', 'chữ', 'chu'] },
     title: { label: 'Mở đầu', aliases: ['mở đầu', 'mo dau', 'tiêu đề', 'tieu de'] },
@@ -43,6 +94,20 @@ export const SCENE_KINDS: Record<string, { label: string; aliases: string[] }> =
     dialog: { label: 'Hội thoại', aliases: ['hội thoại', 'hoi thoai'] },
     'wrong-right': { label: 'Sai → đúng', aliases: ['sai-đúng', 'sai đúng', 'sai-dung', 'sai dung'] },
     list: { label: 'Danh sách', aliases: ['danh sách', 'danh sach'] },
+    compare: { label: 'So sánh', aliases: ['so sánh', 'so sanh', 'trước sau', 'truoc sau'] },
+    steps: { label: 'Từng bước', aliases: ['các bước', 'cac buoc', 'từng bước', 'tung buoc', 'bước', 'buoc'] },
+    quiz: { label: 'Hỏi đáp', aliases: ['hỏi đáp', 'hoi dap', 'câu hỏi', 'cau hoi'] },
+    number: { label: 'Số lớn', aliases: ['số', 'so', 'con số', 'con so', 'số lớn', 'so lon'] },
+    quote: { label: 'Trích dẫn', aliases: ['trích dẫn', 'trich dan', 'câu nói', 'cau noi'] },
+    artwork: { label: 'Tranh vẽ', aliases: ['tranh', 'artwork', 'hình vẽ', 'hinh ve', 'vẽ', 've'] },
+    definition: { label: 'Thẻ từ vựng', aliases: ['từ vựng', 'tu vung', 'định nghĩa', 'dinh nghia', 'thẻ từ', 'the tu', 'từ điển', 'tu dien'] },
+    checklist: { label: 'Checklist', aliases: ['kiểm tra', 'kiem tra', 'checklist', 'danh sách tích', 'tích', 'tich'] },
+    timeline: { label: 'Mốc thời gian', aliases: ['mốc', 'moc', 'dòng thời gian', 'dong thoi gian', 'lộ trình', 'lo trinh', 'timeline'] },
+    callout: { label: 'Ghi chú', aliases: ['ghi chú', 'ghi chu', 'mẹo', 'meo', 'lưu ý', 'luu y', 'callout'] },
+    grid: { label: 'Lưới thẻ', aliases: ['lưới', 'luoi', 'ô', 'o', 'thẻ nhỏ', 'the nho', 'grid'] },
+    percent: { label: 'Vòng phần trăm', aliases: ['phần trăm', 'phan tram', 'vòng', 'vong', 'tỉ lệ', 'ti le', 'percent'] },
+    chart: { label: 'Biểu đồ cột', aliases: ['biểu đồ', 'bieu do', 'đồ thị', 'do thi', 'cột', 'cot'] },
+    clip: { label: 'Clip quay', aliases: ['clip', 'quay', 'cảnh quay', 'canh quay', 'video quay'] },
     illustration: { label: 'Hình minh hoạ', aliases: ['hình', 'hinh', 'minh hoạ', 'minh họa', 'minh hoa'] },
     outro: { label: 'Kết', aliases: ['kết', 'ket', 'kết thúc', 'ket thuc'] },
 };
@@ -60,7 +125,7 @@ const WORDS_PER_SEC = 2.5;
 const estimate = (text: string) => Math.max(1.5, text.split(/\s+/).filter(Boolean).length / WORDS_PER_SEC);
 
 const TIME = /^\[\s*(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*s?\s*\]/i;
-const FIELD = /^(NÓI|NOI|CHỮ|CHU|CẢNH|CANH|KIỂU|KIEU)\s*:\s*(.*)$/i;
+const FIELD = /^(NÓI|NOI|CHỮ|CHU|CẢNH|CANH|KIỂU|KIEU|NHÃN|NHAN|DÁNG|DANG|CHUYỂN|CHUYEN)\s*:\s*(.*)$/i;
 const space = (t: string) => t.replace(/\s+/g, ' ').trim();
 
 /** Split "Vietnamese {English} Vietnamese" into parts. A lone brace is kept as text. */
@@ -85,7 +150,7 @@ export function splitParts(text: string): Part[] {
 
 export function parseScript(script: string | null | undefined): Scene[] {
     if (!script?.trim()) return [];
-    const raw: { start?: number; end?: number; say: string[]; onScreen: string[]; shot: string[]; kind?: string }[] = [];
+    const raw: { start?: number; end?: number; say: string[]; onScreen: string[]; shot: string[]; kind?: string; sticker?: string; look?: string[]; transition?: string }[] = [];
     let cur: (typeof raw)[number] | null = null;
     for (const line of script.split(/\r?\n/)) {
         const t = line.trim();
@@ -112,8 +177,23 @@ export function parseScript(script: string | null | undefined): Scene[] {
             continue;
         }
         const key = f[1].toUpperCase();
+        if (key.startsWith('CHUY')) {
+            cur.transition = f[2].replace(/\s+/g, ' ').trim();
+            continue;
+        }
         if (key.startsWith('K')) {
             cur.kind = f[2];
+            continue;
+        }
+        if (key.startsWith('D')) {
+            cur.look = f[2]
+                .split(/[,;]/)
+                .map(w => w.trim())
+                .filter(Boolean);
+            continue;
+        }
+        if (key.startsWith('NH')) {
+            cur.sticker = f[2].replace(/\s+/g, ' ').trim();
             continue;
         }
         const target = key.startsWith('N') ? cur.say : key.startsWith('CH') ? cur.onScreen : cur.shot;
@@ -127,7 +207,19 @@ export function parseScript(script: string | null | undefined): Scene[] {
         const say = parts.map(p => p.text).join(' ');
         const start = r.start ?? clock;
         const end = r.end !== undefined && r.end > start ? r.end : start + estimate(say || r.onScreen.join(' '));
-        scenes.push({ start, end, say, parts, onScreen: r.onScreen.join(' / '), screen: r.onScreen, shot: r.shot.join(' / '), kind: sceneKind(r.kind ?? '') });
+        scenes.push({
+            start,
+            end,
+            say,
+            parts,
+            onScreen: r.onScreen.join(' / '),
+            screen: r.onScreen,
+            shot: r.shot.join(' / '),
+            kind: sceneKind(r.kind ?? ''),
+            look: r.look ?? [],
+            sticker: r.sticker ?? '',
+            transition: r.transition ?? '',
+        });
         clock = end;
     }
     return scenes.filter(s => s.say || s.onScreen || s.shot);
@@ -211,7 +303,15 @@ export const recordPieces = (scenes: Scene[]) => scenes.flatMap((s, scene) => s.
 export const VIDEO_PACKAGE_FORMAT = 'lexica-video/1';
 
 /** What tools/video reads: the script already split into scenes and parts. */
-export function videoPackage(meta: { title: string; pillar?: string | null; hook?: string | null }, scenes: Scene[]) {
+export function videoPackage(meta: { title: string; pillar?: string | null; hook?: string | null }, scenes: Scene[], options?: Record<string, unknown>, library: Record<string, string> = {}) {
+    // Only the pictures the script names, so the package stays small
+    const images: Record<string, string> = {};
+    for (const sc of scenes)
+        if (sc.kind === 'illustration')
+            for (const line of sc.screen) {
+                const n = line.trim().toLowerCase().replace(/\s+/g, '-');
+                if (library[n]) images[n] = library[n];
+            }
     return {
         format: VIDEO_PACKAGE_FORMAT,
         title: meta.title,
@@ -219,6 +319,20 @@ export function videoPackage(meta: { title: string; pillar?: string | null; hook
         pillar: meta.pillar ?? null,
         hook: meta.hook ?? null,
         record: recordPieces(scenes).length,
-        scenes: scenes.map(s => ({ start: s.start, end: s.end, say: s.say, parts: s.parts, onScreen: s.onScreen, screen: s.screen, shot: s.shot, kind: s.kind })),
+        ...(options ? { options } : {}),
+        ...(Object.keys(images).length ? { images } : {}),
+        scenes: scenes.map(s => ({
+            start: s.start,
+            end: s.end,
+            say: s.say,
+            parts: s.parts,
+            onScreen: s.onScreen,
+            screen: s.screen,
+            shot: s.shot,
+            kind: s.kind,
+            ...(s.look.length ? { look: s.look } : {}),
+            ...(s.sticker ? { sticker: s.sticker } : {}),
+            ...(s.transition ? { transition: s.transition } : {}),
+        })),
     };
 }
