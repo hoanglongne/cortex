@@ -129,7 +129,7 @@ export default function MarketGame({ cards, bank, onAgain }: { cards: MarketSour
         const mem = remember(memory, night, daily ? day : null);
         setMemory(mem);
         saveMemory(mem);
-        applyGame([], score);
+        applyGame([], score, night.answers.length);
         const branch = useLexicaStore.getState().path?.branch ?? 'none';
         const right = night.answers.filter((a) => a.correct).length;
         capture('game_finish', { game: 'market', score, right, total: night.answers.length, branch, ms: finishGame() });

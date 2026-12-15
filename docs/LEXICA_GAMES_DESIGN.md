@@ -334,3 +334,9 @@ Chủ dự án yêu cầu làm luôn, không chờ số liệu P1. Mục 5 vẫn
 - **Độ khó** (mô phỏng 300 đêm): biết hết thì trụ được 97–99% số đêm, biết 90% thì 94%, biết 70% thì 61–66%, đoán (40%) thì 18–23%. Trung bình mỗi đêm có 0,8 lần mặc cả, 0,7 khách gian và 1,9 lượt khách quen.
 - **Cần làm trên Supabase:** chạy `bash supabase/migrate.sh up` (thử trên project test trước). Chưa chạy thì bảng điểm chỉ hiện "Đăng nhập và có mạng…" và game vẫn chơi bình thường.
 
+
+## 11. P3 (phần không phá gì): đã làm (2026-12-15)
+
+- **Mục tiêu ngày đổi** từ "chơi 1 ván" sang "**ôn 20 từ qua chơi**" (`lib/games/daily.ts`: `GAME_GOAL = 20`, `wordsOn`). Đếm số câu đã trả lời trong game, nên mở một ván rồi thoát không tính. Nhật ký cũ không có số từ thì tính là 0. Chợ Đêm đếm số câu đã chứng minh trong đêm.
+- **Chợ Đêm** bỏ nhãn "Thử", đổi thành "Chính".
+- **Chưa làm, chờ số liệu thật** (mục 5): gộp hoặc bỏ game cũ (Ghép, Bẫy chữ, bốn game "chọn 1 trong 4"), gộp Mưa từ vào Gõ, bố cục trang Chơi theo mục 3. Không có truy cập PostHog từ môi trường làm việc; cần kéo các số ở `docs/LEXICA_GAMES_AUDIT.md` mục 6 rồi quyết.
