@@ -18,7 +18,8 @@ import { createHash } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { KokoroTTS } from 'kokoro-js';
 import { cardClips, clipKey, DEFAULT_VOICE, normalizeClipText, pairClips, passageClips, type Clip } from '../../apps/lexica/app/lib/audio/clips';
-import { applyRemoteContent, getAllCards, getPassages, getQuotes } from '../../apps/lexica/app/lib/content/repository';
+import { readFileSync } from 'node:fs';
+import { applyRemoteContent, getAllCards, getPassages, getQuotes, setCoreDeck } from '../../apps/lexica/app/lib/content/repository';
 import { parsePassages } from '../../apps/lexica/app/lib/content/passages';
 import { parseManifest, parsePack, parseQuotes, parseVariants, type ContentPack } from '../../apps/lexica/app/lib/content/pack';
 
@@ -94,7 +95,23 @@ async function existing(storage: Storage): Promise<Set<string>> {
     }
 }
 
+/**
+ * The IELTS deck is not in the code any more: the app downloads apps/lexica/public/deck/core.json (made by
+ * `node scripts/build-deck.mjs` in apps/lexica). Without it only the Giao tiếp cards would get voices.
+ */
+function loadCoreDeck() {
+    const file = new URL('../../apps/lexica/public/deck/core.json', import.meta.url);
+    let deck: { cards: Parameters<typeof setCoreDeck>[0]; passages: Parameters<typeof setCoreDeck>[1] };
+    try {
+        deck = JSON.parse(readFileSync(file, 'utf8'));
+    } catch (e) {
+        throw new Error(`The IELTS deck is missing (${file.pathname}). Run "node scripts/build-deck.mjs" in apps/lexica first. ${e instanceof Error ? e.message : String(e)}`);
+    }
+    setCoreDeck(deck.cards, deck.passages);
+}
+
 async function main() {
+    loadCoreDeck();
     const manifestUrl = process.env.CONTENT_MANIFEST_URL ?? process.env.NEXT_PUBLIC_CONTENT_MANIFEST_URL;
     if (manifestUrl) await loadStudioContent(manifestUrl);
 
