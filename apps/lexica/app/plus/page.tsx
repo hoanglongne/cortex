@@ -143,7 +143,7 @@ function PlusPage() {
                                 {status!.founder ? ', là thành viên sáng lập' : ''}. Mua thêm thì thời gian được cộng tiếp.
                             </>
                         ) : (
-                            <>Bạn có Plus nhờ đang học trong lớp. Rời lớp thì Plus này hết; mua riêng thì giữ được sau đó.</>
+                            <>Bạn có Plus nhờ đang học trong lớp (không gồm giọng tự nhiên mới). Rời lớp thì Plus này hết; mua riêng thì giữ được và có đủ giọng.</>
                         )}
                     </section>
                 )}

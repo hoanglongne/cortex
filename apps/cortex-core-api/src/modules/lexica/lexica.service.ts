@@ -182,7 +182,7 @@ export class LexicaService {
     // A new voice costs money: free accounts hear the pre-made clips and the device's voice. LEXICA_TTS_FREE=on lets them make new ones.
     if (
       this.config.get<string>('LEXICA_TTS_FREE') !== 'on' &&
-      !(await this.quota.isPlusAsker(who))
+      !(await this.quota.isPaidAsker(who))
     )
       throw new ForbiddenException('New voices are part of Lexica Plus');
     await this.take('tts', who);

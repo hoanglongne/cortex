@@ -22,6 +22,7 @@ const auth = {
 const plusUsers = new Set(['plus-1']);
 const plus = {
   isPlus: (u: string) => Promise.resolve(plusUsers.has(u)),
+  isPaid: (u: string) => Promise.resolve(plusUsers.has(u)),
 } as unknown as PlusService;
 
 function quota(env: Record<string, string> = {}, redis = noRedis) {

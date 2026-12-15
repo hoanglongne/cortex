@@ -70,9 +70,14 @@ describe('Plus', () => {
   const rpc = jest.fn((name: string, args?: Record<string, unknown>) => {
     if (name === 'lexica_founders_sold')
       return Promise.resolve({ data: 99, error: null });
-    if (name === 'lexica_plus_until')
+    if (name === 'lexica_plus_kind')
       return Promise.resolve({
-        data: args?.p_user === 'paid-user' ? '2027-01-01' : null,
+        data:
+          args?.p_user === 'paid-user'
+            ? 'paid'
+            : args?.p_user === 'class-user'
+              ? 'class'
+              : null,
         error: null,
       });
     if (name === 'lexica_order_paid')
@@ -220,6 +225,9 @@ describe('Plus', () => {
     const p = plus();
     expect(await p.isPlus('paid-user')).toBe(true);
     expect(await p.isPlus('free-user')).toBe(false);
+    expect(await p.isPlus('class-user')).toBe(true);
+    expect(await p.isPaid('class-user')).toBe(false);
+    expect(await p.isPaid('paid-user')).toBe(true);
     rpc.mockClear();
     expect(await p.isPlus('paid-user')).toBe(true);
     expect(rpc).not.toHaveBeenCalled();
