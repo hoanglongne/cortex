@@ -22,6 +22,8 @@ Giới hạn ký tự của kênh (Threads 500, v.v.) thì đếm thật bằng 
 ### 2. Đọc giọng trước khi viết
 Tóm tắt mẫu giọng bằng 5 gạch đầu dòng: độ dài câu (và câu có chạy liền không hay cụt), chọn từ (thuần Việt hay Hán-Việt, có chêm tiếng Anh không), xưng hô, cách mở, cách kết. Chỉ bắt chước *cách viết*, không copy chủ đề hay dữ kiện của bài mẫu, và không dùng từ mà mẫu chưa từng có. Cho người dùng xem 5 dòng này một lần, họ sửa nhanh hơn là sửa cả bài.
 
+Chưa có mẫu giọng từ người dùng thì đọc `references/mau-bai-da-duyet.md` (bài họ đã duyệt, kèm lỗi họ đã chê) và bắt chước nhịp ở đó.
+
 ### 3. Viết
 - Câu đầu nói thẳng ý chính hoặc một chi tiết cụ thể. Không mở bằng câu hỏi tu từ, không dẫn nhập "Trong bối cảnh…".
 - Nhịp như đang nói chuyện, nghĩa là câu chạy liền: nối ý bằng "mà", "nên", "với lại", "thì", "kiểu như", thêm tiếng đệm cuối câu ("nhe", "nha", "á", "hoài", "thiệt") đúng giọng mẫu. **Không viết thành chuỗi câu cụt** ("Không ai thấy lạ. Mỗi ngày tầm 10 phút."): nghe như đang diễn và là một dấu hiệu AI rõ. Chỉ chen một câu ngắn khi nó thật sự là điểm nhấn. Không để mỗi đoạn đúng ba ý.
