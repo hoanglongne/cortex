@@ -11,6 +11,7 @@ import { capture } from '../lib/productAnalytics';
 import { finishGame } from '../lib/games/session';
 import type { GameAnswer } from '../lib/games/rounds';
 import { edge, GAME_COLOR, tint, type GameId } from './theme';
+import { useSoundEffects } from '../hooks/useSoundEffects';
 
 /** Top bar every game shares: back, title, the running score, and a thin progress line in the game's hue. */
 export function Bar({ game, title, score, progress, right }: { game: GameId; title: string; score: number; progress?: number; right?: React.ReactNode }) {
@@ -45,14 +46,16 @@ export function Bar({ game, title, score, progress, right }: { game: GameId; tit
 export function Over({ game, score, answers, onAgain, line }: { game: GameId; score: number; answers: GameAnswer[]; onAgain: () => void; line?: string }) {
     const applyGame = useLexicaStore((s) => s.applyGame);
     const done = useRef(false);
+    const { unlock } = useSoundEffects();
     useEffect(() => {
         if (done.current) return;
         done.current = true;
+        unlock();
         if (answers.length || score > 0) applyGame(answers, score);
         // Which games are played to the end, with what result (docs/LEXICA_GAMES_PLAN.md, how to measure)
         const branch = useLexicaStore.getState().path?.branch ?? 'none';
         capture('game_finish', { game, score, right: answers.filter((a) => a.correct).length, total: answers.length, branch, ms: finishGame() });
-    }, [answers, score, applyGame, game]);
+    }, [answers, score, applyGame, game, unlock]);
     const c = GAME_COLOR[game];
     const right = answers.filter((a) => a.correct).length;
     const pct = answers.length ? Math.round((right / answers.length) * 100) : 0;

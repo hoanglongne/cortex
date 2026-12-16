@@ -92,6 +92,24 @@ export default function HydrationGate({ children }: { children: React.ReactNode 
             </div>
         );
     }
-    if (!isClient || !ready) return <div className="min-h-dvh bg-bg" aria-busy="true" />;
+    if (!isClient || !ready) return <GateSkeleton />;
     return <>{children}</>;
+}
+
+/**
+ * What shows while the deck loads. It stays invisible for the first half second (the usual
+ * case: no flash on a fast connection), then fades in as grey blocks in the shape of a page.
+ * Plain divs, so it adds nothing to the first paint's cost.
+ */
+function GateSkeleton() {
+    return (
+        <div className="min-h-dvh bg-bg" aria-busy="true" aria-label="Đang tải">
+            <div className="lx-late mx-auto w-full max-w-md space-y-4 px-4 pt-6" aria-hidden>
+                <div className="h-8 w-40 animate-pulse rounded-lg bg-surface-2" />
+                <div className="h-36 animate-pulse rounded-3xl bg-surface-2" />
+                <div className="h-20 animate-pulse rounded-2xl bg-surface-2" />
+                <div className="h-20 animate-pulse rounded-2xl bg-surface-2" />
+            </div>
+        </div>
+    );
 }

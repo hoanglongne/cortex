@@ -8,6 +8,7 @@ import type { BossRound, GameAnswer } from '../lib/games/rounds';
 import { Bar, Over } from './Shell';
 import QuestionView from './QuestionView';
 import { edge, tint } from './theme';
+import { useAnswerSound } from './useGameSound';
 
 const NAME = { blitz: 'Từ nghĩa', detective: 'Manh mối', liar: 'Cụm giả', cloze: 'Điền câu', upgrade: 'Nâng cấp' } as const;
 const FEEDBACK: Record<Strike, string> = { hit: 'Trúng!', crit: 'ĐÒN MẠNH!', blocked: 'Khiên đỡ đòn', hurt: 'Trùm đánh trúng bạn', late: 'Hết giờ, trùm tấn công' };
@@ -52,6 +53,7 @@ export default function BossGame({ rounds, onAgain }: { rounds: BossRound[]; onA
     const [hidden, setHidden] = useState<number[]>([]);
     const [left, setLeft] = useState(STRIKE_SECONDS);
     const [answers, setAnswers] = useState<GameAnswer[]>([]);
+    useAnswerSound(answers);
     const startedAt = useRef(0);
     const next = useRef<ReturnType<typeof setTimeout> | null>(null);
     const q = rounds[i];
