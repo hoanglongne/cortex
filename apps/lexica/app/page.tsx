@@ -34,6 +34,7 @@ import { useSoundEffects } from './hooks/useSoundEffects';
 import { CORTEX_HUB_URL } from './lib/cortexConfig';
 import { analytics } from './lib/analytics';
 import OnboardingFlow from './components/OnboardingFlow';
+import { PageSkeleton } from './components/ui/Skeleton';
 
 function greetingFor(hour: number): string {
   if (hour < 11) return 'Chào buổi sáng';
@@ -530,11 +531,7 @@ function HomeContent() {
 // ─── Wrapper với Suspense boundary ────────────────────────────────────────────
 
 function HomePageFallback() {
-  return (
-    <div className="min-h-screen bg-bg flex items-center justify-center">
-      <div className="w-8 h-8 rounded-full border-2 border-line border-t-accent animate-spin" />
-    </div>
-  );
+    return <PageSkeleton />;
 }
 
 export default function Home() {

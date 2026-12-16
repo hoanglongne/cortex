@@ -8,6 +8,7 @@ import { useLexicaStore } from '../store/lexicaStore';
 import { getAllCards } from '../lib/content/repository';
 import { getDueCards } from '../lib/eloAlgorithm';
 import { hardWords } from '../lib/engagement/hard';
+import { PageSkeleton } from '../components/ui/Skeleton';
 
 function ReviewPageContent() {
     const searchParams = useSearchParams();
@@ -45,11 +46,7 @@ function ReviewPageContent() {
 }
 
 function ReviewPageFallback() {
-    return (
-        <div className="min-h-screen bg-bg flex items-center justify-center">
-            <div className="w-8 h-8 rounded-full border-2 border-line border-t-accent animate-spin" />
-        </div>
-    );
+    return <PageSkeleton />;
 }
 
 export default function ReviewPage() {

@@ -26,3 +26,21 @@ export function useAnswerSound(answers: readonly GameAnswer[]) {
         vibrate(right ? HAPTIC.known : HAPTIC.unknown, enabled);
     }, [answers, quizCorrect, quizWrong, enabled]);
 }
+
+/** The same tones for games that count hits and misses instead of listing answers. */
+export function useTallySound(good: number, bad: number) {
+    const { quizCorrect, quizWrong } = useSoundEffects();
+    const enabled = useLexicaStore((s) => s.soundEnabled);
+    const last = useRef({ good, bad });
+    useEffect(() => {
+        const was = last.current;
+        last.current = { good, bad };
+        if (good > was.good) {
+            quizCorrect();
+            vibrate(HAPTIC.known, enabled);
+        } else if (bad > was.bad) {
+            quizWrong();
+            vibrate(HAPTIC.unknown, enabled);
+        }
+    }, [good, bad, quizCorrect, quizWrong, enabled]);
+}

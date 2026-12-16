@@ -32,6 +32,7 @@ import { readShieldsUsed, spendShield } from '../lib/engagement/shields';
 import { isHard, mnemonic } from '../lib/engagement/hard';
 import { answerDiff, matchAnswer } from '../lib/answerMatch';
 import { fromTelex } from '../lib/telex';
+import { CardSkeleton } from './ui/Skeleton';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1105,9 +1106,7 @@ export default function ReviewSession({
                             onDone={onDone}
                         />
                     ) : questions.length === 0 ? (
-                        <div key="loading" className="flex justify-center py-20">
-                            <div className="w-8 h-8 rounded-full border-2 border-line border-t-accent animate-spin" />
-                        </div>
+                        <CardSkeleton key="loading" />
                     ) : (
                         <QuestionCard
                             key={currentIndex}

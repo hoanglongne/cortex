@@ -13,6 +13,7 @@ import { useLexicaStore } from '../store/lexicaStore';
 import { useSoundEffects } from '../hooks/useSoundEffects';
 import { deletePack, packMegabytes, packReady, pronBeta, setPronBeta } from '../lib/pronunciation/model/client';
 import { clearProsodyLog, readProsodyLog } from '../lib/pronunciation/prosodyLog';
+import { PageSkeleton } from '../components/ui/Skeleton';
 
 function SettingsPageContent() {
     const learnedCount = useLexicaStore(state => state.learnedWords.size);
@@ -225,11 +226,7 @@ function SettingsPageContent() {
 
 // Wrapper with Suspense boundary
 function SettingsPageFallback() {
-    return (
-        <div className="min-h-screen bg-bg flex items-center justify-center">
-            <div className="w-8 h-8 rounded-full border-2 border-line border-t-accent animate-spin" />
-        </div>
-    );
+    return <PageSkeleton />;
 }
 
 export default function SettingsPage() {

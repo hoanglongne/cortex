@@ -58,6 +58,8 @@ export default function TodayPage() {
     const daysDone = useLexicaStore((s) => s.daysDone);
     const [frozen, setFrozen] = useState<Frozen | null>(null);
     const { levelUp } = useSoundEffects();
+    // The first stage paints at once (it is what LCP measures); later ones fade in.
+    const [stageShown, setStageShown] = useState(false);
     const soundOn = useLexicaStore((s) => s.soundEnabled);
     const [lucky, setLucky] = useState<LuckyReward[]>([]);
     const [firstDay] = useState(() => useLexicaStore.getState().daysDone.length === 0);
@@ -114,6 +116,7 @@ export default function TodayPage() {
 
     const done = (stage: Stage, source?: ReadSource) => {
         finishStage(stage);
+        setStageShown(true);
         capture('today_stage', source ? { stage, source } : { stage });
         setFrozen(null);
         window.scrollTo({ top: 0 });
@@ -135,7 +138,7 @@ export default function TodayPage() {
                 <StageBar plan={plan} active={frozen?.stage ?? null} />
 
                 {/* Opacity only: a transform would break the fixed bars inside the stages. */}
-                <motion.div key={frozen?.stage ?? 'between'} className="mt-5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: DUR.quick, ease: EASE.out }}>
+                <motion.div key={frozen?.stage ?? 'between'} className="mt-5" initial={stageShown ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: DUR.quick, ease: EASE.out }}>
                     {frozen?.stage === 'review' && (
                         <ReviewSession dueCardIds={frozen.ids} subtitle={`${frozen.ids.length} từ đến hạn`} onDone={() => done('review')} />
                     )}

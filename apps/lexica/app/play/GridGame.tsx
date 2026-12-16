@@ -7,6 +7,7 @@ import { isStep, makeBoard, matchPlaced, SIZE, wordPoints } from '../lib/games/g
 import type { GameAnswer, GameCard } from '../lib/games/rounds';
 import { Bar, Over } from './Shell';
 import { edge, GAME_COLOR, tint } from './theme';
+import { useTallySound } from './useGameSound';
 
 const SECONDS = 90;
 const WORDS = 4;
@@ -29,6 +30,7 @@ export default function GridGame({ cards, onAgain }: { cards: GameCard[]; onAgai
     const [cleared, setCleared] = useState(0);
     const [path, setPath] = useState<number[]>([]);
     const [found, setFound] = useState<string[]>([]);
+    useTallySound(found.length, 0);
     const [score, setScore] = useState(0);
     const [left, setLeft] = useState(SECONDS);
     const [flash, setFlash] = useState<'ok' | 'no' | null>(null);
