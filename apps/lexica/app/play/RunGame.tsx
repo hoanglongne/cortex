@@ -8,6 +8,7 @@ import { mixedRounds, type BossRound, type GameAnswer, type GameCard } from '../
 import QuestionView from './QuestionView';
 import { Bar, Over } from './Shell';
 import { edge, GAME_COLOR, tint } from './theme';
+import { useAnswerSound } from './useGameSound';
 
 const ROOM_ICON: Record<RoomKind, LucideIcon> = { fight: Swords, elite: Skull, treasure: Gift, rest: Tent, boss: Skull };
 const ROOM_HUE: Record<RoomKind, string> = { fight: 'var(--color-game-sky)', elite: 'var(--color-game-coral)', treasure: 'var(--color-warning)', rest: 'var(--color-game-mint)', boss: 'var(--color-danger)' };
@@ -27,6 +28,7 @@ export default function RunGame({ cards, bank, sentences, onAgain }: { cards: Ga
     const [hidden, setHidden] = useState<number[]>([]);
     const [eyeUsed, setEyeUsed] = useState(false);
     const [answers, setAnswers] = useState<GameAnswer[]>([]);
+    useAnswerSound(answers);
     const used = useRef(new Set<string>());
     const c = GAME_COLOR.run;
     const fork = useMemo(() => doors(run.floor), [run.floor]);

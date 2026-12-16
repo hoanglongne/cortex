@@ -8,6 +8,7 @@ import type { GameAnswer, GameCard } from '../lib/games/rounds';
 import { Bar, Over } from './Shell';
 import { edge, GAME_COLOR, tint } from './theme';
 import { fromTelex } from '../lib/telex';
+import { useAnswerSound } from './useGameSound';
 
 let dictPromise: Promise<Dict> | null = null;
 /** The two word lists load once, the first time the game opens. */
@@ -45,6 +46,7 @@ function Chain({ dict, known, bank, onAgain }: { dict: Dict; known: GameCard[]; 
     const [end, setEnd] = useState<string | null>(null);
     const [score, setScore] = useState(0);
     const [answers, setAnswers] = useState<GameAnswer[]>([]);
+    useAnswerSound(answers);
     const [letter] = useState(() => RULE_LETTERS[Math.floor(Math.random() * RULE_LETTERS.length)]);
     const mine = chain.filter((x) => x.who === 'me').length;
     const limits = limitsAt(mine + 1, letter);

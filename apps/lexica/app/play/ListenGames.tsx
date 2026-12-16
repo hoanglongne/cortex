@@ -10,6 +10,7 @@ import { Bar, Over } from './Shell';
 import { useSpeaker, type SpeakState } from './useSpeaker';
 import { ANSWER_LETTER, ANSWER_TILE, edge, GAME_COLOR, tint, type GameId } from './theme';
 import { fromTelex } from '../lib/telex';
+import { useAnswerSound } from './useGameSound';
 
 /** The honest line under every listening game. */
 function Limit() {
@@ -62,6 +63,7 @@ export function DictateGame({ rounds, onAgain }: { rounds: DictationRound[]; onA
     const [score, setScore] = useState(0);
     const [gain, setGain] = useState(0);
     const [answers, setAnswers] = useState<GameAnswer[]>([]);
+    useAnswerSound(answers);
     const input = useRef<HTMLTextAreaElement>(null);
     const { state: speak, say } = useSpeaker();
     const q = rounds[i];
@@ -182,6 +184,7 @@ export function FillGame({ rounds, onAgain }: { rounds: FillRound[]; onAgain: ()
     const [done, setDone] = useState(false);
     const [score, setScore] = useState(0);
     const [answers, setAnswers] = useState<GameAnswer[]>([]);
+    useAnswerSound(answers);
     const { state: speak, say } = useSpeaker();
     const q = rounds[i];
     useStopOnLeave();

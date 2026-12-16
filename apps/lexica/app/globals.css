@@ -370,3 +370,7 @@ svg.lucide { stroke-width: 2.25; }
   }
   .animate-spin { animation-duration: 1.2s !important; animation-iteration-count: infinite !important; }
 }
+
+/* Shown only if loading takes longer than half a second (loading skeletons, #343). */
+@keyframes lx-late { to { opacity: 1; } }
+.lx-late { opacity: 0; animation: lx-late 0.01s linear 0.5s forwards; }
