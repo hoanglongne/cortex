@@ -31,6 +31,7 @@ import { hasShield, useEconomy } from '../lib/engagement/economy';
 import { readShieldsUsed, spendShield } from '../lib/engagement/shields';
 import { isHard, mnemonic } from '../lib/engagement/hard';
 import { answerDiff, matchAnswer } from '../lib/answerMatch';
+import { fromTelex } from '../lib/telex';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -460,8 +461,9 @@ function QuestionCard({
                             type="text"
                             value={typedInput}
                             onChange={e => {
-                                typedRef.current = e.target.value;
-                                setTypedInput(e.target.value.toUpperCase());
+                                const v = fromTelex(e.target.value);
+                                typedRef.current = v;
+                                setTypedInput(v.toUpperCase());
                             }}
                             onKeyDown={e => e.key === 'Enter' && handleTypeSubmit()}
                             disabled={answered}

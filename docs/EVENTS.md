@@ -58,6 +58,7 @@ Không có khoá thì không gửi gì và app chạy bình thường. Sau khi �
 | `plus_view` | mở trang Lexica Plus | `from` (`me`, `limit`, `paid`, `cancelled`, `direct`) | Lexica |
 | `plus_checkout` | bấm Mua một gói Plus | `plan`, `amount` | Lexica |
 | `plus_paid` | quay về sau khi trả tiền và thấy Plus đã bật | `order` | Lexica |
+| `reading_failed` | bài đọc riêng cho từ của bạn không viết được | `reason` (`limit`, `busy`, `offline`, `words`, `unavailable`, `unknown`), `status` (mã HTTP nếu có) | Lexica |
 | `plus_card_view` | thẻ Plus hiện (cuối ngày 14, hoặc Plus còn ≤3 ngày ở màn tổng kết) | `at` (`day14`, `expiry`) | Lexica |
 | `plus_card_dismiss` | bấm "Để sau" trên thẻ Plus; thẻ không hiện lại | `at` | Lexica |
 | `blend_card_click` | bấm "Thử Blend" trên thẻ | `from` | Lexica |

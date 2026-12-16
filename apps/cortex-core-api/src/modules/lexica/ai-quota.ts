@@ -89,12 +89,12 @@ export function bearer(header: string | string[] | undefined): string {
 export class MemoryCounts {
   private day = '';
   private counts = new Map<string, number>();
-  add(day: string, key: string): number {
+  add(day: string, key: string, by = 1): number {
     if (day !== this.day) {
       this.day = day;
       this.counts.clear();
     }
-    const n = (this.counts.get(key) ?? 0) + 1;
+    const n = Math.max(0, (this.counts.get(key) ?? 0) + by);
     this.counts.set(key, n);
     return n;
   }
@@ -154,18 +154,33 @@ export class AiQuota {
     return true;
   }
 
-  private async add(day: string, key: string): Promise<number> {
+  /** Gives one result back when the AI failed after it was counted (the learner got nothing for it). */
+  async refund(kind: AiKind, asker: Asker, now = new Date()): Promise<void> {
+    const day = vnDay(now);
+    const user = asker.token ? await this.auth.userOf(asker.token) : null;
+    const keys =
+      user && (await this.plusStatus.isPlus(user))
+        ? [`${kind}:u:${user}`]
+        : [
+            `${kind}:${user ? `u:${user}` : `ip1:${asker.ip}`}`,
+            `${kind}:ip:${asker.ip}`,
+            `${kind}:app`,
+          ];
+    for (const key of keys) await this.add(day, key, -1);
+  }
+
+  private async add(day: string, key: string, by = 1): Promise<number> {
     if (this.redis.isConfigured()) {
       const k = `lexica:ai:${day}:${key}`;
       try {
         const client = this.redis.getClient();
         const n = await Promise.race([
-          client.incr(k),
+          client.incrby(k, by),
           new Promise<never>((_, reject) =>
             setTimeout(() => reject(new Error('timeout')), REDIS_MS).unref(),
           ),
         ]);
-        if (n === 1) void client.expire(k, 2 * 86400).catch(() => undefined);
+        if (n === by) void client.expire(k, 2 * 86400).catch(() => undefined);
         return n;
       } catch (e) {
         if (Date.now() - this.warnedAt > 60_000) {
@@ -174,6 +189,6 @@ export class AiQuota {
         }
       }
     }
-    return this.memory.add(day, key);
+    return this.memory.add(day, key, by);
   }
 }

@@ -9,6 +9,7 @@ import type { GameAnswer } from '../lib/games/rounds';
 import { Bar, Over } from './Shell';
 import { useSpeaker, type SpeakState } from './useSpeaker';
 import { ANSWER_LETTER, ANSWER_TILE, edge, GAME_COLOR, tint, type GameId } from './theme';
+import { fromTelex } from '../lib/telex';
 
 /** The honest line under every listening game. */
 function Limit() {
@@ -135,7 +136,7 @@ export function DictateGame({ rounds, onAgain }: { rounds: DictationRound[]; onA
             <textarea
                 ref={input}
                 value={typed}
-                onChange={(e) => setTyped(e.target.value)}
+                onChange={(e) => setTyped(fromTelex(e.target.value))}
                 disabled={Boolean(checked)}
                 lang="en"
                 rows={3}
@@ -237,7 +238,7 @@ export function FillGame({ rounds, onAgain }: { rounds: FillRound[]; onAgain: ()
                         <span key={k} className="whitespace-nowrap">
                             <input
                                 value={vals[p.blank] ?? ''}
-                                onChange={(e) => setVals((v) => Object.assign([...v], { [p.blank]: e.target.value }))}
+                                onChange={(e) => setVals((v) => Object.assign([...v], { [p.blank]: fromTelex(e.target.value) }))}
                                 disabled={done}
                                 aria-label={`Chỗ trống ${p.blank + 1}`}
                                 autoCapitalize="off"
