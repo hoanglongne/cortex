@@ -132,7 +132,8 @@ jobs:
   # in Chromium. Only when Lexica or a package it uses changed (every push to main runs them).
   lexica-e2e:
     name: Lexica browser tests
-    runs-on: ubuntu-latest
+    # Playwright has no Chromium build for the newest Ubuntu that ubuntu-latest points to
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
