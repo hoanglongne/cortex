@@ -8,6 +8,7 @@ import type { GameAnswer, GameCard } from '../lib/games/rounds';
 import { Bar, Over } from './Shell';
 import { edge, GAME_COLOR, tint } from './theme';
 import { fromTelex } from '../lib/telex';
+import { useTallySound } from './useGameSound';
 
 const EFFECT_TEXT: Record<Effect, string> = { heart: 'Thêm một tim', slow: 'Mưa chậm lại', clear: 'Dọn sạch cả màn' };
 
@@ -45,6 +46,7 @@ export default function RainGame({ cards, onAgain }: { cards: GameCard[]; onAgai
 
 function Rainfall({ cards, practice, onAgain }: { cards: GameCard[]; practice: boolean; onAgain: () => void }) {
     const [rain, setRain] = useState<Rain>(() => newRain(cards, Math.random, practice));
+    useTallySound(rain.cleared.length, rain.missed.length);
     const [typed, setTyped] = useState('');
     const [pop, setPop] = useState<{ id: number; lane: number; text: string }[]>([]);
     const [toast, setToast] = useState<{ id: number; text: string } | null>(null);

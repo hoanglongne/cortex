@@ -5,6 +5,9 @@ import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check, Flame, Hammer, LayoutGrid, Sparkles } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
+import { useSoundEffects } from '../hooks/useSoundEffects';
+import { HAPTIC, vibrate } from '../lib/engagement/haptics';
+import { DUR, EASE } from '../lib/motion';
 import { useTodayPlan } from '../hooks/useTodayPlan';
 import { STAGE_LABEL, STAGES, stepDelta, type Stage } from '../lib/journey/today';
 import { countSteps } from '../lib/journey/steps';
@@ -54,6 +57,10 @@ export default function TodayPage() {
     const path = useLexicaStore((s) => s.path);
     const daysDone = useLexicaStore((s) => s.daysDone);
     const [frozen, setFrozen] = useState<Frozen | null>(null);
+    const { levelUp } = useSoundEffects();
+    // The first stage paints at once (it is what LCP measures); later ones fade in.
+    const [stageShown, setStageShown] = useState(false);
+    const soundOn = useLexicaStore((s) => s.soundEnabled);
     const [lucky, setLucky] = useState<LuckyReward[]>([]);
     const [firstDay] = useState(() => useLexicaStore.getState().daysDone.length === 0);
     const started = useRef(false);
@@ -97,13 +104,19 @@ export default function TodayPage() {
     useEffect(() => {
         if (plan.complete && !frozen) {
             completeToday();
-            if (!wasComplete.current) capture('today_complete', { first_day: firstDay, days_done: daysDone.length });
+            if (!wasComplete.current) {
+                capture('today_complete', { first_day: firstDay, days_done: daysDone.length });
+                // The day is done: a short rising tune and a buzz (both follow the sound setting).
+                levelUp();
+                vibrate(HAPTIC.milestone, soundOn);
+            }
             wasComplete.current = true;
         }
-    }, [plan.complete, frozen, completeToday, firstDay, daysDone.length]);
+    }, [plan.complete, frozen, completeToday, firstDay, daysDone.length, levelUp, soundOn]);
 
     const done = (stage: Stage, source?: ReadSource) => {
         finishStage(stage);
+        setStageShown(true);
         capture('today_stage', source ? { stage, source } : { stage });
         setFrozen(null);
         window.scrollTo({ top: 0 });
@@ -124,7 +137,8 @@ export default function TodayPage() {
 
                 <StageBar plan={plan} active={frozen?.stage ?? null} />
 
-                <div className="mt-5">
+                {/* Opacity only: a transform would break the fixed bars inside the stages. */}
+                <motion.div key={frozen?.stage ?? 'between'} className="mt-5" initial={stageShown ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: DUR.quick, ease: EASE.out }}>
                     {frozen?.stage === 'review' && (
                         <ReviewSession dueCardIds={frozen.ids} subtitle={`${frozen.ids.length} từ đến hạn`} onDone={() => done('review')} />
                     )}
@@ -148,7 +162,7 @@ export default function TodayPage() {
                             <Skip text="Chưa có từ nào để nói." onDone={() => done('speak')} />
                         ))}
                     {plan.complete && !frozen && <Recap lucky={lucky} firstDay={firstDay} />}
-                </div>
+                </motion.div>
             </div>
         </div>
     );
@@ -209,6 +223,11 @@ function WrittenForYou({ ids, fallbackId, quoteWord, onDone }: { ids: string[]; 
                 <div className="mx-auto w-7 h-7 rounded-full border-2 border-line border-t-accent animate-spin" />
                 <p className="mt-3 text-ink">Đang viết một đoạn đọc với các từ bạn vừa học…</p>
                 <p className="mt-1 text-sm text-muted lowercase">{ids.map((id) => getCard(id)?.word).filter(Boolean).join(' · ')}</p>
+                <div aria-hidden className="mt-4 space-y-2 text-left">
+                    <div className="h-3 w-full animate-pulse rounded bg-surface-2" />
+                    <div className="h-3 w-11/12 animate-pulse rounded bg-surface-2" />
+                    <div className="h-3 w-4/5 animate-pulse rounded bg-surface-2" />
+                </div>
             </div>
         );
     }
