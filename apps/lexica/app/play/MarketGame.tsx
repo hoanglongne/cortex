@@ -19,6 +19,7 @@ import {
 } from '../lib/games/market';
 import { dailyBoard, loadMemory, saveMemory, submitDaily, type DailyRow } from '../lib/games/marketMemory';
 import { Bar } from './Shell';
+import { fromTelex } from '../lib/telex';
 
 const TOPIC_LABEL = Object.fromEntries(TOPICS.map((t) => [t.id, t.label]));
 const money = (x: number) => Math.round(x).toLocaleString('vi-VN');
@@ -484,7 +485,7 @@ function TypeProof({ g, mirror, shown, right, onSubmit }: { g: Goods; mirror: bo
                 autoFocus
                 value={typed}
                 disabled={shown}
-                onChange={(e) => setTyped(e.target.value)}
+                onChange={(e) => setTyped(fromTelex(e.target.value))}
                 autoCapitalize="off"
                 autoCorrect="off"
                 spellCheck={false}

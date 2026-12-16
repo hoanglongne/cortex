@@ -123,8 +123,8 @@ describe('AI quota', () => {
     const ok = {
       isConfigured: () => true,
       getClient: () => ({
-        incr: (k: string) => {
-          store.set(k, (store.get(k) ?? 0) + 1);
+        incrby: (k: string, by: number) => {
+          store.set(k, (store.get(k) ?? 0) + by);
           return Promise.resolve(store.get(k));
         },
         expire,
@@ -138,11 +138,27 @@ describe('AI quota', () => {
 
     const broken = {
       isConfigured: () => true,
-      getClient: () => ({ incr: () => Promise.reject(new Error('down')) }),
+      getClient: () => ({ incrby: () => Promise.reject(new Error('down')) }),
     } as unknown as RedisService;
     const q2 = quota({}, broken);
     const run = await takeN(q2, FREE_PER_DAY.sentence + 1);
     expect(run.filter(Boolean)).toHaveLength(FREE_PER_DAY.sentence);
+  });
+
+  it('gives a result back when the AI failed after it was counted', async () => {
+    const q = quota({ LEXICA_AI_FREE: 'reading=2' });
+    const who = { ip: '8.8.8.8', token: '' };
+    expect(await q.take('reading', who, day)).toBe(true);
+    await q.refund('reading', who, day);
+    expect(await q.take('reading', who, day)).toBe(true);
+    expect(await q.take('reading', who, day)).toBe(true);
+    expect(await q.take('reading', who, day)).toBe(false);
+    // Giving back never goes below none used
+    const fresh = { ip: '9.9.9.9', token: '' };
+    await q.refund('reading', fresh, day);
+    expect(await q.take('reading', fresh, day)).toBe(true);
+    expect(await q.take('reading', fresh, day)).toBe(true);
+    expect(await q.take('reading', fresh, day)).toBe(false);
   });
 
   it('gives Plus more a day, per account, past the IP and app limits', async () => {

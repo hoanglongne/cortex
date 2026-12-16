@@ -7,6 +7,7 @@ import { botReply, CHANCES, check, describeLimits, limitsAt, makeDict, MESSAGES,
 import type { GameAnswer, GameCard } from '../lib/games/rounds';
 import { Bar, Over } from './Shell';
 import { edge, GAME_COLOR, tint } from './theme';
+import { fromTelex } from '../lib/telex';
 
 let dictPromise: Promise<Dict> | null = null;
 /** The two word lists load once, the first time the game opens. */
@@ -168,7 +169,7 @@ function Chain({ dict, known, bank, onAgain }: { dict: Dict; known: GameCard[]; 
                 }}
                 className="flex gap-2"
             >
-                <input value={typed} onChange={(e) => setTyped(e.target.value)} autoFocus autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-label="Từ của bạn" placeholder={`Một từ bắt đầu bằng "${last.slice(-1).toUpperCase()}"`} className="lx-soft flex-1 h-12 px-4 rounded-xl bg-surface text-ink" />
+                <input value={typed} onChange={(e) => setTyped(fromTelex(e.target.value))} autoFocus autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-label="Từ của bạn" placeholder={`Một từ bắt đầu bằng "${last.slice(-1).toUpperCase()}"`} className="lx-soft flex-1 h-12 px-4 rounded-xl bg-surface text-ink" />
                 <button type="submit" className="h-12 px-5 rounded-xl font-bold text-on-status" style={{ background: c }}>
                     Nối
                 </button>

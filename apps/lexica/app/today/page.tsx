@@ -11,7 +11,7 @@ import { countSteps } from '../lib/journey/steps';
 import { BRANCH_LABEL, currentDay, dueCheckpoint, PATH_DAYS } from '../lib/journey/path';
 import { localDate } from '../lib/engagement/ghost';
 import { getAllCards, getCard, getCurrentDrop, getPassage, useContentVersion } from '../lib/content/repository';
-import { generatedReading, wordsIn } from '../lib/content/generated';
+import { generatedReading, readingFailureText, ReadingError, wordsIn, type ReadingFailure } from '../lib/content/generated';
 import type { Passage } from '../lib/content/passages';
 import { buildSets } from '../lib/engagement/collection';
 import { nearestSet, type LuckyReward } from '../lib/engagement/session';
@@ -189,12 +189,16 @@ function ReadStage({ frozen, onDone }: { frozen: Extract<Frozen, { stage: 'read'
 function WrittenForYou({ ids, fallbackId, quoteWord, onDone }: { ids: string[]; fallbackId: string | null; quoteWord: string | null; onDone: (source: ReadSource) => void }) {
     const level = useLexicaStore((s) => (s.selectedLevel && s.selectedLevel !== 'all' ? s.selectedLevel : 'beginner'));
     const branch = useLexicaStore((s) => s.path?.branch ?? 'cert');
-    const [state, setState] = useState<{ passage: Passage } | { failed: true } | null>(null);
+    const [state, setState] = useState<{ passage: Passage } | { failed: true; reason?: ReadingFailure } | null>(null);
     useEffect(() => {
         let live = true;
         generatedReading(ids, level, branch === 'talk' ? 'dialogue' : 'text')
             .then((passage) => live && setState({ passage }))
-            .catch(() => live && setState({ failed: true }));
+            .catch((e) => {
+                const reason = e instanceof ReadingError ? e.reason : undefined;
+                capture('reading_failed', { reason: reason ?? 'unknown', status: e instanceof ReadingError ? e.status : undefined });
+                if (live) setState({ failed: true, reason });
+            });
         return () => {
             live = false;
         };
@@ -225,7 +229,7 @@ function WrittenForYou({ ids, fallbackId, quoteWord, onDone }: { ids: string[]; 
         );
     }
     if (quoteWord) return <QuoteMeet cardId={quoteWord} onDone={() => onDone('quote')} />;
-    return <Skip text="Chưa viết được đoạn đọc cho từ của bạn (mất kết nối hoặc đang quá tải). Mai thử lại nhé." onDone={() => onDone('none')} />;
+    return <Skip text={readingFailureText('reason' in state ? state.reason : undefined)} onDone={() => onDone('none')} />;
 }
 
 function Skip({ text, onDone }: { text: string; onDone: () => void }) {

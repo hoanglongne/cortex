@@ -7,6 +7,7 @@ import { isOver, LANES, level, LIVES, newRain, submit, target, tick, type Effect
 import type { GameAnswer, GameCard } from '../lib/games/rounds';
 import { Bar, Over } from './Shell';
 import { edge, GAME_COLOR, tint } from './theme';
+import { fromTelex } from '../lib/telex';
 
 const EFFECT_TEXT: Record<Effect, string> = { heart: 'Thêm một tim', slow: 'Mưa chậm lại', clear: 'Dọn sạch cả màn' };
 
@@ -167,7 +168,7 @@ function Rainfall({ cards, practice, onAgain }: { cards: GameCard[]; practice: b
 
             <input
                 value={typed}
-                onChange={(e) => onType(e.target.value)}
+                onChange={(e) => onType(fromTelex(e.target.value))}
                 autoFocus
                 autoCapitalize="off"
                 autoCorrect="off"

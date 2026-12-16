@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { matchesTyped, optionLabels, typeHint, type RecallCheck } from '../lib/engagement/recall';
 import { useSoundEffects } from '../hooks/useSoundEffects';
+import { fromTelex } from '../lib/telex';
 
 /**
  * The check that turns a swipe into "Đã nhớ": pick the meaning, pick the
@@ -79,7 +80,7 @@ export default function RecallPanel({
                     <input
                         ref={inputRef}
                         value={typed}
-                        onChange={(e) => setTyped(e.target.value)}
+                        onChange={(e) => setTyped(fromTelex(e.target.value))}
                         disabled={result !== null}
                         autoCapitalize="none"
                         autoCorrect="off"

@@ -118,7 +118,15 @@ export class LexicaService {
     }
     await this.take('reading', who);
     for (let attempt = 0; attempt < 2; attempt++) {
-      const { json } = await this.llm.generateJson(readingPrompt(input));
+      let json: unknown;
+      try {
+        json = (await this.llm.generateJson(readingPrompt(input))).json;
+      } catch (e) {
+        // The model did not answer (busy, key, network): the learner got nothing, so the try is not used up
+        this.log.warn(`reading failed: ${String(e)}`);
+        await this.quota.refund('reading', who);
+        throw new ServiceUnavailableException('Could not write a reading');
+      }
       const draft = readingFromReply(input, json);
       if (!draft) continue;
       const out = { id: `r_${readingKey(input)}`, ...draft };
