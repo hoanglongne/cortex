@@ -25,6 +25,10 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Generated service worker / workbox files
     "public/sw.js",
+    // Built output of the browser extension and the Blend webview (their sources are checked where they are made)
+    "extension/dist/**",
+    "extension/dist-safari/**",
+    "public/blend-webview.js",
     // onnxruntime-web's loader, copied as is (app/lib/pronunciation/model/pack.ts)
     "public/pron/**",
     "public/workbox-*.js",

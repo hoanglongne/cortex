@@ -25,6 +25,8 @@ let variants: CardVariants = {};
 let quotes: CardQuotes = {};
 let remotePassages: Passage[] = [];
 let passageCache: Passage[] | null = null;
+const wordsCache = new Map<string, { text: string; words: string[] }>();
+let wordsKey = '';
 
 /** Bundled cards: the IELTS deck (once loaded) and the first Giao tiếp deck. */
 let vocab: readonly ContentCard[] = [];
@@ -271,10 +273,25 @@ export function getPassages(): readonly Passage[] {
     const talkDeck = [...byWord.values()].map(c => ({ id: c.id, word: c.word }));
     const seen = new Set<string>();
     passageCache = [];
+    // Finding a passage's deck words is the slow part. The result depends only on which words are in the deck, so keep it
+    // until that changes (a rebuild for labs or variants leaves it as it was).
+    const deckKey = `${byWord.size}|${all.length}`;
+    if (deckKey !== wordsKey) {
+        wordsKey = deckKey;
+        wordsCache.clear();
+    }
     for (const p of [...corePassages, ...remotePassages]) {
         if (seen.has(p.id)) continue;
         seen.add(p.id);
-        const words = p.words.length > 0 ? p.words : deckWordsIn(p.text, p.kind === 'dialogue' ? talkDeck : deck).filter(id => !p.newWords.includes(id));
+        let words = p.words;
+        if (words.length === 0) {
+            const hit = wordsCache.get(p.id);
+            if (hit && hit.text === p.text) words = hit.words;
+            else {
+                words = deckWordsIn(p.text, p.kind === 'dialogue' ? talkDeck : deck).filter(id => !p.newWords.includes(id));
+                wordsCache.set(p.id, { text: p.text, words });
+            }
+        }
         passageCache.push({ ...p, words });
     }
     return passageCache;

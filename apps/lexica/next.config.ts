@@ -25,6 +25,11 @@ const nextConfig: NextConfig = {
     ];
     return [{ source: '/:path*', headers: safe }, { source: '/tts-lab.html', headers: [{ key: 'Cross-Origin-Opener-Policy', value: 'same-origin' }, { key: 'Cross-Origin-Embedder-Policy', value: 'require-corp' }] }];
   },
+  // The /dev tools answer 404 (the status, not only the words) on a production server unless NEXT_PUBLIC_DEV_PAGES=on.
+  async rewrites() {
+    if (NATIVE || process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_DEV_PAGES === 'on') return [];
+    return { beforeFiles: [{ source: '/dev/:path*', destination: '/not-a-page-404' }], afterFiles: [], fallback: [] };
+  },
   async redirects() {
     if (NATIVE) return [];
     // Pages whose address held a code take it as a query now (the app is a static export); old links still work.
