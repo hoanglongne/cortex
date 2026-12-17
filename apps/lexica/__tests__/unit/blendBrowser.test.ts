@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blendPreamble, blendState, eventsFromPage } from '../../app/lib/dial/blendBrowser';
+import { blendBadge, blendPreamble, blendState, eventsFromPage } from '../../app/lib/dial/blendBrowser';
 
 describe('blendState', () => {
     it('keeps review times and known words for real cards only', () => {
@@ -33,5 +33,14 @@ describe('eventsFromPage', () => {
         expect(eventsFromPage({ type: 'other', events: [] }, now)).toEqual([]);
         expect(eventsFromPage({ type: 'lexica-blend', events: [{ kind: 'tap', cardId: '<script>', at: now }, { kind: 'evil', cardId: 'v004', at: now }] }, now)).toEqual([]);
         expect(eventsFromPage(null, now)).toEqual([]);
+    });
+});
+
+describe('blendBadge', () => {
+    it('keeps the script text intact and parses as one expression', () => {
+        const body = "var s = 'a\\nb'; window.__ran = (window.__ran || 0) + 1;";
+        const out = blendBadge(body, 3);
+        expect(out).toContain(body);
+        expect(() => new Function(out)).not.toThrow();
     });
 });
