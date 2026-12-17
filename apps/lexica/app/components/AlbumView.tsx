@@ -14,6 +14,7 @@ import { AudioService } from '../lib/audio/AudioService';
 import type { UserCardProgress } from '../lib/eloAlgorithm';
 import { EDITION_LABEL, EDITION_RANK, type BoxItem, type Edition, type EconomyState, type OwnedEdition, useEconomy } from '../lib/engagement/economy';
 import { RevealModal, useReel } from './RevealReel';
+import { Burst, GRADE_OF_EDITION, Shaker, useBuildUp, useLanding, useReelTick, type Grade } from './RevealFx';
 import AuthGate from './AuthGate';
 import { shareCardImage } from '../lib/engagement/shareCard';
 import { TOPIC_BLOCK } from '../lib/brand';
@@ -516,9 +517,14 @@ const boxLabel = (b: BoxItem) => (b.item === 'dust' ? `${b.amount} Bụi` : b.it
 function RevealView({ reveal, onClose }: { reveal: Reveal; onClose: () => void }) {
     const isBox = reveal.kind === 'box';
     const editionResult = reveal.kind === 'mint' ? reveal.edition : reveal.kind === 'reroll' ? reveal.rolled : null;
-    const edition = useReel<Edition>(EDITIONS, isBox ? null : editionResult);
-    const box = useReel<BoxItem>(BOX_ITEMS, isBox ? reveal.item : null);
+    const lifted = useBuildUp();
+    const edition = useReel<Edition>(EDITIONS, isBox || !lifted ? null : editionResult);
+    const box = useReel<BoxItem>(BOX_ITEMS, isBox && lifted ? reveal.item : null);
     const done = isBox ? box.done : edition.done;
+    // A reroll that is not better keeps the old edition: no fanfare for that.
+    const grade: Grade = reveal.kind === 'box' ? (reveal.item.item === 'dust' && reveal.item.amount >= 150 ? 'rare' : reveal.item.item === 'dust' && reveal.item.amount <= 20 ? 'plain' : 'good') : reveal.kind === 'reroll' && reveal.kept ? 'plain' : GRADE_OF_EDITION[reveal.edition];
+    useReelTick(isBox ? box.current : edition.current, lifted && !done);
+    useLanding(done, grade);
     const card = reveal.kind !== 'box' ? getCard(reveal.cardId) : null;
 
     return (
@@ -528,20 +534,37 @@ function RevealView({ reveal, onClose }: { reveal: Reveal; onClose: () => void }
                     ? reveal.kind === 'box' ? 'Mở hộp xong' : reveal.kind === 'mint' ? 'Đúc xong' : 'Quay xong'
                     : reveal.kind === 'mint' ? 'Đang đúc thẻ…' : reveal.kind === 'reroll' ? 'Đang quay lại…' : 'Đang mở hộp…'}
             </p>
-            {isBox ? (
-                <div className="lx-soft h-40 rounded-[18px] bg-surface-2 flex items-center justify-center">
-                    <p className={`text-2xl font-bold ${box.done ? 'text-accent' : 'text-ink-2'}`}>{box.current ? boxLabel(box.current) : ''}</p>
-                </div>
-            ) : (
-                <div
-                    className={`mx-auto w-40 aspect-[3/4] rounded-2xl border p-3 flex flex-col justify-between text-left bg-surface-2 border-line-strong ${edition.current ? EDITION_CLASS[edition.current] : ''} ${done && edition.current && EDITION_RANK[edition.current] >= 2 ? 'lx-reveal-sweep' : ''}`}
-                >
-                    <span className={`font-mono text-[10px] uppercase tracking-wider ${edition.current && edition.current !== 'common' ? `lx-edition-label-${edition.current}` : 'text-muted'}`}>
-                        {edition.current ? EDITION_LABEL[edition.current] : ''}
-                    </span>
-                    <span className="text-sm font-bold text-ink break-all">{card?.word}</span>
-                </div>
-            )}
+            <div className="relative">
+                {!lifted ? (
+                    <Shaker className={isBox ? '' : 'mx-auto w-40'}>
+                        {isBox ? (
+                            <div className="lx-soft h-40 rounded-[18px] bg-surface-2 flex items-center justify-center">
+                                <Gift className="h-14 w-14 text-accent" />
+                            </div>
+                        ) : (
+                            <div className="w-40 aspect-[3/4] rounded-2xl border bg-surface-2 border-line-strong flex items-center justify-center">
+                                <Sparkles className="h-9 w-9 text-accent" />
+                            </div>
+                        )}
+                    </Shaker>
+                ) : isBox ? (
+                    <motion.div animate={done ? { scale: [1, 1.1, 1] } : undefined} transition={{ duration: 0.35 }} className="lx-soft h-40 rounded-[18px] bg-surface-2 flex items-center justify-center">
+                        <p className={`text-2xl font-bold ${box.done ? 'text-accent' : 'text-ink-2'}`}>{box.current ? boxLabel(box.current) : ''}</p>
+                    </motion.div>
+                ) : (
+                    <motion.div
+                        animate={done ? { scale: [1, 1.12, 1] } : undefined}
+                        transition={{ duration: 0.35 }}
+                        className={`mx-auto w-40 aspect-[3/4] rounded-2xl border p-3 flex flex-col justify-between text-left bg-surface-2 border-line-strong ${edition.current ? EDITION_CLASS[edition.current] : ''} ${done && edition.current && EDITION_RANK[edition.current] >= 2 ? 'lx-reveal-sweep' : ''}`}
+                    >
+                        <span className={`font-mono text-[10px] uppercase tracking-wider ${edition.current && edition.current !== 'common' ? `lx-edition-label-${edition.current}` : 'text-muted'}`}>
+                            {edition.current ? EDITION_LABEL[edition.current] : ''}
+                        </span>
+                        <span className="text-sm font-bold text-ink break-all">{card?.word}</span>
+                    </motion.div>
+                )}
+                {done && <Burst grade={grade} />}
+            </div>
             {done && (
                 <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-4 space-y-1">
                     {reveal.kind === 'mint' && (
