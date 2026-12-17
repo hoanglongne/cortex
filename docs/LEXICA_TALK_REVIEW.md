@@ -2,7 +2,7 @@
 
 Tạo bằng `node --experimental-strip-types scripts/talk-review.mjs` (chạy trong `apps/lexica`). **Không sửa file này bằng tay**: sửa thẻ trong `app/data/talkCards.ts` rồi tạo lại.
 
-473 thẻ. Thẻ do AI soạn, chưa có người bản ngữ duyệt.
+389 thẻ đang được phát (125 thẻ quá dễ đã ngừng phát, không cần duyệt). Thẻ do AI soạn, chưa có người bản ngữ duyệt.
 
 ## Người duyệt xem gì
 Mỗi thẻ có 5 chỗ cần xem, ghi vào cột cuối nếu có lỗi (bằng "OK" nếu ổn):
@@ -14,71 +14,38 @@ Mỗi thẻ có 5 chỗ cần xem, ghi vào cột cuối nếu có lỗi (bằng
 
 Mức độ: Cơ bản là lời nói hằng ngày; Nâng cao là cụm ít gặp hoặc có sắc thái.
 
-## Cơ bản (187)
+## Cơ bản (62)
 
 | Id | Cụm | Nghĩa | Câu dùng thật | Tình huống | Câu mẫu | Duyệt |
 |---|---|---|---|---|---|---|
-| g001 | **on my way** | Đang trên đường tới | Đừng nhắn on my way khi còn đang tắm nha, cả nhóm đứng chờ ngoài quán rồi. | Bạn đang tới chỗ hẹn, nhắn cho bạn bè. | I'm on my way, see you in ten minutes. | |
 | g002 | **running late** | Bị trễ giờ | Sáng nay kẹt xe quá, em running late chừng mười lăm phút, mọi người cứ họp trước nha. | Bạn kẹt xe, nhắn cho sếp là sẽ đến trễ. | Sorry, I'm running late. I'll be there in fifteen minutes. | |
-| g003 | **no worries** | Không sao đâu | Khách xin lỗi vì làm đổ nước, chị phục vụ cười bảo no worries rồi lau bàn ngay. | Đồng nghiệp xin lỗi vì gửi file trễ, bạn trấn an họ. | No worries, just send it when you can. | |
 | g004 | **take your time** | Cứ từ từ | Bạn cứ take your time chọn món đi, hôm nay mình không vội đâu. | Người bạn chọn quà lâu quá, bạn bảo họ cứ từ từ. | Take your time, there's no rush. | |
-| g005 | **check in** | Làm thủ tục nhận phòng, lên máy bay | Tới sân bay sớm hai tiếng để check in cho thong thả, đừng để sát giờ. | Bạn tới khách sạn và muốn nhận phòng. | Hi, I'd like to check in, please. I have a reservation. | |
-| g006 | **sold out** | Hết hàng, bán hết | Mới mở bán được nửa tiếng mà vé concert đã sold out, tiếc ghê. | Bạn hỏi nhân viên xem mẫu áo này còn hàng không. | Is this one sold out, or do you have it in a medium? | |
 | g007 | **pick up** | Đón (ai đó) | Chiều nay anh pick up con ở trường giúp em nhé, em họp tới sáu giờ. | Nhờ bạn đón em gái mình ở sân bay. | Could you pick up my sister at the airport at six? | |
 | g008 | **catch up** | Gặp lại hàn huyên | Lâu rồi không gặp, cuối tuần đi cà phê catch up chút đi. | Rủ một người bạn cũ đi cà phê nói chuyện. | Let's grab a coffee and catch up this weekend. | |
-| g009 | **hang out** | Đi chơi, tụ tập | Tối thứ Sáu tụi mình hay hang out ở quán nướng gần trường. | Rủ đồng nghiệp đi chơi tối nay. | Do you want to hang out after work tonight? | |
 | g010 | **make sense** | Hợp lý, hiểu được | Giải thích vậy thì make sense rồi, ban đầu em cứ tưởng lỗi do máy. | Sếp giải thích kế hoạch, bạn nói là đã hiểu. | Thanks, now the plan starts to make sense. | |
 | g011 | **figure out** | Tìm ra, nghĩ ra cách | Mất cả buổi tối mới figure out được vì sao wifi ở nhà cứ rớt. | Bạn chưa biết cách giải quyết, hứa sẽ tìm ra. | I'll figure out a way and get back to you. | |
-| g012 | **give it a try** | Thử xem | Món này nhìn lạ nhưng cứ give it a try đi, ngon hơn bạn nghĩ đó. | Bạn của bạn ngại thử món mới, bạn khuyến khích. | It looks strange, but give it a try. | |
 | g013 | **get used to** | Quen với | Mới chuyển sang ca đêm nên em chưa get used to việc ngủ ban ngày. | Kể với bạn là bạn cần thời gian để quen công việc mới. | I need some time to get used to my new job. | |
 | g014 | **look forward to** | Mong chờ | Cả phòng đang look forward to chuyến đi Đà Lạt tháng sau. | Trả lời email mời họp, nói bạn mong được gặp họ. | I look forward to meeting you next week. | |
-| g015 | **on sale** | Đang giảm giá | Đôi giày đó đang on sale ba mươi phần trăm, mua liền đi. | Hỏi nhân viên xem chiếc áo khoác này có giảm giá không. | Is this jacket on sale this week? | |
 | g016 | **to go** | Mang đi (đồ ăn, nước) | Cho em một ly bạc xỉu to go, em đang trễ giờ làm. | Gọi một ly cà phê mang đi. | Can I get an iced latte to go, please? | |
-| g041 | **sorry about that** | Xin lỗi về chuyện đó | Em làm trễ báo cáo, sorry about that, chiều nay em gửi liền. | Xin lỗi đồng nghiệp vì làm trễ việc. | Sorry about that, I'll send it this afternoon. | |
 | g042 | **my bad** | Lỗi của mình | Ủa nhầm phòng hả, my bad, mình tưởng cuộc họp ở tầng ba. | Nhận lỗi vì đi nhầm phòng họp. | Oh, my bad. I thought the meeting was on the third floor. | |
-| g043 | **thanks a lot** | Cảm ơn nhiều | Chị giúp em sửa file lúc nửa đêm, thanks a lot nha chị. | Cảm ơn bạn đã giúp bạn chuyển nhà. | Thanks a lot for helping me move. | |
-| g044 | **I appreciate it** | Mình rất biết ơn | Anh đưa em ra sân bay giữa trời mưa, I appreciate it thật lòng. | Cảm ơn người bạn đã chở bạn đi làm. | I appreciate it. You really saved my morning. | |
 | g045 | **could you** | Bạn có thể...không (nhờ lịch sự) | Em nhờ chị một việc nhỏ, could you gửi lại cho em bản hợp đồng được không? | Nhờ đồng nghiệp gửi lại một tệp. | Could you send me that file again? | |
 | g046 | **do me a favor** | Giúp mình một việc | Anh làm ơn do me a favor, chiều nay đón con bé giùm em nhé. | Nhờ bạn thân trông giùm con mèo cuối tuần. | Can you do me a favor and feed my cat this weekend? | |
-| g047 | **sounds good** | Nghe ổn đó | Cuối tuần đi biển hả, sounds good, để tớ xin nghỉ trước. | Đồng ý với kế hoạch đi ăn của bạn bè. | Sounds good to me. What time should we meet? | |
 | g048 | **I'm in** | Mình tham gia | Rủ đi đá bóng tối nay thì I'm in, nhớ đặt sân sớm nha. | Nhận lời rủ đi chơi cuối tuần. | Count me in. I'm in for Saturday. | |
 | g050 | **maybe next time** | Lần sau nhé | Tối nay em bận rồi, maybe next time nha chị. | Từ chối lịch sự một lời mời ăn tối. | Thanks for asking, but maybe next time. | |
-| g051 | **no problem** | Không vấn đề gì | Nhờ đổi ca giùm hả, no problem, em đổi liền. | Đồng ý giúp đồng nghiệp đổi ca. | No problem, I can switch shifts with you. | |
-| g057 | **nice to meet you** | Rất vui được gặp | Chào bạn, nice to meet you, mình là Lan bên phòng nhân sự. | Chào người mới gặp lần đầu. | Hi, I'm Minh. Nice to meet you. | |
-| g058 | **how's it going** | Dạo này sao rồi | Gặp nhau ở thang máy hỏi how's it going rồi mỗi người đi một ngả. | Chào hỏi đồng nghiệp ở hành lang. | Hey Lan, how's it going? | |
-| g059 | **long time no see** | Lâu rồi không gặp | Long time no see, dạo này anh còn chơi cầu lông không? | Chào một người bạn cũ lâu năm không gặp. | Long time no see! How have you been? | |
 | g060 | **what do you do** | Bạn làm nghề gì | Gặp người lạ ở tiệc thì câu hỏi đầu tiên hay là what do you do. | Hỏi một người mới quen về công việc của họ. | So, what do you do for work? | |
-| g061 | **where are you from** | Bạn đến từ đâu | Bạn nghe giọng lạ nên hỏi luôn where are you from, nghe thân thiện hơn. | Hỏi người bạn mới quen đến từ đâu. | Where are you from originally? | |
-| g063 | **tell me about yourself** | Hãy kể về bạn | Nhà tuyển dụng mở đầu bằng tell me about yourself, đừng đọc lại CV. | Mời người bạn mới quen kể về họ. | Tell me about yourself. What do you enjoy doing? | |
 | g069 | **keep in touch** | Giữ liên lạc | Mai bạn về nước rồi, keep in touch qua Zalo nha. | Chào tạm biệt một người bạn sắp đi xa. | Let's keep in touch. Add me on Zalo. | |
-| g070 | **take care** | Giữ gìn sức khoẻ nhé | Trời lạnh rồi, take care, nhớ mặc ấm khi đi làm. | Chào tạm biệt một người bạn. | It was great seeing you. Take care! | |
 | g071 | **I'll have** | Cho tôi món (khi gọi đồ) | Vào quán là em gọi liền, I'll have phở bò tái và một ly trà đá. | Gọi một món ăn với nhân viên quán. | I'll have the beef noodle soup and an iced tea, please. | |
 | g072 | **can I get** | Cho tôi xin (gọi món) | Em ra quầy nói can I get một ly cà phê sữa, ít đá nha. | Gọi một ly nước ở quán cà phê. | Can I get a latte with less ice? | |
 | g073 | **for here or to go** | Ăn tại chỗ hay mang đi | Nhân viên hỏi for here or to go, em nói mang đi vì đang trễ giờ. | Bạn là nhân viên quán, hỏi khách ăn tại chỗ hay mang đi. | Welcome! For here or to go? | |
-| g074 | **the bill** | Hoá đơn (tính tiền) | Ăn xong giơ tay nói the bill please, nhân viên sẽ mang tới. | Gọi nhân viên tính tiền. | Could we have the bill, please? | |
 | g077 | **keep the change** | Không cần thối lại | Bác tài chở nhiệt tình nên em đưa tờ năm chục và nói keep the change. | Nói với tài xế taxi khi trả tiền. | Here you go. Keep the change. | |
 | g078 | **I'm just looking** | Mình chỉ xem thôi | Nhân viên hỏi cần gì không, em cười nói I'm just looking thôi. | Từ chối nhân viên bán hàng một cách lịch sự. | I'm just looking, thanks. | |
 | g079 | **do you have this in** | Có cái này cỡ/màu ...không | Cái áo đẹp quá nhưng chật, em hỏi do you have this in size M không. | Hỏi nhân viên cửa hàng về cỡ áo. | Do you have this in a larger size? | |
-| g080 | **how much is** | ... bao nhiêu tiền | Ở chợ đêm, em hỏi how much is cái nón này rồi mới trả giá. | Hỏi giá một món hàng. | How much is this hat? | |
 | g082 | **it's too expensive** | Đắt quá | Cái túi này đẹp nhưng it's too expensive so với ngân sách của em. | Nói giá quá cao với người bán. | It's too expensive for me. Can you lower the price? | |
 | g083 | **I'll take it** | Mình lấy cái này | Thử vừa người, em nói I'll take it rồi ra quầy thanh toán. | Quyết định mua món đồ vừa thử. | It fits well. I'll take it. | |
-| g085 | **cash only** | Chỉ nhận tiền mặt | Quán bánh mì này cash only nên nhớ mang theo tiền lẻ. | Báo bạn bè quán chỉ nhận tiền mặt. | Heads up, it's cash only here. | |
 | g088 | **is this seat taken** | Ghế này có ai ngồi chưa | Quán đông kín, em hỏi is this seat taken trước khi ngồi xuống. | Hỏi xin ngồi chung bàn ở quán đông. | Excuse me, is this seat taken? | |
 | g091 | **it's delicious** | Ngon quá | Mẹ nấu canh chua mà cả nhà đều nói it's delicious, ăn hết sạch nồi. | Khen món ăn bạn nấu. | Wow, it's delicious. What's in it? | |
 | g092 | **I'm full** | Mình no rồi | Dì cứ gắp thêm mà em phải nói I'm full dì ơi, em ăn hết ba chén rồi. | Từ chối ăn thêm một cách lịch sự. | Thanks, but I'm full. It was a great meal. | |
-| g093 | **excuse me** | Xin lỗi (làm phiền) | Hỏi đường ngoài phố là phải mở đầu bằng excuse me cho lịch sự. | Gọi người lạ để hỏi đường. | Excuse me, how do I get to the bus station? | |
-| g094 | **how do I get to** | Đi tới ... bằng cách nào | Lạc đường ở khu phố cổ, em hỏi how do I get to hồ Gươm. | Hỏi đường tới một địa điểm. | How do I get to the train station from here? | |
-| g095 | **is it far** | Có xa không | Nghe chỉ đường xong em hỏi thêm is it far, vì đang xách vali nặng. | Hỏi một địa điểm có xa không. | Is it far, or can I walk there? | |
-| g096 | **turn left** | Rẽ trái | Đi thẳng hết con đường này rồi turn left ở đèn giao thông thứ hai. | Chỉ đường cho một người lạ. | Go straight, then turn left at the light. | |
-| g097 | **go straight** | Đi thẳng | Cứ go straight khoảng hai trăm mét là thấy nhà ga bên tay phải. | Chỉ đường cho một du khách. | Just go straight for two hundred meters. | |
 | g098 | **I'm lost** | Mình bị lạc | Điện thoại hết pin giữa phố lạ, em nói I'm lost và nhờ chú bán nước chỉ giúp. | Nói với người lạ là bạn bị lạc đường. | Sorry, I'm lost. Can you help me? | |
-| g099 | **a one-way ticket** | Vé một chiều | Mua a one-way ticket thôi vì em chưa biết khi nào về. | Mua vé tàu một chiều. | A one-way ticket to Hue, please. | |
-| g103 | **window seat** | Ghế cạnh cửa sổ | Em luôn xin window seat để ngắm mây, dù hay phải đứng dậy ra ngoài. | Xin chỗ ngồi gần cửa sổ khi check-in. | Could I have a window seat, please? | |
-| g105 | **I have a reservation** | Mình có đặt phòng | Tới khách sạn em nói I have a reservation dưới tên Nguyễn Lan. | Báo lễ tân bạn đã đặt phòng. | Hi, I have a reservation under Nguyen. | |
-| g109 | **miss the bus** | Lỡ chuyến xe buýt | Sáng nay em miss the bus nên phải đi taxi, trễ mất cuộc họp đầu. | Giải thích vì sao bạn đến muộn. | Sorry I'm late, I think I'll miss the bus again. | |
-| g110 | **get on** | Lên (xe, tàu) | Xe tới thì cứ get on cửa sau, nhớ quẹt thẻ. | Chỉ cho khách du lịch cách lên xe buýt. | You can get on at the back door. | |
-| g111 | **get off** | Xuống (xe, tàu) | Trạm kế tiếp là get off để đổi sang tuyến số hai. | Nhắc bạn đến trạm xuống xe. | We get off at the next stop. | |
-| g112 | **traffic jam** | Kẹt xe | Giờ tan tầm thì traffic jam kinh khủng, mình đi tàu điện cho nhanh. | Giải thích vì sao bạn trễ hẹn. | Sorry, I was stuck in a traffic jam. | |
 | g113 | **speaking** | Đang nghe máy đây (nghe điện thoại) | Alo, speaking đây, ai gọi vậy ạ, em đang họp nên nói nhỏ. | Trả lời điện thoại khi người gọi hỏi tên bạn. | Hello, this is Lan speaking. How can I help? | |
 | g114 | **hold on** | Chờ một chút | Hold on em ra ngoài nghe cho rõ, trong này ồn quá. | Nhờ người gọi chờ máy. | Hold on, let me step outside. | |
 | g116 | **I'll text you** | Mình nhắn cho bạn | Cứ yên tâm, I'll text you địa chỉ quán trước khi đi. | Hứa nhắn địa chỉ cho bạn bè. | I'll text you the address in a minute. | |
@@ -87,126 +54,34 @@ Mức độ: Cơ bản là lời nói hằng ngày; Nâng cao là cụm ít gặ
 | g123 | **I'll be there in** | Mình tới sau ... nữa | Đợi em chút xíu, I'll be there in năm phút nữa thôi. | Báo bạn bè bạn sắp tới nơi. | I'll be there in five minutes. | |
 | g124 | **I'll be late** | Mình sẽ trễ | Kẹt xe nên I'll be late khoảng hai mươi phút, anh vào trước nha. | Báo trễ hẹn với đồng nghiệp. | Traffic is bad. I'll be late by twenty minutes. | |
 | g125 | **I don't feel well** | Mình thấy không khoẻ | Sáng nay em thấy I don't feel well nên xin phép nghỉ một buổi. | Báo với sếp là bạn thấy không khoẻ. | I don't feel well. May I go home early? | |
-| g126 | **I have a headache** | Mình bị đau đầu | Thức khuya hoài nên sáng nào em cũng I have a headache. | Nói với bác sĩ là bạn đau đầu. | I have a headache and I feel dizzy. | |
-| g127 | **I have a fever** | Mình bị sốt | Từ đêm qua em I have a fever, ba mươi tám độ rưỡi, nên sáng nay xin nghỉ. | Nói với bác sĩ về triệu chứng của bạn. | I have a fever and a sore throat since last night. | |
-| g132 | **get some rest** | Nghỉ ngơi đi | Cảm cúm thì cứ get some rest, uống nhiều nước là khỏi. | Khuyên một người bạn đang ốm. | You should get some rest and drink water. | |
-| g133 | **feel better soon** | Mau khoẻ nhé | Nghe tin chị ốm, cả phòng nhắn feel better soon và gửi hoa quả. | Chúc đồng nghiệp ốm mau khỏi. | I heard you're sick. Feel better soon! | |
 | g145 | **it doesn't work** | Nó không chạy | Mới mở hộp mà it doesn't work, bấm nút nguồn không lên. | Báo với cửa hàng món đồ bị hỏng. | I just bought it, and it doesn't work. | |
-| g153 | **pay the rent** | Trả tiền thuê nhà | Đầu tháng nào cũng pay the rent qua chuyển khoản cho chủ nhà. | Hỏi bạn cùng phòng về chuyện tiền thuê nhà. | Did you pay the rent this month? | |
-| g154 | **the Wi-Fi password** | Mật khẩu Wi-Fi | Vào quán ngồi xuống là hỏi ngay the Wi-Fi password, làm việc mà không có mạng thì bí. | Hỏi nhân viên quán mật khẩu Wi-Fi. | Excuse me, what's the Wi-Fi password? | |
-| g156 | **charge my phone** | Sạc điện thoại | Ngồi ở sân bay mà không ổ cắm thì không biết đâu charge my phone. | Hỏi xin cái sạc ở quán cà phê. | Can I charge my phone here? | |
-| g157 | **turn it off** | Tắt nó đi | Phim sắp chiếu rồi, nhớ turn it off điện thoại kẻo làm phiền người ngồi cạnh. | Nhắc bạn tắt điện thoại trong rạp phim. | Please turn it off during the movie. | |
-| g158 | **turn it on** | Bật nó lên | Máy lạnh nóng quá, turn it on đi chứ ngồi đây nóng như lò. | Nhờ bạn bật điều hoà. | It's hot in here. Can you turn it on? | |
-| g159 | **log in** | Đăng nhập | Quên mật khẩu nên em không log in được vào tài khoản ngân hàng. | Báo bộ phận hỗ trợ bạn không đăng nhập được. | I can't log in to my account. | |
 | g183 | **I'm in a meeting** | Mình đang họp | Đừng gọi giờ này, I'm in a meeting đến tận 3 giờ chiều. | Báo bạn là mình chưa nghe máy được. | Sorry, I'm in a meeting. Can I call you later? | |
-| g184 | **the deadline** | Hạn chót | Em lo lắm vì the deadline là sáng mai mà còn nửa báo cáo chưa viết. | Hỏi đồng nghiệp hạn nộp bài. | When is the deadline for this report? | |
-| g185 | **send me the file** | Gửi mình cái file | Xong rồi thì send me the file qua email nhé, mình cần xem ngay. | Nhờ đồng nghiệp gửi tài liệu. | Please send me the file before noon. | |
 | g186 | **let's get started** | Bắt đầu thôi | Mọi người đủ cả rồi, let's get started kẻo trễ giờ. | Mở đầu một buổi họp. | Good morning everyone, let's get started. | |
-| g187 | **any questions** | Có câu hỏi nào không | Thuyết trình xong, chị hỏi cả lớp: any questions không? | Hỏi cả nhóm sau khi trình bày. | That's all from me. Any questions? | |
-| g188 | **day off** | Ngày nghỉ | Thứ Hai là day off của anh nên anh sẽ ngủ nướng. | Nói bạn có ngày nghỉ. | Tomorrow is my day off. | |
-| g190 | **business trip** | Chuyến công tác | Tuần sau anh đi business trip ở Đà Nẵng ba ngày. | Nói bạn sắp đi công tác. | I'm going on a business trip next week. | |
-| g201 | **open an account** | Mở tài khoản | Em muốn open an account ở ngân hàng gần trường. | Nói với nhân viên ngân hàng. | I'd like to open an account, please. | |
-| g204 | **pay by card** | Trả bằng thẻ | Quán này cho pay by card hay phải tiền mặt vậy chị? | Hỏi cách thanh toán. | Can I pay by card? | |
-| g205 | **in cash** | Bằng tiền mặt | Anh trả in cash cho nhanh, khỏi quẹt thẻ. | Nói bạn trả tiền mặt. | I'll pay in cash. | |
-| g209 | **save money** | Tiết kiệm tiền | Em nấu ăn ở nhà để save money mua laptop. | Nói cách bạn tiết kiệm. | I cook at home to save money. | |
 | g214 | **it's freezing** | Lạnh cóng | Mở cửa sổ ra làm gì, it's freezing! | Than lạnh. | Close the window, it's freezing. | |
 | g215 | **what's the weather like** | Thời tiết thế nào | Hôm nay mình đi Đà Lạt, what's the weather like ở đó? | Hỏi thời tiết. | What's the weather like in Da Lat? | |
-| g216 | **what time is it** | Mấy giờ rồi | Điện thoại hết pin, anh hỏi chị what time is it được không. | Hỏi giờ. | Excuse me, what time is it? | |
-| g217 | **in a minute** | Một lát nữa | Chờ mình in a minute, mình đang dở tay. | Nhờ ai đợi một chút. | I'll be with you in a minute. | |
-| g220 | **at the weekend** | Vào cuối tuần | At the weekend mình thường đi cà phê với bạn. | Nói kế hoạch cuối tuần. | What do you do at the weekend? | |
-| g223 | **what do you do for fun** | Bạn thường làm gì cho vui | Mới quen nên em hỏi what do you do for fun để bắt chuyện. | Hỏi sở thích. | So, what do you do for fun? | |
 | g225 | **I'm good at** | Mình giỏi | I'm good at nấu ăn, còn dọn dẹp thì dở. | Nói bạn giỏi gì. | I'm good at cooking. | |
 | g226 | **I'm bad at** | Mình dở | Hát thì I'm bad at lắm, đừng bắt mình lên sân khấu. | Thú nhận bạn dở gì. | I'm bad at drawing. | |
-| g227 | **go for a walk** | Đi dạo | Ăn tối xong cả nhà go for a walk quanh hồ. | Rủ ai đi dạo. | Do you want to go for a walk? | |
-| g228 | **work out** | Tập thể dục | Mỗi sáng em work out nửa tiếng trước khi đi làm. | Nói về thói quen tập. | I work out three times a week. | |
-| g230 | **go hiking** | Đi leo núi | Sáng mai cả nhóm go hiking ở Tà Năng. | Rủ bạn đi leo núi. | Let us go hiking this Sunday. | |
-| g235 | **grow up** | Lớn lên | Anh grow up ở một thị trấn nhỏ miền Trung. | Kể nơi lớn lên. | Where did you grow up? | |
-| g238 | **get married** | Kết hôn | Năm sau anh chị get married ở Đà Lạt. | Báo tin cưới. | We're going to get married next year. | |
-| g243 | **take a class** | Học một lớp | Em muốn take a class tiếng Pháp buổi tối. | Nói bạn đăng ký lớp. | I'm going to take a class in French. | |
-| g244 | **study for** | Ôn thi / học để | Em ở thư viện cả tối để study for kỳ thi. | Nói bạn đang ôn thi. | I need to study for the final exam. | |
-| g246 | **pass the exam** | Đậu kỳ thi | Học chăm vậy, chắc chắn con sẽ pass the exam. | Chúc bạn thi tốt. | I hope I pass the exam. | |
-| g250 | **take notes** | Ghi chép | Em take notes suốt buổi giảng để về ôn. | Nhắc bạn ghi chép. | Remember to take notes in class. | |
 | g254 | **I'm worried about** | Mình lo về | I'm worried about kỳ thi tuần sau. | Nói bạn đang lo lắng. | I'm worried about my exam. | |
 | g255 | **I'm excited about** | Mình háo hức về | I'm excited about chuyến đi biển tuần sau. | Chia sẻ niềm vui. | I'm excited about the trip. | |
 | g256 | **I'm exhausted** | Mình kiệt sức | Làm cả ngày liền, I'm exhausted rồi. | Nói bạn rất mệt. | I'm exhausted, I need to sleep. | |
-| g257 | **cheer up** | Vui lên nào | Đừng buồn nữa, cheer up đi, mai là ngày mới. | An ủi bạn. | Cheer up! Things will get better. | |
-| g258 | **calm down** | Bình tĩnh | Chưa có gì ghê gớm, calm down và kể mình nghe. | Trấn an ai đó. | Please calm down and tell me what happened. | |
 | g259 | **what's wrong** | Có chuyện gì vậy | Thấy em im lặng nãy giờ, what's wrong? | Hỏi thăm ai có vẻ buồn. | You look upset. What's wrong? | |
 | g260 | **don't worry** | Đừng lo | Don't worry, mình sẽ lo phần còn lại. | Trấn an bạn. | Don't worry, I'll handle it. | |
 | g262 | **I'm nervous** | Mình hồi hộp | I'm nervous vì sáng mai phỏng vấn. | Nói bạn đang hồi hộp. | I'm nervous about tomorrow. | |
 | g267 | **I've lost my wallet** | Mình mất ví | Chết rồi, I've lost my wallet ở đâu đó. | Báo bị mất đồ. | Help, I've lost my wallet. | |
-| g269 | **can you help me** | Bạn giúp mình được không | Em không tìm thấy cổng, can you help me với? | Nhờ giúp đỡ. | Excuse me, can you help me? | |
-| g270 | **watch out** | Coi chừng | Watch out! Có xe đang lao tới. | Cảnh báo nguy hiểm. | Watch out for the step. | |
-| g271 | **be careful** | Cẩn thận | Sàn ướt đó, be careful nhé. | Nhắc ai cẩn thận. | Be careful, the floor is wet. | |
-| g273 | **happy birthday** | Chúc mừng sinh nhật | Hôm nay sinh nhật bạn, nhắn happy birthday ngay. | Chúc sinh nhật. | Happy birthday! Have a great day. | |
-| g274 | **congratulations** | Chúc mừng | Bạn đậu đại học rồi hả, congratulations nhé! | Chúc mừng thành tích. | Congratulations on your new job! | |
-| g275 | **cheers** | Chúc sức khoẻ (nâng ly) | Mọi người nâng ly lên, cheers! | Nâng ly. | Cheers, everyone! | |
-| g277 | **join us** | Tham gia với bọn mình | Bọn mình đang ăn tối, join us nhé. | Mời ai ngồi chung. | Please join us for dinner. | |
-| g280 | **have a good time** | Chúc vui vẻ | Cuối tuần đi chơi nhớ have a good time nhé. | Chúc ai vui. | Have a good time at the party. | |
-| g281 | **enjoy your meal** | Chúc ăn ngon | Phục vụ bê món ra và nói enjoy your meal. | Chúc ăn ngon. | Here is your food. Enjoy your meal. | |
-| g286 | **next to** | Bên cạnh | Siêu thị next to ngân hàng, dễ thấy lắm. | Chỉ vị trí. | The cafe is next to the bank. | |
-| g287 | **take the subway** | Đi tàu điện ngầm | Ở Seoul em take the subway mọi nơi. | Nói cách di chuyển. | I take the subway to work. | |
-| g290 | **the next stop** | Trạm kế tiếp | Em xuống ở the next stop nên chuẩn bị sẵn. | Hỏi trạm kế tiếp. | Is this the next stop? | |
-| g293 | **try it on** | Mặc thử | Em muốn try it on trước khi mua cho chắc. | Xin thử đồ. | Can I try it on? | |
 | g294 | **does it fit** | Có vừa không | Mặc rồi, does it fit không chị? | Hỏi có vừa. | Does it fit you? | |
-| g301 | **do the laundry** | Giặt đồ | Chủ nhật em do the laundry và dọn phòng. | Nói việc nhà. | I need to do the laundry. | |
-| g302 | **take out the trash** | Đổ rác | Tối nay anh nhớ take out the trash nhé. | Nhắc đổ rác. | Can you take out the trash? | |
-| g303 | **do the dishes** | Rửa chén | Em nấu cơm thì anh do the dishes nhé. | Chia việc nhà. | I'll do the dishes tonight. | |
-| g304 | **cook dinner** | Nấu bữa tối | Hôm nay em cook dinner cho cả nhà. | Nói bạn nấu bữa tối. | I'll cook dinner tonight. | |
-| g305 | **clean up** | Dọn dẹp | Khách sắp đến, mình clean up nhà cửa đi. | Rủ ai dọn nhà. | Let's clean up before they arrive. | |
-| g308 | **set the alarm** | Đặt báo thức | Em set the alarm lúc 6 giờ sáng để kịp xe. | Nói đặt báo thức. | I set the alarm for six. | |
-| g309 | **wake up early** | Dậy sớm | Mai em phải wake up early để đi sân bay. | Nói bạn dậy sớm. | I have to wake up early tomorrow. | |
-| g310 | **by the way** | Nhân tiện | By the way, anh có số điện thoại của chị Hoa không? | Chuyển sang chuyện khác. | By the way, did you call her? | |
 | g322 | **let me think about it** | Để mình suy nghĩ đã | Chưa quyết định được, let me think about it nhé. | Xin thời gian cân nhắc. | Let me think about it and get back to you. | |
-| g325 | **could you repeat that** | Bạn nhắc lại được không | Nói nhanh quá em nghe chưa kịp, could you repeat that giúp em? | Nhờ người khác nói lại. | Sorry, could you repeat that? | |
-| g326 | **say that again** | Nói lại lần nữa | Chị say that again được không, em nghe không rõ. | Nhờ nói lại. | Could you say that again, please? | |
-| g327 | **speak more slowly** | Nói chậm hơn | Anh có thể speak more slowly một chút được không? | Nhờ nói chậm. | Could you speak more slowly, please? | |
-| g328 | **what does it mean** | Nó nghĩa là gì | Từ này lạ quá, what does it mean vậy anh? | Hỏi nghĩa từ. | What does it mean in English? | |
 | g329 | **I didn't catch that** | Mình nghe không kịp | Xin lỗi, I didn't catch that, bạn nói lại giúp mình. | Nói bạn chưa nghe được. | Sorry, I didn't catch that. | |
-| g330 | **how do you spell** | Viết chữ này thế nào | How do you spell tên của chị vậy ạ? | Hỏi cách đánh vần. | How do you spell your name? | |
 | g331 | **what do you mean** | Ý bạn là sao | What do you mean khi nói kế hoạch cần đổi? | Hỏi để làm rõ. | What do you mean by that? | |
-| g336 | **can I ask you something** | Mình hỏi bạn chút được không | Can I ask you something về chuyện học bổng không? | Mở đầu câu hỏi. | Can I ask you something personal? | |
 | g337 | **may I** | Cho phép mình | May I vào phòng một chút được không ạ? | Xin phép lịch sự. | May I come in? | |
-| g340 | **let me help you** | Để mình giúp bạn | Let me help you bê cái thùng này nhé. | Đề nghị giúp. | Let me help you with that. | |
 | g341 | **you should** | Bạn nên | Bị cảm thì you should nghỉ ngơi và uống nhiều nước. | Cho lời khuyên. | You should see a doctor. | |
 | g348 | **I think so** | Mình nghĩ vậy | Mai có mưa không? I think so, mây đen kéo đến rồi. | Trả lời nhẹ nhàng. | I think so, but I'm not sure. | |
 | g349 | **I don't think so** | Mình không nghĩ vậy | Anh ấy có đến không? I don't think so, anh ấy bận lắm. | Phủ định nhẹ. | I don't think so. | |
-| g360 | **well done** | Làm tốt lắm | Bài thuyết trình hay quá, well done nhé! | Khen ai đó. | Well done, you did great. | |
-| g361 | **good job** | Làm tốt lắm | Cả nhóm xong sớm, good job mọi người! | Khen cả nhóm. | Good job on the report! | |
-| g362 | **you look great** | Bạn trông tuyệt quá | Hôm nay chị mặc áo mới, you look great! | Khen ngoại hình. | You look great in that dress. | |
-| g363 | **I love your** | Mình thích … của bạn | I love your cái túi, mua ở đâu vậy? | Khen món đồ. | I love your jacket. | |
-| g364 | **good luck** | Chúc may mắn | Mai bạn phỏng vấn à? Good luck nhé! | Chúc may mắn. | Good luck with your interview! | |
 | g366 | **that's great news** | Tin tuyệt quá | Bạn được thăng chức hả? That's great news! | Phản ứng tin vui. | That's great news, congratulations! | |
-| g371 | **a haircut** | Cắt tóc | Em muốn a haircut gọn gàng cho đi làm. | Nói với thợ cắt tóc. | I'd like a haircut, please. | |
-| g373 | **how long will it take** | Mất bao lâu | How long will it take để sửa cái điện thoại này? | Hỏi thời gian. | How long will it take to fix? | |
-| g374 | **how much will it cost** | Hết bao nhiêu tiền | How much will it cost để thay màn hình vậy anh? | Hỏi giá. | How much will it cost altogether? | |
 | g375 | **it's broken** | Nó bị hỏng | Máy giặt it's broken từ sáng nay rồi. | Báo đồ hỏng. | The washing machine, it's broken. | |
-| g376 | **can you fix it** | Bạn sửa được không | Cái quạt kêu lạ lắm, can you fix it không anh? | Nhờ sửa. | Can you fix it today? | |
-| g381 | **book a table** | Đặt bàn | Em muốn book a table cho bốn người tối nay. | Đặt bàn nhà hàng. | I'd like to book a table for four. | |
-| g382 | **a table for two** | Một bàn cho hai người | Chị ơi cho em a table for two gần cửa sổ. | Xin bàn. | A table for two, please. | |
-| g383 | **the menu** | Thực đơn | Anh cho em xem the menu một chút được không? | Xin thực đơn. | Could we see the menu, please? | |
 | g384 | **what do you recommend** | Bạn gợi ý món nào | What do you recommend cho người ăn cay được ít thôi? | Hỏi gợi ý món. | What do you recommend here? | |
-| g388 | **where are you now** | Bạn đang ở đâu | Tài xế gọi hỏi where are you now, em đang chờ ở cổng. | Hỏi vị trí. | Hi, where are you now? | |
-| g389 | **pick me up** | Đón mình | Anh pick me up ở cổng số 2 nhé. | Nhờ đón. | Can you pick me up at six? | |
-| g392 | **sightseeing** | Tham quan | Hôm nay cả nhóm đi sightseeing quanh phố cổ. | Nói kế hoạch tham quan. | We're going sightseeing today. | |
-| g394 | **take a photo** | Chụp ảnh | Anh take a photo giúp em được không? | Nhờ chụp ảnh. | Could you take a photo of us? | |
-| g402 | **go to the movies** | Đi xem phim | Tối nay mình go to the movies không? | Rủ đi xem phim. | Do you want to go to the movies? | |
-| g403 | **what time does it start** | Mấy giờ bắt đầu | What time does it start vậy, em sợ đến trễ. | Hỏi giờ bắt đầu. | What time does it start? | |
-| g412 | **go jogging** | Đi chạy bộ | Sáng nào em cũng go jogging quanh công viên. | Nói thói quen. | I go jogging every morning. | |
-| g421 | **download the app** | Tải ứng dụng | Em download the app để đặt xe cho nhanh. | Nói tải app. | You can download the app for free. | |
-| g422 | **send a message** | Gửi tin nhắn | Em send a message cho chị trước khi đến nhé. | Nói gửi tin. | I will send a message to her. | |
-| g431 | **nice to see you again** | Rất vui gặp lại bạn | Nice to see you again, dạo này bạn khoẻ không? | Chào người quen. | Nice to see you again! | |
-| g432 | **how have you been** | Dạo này bạn thế nào | How have you been, lâu rồi mình chưa gặp. | Hỏi thăm. | Hey, how have you been? | |
 | g433 | **what's up** | Có gì mới không | What's up, cuối tuần này có gì vui không? | Chào thân mật. | Hey, what's up? | |
-| g434 | **catch you later** | Hẹn gặp lại sau | Mình đi họp, catch you later nhé. | Tạm biệt thân mật. | Catch you later! | |
-| g435 | **make friends** | Kết bạn | Mới chuyển trường nên em muốn make friends. | Nói muốn kết bạn. | It is hard to make friends in a new city. | |
-| g440 | **miss you** | Nhớ bạn | Xa nhà mấy tháng em miss you lắm. | Nói nhớ ai. | I miss you so much. | |
-| g460 | **the neighbors** | Hàng xóm | The neighbors rất thân thiện, hay cho em rau. | Nói về hàng xóm. | The neighbors are very friendly. | |
-| g466 | **my pleasure** | Rất sẵn lòng | Cảm ơn chị. My pleasure, có gì cứ nhờ em. | Đáp lời cảm ơn. | My pleasure, any time. | |
-| g467 | **not at all** | Không hề | Em có phiền không? Not at all, anh cứ ngồi. | Đáp lịch sự. | Not at all, please go ahead. | |
-| g470 | **as usual** | Như thường lệ | As usual, cà phê sữa đá và một cái bánh mì. | Gọi món quen. | I will have the usual, as usual. | |
 
-## Trung cấp (206)
+## Trung cấp (228)
 
 | Id | Cụm | Nghĩa | Câu dùng thật | Tình huống | Câu mẫu | Duyệt |
 |---|---|---|---|---|---|---|
@@ -416,8 +291,30 @@ Mức độ: Cơ bản là lời nói hằng ngày; Nâng cao là cụm ít gặ
 | g464 | **move the furniture** | Dọn đồ đạc | Cuối tuần mình move the furniture sang phòng mới. | Nói chuyện chuyển nhà. | Can you help me move the furniture? | |
 | g465 | **no big deal** | Không có gì to tát | Lỡ làm đổ nước thôi, no big deal. | Trấn an. | It is no big deal. | |
 | g468 | **sort of** | Hơi hơi / kiểu như | Em hiểu bài chưa? Sort of, còn phần cuối thì chưa. | Trả lời nửa vời. | I sort of understand it. | |
+| g475 | **be about to** | Sắp sửa làm gì | Anh vừa be about to gọi cho em thì em nhắn tới đúng lúc. | Bạn sắp làm gì đó thì được hỏi. | Sorry, I might be about to lose signal. Can I call you back? | |
+| g476 | **used to** | Từng (hồi trước hay làm, giờ không) | Hồi nhỏ em used to ghét rau, giờ thì ăn gì cũng được. | Kể về một thói quen cũ đã bỏ. | I used to hate vegetables, but now I love them. | |
+| g477 | **end up** | Rốt cuộc lại, cuối cùng thành | Đi tìm quán phở mà cả nhóm end up ăn cơm tấm. | Kể kết quả ngoài dự định. | We always end up eating late on Fridays. | |
+| g478 | **come across** | Tình cờ thấy, tình cờ gặp | Dọn tủ thì em come across mấy tấm ảnh hồi cấp ba. | Kể bạn tình cờ tìm thấy một món đồ cũ. | I did not expect to come across my old teacher at the mall. | |
+| g479 | **turn out** | Hoá ra, rốt cuộc là | Tưởng bài khó lắm, turn out lại làm xong trong mười phút. | Nói điều hoá ra khác với dự đoán. | The trip might turn out better than we think. | |
+| g480 | **run into** | Tình cờ gặp ai | Em run into thầy cũ ở siêu thị, thầy vẫn nhớ tên em. | Kể bạn tình cờ gặp người quen. | I might run into her at the party tonight. | |
+| g481 | **look into** | Xem xét, tìm hiểu (một vấn đề) | Chị ghi nhận rồi, để chị look into vụ hoá đơn này cho em. | Hứa với khách sẽ xem lại vấn đề. | I will look into it and let you know by tomorrow. | |
+| g482 | **set up** | Sắp xếp, cài đặt, thiết lập | Anh set up giúp em cuộc họp thứ Hai với bên khách nhé. | Nhờ đồng nghiệp đặt lịch họp. | Could you set up a meeting for Monday morning? | |
+| g483 | **call off** | Huỷ (một việc đã định) | Mưa to quá nên cả nhóm phải call off buổi dã ngoại. | Báo tin buổi hẹn bị huỷ. | They had to call off the picnic because of the rain. | |
+| g484 | **put off** | Trì hoãn | Đừng put off việc khó nhất đến phút cuối, mệt lắm. | Khuyên bạn bớt trì hoãn. | Try not to put off the hard part of the project. | |
+| g485 | **it depends** | Còn tuỳ | Hỏi đi Đà Lạt mất bao lâu thì it depends, kẹt xe là khác ngay. | Trả lời một câu hỏi mà đáp án không chắc. | It depends on the weather. Let me check the forecast. | |
+| g486 | **i was wondering if** | Mình đang không biết liệu... (nhờ lịch sự) | Email của em mở đầu bằng i was wondering if chị rảnh thứ Năm không. | Nhờ người lạ giúp, thật lịch sự. | I was wondering if you could help me with this form. | |
+| g488 | **i hate to bother you** | Ngại làm phiền bạn quá nhưng... | I hate to bother you, nhưng chị chỉ em chỗ lấy vé với. | Mở đầu một lời nhờ, thật nhẹ nhàng. | I hate to bother you, but could you check this for me? | |
+| g489 | **good point** | Ý hay đấy, bạn nói có lý | Cả nhóm im lặng một lúc rồi Lan nói good point, mình quên khoản phí đó. | Công nhận ý của người đối diện. | Good point. I had not thought about the cost. | |
+| g490 | **i see what you mean** | Mình hiểu ý bạn rồi | Anh giải thích bằng ví dụ thì em mới i see what you mean. | Cho người ta biết bạn đã hiểu. | I see what you mean, but I still prefer the first option. | |
+| g491 | **get cold feet** | Chùn bước vào phút chót | Sắp ký hợp đồng thì ông chủ get cold feet và đòi xem lại. | Kể ai đó bỗng sợ trước ngày quan trọng. | Many people get cold feet right before a big decision. | |
+| g492 | **under the weather** | Hơi mệt, không khoẻ lắm | Em hơi under the weather nên hôm nay xin về sớm nhé. | Xin nghỉ vì không khoẻ. | I am feeling a bit under the weather today. | |
+| g493 | **break the ice** | Phá vỡ không khí ngượng ngùng | Anh kể chuyện vui đầu buổi để break the ice cho cả phòng. | Nói cách bắt chuyện với người mới. | A quick joke can help break the ice at a party. | |
+| g494 | **once in a blue moon** | Hiếm lắm mới có một lần | Anh ấy once in a blue moon mới chịu nấu ăn, mà lần nào cũng ngon. | Nói việc hiếm khi xảy ra. | We only eat out once in a blue moon. | |
+| g495 | **keep an eye on** | Để mắt tới, trông chừng | Chị keep an eye on cái nồi giúp em, em xuống lấy đồ chút. | Nhờ hàng xóm trông đồ. | Could you keep an eye on my bag for a minute? | |
+| g496 | **sleep on it** | Để mai suy nghĩ thêm | Quyết định lớn vậy thì cứ sleep on it một đêm cho chắc. | Xin thêm thời gian trước khi quyết. | Let me sleep on it and give you an answer tomorrow. | |
+| g497 | **at the last minute** | Vào phút chót | Sếp đổi lịch at the last minute nên cả nhóm phải làm thâu đêm. | Than phiền về thay đổi sát giờ. | They cancelled the flight at the last minute. | |
 
-## Nâng cao (80)
+## Nâng cao (99)
 
 | Id | Cụm | Nghĩa | Câu dùng thật | Tình huống | Câu mẫu | Duyệt |
 |---|---|---|---|---|---|---|
@@ -501,3 +398,22 @@ Mức độ: Cơ bản là lời nói hằng ngày; Nâng cao là cụm ít gặ
 | g472 | **look on the bright side** | Hãy nhìn mặt tích cực | Trễ chuyến bay rồi, nhưng look on the bright side, được ăn thêm. | An ủi. | Look on the bright side, you tried. | |
 | g473 | **not a chance** | Không đời nào | Mai có đi chơi không? Not a chance, em còn nhiều việc. | Từ chối dứt khoát. | Not a chance, sorry. | |
 | g474 | **you can say that again** | Bạn nói đúng quá | Trời nóng thật. You can say that again! | Đồng ý mạnh. | You can say that again! | |
+| g498 | **call it a day** | Nghỉ thôi, hôm nay đến đây | Làm từ sáng tới giờ rồi, mình call it a day đi. | Đề nghị kết thúc buổi làm việc. | It is already eight o'clock. Let us call it a day. | |
+| g499 | **in the long run** | Về lâu dài | Tiết kiệm lúc này thì in the long run mình sẽ nhẹ gánh hơn nhiều. | Nói về lợi ích lâu dài. | Learning slowly is better in the long run. | |
+| g500 | **at the end of the day** | Rốt cuộc thì, nói cho cùng | At the end of the day, quyết định vẫn là của em. | Chốt lại ý chính trong một cuộc bàn bạc. | At the end of the day, you have to do what feels right. | |
+| g501 | **the ball is in your court** | Đến lượt bạn quyết định | Tụi anh gửi đề xuất rồi, giờ the ball is in your court. | Nói với đối tác sau khi đã đưa đề nghị. | We have made our offer. The ball is in your court. | |
+| g502 | **bite the bullet** | Cắn răng chịu, quyết làm điều khó | Cuối cùng em bite the bullet và nộp đơn nghỉ việc. | Nói về việc khó mà phải làm. | I decided to bite the bullet and talk to my boss. | |
+| g503 | **burn the midnight oil** | Thức khuya làm việc | Tuần thi nào em cũng burn the midnight oil tới hai giờ sáng. | Kể thời gian cày khuya ôn bài. | We had to burn the midnight oil to finish the report. | |
+| g504 | **a blessing in disguise** | Trong cái rủi có cái may | Trượt phỏng vấn đó hoá ra là a blessing in disguise, vì em tìm được việc tốt hơn. | Nói một chuyện xấu hoá ra có lợi. | Losing that job was a blessing in disguise. | |
+| g505 | **spill the beans** | Lỡ tiết lộ bí mật | Đừng spill the beans về tiệc sinh nhật bất ngờ nha. | Dặn bạn giữ kín chuyện. | Please do not spill the beans about the surprise party. | |
+| g506 | **hit the sack** | Đi ngủ (nói thân mật) | Mệt quá, em hit the sack sớm đây, mai còn họp. | Nói chuyện thân mật khi đi ngủ. | I am exhausted. I am going to hit the sack. | |
+| g507 | **cost an arm and a leg** | Đắt cắt cổ | Cái điện thoại đó cost an arm and a leg, em đành chọn bản cũ. | Than về giá quá cao. | These tickets cost an arm and a leg. | |
+| g508 | **speak of the devil** | Vừa nhắc là tới | Speak of the devil, Nam vừa nhắn tới đúng lúc cả nhóm đang nhắc. | Nói khi người vừa được nhắc bỗng xuất hiện. | Speak of the devil, here she comes now. | |
+| g509 | **go the extra mile** | Làm vượt mức yêu cầu | Cô ấy luôn go the extra mile để khách hài lòng. | Khen ai đó tận tâm. | Good teams go the extra mile for their customers. | |
+| g510 | **draw the line** | Đặt giới hạn, vạch ranh giới | Giúp bạn thì được, nhưng em draw the line ở chuyện nói dối. | Nói ra điều mình không chấp nhận. | I will help you, but I have to draw the line at lying. | |
+| g511 | **the last straw** | Giọt nước tràn ly | Bị trễ lương thêm tháng nữa là the last straw, em xin nghỉ. | Nói về điều khiến bạn hết chịu nổi. | When he forgot my birthday again, that was the last straw. | |
+| g512 | **rule of thumb** | Nguyên tắc chung, kinh nghiệm chung | Rule of thumb là cứ đến sân bay trước giờ bay hai tiếng. | Chia sẻ một lời khuyên theo kinh nghiệm. | As a rule of thumb, I save ten percent of my pay. | |
+| g513 | **caught off guard** | Bị bất ngờ, trở tay không kịp | Câu hỏi của giám khảo làm em hoàn toàn caught off guard. | Kể mình bị hỏi bất ngờ. | I was caught off guard by his question in the interview. | |
+| g514 | **beat around the bush** | Nói vòng vo | Anh cứ beat around the bush mãi, nói thẳng đi: có tăng lương không? | Yêu cầu ai nói thẳng. | Please do not beat around the bush. Just tell me. | |
+| g515 | **with all due respect** | Với tất cả sự tôn trọng (trước khi phản đối) | With all due respect, em nghĩ số liệu này chưa đủ để kết luận. | Phản đối ý sếp một cách lịch sự. | With all due respect, I think we need more data. | |
+| g516 | **cut it out** | Thôi đi, đừng làm vậy nữa | Cut it out đi, em nhột quá, đừng chọc nữa! | Bảo bạn thân dừng trêu. | Please cut it out. That noise is driving me crazy. | |

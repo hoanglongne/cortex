@@ -58,3 +58,16 @@ Thứ tự sản xuất theo mức hay dùng: (1) xin lỗi, cảm ơn, nhờ v�
 - 433 thẻ mới do AI soạn, **chưa có người bản ngữ duyệt** sắc thái nghĩa. Nên duyệt trước khi kéo người dùng mới.
 - Âm thanh cho thẻ mới chưa kiểm.
 - Gói `talk` từ Studio không đếm được từ repo; số này cộng thêm vào 473 thẻ đi kèm.
+
+## Tiêu chí giữ thẻ (issue #339, 2026-12-17)
+Người học phản hồi: nhiều thẻ Giao tiếp dễ đến mức coi thường ("miss you", "take the subway"). Từ nay một thẻ chỉ được phát nếu thoả ít nhất một ý:
+1. **Người Việt hay nói sai hoặc dịch từng chữ sai**: "get used to" (khác "used to"), "look forward to" (đi với V-ing), "it depends", "would you mind".
+2. **Người bản ngữ dùng nhiều mà sách ít dạy**: "I hate to bother you", "call it a day", "cut it out", "caught off guard".
+3. **Sắc thái lịch sự hoặc giọng điệu**: "I was wondering if", "with all due respect", "if you don't mind".
+4. **Thành ngữ và cụm động từ** nghĩa không đoán được từ từng chữ: "come across", "turn out", "bite the bullet".
+
+Bỏ (ngừng phát) cụm mà người học từ B1 đã biết và đứng riêng không dạy thêm gì: lời chào cơ bản, chỉ đường ("turn left"), đồ ăn thức uống, việc nhà ("do the dishes"), "happy birthday"…
+
+Đã làm: ngừng phát **125 thẻ** (`TALK_RETIRED` trong `app/data/talkCards.ts`; thẻ vẫn còn trong bộ nên tiến độ đã có không mất), thêm **41 thẻ** sâu hơn (g475 đến g516). Còn lại để phát: 61 Cơ bản, 224 Trung cấp, 95 Nâng cao. Người chọn mức Cơ bản chỉ có khoảng 6 ngày thẻ mới rồi được gợi ý lên mức tiếp (thẻ "hết thẻ mới" của #218).
+
+Chưa làm được: người bản ngữ duyệt (#218). Việc phân loại "quá dễ" ở đây là phán đoán của AI, nên danh sách `TALK_RETIRED` là chỗ người duyệt nên xem đầu tiên.

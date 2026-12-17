@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TALK_CARDS } from '../../app/data/talkCards';
+import { TALK_CARDS, TALK_RETIRED } from '../../app/data/talkCards';
 import { talkNewLeft, talkRanOut } from '../../app/lib/journey/talkLeft';
 
 const path = (branch: 'talk' | 'cert', level: 'beginner' | 'intermediate' | 'advanced' = 'beginner') => ({ branch, level });
@@ -7,7 +7,8 @@ const seen = (level: string) => Object.fromEntries(TALK_CARDS.filter((c) => c.le
 
 describe('Giao tiếp ran out (#218)', () => {
     it('counts unseen phrases at the level', () => {
-        expect(talkNewLeft({}, 'beginner')).toBe(TALK_CARDS.filter((c) => c.level === 'beginner').length);
+        // Retired phrases are not counted: they are not dealt any more (#339)
+        expect(talkNewLeft({}, 'beginner')).toBe(TALK_CARDS.filter((c) => c.level === 'beginner' && !TALK_RETIRED.has(c.id)).length);
         expect(talkNewLeft(seen('beginner'), 'beginner')).toBe(0);
     });
     it('is false before the learner starts, and for the cert branch', () => {

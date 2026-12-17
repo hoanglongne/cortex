@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { TALK_CARDS } from '../../app/data/talkCards';
+import { TALK_CARDS, TALK_RETIRED } from '../../app/data/talkCards';
+import { getDeckCards } from '../../app/lib/content/repository';
 
 /**
  * Quality bar for the bundled Giao tiếp cards (issue #218, docs/LEXICA_TALK_AUDIT.md).
@@ -47,5 +48,25 @@ describe('bundled Giao tiếp deck', () => {
         const range = { beginner: [800, 899], intermediate: [900, 1199], advanced: [1100, 1500] } as const;
         const off = TALK_CARDS.filter((c) => c.elo < range[c.level as keyof typeof range][0] || c.elo > range[c.level as keyof typeof range][1]).map((c) => c.id);
         expect(off).toEqual([]);
+    });
+
+    it('stops dealing the phrases that are too easy (#339), but keeps them for progress already made', () => {
+        const ids = new Set(TALK_CARDS.map((c) => c.id));
+        expect([...TALK_RETIRED].filter((id) => !ids.has(id))).toEqual([]);
+        const dealt = new Set(getDeckCards().map((c) => c.id));
+        for (const id of ['g043', 'g096', 'g273', 'g287', 'g440']) {
+            expect(dealt.has(id), id).toBe(false);
+            expect(TALK_CARDS.some((c) => c.id === id), id).toBe(true);
+        }
+        // What is still dealt: enough for a week at the first level, and plenty above it
+        const left = TALK_CARDS.filter((c) => !TALK_RETIRED.has(c.id));
+        expect(left.filter((c) => c.level === 'beginner').length).toBeGreaterThanOrEqual(55);
+        expect(left.filter((c) => c.level === 'intermediate').length).toBeGreaterThanOrEqual(200);
+        expect(left.filter((c) => c.level === 'advanced').length).toBeGreaterThanOrEqual(90);
+    });
+
+    it('has the deeper phrases: idioms, phrasal verbs and polite wording', () => {
+        const words = TALK_CARDS.map((c) => c.word.toLowerCase());
+        ['i was wondering if', 'i hate to bother you', 'with all due respect', 'break the ice', 'burn the midnight oil', 'call off', 'come across'].forEach((w) => expect(words, w).toContain(w));
     });
 });
