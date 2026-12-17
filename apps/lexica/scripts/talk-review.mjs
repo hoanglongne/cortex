@@ -1,14 +1,16 @@
 // Writes docs/LEXICA_TALK_REVIEW.md: every bundled Giao tiếp card in one table, for a native speaker to go through.
 //   node --experimental-strip-types scripts/talk-review.mjs
 import { writeFileSync } from 'node:fs';
-const { TALK_CARDS } = await import('../app/data/talkCards.ts');
+const { TALK_CARDS: ALL_CARDS, TALK_RETIRED } = await import('../app/data/talkCards.ts');
+// Phrases no longer dealt (too easy, #339) are left out: a reviewer need not spend time on them.
+const TALK_CARDS = ALL_CARDS.filter((c) => !TALK_RETIRED.has(c.id));
 const cell = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
 const LEVELS = [['beginner', 'Cơ bản'], ['intermediate', 'Trung cấp'], ['advanced', 'Nâng cao']];
 let out = `# Duyệt thẻ Giao tiếp đi kèm app (issue #218)
 
 Tạo bằng \`node --experimental-strip-types scripts/talk-review.mjs\` (chạy trong \`apps/lexica\`). **Không sửa file này bằng tay**: sửa thẻ trong \`app/data/talkCards.ts\` rồi tạo lại.
 
-${TALK_CARDS.length} thẻ. Thẻ do AI soạn, chưa có người bản ngữ duyệt.
+${TALK_CARDS.length} thẻ đang được phát (${TALK_RETIRED.size} thẻ quá dễ đã ngừng phát, không cần duyệt). Thẻ do AI soạn, chưa có người bản ngữ duyệt.
 
 ## Người duyệt xem gì
 Mỗi thẻ có 5 chỗ cần xem, ghi vào cột cuối nếu có lỗi (bằng "OK" nếu ổn):

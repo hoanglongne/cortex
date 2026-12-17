@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { TALK_CARDS } from '../../data/talkCards';
+import { TALK_CARDS, TALK_RETIRED } from '../../data/talkCards';
 import type { CardQuote, CardQuotes, CardVariants, ContentCard, ContentPack, VariantArchetype } from './pack';
 import { deckWordsIn, type Passage } from './passages';
 
@@ -201,6 +201,7 @@ export function getCardByWord(word: string): ContentCard | undefined {
 
 function isDealable(card: ContentCard, now: number): boolean {
     if (retired.has(card.id)) return false;
+    if (TALK_RETIRED.has(card.id)) return false; // too easy for the learners it is aimed at (#339)
     const expiresAt = card.trend?.expiresAt;
     if (expiresAt && Date.parse(expiresAt) < now) return false;
     return true;
