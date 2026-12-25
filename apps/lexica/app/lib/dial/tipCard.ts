@@ -82,7 +82,7 @@ const SPEAKER = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" str
 export function tipHtml(a: { en: string; vi: string; card: Partial<TipCard>; note: string; actions?: boolean }): string {
     const c = a.card;
     const sec = (label: string, body: string) => `<section><h3>${label}</h3>${body}</section>`;
-    return `<div class="top">${c.tl ? `<span class="tag topic" style="background:${esc(c.tc ?? '#B9BDC6')}">${esc(c.tl)}</span>` : ''}${c.lv ? `<span class="tag">${esc(c.lv)}</span>` : ''}</div>
+    return `<div class="top">${c.tl ? `<span class="tag topic" style="background:${esc(c.tc ?? '#8CD4FF')}">${esc(c.tl)}</span>` : ''}${c.lv ? `<span class="tag">${esc(c.lv)}</span>` : ''}</div>
 <div class="word"><b>${esc(a.en)}</b><button class="say" title="Nghe phát âm" aria-label="Nghe phát âm">${SPEAKER}</button></div>
 ${c.ipa ? `<div class="ipa">/${esc(c.ipa)}/</div>` : ''}
 <div class="mean"><span class="from">Trong bài: <i>${esc(a.vi)}</i></span>${c.hint ? `<p>${esc(c.hint)}</p>` : ''}</div>

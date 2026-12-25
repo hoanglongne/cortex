@@ -1,7 +1,7 @@
 # Lexica: hệ thiết kế hướng B "Thẻ sưu tầm" (11/2026)
 
 Chủ sản phẩm đã chọn hướng B (bản mẫu ngày 18/11/2026):
-- **Nền tối** là mặc định.
+- **Nền kem** là mặc định (đổi ngày 25/12/2026); nền tối là lựa chọn trong Cài đặt.
 - **Nền sáng** là giấy kem với cùng viền đen.
 
 Trang trưng bày: `/dev/brand` (bấm Tối / Sáng).
@@ -25,21 +25,30 @@ Trang trưng bày: `/dev/brand` (bấm Tối / Sáng).
 - Sticker mặc định nền trắng; chỉ chuỗi ngày được tô vàng.
 - Khối màu chủ đề chỉ cho thẻ từ và phần thưởng, tối đa một khối lớn mỗi màn.
 
-**Ích Xì (25/12/2026):** nhân vật duy nhất của Lexica, là chữ x trong logo (một nét đen, một nét xanh chanh) mọc thêm mắt. Vẽ ở `components/brand/IchXi.tsx`, sáu dáng: `chao` (trang chủ, người mới), `nghi` (từ sắp quên), `dung` (xong phiên, thẻ người học), `sai` (trả lời sai khi ôn), `nghe` (dành cho phần nghe nói, chưa dùng), `ngu` (hết từ để ôn). Hai chi màu đen nên **luôn đặt trên khối màu**, không đặt thẳng lên nền tối. Mỗi màn tối đa một Ích Xì. Chỉ dáng `chao` cử động (vẫy tay vài nhịp), và đứng yên khi máy bật giảm chuyển động.
+**Ích Xì (25/12/2026):** nhân vật duy nhất của Lexica, là chữ x trong logo (một nét đen, một nét xanh chanh) mọc thêm mắt. Vẽ ở `components/brand/IchXi.tsx`, sáu dáng: `chao` (trang chủ, người mới), `nghi` (từ sắp quên), `dung` (xong phiên, thẻ người học), `sai` (trả lời sai khi ôn), `nghe` (Luyện nói, thẻ Mẩu báo), `ngu` (hết từ để ôn). Hai chi màu đen nên **luôn đặt trên khối màu**, không đặt thẳng lên nền tối. Mỗi màn tối đa một Ích Xì. Chỉ dáng `chao` cử động (vẫy tay vài nhịp), và đứng yên khi máy bật giảm chuyển động.
 
 **Màn Luyện và Tôi** được dùng nhiều khối màu cùng lúc vì mỗi ô là một nơi để đi (`ui/BlockTile.tsx`); đây là ngoại lệ của luật "tối đa một khối lớn mỗi màn". Việc nhỏ dùng ô trắng hoặc hàng chữ.
 
-**Ba mặt thẻ học (sửa ngày 25/12/2026):** chủ sản phẩm thấy thẻ học cũ (ô xám) quá chán và chọn cả ba mẫu. Thẻ học và câu hỏi ôn nay là **khối màu chủ đề lớn**, chữ to. Mỗi mặt có một việc, không chọn ngẫu nhiên:
+**Các mặt thẻ học (sửa ngày 25/12/2026):** chủ sản phẩm thấy thẻ học cũ (ô xám) quá chán và chọn cả ba mẫu. Thẻ học và câu hỏi ôn nay là **khối màu chủ đề lớn**, chữ to. Mỗi mặt có một việc, không chọn ngẫu nhiên:
 
 | Mặt | Dùng khi | Ở đâu |
 |---|---|---|
 | Lá bài (`deck`) | từ mới, mặc định | `VocabCard`: câu chêm rất to, hình chủ đề lớn, chạm để lật |
 | Tin nhắn (`chat`) | từ mới, câu đời thường (Hẹn hò, Mạng xã hội, Bạn bè & nhà), tối đa 95 ký tự, không phải "Câu của bạn" | `VocabCard`: câu là tin nhắn, nghĩa là tin trả lời |
+| Vé (`ticket`) | từ mới, câu về đi lại, du lịch, tối đa 95 ký tự | `VocabCard`: câu in trên vé, chạm để xé cuống vé, nghĩa nằm dưới |
+| Hoá đơn (`bill`) | từ mới, câu nói về tiền thật (không phải "giáo viên", "đánh giá"), tối đa 100 ký tự | `VocabCard`: chạm để in hoá đơn có nghĩa và cụm từ |
+| Mẩu báo (`news`) | từ mới, câu về xã hội, công nghệ, khoa học, tối đa 105 ký tự | `VocabCard`: câu là tít báo, nghĩa là mẩu giấy dán lên |
 | Áp phích | từ đã gặp | `ReviewSession`: từ thật to; trả lời sai thì nghĩa hiện to trên nền đen |
 
 - Luật chọn mặt và cỡ chữ (`fitWord`, theo bề rộng thẻ) ở `lib/engagement/cardFace.ts`.
+- Thứ tự xét: Câu của bạn → lá bài; rồi vé, tin nhắn, hoá đơn, mẩu báo; còn lại là lá bài. Trong 2.121 từ có khoảng 560 từ không phải lá bài.
+- Regex chọn mặt không dùng lookbehind (Safari cũ không đọc được, cả app sẽ hỏng).
 - Trên khối màu chỉ dùng chữ đen `--on-block`; trên nền đen dùng chữ trắng hoặc màu chủ đề.
-- Xem thử: `/dev/card-fit?face=deck|chat[&back=1][&word=...]` (chỉ chạy ở máy dev).
+- Xem thử: `/dev/card-fit?face=deck|chat|ticket|bill|news[&back=1][&word=...]` (chỉ chạy ở máy dev).
+
+**Màn bên trong (25/12/2026):** Đọc, Nói, Viết, Blend, Chơi mở đầu bằng một khối đúng màu ô vừa bấm ở Luyện (`ui/SectionHero.tsx`), việc chính nằm ngay trong khối. Từ của tôi dùng cùng khối, màu tím của tab. Hai màn kết phiên (`today/page.tsx`, `SessionRecap.tsx`) và màn hết ván (`play/Shell.tsx`) cũng là khối màu có Ích Xì.
+
+**Nền mặc định là kem (25/12/2026):** ai chưa chọn trong Cài đặt sẽ thấy nền kem; ai đã chọn Tối hoặc Theo máy thì giữ nguyên (`lib/theme.ts`).
 
 ## Biến (tokens)
 | Biến | Tối | Sáng |
@@ -69,7 +78,7 @@ Trang trưng bày: `/dev/brand` (bấm Tối / Sáng).
 | Mạng xã hội | #3FD0C9 |
 | Ăn uống | #FF8A4C |
 | Bạn bè & nhà | #7BD389 |
-| Đời sống | #B9BDC6 |
+| Đời sống | #8CD4FF |
 
 **Hình khối:**
 - Khối "cứng" (thẻ, nút chính, phần thưởng): viền 2px, bóng 3px, góc bo 18–26px.

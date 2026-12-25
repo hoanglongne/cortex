@@ -152,7 +152,7 @@ export function DictateGame({ rounds, onAgain }: { rounds: DictationRound[]; onA
             {checked ? (
                 <div className="space-y-2">
                     <p className="text-sm text-ink-2">
-                        Đúng {Math.round(checked.accuracy * 100)}% · <span className="font-semibold" style={{ color: c }}>+{gain} điểm</span>
+                        Đúng {Math.round(checked.accuracy * 100)}% · <span className="font-bold text-ink">+{gain} điểm</span>
                         {checked.extra.length > 0 && <span className="text-muted"> · bạn gõ thừa: {checked.extra.slice(0, 4).join(', ')}</span>}
                     </p>
                     <button onClick={() => void say(q.sentence, paceRate(1))} className="flex items-center gap-1.5 text-xs text-muted hover:text-ink">

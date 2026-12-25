@@ -63,7 +63,7 @@
 
 /*
  * Direction B extras (docs/LEXICA_DESIGN_B.md): the outline and flat shadow
- * colour, and topic block colours. Dark is the default.
+ * colour, and topic block colours. Cream is what a new learner sees (lib/theme.ts); these are the dark values.
  */
 :root {
   --outline: #000000;
@@ -74,7 +74,7 @@
   --topic-social: #3FD0C9;
   --topic-food: #FF8A4C;
   --topic-people: #7BD389;
-  --topic-life: #B9BDC6;
+  --topic-life: #8CD4FF;
   --on-block: #16150F;
 }
 

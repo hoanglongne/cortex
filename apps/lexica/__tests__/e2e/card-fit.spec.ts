@@ -68,7 +68,7 @@ for (const vp of VIEWPORTS) {
     }
 }
 
-for (const face of ['deck', 'chat'] as const) {
+for (const face of ['deck', 'chat', 'ticket', 'bill', 'news'] as const) {
     for (const width of [360, 1280]) {
         test(`${face} face: a tap shows the meaning, nothing sticks out, at ${width}px`, async ({ page }) => {
             await page.setViewportSize({ width, height: 800 });

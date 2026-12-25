@@ -1,5 +1,7 @@
 'use client';
 
+import { BlockTile, TileText } from '../components/ui/BlockTile';
+import { TOPIC_BLOCK } from '../lib/brand';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
@@ -284,13 +286,13 @@ function Recap({ lucky, firstDay }: { lucky: LuckyReward[]; firstDay: boolean })
 
     return (
         <motion.div data-testid="today-recap" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-            <div className="lx-soft rounded-[18px] bg-surface p-5">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-accent">Xong hôm nay</p>
+            <div className="rounded-[32px] border-[2.5px] border-[var(--outline)] p-5 text-[var(--on-block)] shadow-[5px_5px_0_var(--outline)]" style={{ background: TOPIC_BLOCK.people }}>
+                <p className="mb-3 text-center text-[34px] font-extrabold leading-none tracking-[-0.045em]">Xong hôm nay</p>
                 <RecapHero words={delta ? delta.hieu + delta.nho + delta.gap + delta.dung : 0} headline={headline(delta)} />
                 <div className="mt-4">
                     <StepNumbers counts={now} delta={delta} />
                 </div>
-                {path && <p className="mt-3 text-xs text-muted">Nhánh {BRANCH_LABEL[path.branch]} · số trên là từ đã tới mỗi bước, từ đầu tới giờ.</p>}
+                {path && <p className="mt-3 text-[13px] font-medium">Nhánh {BRANCH_LABEL[path.branch]} · số trên là từ đã tới mỗi bước, từ đầu tới giờ.</p>}
             </div>
 
             {tier >= 1 && <PledgeCard offer />}
@@ -316,25 +318,29 @@ function Recap({ lucky, firstDay }: { lucky: LuckyReward[]; firstDay: boolean })
                 </Link>
             )}
 
-            <div className="lx-soft rounded-[18px] bg-surface p-4 space-y-2 text-sm">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">Phần thưởng</p>
-                <p className="flex items-center gap-2 text-ink">
-                    <Flame className={`w-4 h-4 ${streak > 0 ? 'text-warning' : 'text-subtle'}`} /> Chuỗi {streak} ngày
-                </p>
+            <div className="grid grid-cols-2 gap-3 [&>:last-child:nth-child(odd)]:col-span-2">
+                <div className="lx-hard relative flex h-[116px] flex-col justify-between overflow-hidden rounded-[24px] p-4 text-[var(--on-block)]" style={{ background: TOPIC_BLOCK.food }}>
+                    <Flame className="pointer-events-none absolute -bottom-3 -right-2 h-20 w-20" strokeWidth={1.75} />
+                    <span className="font-bold">Chuỗi</span>
+                    <span className="text-[34px] font-extrabold leading-none tracking-[-0.05em]">{streak} ngày</span>
+                </div>
                 {tier >= 2 && (dust > 0 || boxes > 0) && (
-                    <p className="flex items-center gap-2 text-accent">
-                        <Sparkles className="w-4 h-4" /> Thẻ may mắn: {[dust > 0 && `+${dust} Bụi`, boxes > 0 && `+${boxes} Hộp`].filter(Boolean).join(' · ')}
-                    </p>
+                    <div className="lx-hard flex h-[116px] flex-col justify-between rounded-[24px] p-4 text-[var(--on-block)]" style={{ background: TOPIC_BLOCK.money }}>
+                        <span className="flex items-center gap-1.5 font-bold"><Sparkles className="h-4 w-4" /> Thẻ may mắn</span>
+                        <span className="text-xl font-extrabold leading-tight tracking-[-0.03em]">{[dust > 0 && `+${dust} Bụi`, boxes > 0 && `+${boxes} Hộp`].filter(Boolean).join(' · ')}</span>
+                    </div>
                 )}
                 {tier >= 2 && readyToMint > 0 && (
-                    <Link href="/learned?view=album" className="flex items-center gap-2 text-ink hover:text-accent">
-                        <Hammer className="w-4 h-4 text-accent" /> {readyToMint} thẻ sẵn sàng đúc
-                    </Link>
+                    <BlockTile href="/learned?view=album" color={TOPIC_BLOCK.study} className="h-[116px] flex-col justify-between p-4">
+                        <Hammer className="h-6 w-6" />
+                        <TileText small title={`${readyToMint} thẻ sẵn sàng đúc`} />
+                    </BlockTile>
                 )}
                 {tier >= 2 && nearest && (
-                    <Link href="/learned?view=album" className="flex items-center gap-2 text-ink-2 hover:text-ink">
-                        <LayoutGrid className="w-4 h-4 text-muted" /> Còn {nearest.missing} từ là đủ bộ {nearest.label}
-                    </Link>
+                    <BlockTile href="/learned?view=album" color={TOPIC_BLOCK.work} className="h-[116px] flex-col justify-between p-4">
+                        <LayoutGrid className="h-6 w-6" />
+                        <TileText small title={`Còn ${nearest.missing} từ là đủ bộ`} hint={nearest.label} />
+                    </BlockTile>
                 )}
             </div>
 

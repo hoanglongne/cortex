@@ -3,14 +3,15 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
+import { IchXi } from '../components/brand/IchXi';
 import { CountUp } from '../components/Motion';
 import { DUR, riseIn, SPRING } from '../lib/motion';
-import { ArrowLeft, RotateCcw, Trophy } from 'lucide-react';
+import { ArrowLeft, RotateCcw } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { capture } from '../lib/productAnalytics';
 import { finishGame } from '../lib/games/session';
 import type { GameAnswer } from '../lib/games/rounds';
-import { edge, GAME_COLOR, tint, type GameId } from './theme';
+import { GAME_COLOR, tint, type GameId } from './theme';
 import { useSoundEffects } from '../hooks/useSoundEffects';
 
 /** Top bar every game shares: back, title, the running score, and a thin progress line in the game's hue. */
@@ -28,7 +29,7 @@ export function Bar({ game, title, score, progress, right }: { game: GameId; tit
                 </p>
                 <p className="flex min-w-10 items-center justify-end gap-2 rounded-full px-3 py-1 font-mono text-sm text-ink" style={{ background: tint(c, 16) }}>
                     {right}
-                    <motion.span key={score} initial={{ scale: 1.35 }} animate={{ scale: 1 }} transition={SPRING.pop} className="tabular-nums" style={{ color: c }}>
+                    <motion.span key={score} initial={{ scale: 1.35 }} animate={{ scale: 1 }} transition={SPRING.pop} className="font-bold tabular-nums">
                         {score}
                     </motion.span>
                 </p>
@@ -64,35 +65,33 @@ export function Over({ game, score, answers, onAgain, line }: { game: GameId; sc
         <motion.div
             data-testid="game-over"
             {...riseIn()}
-            className="relative overflow-hidden rounded-3xl border p-6 text-center"
-            style={{ background: tint(c, 12), borderColor: edge(c, 40) }}
+            className="relative overflow-hidden rounded-[28px] border-[2.5px] border-[var(--outline)] p-6 text-center text-[var(--on-block)] shadow-[4px_4px_0_var(--outline)]"
+            style={{ background: c }}
         >
-            <span aria-hidden className="pointer-events-none absolute -left-8 -top-10 h-36 w-36 rounded-full" style={{ background: edge(c, 14) }} />
-            <span aria-hidden className="pointer-events-none absolute -right-6 bottom-10 h-24 w-24 rounded-full" style={{ background: edge(c, 10) }} />
             <div className="relative space-y-4">
-                <motion.span initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={SPRING.pop} className="mx-auto flex h-16 w-16 items-center justify-center rounded-full text-on-status" style={{ background: c }}>
-                    <Trophy className="h-8 w-8" />
+                <motion.span initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={SPRING.pop} className="mx-auto block w-fit">
+                    <IchXi pose={answers.length > 0 && pct < 50 ? 'nghi' : 'dung'} className="h-32 w-32" />
                 </motion.span>
                 <div>
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-muted">Điểm của bạn</p>
-                    <p className="text-6xl font-bold tabular-nums text-ink">
+                    <p className="font-bold">Điểm của bạn</p>
+                    <p className="text-7xl font-extrabold leading-none tracking-[-0.05em] tabular-nums">
                         <CountUp to={score} />
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
                     {answers.length > 0 && (
-                        <span className="rounded-full px-3 py-1.5 font-medium text-on-status" style={{ background: c }}>
+                        <span className="rounded-full bg-[var(--on-block)] px-3 py-1.5 font-bold text-white">
                             {right}/{answers.length} đúng · {pct}%
                         </span>
                     )}
-                    {line && <span className="rounded-full border border-line bg-surface px-3 py-1.5 text-ink-2">{line}</span>}
+                    {line && <span className="rounded-full border-2 border-[var(--on-block)] bg-white px-3 py-1.5 font-bold">{line}</span>}
                 </div>
-                <p className="mx-auto max-w-xs text-sm text-muted">{answers.length === 0 ? 'Ván này không ôn từ nào, nhưng được tính vào mục tiêu hôm nay.' : wrong > 0 ? `${wrong} từ sai sẽ quay lại phần ôn của bạn.` : 'Không từ nào sai. Những từ đúng được tính một lần nhớ.'}</p>
+                <p className="mx-auto max-w-xs text-[15px] font-medium">{answers.length === 0 ? 'Ván này không ôn từ nào, nhưng được tính vào mục tiêu hôm nay.' : wrong > 0 ? `${wrong} từ sai sẽ quay lại phần ôn của bạn.` : 'Không từ nào sai. Những từ đúng được tính một lần nhớ.'}</p>
                 <div className="grid grid-cols-2 gap-2 pt-1">
-                    <button onClick={onAgain} className="h-12 rounded-2xl font-bold text-on-status flex items-center justify-center gap-2" style={{ background: c }}>
+                    <button onClick={onAgain} className="lx-hard lx-press h-12 rounded-2xl bg-white font-extrabold flex items-center justify-center gap-2">
                         <RotateCcw className="w-4 h-4" /> Chơi lại
                     </button>
-                    <Link href="/play" className="lx-soft h-12 rounded-[18px] bg-surface text-ink font-medium flex items-center justify-center">
+                    <Link href="/play" className="lx-hard lx-press h-12 rounded-2xl bg-[var(--on-block)] text-white font-extrabold flex items-center justify-center">
                         Game khác
                     </Link>
                 </div>

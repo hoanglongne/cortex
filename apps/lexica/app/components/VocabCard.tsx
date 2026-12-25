@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import TopicIcon from './brand/TopicIcon';
 import { Smiley } from './brand/Decor';
+import { IchXi } from './brand/IchXi';
 import { TOPIC_BLOCK } from '../lib/brand';
 import { TOPICS, topicOf } from '../lib/engagement/collection';
 import { cardFace, fitWord, type CardFace } from '../lib/engagement/cardFace';
@@ -80,8 +81,8 @@ export default function VocabCard({ card, index, onSwipe, revealed: controlledRe
     const topic = topicOf(card);
     const face = forcedFace ?? cardFace({ card, sentence: displayScenario, mine: shown.mine });
     const checking = Boolean(check && index === 0);
-    // The chat answers in place; the deck card turns over.
-    const side = checking ? 'check' : revealed && face !== 'chat' ? 'back' : 'front';
+    // Only the deck card turns over; the other faces open in place.
+    const side = checking ? 'check' : revealed && face === 'deck' ? 'back' : 'front';
     const aid = hard ? mnemonic(card) : null;
     const quotes = getQuotes(card.id);
 
@@ -187,6 +188,18 @@ export default function VocabCard({ card, index, onSwipe, revealed: controlledRe
         </>
     );
 
+    /** The meaning as the faces that open in place show it: big, with the sound beside it. */
+    const meaning = (
+        <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+                <p className={`font-extrabold leading-[1.02] tracking-[-0.04em] ${card.translationHint.length <= 16 ? 'text-[32px]' : card.translationHint.length <= 28 ? 'text-2xl' : 'text-xl'}`}>{card.translationHint}</p>
+                {card.ipa && <p className="mt-1.5 font-mono text-sm">/{card.ipa}/</p>}
+            </div>
+            {speak}
+        </div>
+    );
+    const sentenceClass = `font-extrabold leading-[1.24] tracking-[-0.025em] ${displayScenario.length <= 75 ? 'text-2xl' : 'text-[21px]'}`;
+
     let body: React.ReactNode;
     if (checking && check) {
         body = (
@@ -249,6 +262,133 @@ export default function VocabCard({ card, index, onSwipe, revealed: controlledRe
                     )}
                 </ChatThread>
                 {!revealed && hintLine && <div className="shrink-0 pt-3">{hintLine}</div>}
+            </div>
+        );
+    } else if (face === 'ticket') {
+        body = (
+            <div className="flex min-h-0 flex-1 flex-col gap-3 p-5 pt-6">
+                {meta}
+                <div className="flex min-h-0 flex-1 flex-col">
+                    <div className={`flex min-h-0 flex-col overflow-hidden rounded-t-[22px] border-2 border-b-0 border-[var(--on-block)] bg-white ${revealed ? 'shrink-0' : 'flex-1'}`}>
+                        <div className="flex h-9 shrink-0 items-center justify-between bg-[var(--on-block)] px-4 text-sm font-extrabold text-white">
+                            Vé học từ
+                            <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden><path d="M21 3 3 10l6 3 3 7z" fill="#C6F432" /></svg>
+                        </div>
+                        <p className={`shrink-0 px-4 pb-4 pt-3 ${sentenceClass}`}>{highlightWord(displayScenario, card.word)}</p>
+                        {!revealed && <div className="flex min-h-0 flex-1 items-end overflow-hidden px-4 pb-3"><Barcode /></div>}
+                    </div>
+                    {/* The tear line, with the two punched holes in the card's own colour */}
+                    <div aria-hidden className="relative z-10 h-0 shrink-0 border-t-[2.5px] border-dashed border-[var(--on-block)]">
+                        {['-left-3', '-right-3'].map((side) => <span key={side} className={`absolute ${side} -top-3 h-6 w-6 rounded-full`} style={{ background: TOPIC_BLOCK[topic] }} />)}
+                    </div>
+                    <AnimatePresence mode="popLayout" initial={false}>
+                        {!revealed ? (
+                            <motion.button
+                                key="stub"
+                                type="button"
+                                data-tour-id="reveal-button"
+                                onClick={handleReveal}
+                                exit={{ y: 160, rotate: 9, opacity: 0 }}
+                                transition={{ duration: 0.28, ease: 'easeIn' }}
+                                className="flex h-[118px] w-full shrink-0 flex-col justify-between rounded-b-[22px] border-2 border-t-0 border-[var(--on-block)] bg-accent px-4 pb-3.5 pt-4 text-left text-on-accent"
+                            >
+                                <span className="block max-w-full font-extrabold lowercase leading-none tracking-[-0.05em]" style={{ fontSize: fitWord(card.word, { gutter: 84, height: 60, max: 44 }) }}>{card.word}</span>
+                                <span className="text-[15px] font-bold underline decoration-2 underline-offset-4">Xé cuống vé để xem nghĩa</span>
+                            </motion.button>
+                        ) : (
+                            <motion.div
+                                key="meaning"
+                                data-testid="card-meaning"
+                                initial={{ opacity: 0, y: -10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: 0.12, duration: 0.2 }}
+                                className="-mb-2 flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-1 pb-2 pt-4 [&>*]:shrink-0"
+                            >
+                                {meaning}
+                                <Collocations items={card.collocations} />
+                                {extras}
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </div>
+                {!revealed && hintLine && <div className="shrink-0">{hintLine}</div>}
+            </div>
+        );
+    } else if (face === 'bill') {
+        body = (
+            <div className="flex min-h-0 flex-1 flex-col p-5 pt-6">
+                {meta}
+                <p className={`mt-4 shrink-0 ${displayScenario.length <= 75 ? 'text-[27px] font-extrabold leading-[1.22] tracking-[-0.025em]' : sentenceClass}`}>{highlightWord(displayScenario, card.word)}</p>
+                {!revealed ? (
+                    <>
+                        <div className="relative min-h-0 flex-1">
+                            <TopicIcon topic={topic} className="absolute -bottom-12 -right-10 h-[calc(100%+24px)] max-h-52 w-auto -rotate-6" />
+                        </div>
+                        <div className="absolute bottom-5 left-5 max-w-[60%] space-y-2">
+                            {hintLine}
+                            <button type="button" data-tour-id="reveal-button" onClick={handleReveal} className="lx-press h-12 rounded-2xl bg-[var(--on-block)] px-5 text-[17px] font-extrabold text-white">In hoá đơn</button>
+                        </div>
+                    </>
+                ) : (
+                    <div className="relative -mx-2 mt-4 flex min-h-0 flex-1 flex-col">
+                        <div aria-hidden className="relative z-10 h-3 shrink-0 rounded-full bg-[var(--on-block)]" />
+                        <div className="-mt-1.5 flex min-h-0 flex-1 flex-col overflow-hidden px-3">
+                            <motion.div
+                                initial={{ y: '-100%' }}
+                                animate={{ y: 0 }}
+                                transition={{ duration: 0.5, ease: [0.2, 0.8, 0.3, 1] }}
+                                className="flex max-h-full min-h-0 flex-col"
+                            >
+                                <div data-testid="card-meaning" className="flex min-h-0 flex-col gap-2.5 overflow-y-auto border-x-2 border-[var(--on-block)] bg-white px-4 pb-2 pt-5 [&>*]:shrink-0">
+                                    {meaning}
+                                    {card.collocations && card.collocations.length > 0 && (
+                                        <ul aria-label="Hay đi với" className="space-y-0.5 border-t-2 border-dashed border-[var(--on-block)] pt-2 font-mono text-[13px] font-medium">
+                                            {card.collocations.map((c) => <li key={c} className="flex justify-between gap-3"><span>{c}</span><span aria-hidden>1</span></li>)}
+                                        </ul>
+                                    )}
+                                    {extras}
+                                </div>
+                                <ZigZag />
+                            </motion.div>
+                        </div>
+                    </div>
+                )}
+            </div>
+        );
+    } else if (face === 'news') {
+        body = (
+            <div className="flex min-h-0 flex-1 flex-col gap-3 p-4 pt-6">
+                {meta}
+                <div className="flex min-h-0 flex-1 -rotate-1 flex-col border-2 border-[var(--on-block)] bg-[#FFFDF5] px-4 pb-4 pt-3">
+                    <div className="flex shrink-0 items-baseline justify-between gap-2 border-b-[5px] border-double border-[var(--on-block)] pb-1.5">
+                        <strong className="text-[22px] font-extrabold leading-none tracking-[-0.04em]">Tin Ích Xì</strong>
+                        <span className="text-xs font-bold">Số hôm nay</span>
+                    </div>
+                    <p className={`mt-3 shrink-0 ${sentenceClass}`}>{highlightWord(displayScenario, card.word)}</p>
+                    {!revealed ? (
+                        <div className="mt-auto flex items-end gap-3 pt-3">
+                            <div className="min-w-0 flex-1 space-y-2">
+                                {hintLine || [100, 92, 60].map((w) => <span key={w} aria-hidden className="block h-[7px] rounded-full bg-[#CFC8B4]" style={{ width: `${w}%` }} />)}
+                                <button type="button" data-tour-id="reveal-button" onClick={handleReveal} className="lx-press !mt-3 h-12 w-full rounded-2xl bg-[var(--on-block)] text-[17px] font-extrabold text-white">Tra từ này</button>
+                            </div>
+                            <span aria-hidden className="h-[104px] w-[92px] shrink-0 overflow-hidden border-2 border-[var(--on-block)]" style={{ background: topic === 'work' ? TOPIC_BLOCK.love : TOPIC_BLOCK.work }}>
+                                <IchXi pose="nghe" className="-ml-[9px] mt-2 h-[106px] w-[106px]" />
+                            </span>
+                        </div>
+                    ) : (
+                        <motion.div
+                            data-testid="card-meaning"
+                            initial={{ scale: 0.8, rotate: -4 }}
+                            animate={{ scale: 1, rotate: 2 }}
+                            transition={SPRING.pop}
+                            className="-mx-1 mt-3 flex min-h-0 flex-col gap-2.5 overflow-y-auto border-2 border-[var(--on-block)] bg-accent px-4 py-3 text-on-accent shadow-[4px_4px_0_var(--on-block)] [&>*]:shrink-0"
+                        >
+                            {meaning}
+                            <Collocations items={card.collocations} />
+                            {extras}
+                        </motion.div>
+                    )}
+                </div>
             </div>
         );
     } else {
@@ -390,6 +530,27 @@ function Dots() {
     return (
         <svg viewBox="0 0 36 10" className="h-2.5 w-9" fill="currentColor" aria-hidden>
             <circle cx="5" cy="5" r="4.5" /><circle cx="18" cy="5" r="4.5" /><circle cx="31" cy="5" r="4.5" />
+        </svg>
+    );
+}
+
+const BARS: [number, number][] = [[0, 4], [8, 2], [13, 6], [23, 2], [28, 4], [36, 7], [47, 2], [52, 3], [60, 6], [70, 2], [76, 5], [85, 2], [90, 7], [101, 3], [108, 2], [114, 6]];
+
+function Barcode() {
+    return (
+        <svg viewBox="0 0 120 40" className="h-9 w-[120px] shrink-0" fill="currentColor" aria-hidden>
+            {BARS.map(([x, w]) => <rect key={x} x={x} width={w} height="40" />)}
+        </svg>
+    );
+}
+
+/** The torn end of the receipt. */
+function ZigZag() {
+    const teeth = Array.from({ length: 21 }, (_, i) => `L${300 - i * 15} ${i % 2 ? 0 : 11}`).join(' ');
+    return (
+        <svg viewBox="0 0 300 13" preserveAspectRatio="none" className="block h-3.5 w-full shrink-0" aria-hidden>
+            <path d={`M0 0H300 ${teeth}Z`} fill="#FFFFFF" />
+            <path d={`M300 0 ${teeth}L0 0`} fill="none" stroke="#16150F" strokeWidth="2" vectorEffect="non-scaling-stroke" />
         </svg>
     );
 }
