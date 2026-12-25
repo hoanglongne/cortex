@@ -1,9 +1,13 @@
 'use client';
 
-import TopicTag from './brand/TopicTag';
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Sprout, Leaf, Sparkles, Trophy, Swords, Eye, Volume2, Check, X as XIcon, RotateCcw, TrendingUp, Flag, Gift } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import TopicIcon from './brand/TopicIcon';
+import { Smiley } from './brand/Decor';
+import { TOPIC_BLOCK } from '../lib/brand';
+import { TOPICS, topicOf } from '../lib/engagement/collection';
+import { cardFace, fitWord, type CardFace } from '../lib/engagement/cardFace';
+import { Sprout, Leaf, Sparkles, Trophy, Swords, Volume2, RotateCcw, TrendingUp, Flag, Gift } from 'lucide-react';
 import { giftFrom } from '../lib/buddySocial';
 import { REPORT_REASONS, reportCard } from '../lib/cardReport';
 import { useLexicaStore } from '../store/lexicaStore';
@@ -17,6 +21,7 @@ import { getCard, getQuotes, useContentVersion } from '../lib/content/repository
 import InTheWild from './InTheWild';
 import { displaySentence } from '../lib/engagement/mySentence';
 import { updateCardProgress, type UserCardProgress } from '../lib/eloAlgorithm';
+import { SPRING } from '../lib/motion';
 import { SESSION_SIZE } from '../lib/engagement/session';
 import type { VocabCardData } from '../types/vocab';
 
@@ -35,9 +40,14 @@ interface VocabCardProps {
     /** A recall check in progress on this card (top card only). */
     check?: RecallCheck | null;
     onCheckAnswer?: (correct: boolean) => void;
+    /** Forces a face; by default cardFace() picks it. Only the dev fixture sets this. */
+    face?: CardFace;
 }
 
-export default function VocabCard({ card, index, onSwipe, revealed: controlledRevealed, onReveal, lucky, hint, sessionCount, check, onCheckAnswer }: VocabCardProps) {
+/** How far the cards waiting underneath are turned, by position. */
+const STACK_TILT = [0, -2.5, 3];
+
+export default function VocabCard({ card, index, onSwipe, revealed: controlledRevealed, onReveal, lucky, hint, sessionCount, check, onCheckAnswer, face: forcedFace }: VocabCardProps) {
     const [internalRevealed, setInternalRevealed] = useState(false);
     const [reported, setReported] = useState(false);
     const [reportOpen, setReportOpen] = useState(false);
@@ -61,11 +71,224 @@ export default function VocabCard({ card, index, onSwipe, revealed: controlledRe
     const clearMySentence = useLexicaStore(state => state.clearMySentence);
     const shown = displaySentence(card, mine, scenarioFor(getCard(card.id) ?? card, userArchetype));
     const displayScenario = shown.text;
-    const useOriginal = shown.mine ? () => clearMySentence(card.id) : undefined;
+    const restoreOriginal = shown.mine ? () => clearMySentence(card.id) : undefined;
 
     const speakWord = () => {
         void AudioService.play(card.id, 'word');
     };
+
+    const topic = topicOf(card);
+    const face = forcedFace ?? cardFace({ card, sentence: displayScenario, mine: shown.mine });
+    const checking = Boolean(check && index === 0);
+    // The chat answers in place; the deck card turns over.
+    const side = checking ? 'check' : revealed && face !== 'chat' ? 'back' : 'front';
+    const aid = hard ? mnemonic(card) : null;
+    const quotes = getQuotes(card.id);
+
+    const reveal = () => {
+        if (!checking && !revealed && index === 0) handleReveal();
+    };
+
+    const meta = (
+        <div className="relative z-10 flex shrink-0 items-center gap-2 font-mono text-[11px] font-bold">
+            {face === 'chat' && !checking ? (
+                <span className="flex items-center gap-2 font-sans text-base font-extrabold">
+                    <Smiley className="h-8 w-8" color="#FFFFFF" /> Bạn thân
+                </span>
+            ) : (
+                <span className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--on-block)] px-2.5 py-1 font-sans text-xs text-white">
+                    <TopicIcon topic={topic} className="h-3.5 w-3.5" />
+                    {TOPICS.find(t => t.id === topic)?.label}
+                </span>
+            )}
+            {isBossCard && (
+                <span className="flex items-center gap-1"><Swords className="w-3 h-3" /> BOSS</span>
+            )}
+            {hard ? (
+                <span className="flex items-center gap-1 whitespace-nowrap" title={`Bạn đã quên từ này ${cardProgress?.wrongCount} lần`}>
+                    <Swords className="w-3 h-3" /> TỪ KHÓ
+                </span>
+            ) : isReviewCard && (
+                <span className="flex items-center gap-1 whitespace-nowrap"><RotateCcw className="w-3 h-3" /> ÔN TẬP</span>
+            )}
+            {gifter && <span className="flex min-w-0 items-center gap-1"><Gift className="w-3 h-3 shrink-0" /> <span className="truncate">Từ {gifter} tặng</span></span>}
+            {lucky && (
+                <span className="flex items-center gap-1 whitespace-nowrap" title="Nhớ thẻ này để nhận Bụi hoặc Hộp">
+                    <Sparkles className="w-3 h-3" /> MAY MẮN
+                </span>
+            )}
+            {card.trend && (
+                <span className="flex items-center gap-1 truncate" title={card.trend.label}>
+                    <TrendingUp className="w-3 h-3 shrink-0" /> TREND
+                </span>
+            )}
+            <span className="ml-auto flex items-center gap-3">
+                {index === 0 && (
+                    <span className="relative">
+                        <button
+                            type="button"
+                            onPointerDown={e => e.stopPropagation()}
+                            onClick={e => {
+                                e.stopPropagation();
+                                setReportOpen(o => !o);
+                            }}
+                            className="-m-2 flex items-center gap-1 p-2"
+                            aria-label={reported ? 'Đã báo thẻ này' : 'Báo thẻ này có vấn đề'}
+                            aria-expanded={reportOpen}
+                            title={reported ? 'Đã báo thẻ này' : 'Báo thẻ này có vấn đề'}
+                        >
+                            <Flag className="w-3.5 h-3.5" fill={reported ? 'currentColor' : 'none'} />
+                        </button>
+                        {reportOpen && (
+                            <span role="menu" className="lx-soft absolute right-0 top-6 z-20 w-52 rounded-xl bg-surface p-1.5 font-sans text-xs font-medium text-ink">
+                                <span className="block px-2 py-1 text-muted">Thẻ này có vấn đề gì?</span>
+                                {REPORT_REASONS.map(r => (
+                                    <button
+                                        key={r.id}
+                                        role="menuitem"
+                                        type="button"
+                                        onPointerDown={e => e.stopPropagation()}
+                                        onClick={async e => {
+                                            e.stopPropagation();
+                                            setReportOpen(false);
+                                            if (await reportCard(card.id, r.id)) setReported(true);
+                                        }}
+                                        className="block w-full rounded-lg px-2 py-1.5 text-left hover:bg-surface-2"
+                                    >
+                                        {r.label}
+                                    </button>
+                                ))}
+                            </span>
+                        )}
+                    </span>
+                )}
+                <span aria-label={`Trạng thái: ${card.state}`}>
+                    {card.state === 'seed' && <Sprout className="w-3.5 h-3.5" />}
+                    {card.state === 'sprout' && <Leaf className="w-3.5 h-3.5" />}
+                    {card.state === 'gold' && <Sparkles className="w-3.5 h-3.5" />}
+                    {card.state === 'mastered' && <Trophy className="w-3.5 h-3.5" />}
+                </span>
+            </span>
+        </div>
+    );
+
+    const mineLabel = shown.mine && <p className="font-mono text-[11px] font-bold uppercase tracking-wider">Câu của bạn</p>;
+    const hintLine = hint && index === 0 && <p className="font-mono text-[11px] font-bold leading-snug">{hint}</p>;
+    const speak = <SpeakButton word={card.word} onSpeak={speakWord} />;
+    const extras = (
+        <>
+            <InTheWild word={card.word} quotes={quotes} />
+            {aid && <p className="text-sm leading-relaxed">Mẹo nhớ: {aid}</p>}
+            {restoreOriginal && (
+                <button type="button" onClick={(e) => { e.stopPropagation(); restoreOriginal(); }} className="self-start text-sm underline underline-offset-4">
+                    Dùng lại câu gốc
+                </button>
+            )}
+        </>
+    );
+
+    let body: React.ReactNode;
+    if (checking && check) {
+        body = (
+            <>
+                <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-5 pb-3 pt-6">
+                    {meta}
+                    {mineLabel}
+                    <p className="text-[17px] font-bold leading-snug">
+                        {check.kind !== 'meaning' ? blankWord(displayScenario, card.word) : highlightWord(displayScenario, card.word)}
+                    </p>
+                </div>
+                <div data-testid="card-panel" className="shrink-0 border-t-2 border-[var(--outline)] bg-surface px-5 pb-4 pt-3 text-ink">
+                    <p className="mb-2 text-sm font-bold">
+                        {check.kind === 'meaning' ? 'Từ này nghĩa là gì?' : check.kind === 'cloze' ? 'Từ nào điền vào chỗ trống?' : 'Gõ từ còn thiếu'}
+                        {check.kind !== 'meaning' && <span className="block font-medium text-ink-2">Nghĩa: {card.translationHint}</span>}
+                    </p>
+                    {onCheckAnswer && (
+                        <RecallPanel check={check} word={card.word} meaning={card.translationHint} aid={mnemonic(card)} nextIn={recallNextIn(check, cardProgress)} onAnswer={onCheckAnswer} />
+                    )}
+                </div>
+            </>
+        );
+    } else if (face === 'chat') {
+        body = (
+            <div className="flex min-h-0 flex-1 flex-col p-5 pt-6">
+                {meta}
+                <ChatThread revealed={revealed}>
+                    <div className="mr-3 mt-auto rounded-[6px_22px_22px_22px] border-2 border-[var(--on-block)] bg-white px-4 py-3 text-[19px] font-bold leading-[1.34] tracking-[-0.01em]">
+                        {highlightWord(displayScenario, card.word)}
+                    </div>
+                    <div className="self-end rounded-[22px_6px_22px_22px] bg-[var(--on-block)] px-4 py-2.5 font-bold text-white">
+                        <span className="lowercase">{card.word}</span> là gì vậy?
+                    </div>
+                    {!revealed ? (
+                        <button
+                            type="button"
+                            data-tour-id="reveal-button"
+                            onClick={handleReveal}
+                            className="lx-press flex h-12 items-center gap-3 self-start rounded-[6px_22px_22px_22px] border-2 border-[var(--on-block)] bg-white px-4 font-bold shadow-[3px_3px_0_var(--on-block)]"
+                        >
+                            <Dots /> Xem nghĩa
+                        </button>
+                    ) : (
+                        <motion.div
+                            initial={{ y: 16, scale: 0.94 }}
+                            animate={{ y: 0, scale: 1 }}
+                            transition={SPRING.pop}
+                            className="lx-hard mr-3 flex flex-col gap-2 rounded-[6px_22px_22px_22px] bg-surface px-4 py-3 text-ink"
+                        >
+                            <div className="flex items-start justify-between gap-3">
+                                <div>
+                                    <p className="text-2xl font-extrabold leading-tight tracking-tight">{card.translationHint}</p>
+                                    {card.ipa && <p className="mt-0.5 font-mono text-sm text-muted">/{card.ipa}/</p>}
+                                </div>
+                                {speak}
+                            </div>
+                            <Collocations items={card.collocations} />
+                            {extras}
+                        </motion.div>
+                    )}
+                </ChatThread>
+                {!revealed && hintLine && <div className="shrink-0 pt-3">{hintLine}</div>}
+            </div>
+        );
+    } else {
+        body = side === 'front' ? (
+            <div className="flex min-h-0 flex-1 flex-col gap-3 p-5 pt-6">
+                {meta}
+                <div className="mt-2 shrink-0 space-y-1">
+                    {mineLabel}
+                    <p className={`font-extrabold leading-[1.24] tracking-[-0.02em] ${displayScenario.length <= 70 ? 'text-[31px]' : displayScenario.length <= 100 ? 'text-[27px]' : 'text-2xl'}`}>
+                        {highlightWord(displayScenario, card.word)}
+                    </p>
+                </div>
+                {/* Takes whatever the sentence leaves, so the drawing never sits under the text. */}
+                <div className="relative min-h-0 flex-1">
+                    <TopicIcon topic={topic} className="absolute -bottom-12 -right-10 h-[calc(100%+40px)] max-h-52 w-auto -rotate-6" />
+                </div>
+                <div className="absolute bottom-5 left-5 max-w-[55%] space-y-2">
+                    {hintLine}
+                    <RevealButton onReveal={handleReveal} />
+                </div>
+            </div>
+        ) : (
+            <>
+                <div className="relative flex shrink-0 items-end justify-between gap-3 border-b-2 border-[var(--outline)] p-5 pt-7">
+                    <TopicIcon topic={topic} className="absolute right-5 top-5 h-12 w-12" />
+                    <div className="min-w-0 pt-8">
+                        <p className="break-words font-extrabold lowercase leading-none tracking-[-0.04em]" style={{ fontSize: fitWord(card.word, { gutter: 108, height: 90, max: 52 }) }}>{card.word}</p>
+                        {card.ipa && <p className="mt-1.5 font-mono text-sm">/{card.ipa}/</p>}
+                    </div>
+                    <div className="mt-14">{speak}</div>
+                </div>
+                <div data-testid="card-back" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto bg-surface p-5 text-ink">
+                    <p className={`font-extrabold leading-tight tracking-tight ${card.translationHint.length <= 24 ? 'text-3xl' : 'text-2xl'}`}>{card.translationHint}</p>
+                    <Collocations items={card.collocations} />
+                    {extras}
+                    <p className="mt-auto pt-2 text-[15px] leading-relaxed text-ink-2">{markWord(displayScenario, card.word)}</p>
+                </div>
+            </>
+        );
+    }
 
     return (
         <div className="relative w-full">
@@ -82,179 +305,113 @@ export default function VocabCard({ card, index, onSwipe, revealed: controlledRe
                         onSwipe(direction);
                     }
                 }}
-                animate={{ y: index * 5, scale: 1 - index * 0.02, rotate: 0 }}
+                // A tap anywhere shows the meaning; framer does not call this after a drag.
+                onTap={reveal}
+                animate={{ y: index * 5, scale: 1 - index * 0.02, rotate: STACK_TILT[index] ?? 0 }}
                 className="w-full"
-                style={{ userSelect: 'none', zIndex: 100 - index }}
+                style={{ userSelect: 'none', zIndex: 100 - index, perspective: 1200 }}
             >
-                <div data-testid="vocab-card" className="lx-hard relative mx-2 sm:mx-4 h-[460px] rounded-[22px] bg-surface p-5 sm:p-6 overflow-hidden flex flex-col">
-                    {sessionCount !== undefined && (
-                        <div className="absolute top-0 left-0 right-0 flex gap-0.5 px-4 pt-2" aria-label={`Phiên: ${sessionCount}/${SESSION_SIZE}`}>
-                            {Array.from({ length: SESSION_SIZE }, (_, i) => (
-                                <span key={i} className={`h-[3px] flex-1 rounded-full transition-colors ${i < sessionCount ? 'bg-accent' : 'bg-surface-3'}`} />
-                            ))}
+                <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                        key={side}
+                        initial={{ rotateY: -90 }}
+                        animate={{ rotateY: 0 }}
+                        exit={{ rotateY: 90 }}
+                        transition={{ duration: 0.14, ease: 'easeInOut' }}
+                    >
+                        <div
+                            data-testid="vocab-card"
+                            data-face={face}
+                            className="lx-hard relative mx-2 flex h-[460px] flex-col overflow-hidden rounded-[26px] text-[var(--on-block)] sm:mx-4"
+                            style={{ background: TOPIC_BLOCK[topic], containerType: 'inline-size' }}
+                        >
+                            {sessionCount !== undefined && (
+                                <div className="absolute left-0 right-0 top-0 z-10 flex gap-0.5 px-5 pt-2" aria-label={`Phiên: ${sessionCount}/${SESSION_SIZE}`}>
+                                    {Array.from({ length: SESSION_SIZE }, (_, i) => (
+                                        <span key={i} className={`h-1 flex-1 rounded-full bg-current ${i < sessionCount ? '' : 'opacity-20'}`} />
+                                    ))}
+                                </div>
+                            )}
+                            {body}
                         </div>
-                    )}
-                    {/* Meta row */}
-                    <div className="flex items-center gap-2 font-mono text-[11px] text-subtle">
-                        <TopicTag scenario={card.scenario} />
-                        {isBossCard && (
-                            <span className="flex items-center gap-1 text-warning"><Swords className="w-3 h-3" /> BOSS</span>
-                        )}
-                        {hard ? (
-                            <span className="flex items-center gap-1 text-warning" title={`Bạn đã quên từ này ${cardProgress?.wrongCount} lần`}>
-                                <Swords className="w-3 h-3" /> TỪ KHÓ
-                            </span>
-                        ) : isReviewCard && (
-                            <span className="flex items-center gap-1 text-warning"><RotateCcw className="w-3 h-3" /> ÔN TẬP</span>
-                        )}
-                        {gifter && <span className="flex items-center gap-1 text-accent"><Gift className="w-3 h-3" /> Từ {gifter} tặng</span>}
-                        {lucky && (
-                            <span className="flex items-center gap-1 text-accent" title="Nhớ thẻ này để nhận Bụi hoặc Hộp">
-                                <Sparkles className="w-3 h-3" /> MAY MẮN
-                            </span>
-                        )}
-                        {card.trend && (
-                            <span className="flex items-center gap-1 text-accent truncate" title={card.trend.label}>
-                                <TrendingUp className="w-3 h-3 shrink-0" /> TREND
-                            </span>
-                        )}
-                        {index === 0 && (
-                            <span className="relative">
-                                <button
-                                    type="button"
-                                    onPointerDown={e => e.stopPropagation()}
-                                    onClick={e => {
-                                        e.stopPropagation();
-                                        setReportOpen(o => !o);
-                                    }}
-                                    className={`-m-2 p-2 flex items-center gap-1 ${reported ? 'text-danger' : 'hover:text-danger'}`}
-                                    aria-label={reported ? 'Đã báo thẻ này' : 'Báo thẻ này có vấn đề'}
-                                    aria-expanded={reportOpen}
-                                    title={reported ? 'Đã báo thẻ này' : 'Báo thẻ này có vấn đề'}
-                                >
-                                    <Flag className="w-3 h-3" />
-                                </button>
-                                {reportOpen && (
-                                    <span role="menu" className="lx-soft absolute left-0 top-6 z-20 w-52 rounded-xl bg-surface p-1.5 font-sans text-xs text-ink">
-                                        <span className="block px-2 py-1 text-muted">Thẻ này có vấn đề gì?</span>
-                                        {REPORT_REASONS.map(r => (
-                                            <button
-                                                key={r.id}
-                                                role="menuitem"
-                                                type="button"
-                                                onPointerDown={e => e.stopPropagation()}
-                                                onClick={async e => {
-                                                    e.stopPropagation();
-                                                    setReportOpen(false);
-                                                    if (await reportCard(card.id, r.id)) setReported(true);
-                                                }}
-                                                className="block w-full rounded-lg px-2 py-1.5 text-left hover:bg-surface-2"
-                                            >
-                                                {r.label}
-                                            </button>
-                                        ))}
-                                    </span>
-                                )}
-                            </span>
-                        )}
-                        <span className="ml-auto flex items-center gap-1" aria-label={`Trạng thái: ${card.state}`}>
-                            {card.state === 'seed' && <Sprout className="w-3.5 h-3.5" />}
-                            {card.state === 'sprout' && <Leaf className="w-3.5 h-3.5 text-accent" />}
-                            {card.state === 'gold' && <Sparkles className="w-3.5 h-3.5 text-warning" />}
-                            {card.state === 'mastered' && <Trophy className="w-3.5 h-3.5 text-warning" />}
-                        </span>
-                    </div>
-
-                    {/* Scenario with the target word highlighted */}
-                    {shown.mine && <p className="mt-6 font-mono text-[11px] text-accent uppercase tracking-wider">Câu của bạn</p>}
-                    <p className={`${shown.mine ? 'mt-1' : 'mt-6'} ${check && index === 0 ? 'text-base' : 'text-lg sm:text-xl'} leading-relaxed text-ink-2`}>
-                        {check && check.kind !== 'meaning' ? blankWord(displayScenario, card.word) : highlightWord(displayScenario, card.word)}
-                    </p>
-
-                    {check && index === 0 && (
-                        <div className="mt-3">
-                            <p className="font-mono text-[11px] text-accent uppercase tracking-wider">
-                                {check.kind === 'meaning' ? 'Kiểm tra nhanh · từ này nghĩa là gì?' : check.kind === 'cloze' ? 'Nhắc lại · từ nào điền vào chỗ trống?' : 'Nhắc lại · gõ từ còn thiếu'}
-                            </p>
-                            {check.kind !== 'meaning' && <p className="mt-1 text-sm text-ink">Nghĩa: {card.translationHint}</p>}
-                        </div>
-                    )}
-
-                    {!check && hint && index === 0 && (
-                        <p className="mt-3 font-mono text-[11px] text-accent">{hint}</p>
-                    )}
-
-                    {/* min-h-0 + scroll: a safety net if the panel ever outgrows the card */}
-                    <div data-testid="card-panel" className="mt-auto pt-4 min-h-0 overflow-y-auto">
-                        {check && index === 0 && onCheckAnswer ? (
-                            <RecallPanel check={check} word={card.word} meaning={card.translationHint} aid={mnemonic(card)} nextIn={recallNextIn(check, cardProgress)} onAnswer={onCheckAnswer} />
-                        ) : !revealed ? (
-                            <button
-                                data-tour-id="reveal-button"
-                                onClick={handleReveal}
-                                className="w-full h-12 rounded-xl bg-surface-2 border border-line-strong hover:bg-surface-3 transition-colors active:scale-[0.98] flex items-center justify-center gap-2 text-sm font-medium text-ink"
-                            >
-                                <Eye className="w-4 h-4" />
-                                Xem từ và nghĩa
-                            </button>
-                        ) : (
-                            <WordBlock card={card} onSpeak={speakWord} aid={hard ? mnemonic(card) : null} onUseOriginal={useOriginal} />
-                        )}
-                    </div>
-                </div>
-
-                <motion.div className="absolute top-1/2 left-8 -translate-y-1/2 opacity-0" style={{ opacity: 0 }}>
-                    <XIcon className="w-16 h-16 text-danger" />
-                </motion.div>
-                <motion.div className="absolute top-1/2 right-8 -translate-y-1/2 opacity-0" style={{ opacity: 0 }}>
-                    <Check className="w-16 h-16 text-accent" />
-                </motion.div>
+                    </motion.div>
+                </AnimatePresence>
             </motion.div>
         </div>
     );
 }
 
-/** Word, IPA, pronunciation button and meaning, in the "Focus" style. */
-function WordBlock({ card, onSpeak, aid, onUseOriginal }: { card: VocabCardData; onSpeak: () => void; aid?: string | null; onUseOriginal?: () => void }) {
+/** The messages, kept at the bottom; the reply scrolls into view when it lands. */
+function ChatThread({ revealed, children }: { revealed: boolean; children: React.ReactNode }) {
+    const ref = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        if (revealed && ref.current) ref.current.scrollTop = ref.current.scrollHeight;
+    }, [revealed]);
     return (
-        <div className="border-l-2 border-accent pl-4 space-y-1">
-            <div className="flex items-center gap-3">
-                <span className="text-3xl font-bold tracking-tight text-ink lowercase">{card.word}</span>
-                <button
-                    onClick={(e) => { e.stopPropagation(); onSpeak(); }}
-                    aria-label={`Nghe phát âm ${card.word}`}
-                    className="lx-soft w-11 h-11 shrink-0 rounded-xl bg-surface-2 text-ink flex items-center justify-center hover:bg-surface-3 transition-colors"
-                >
-                    <Volume2 className="w-4 h-4" />
-                </button>
-            </div>
-            {card.ipa && <p className="font-mono text-sm text-muted">/{card.ipa}/</p>}
-            <p className="text-base text-ink">{card.translationHint}</p>
-            <InTheWild word={card.word} quotes={getQuotes(card.id)} />
-            {card.collocations && card.collocations.length > 0 && (
-                <p className="text-sm text-ink-2">Hay đi với: {card.collocations.join(' · ')}</p>
-            )}
-            {aid && <p className="font-mono text-[11px] text-warning leading-relaxed">Mẹo nhớ: {aid}</p>}
-            {onUseOriginal && (
-                <button type="button" onClick={(e) => { e.stopPropagation(); onUseOriginal(); }} className="font-mono text-[11px] text-muted hover:text-ink underline">
-                    Dùng lại câu gốc
-                </button>
-            )}
+        <div ref={ref} data-testid="card-chat" className="-mx-1 mt-3 flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-1 pb-1 [&>*]:shrink-0">
+            {children}
         </div>
     );
 }
 
-/** Wraps each case-insensitive occurrence of `word` in a highlight mark. */
-function highlightWord(text: string, word: string): React.ReactNode {
-    if (!word) return text;
-    const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const parts = text.split(new RegExp(`(${escaped})`, 'gi'));
-    return parts.map((part, i) =>
-        part.toLowerCase() === word.toLowerCase()
-            ? <mark key={i} className="bg-accent text-on-accent px-1">{part.toLowerCase()}</mark>
-            : part,
+function RevealButton({ onReveal }: { onReveal: () => void }) {
+    return (
+        <button type="button" data-tour-id="reveal-button" onClick={onReveal} className="-my-2 self-start py-2 text-[15px] font-bold underline decoration-2 underline-offset-4">
+            Chạm để lật
+        </button>
     );
 }
+
+function SpeakButton({ word, onSpeak }: { word: string; onSpeak: () => void }) {
+    return (
+        <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); onSpeak(); }}
+            aria-label={`Nghe phát âm ${word}`}
+            className="lx-hard lx-press flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[var(--on-block)]"
+        >
+            <Volume2 className="h-5 w-5" />
+        </button>
+    );
+}
+
+function Collocations({ items }: { items?: string[] }) {
+    if (!items?.length) return null;
+    return (
+        <ul aria-label="Hay đi với" className="flex flex-wrap gap-1.5">
+            {items.map(c => (
+                <li key={c} className="rounded-full border-[1.5px] border-[var(--on-block)] bg-white px-2.5 py-0.5 text-sm font-bold text-[var(--on-block)]">{c}</li>
+            ))}
+        </ul>
+    );
+}
+
+function Dots() {
+    return (
+        <svg viewBox="0 0 36 10" className="h-2.5 w-9" fill="currentColor" aria-hidden>
+            <circle cx="5" cy="5" r="4.5" /><circle cx="18" cy="5" r="4.5" /><circle cx="31" cy="5" r="4.5" />
+        </svg>
+    );
+}
+
+/** Splits `text` around each case-insensitive occurrence of `word`. */
+function renderWord(text: string, word: string, render: (part: string, key: number) => React.ReactNode): React.ReactNode {
+    if (!word) return text;
+    const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return text.split(new RegExp(`(${escaped})`, 'gi')).map((part, i) => (part.toLowerCase() === word.toLowerCase() ? render(part.toLowerCase(), i) : part));
+}
+
+/** The word as a lime sticker inside the sentence. */
+const highlightWord = (text: string, word: string) =>
+    renderWord(text, word, (part, key) => (
+        <mark key={key} className="rounded-lg border-2 border-[var(--on-block)] bg-accent box-decoration-clone px-1.5 text-on-accent">{part}</mark>
+    ));
+
+/** The word underlined, for the sentence shown small. */
+const markWord = (text: string, word: string) =>
+    renderWord(text, word, (part, key) => (
+        <b key={key} className="font-extrabold underline decoration-2 underline-offset-4">{part}</b>
+    ));
 
 /** When the word comes back if this check is answered right. */
 function recallNextIn(check: RecallCheck, progress: UserCardProgress | undefined): string {

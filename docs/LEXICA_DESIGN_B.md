@@ -25,6 +25,18 @@ Trang trưng bày: `/dev/brand` (bấm Tối / Sáng).
 - Sticker mặc định nền trắng; chỉ chuỗi ngày được tô vàng.
 - Khối màu chủ đề chỉ cho thẻ từ và phần thưởng, tối đa một khối lớn mỗi màn.
 
+**Ba mặt thẻ học (sửa ngày 25/12/2026):** chủ sản phẩm thấy thẻ học cũ (ô xám) quá chán và chọn cả ba mẫu. Thẻ học và câu hỏi ôn nay là **khối màu chủ đề lớn**, chữ to. Mỗi mặt có một việc, không chọn ngẫu nhiên:
+
+| Mặt | Dùng khi | Ở đâu |
+|---|---|---|
+| Lá bài (`deck`) | từ mới, mặc định | `VocabCard`: câu chêm rất to, hình chủ đề lớn, chạm để lật |
+| Tin nhắn (`chat`) | từ mới, câu đời thường (Hẹn hò, Mạng xã hội, Bạn bè & nhà), tối đa 95 ký tự, không phải "Câu của bạn" | `VocabCard`: câu là tin nhắn, nghĩa là tin trả lời |
+| Áp phích | từ đã gặp | `ReviewSession`: từ thật to; trả lời sai thì nghĩa hiện to trên nền đen |
+
+- Luật chọn mặt và cỡ chữ (`fitWord`, theo bề rộng thẻ) ở `lib/engagement/cardFace.ts`.
+- Trên khối màu chỉ dùng chữ đen `--on-block`; trên nền đen dùng chữ trắng hoặc màu chủ đề.
+- Xem thử: `/dev/card-fit?face=deck|chat[&back=1][&word=...]` (chỉ chạy ở máy dev).
+
 ## Biến (tokens)
 | Biến | Tối | Sáng |
 |---|---|---|

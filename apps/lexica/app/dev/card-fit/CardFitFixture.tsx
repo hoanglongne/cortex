@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import VocabCard from '../../components/VocabCard';
 import { getAllCards } from '../../lib/content/repository';
 import { mnemonic } from '../../lib/engagement/hard';
+import { CHAT_MAX_CHARS, type CardFace } from '../../lib/engagement/cardFace';
 import type { CheckKind, RecallCheck } from '../../lib/engagement/recall';
 import type { VocabCardData } from '../../types/vocab';
 
@@ -32,16 +33,37 @@ function worstCase(kind: CheckKind): { card: VocabCardData; check: RecallCheck }
     return { card, check: { cardId: card.id, kind, options, answer, peeked: kind !== 'meaning', isNew: kind !== 'type' } };
 }
 
+/** ?face=deck|chat[&back=1][&word=...]: that face with the longest sentence it can get, or a chosen word. */
+function FaceFixture({ params }: { params: URLSearchParams }) {
+    const face = params.get('face') as CardFace;
+    const card = useMemo(() => {
+        const all = getAllCards();
+        const word = params.get('word')?.toLowerCase();
+        const pool = face === 'chat' ? all.filter((c) => (c.scenario ?? '').length <= CHAT_MAX_CHARS) : all;
+        const base = (word && all.find((c) => c.word.toLowerCase() === word)) || {
+            ...longest(pool, (c) => (c.scenario ?? '').length),
+            translationHint: longest(all, (c) => c.translationHint.length).translationHint,
+        };
+        return { ...base, state: 'seed' } as VocabCardData;
+    }, [face, params]);
+    return <VocabCard card={card} index={0} onSwipe={() => {}} face={face} sessionCount={3} revealed={params.has('back') || undefined} />;
+}
+
 export default function CardFitFixture() {
+    const [params] = useState(() => new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search));
     const [kind] = useState<CheckKind>(() => {
-        const k = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('kind');
+        const k = params.get('kind');
         return k === 'cloze' || k === 'type' ? k : 'meaning';
     });
     const { card, check } = useMemo(() => worstCase(kind), [kind]);
     return (
         <main className="min-h-screen flex items-center justify-center p-4">
             <div className="relative w-full max-w-md">
-                <VocabCard card={card} index={0} onSwipe={() => {}} check={check} onCheckAnswer={() => {}} sessionCount={3} />
+                {params.has('face') ? (
+                    <FaceFixture params={params} />
+                ) : (
+                    <VocabCard card={card} index={0} onSwipe={() => {}} check={check} onCheckAnswer={() => {}} sessionCount={3} />
+                )}
             </div>
         </main>
     );
