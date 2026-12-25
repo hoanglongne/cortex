@@ -25,6 +25,10 @@ Trang trưng bày: `/dev/brand` (bấm Tối / Sáng).
 - Sticker mặc định nền trắng; chỉ chuỗi ngày được tô vàng.
 - Khối màu chủ đề chỉ cho thẻ từ và phần thưởng, tối đa một khối lớn mỗi màn.
 
+**Ích Xì (25/12/2026):** nhân vật duy nhất của Lexica, là chữ x trong logo (một nét đen, một nét xanh chanh) mọc thêm mắt. Vẽ ở `components/brand/IchXi.tsx`, sáu dáng: `chao` (trang chủ, người mới), `nghi` (từ sắp quên), `dung` (xong phiên, thẻ người học), `sai` (trả lời sai khi ôn), `nghe` (dành cho phần nghe nói, chưa dùng), `ngu` (hết từ để ôn). Hai chi màu đen nên **luôn đặt trên khối màu**, không đặt thẳng lên nền tối. Mỗi màn tối đa một Ích Xì. Chỉ dáng `chao` cử động (vẫy tay vài nhịp), và đứng yên khi máy bật giảm chuyển động.
+
+**Màn Luyện và Tôi** được dùng nhiều khối màu cùng lúc vì mỗi ô là một nơi để đi (`ui/BlockTile.tsx`); đây là ngoại lệ của luật "tối đa một khối lớn mỗi màn". Việc nhỏ dùng ô trắng hoặc hàng chữ.
+
 **Ba mặt thẻ học (sửa ngày 25/12/2026):** chủ sản phẩm thấy thẻ học cũ (ô xám) quá chán và chọn cả ba mẫu. Thẻ học và câu hỏi ôn nay là **khối màu chủ đề lớn**, chữ to. Mỗi mặt có một việc, không chọn ngẫu nhiên:
 
 | Mặt | Dùng khi | Ở đâu |

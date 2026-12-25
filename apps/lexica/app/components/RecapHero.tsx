@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { animate, motion, useReducedMotion } from 'framer-motion';
-import { Check } from 'lucide-react';
+import { TOPIC_BLOCK } from '../lib/brand';
+import { IchXi } from './brand/IchXi';
 import { ringArcs } from '../lib/journey/ring';
 import { HAPTIC, vibrate } from '../lib/engagement/haptics';
 import { useLexicaStore } from '../store/lexicaStore';
@@ -23,7 +24,7 @@ function CountUp({ to, still }: { to: number; still: boolean }) {
 
 /**
  * The end of today's session (issue #146): the four arcs close one by one,
- * a check pops in with a small burst, and today's word steps (Hiểu, Nhớ, Gặp, Dùng) count up.
+ * Ích Xì jumps in with a small burst, and today's word steps (Hiểu, Nhớ, Gặp, Dùng) count up.
  * A short buzz marks the moment. Reduced motion: everything shown at once.
  */
 export default function RecapHero({ words, headline }: { words: number; headline: string }) {
@@ -36,7 +37,7 @@ export default function RecapHero({ words, headline }: { words: number; headline
 
     return (
         <div data-testid="recap-hero" className="flex flex-col items-center text-center">
-            <div className="relative h-36 w-36">
+            <div className="relative h-40 w-40">
                 <svg viewBox="0 0 120 120" className="absolute inset-0 h-full w-full" aria-hidden>
                     {ARCS.map((d, i) => (
                         <g key={i}>
@@ -72,12 +73,13 @@ export default function RecapHero({ words, headline }: { words: number; headline
                         />
                     ))}
                 <motion.span
-                    className="absolute inset-[26%] flex items-center justify-center rounded-full bg-accent text-on-accent"
+                    className="absolute inset-[13%] flex items-center justify-center rounded-full border-2 border-[var(--on-block)]"
+                    style={{ background: TOPIC_BLOCK.love }}
                     initial={still ? false : { scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ type: 'spring', stiffness: 380, damping: 14, delay: 0.75 }}
                 >
-                    <Check className="h-9 w-9" strokeWidth={3} />
+                    <IchXi pose="dung" className="h-[104px] w-[104px]" />
                 </motion.span>
             </div>
             {words > 0 && (
