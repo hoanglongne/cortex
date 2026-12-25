@@ -31,7 +31,6 @@ import DailyProgress from './components/DailyProgress';
 import { useLexicaStore, initializeLexicaStore } from './store/lexicaStore';
 import { getProgressStats } from './lib/eloAlgorithm';
 import { useSoundEffects } from './hooks/useSoundEffects';
-import { CORTEX_HUB_URL } from './lib/cortexConfig';
 import { analytics } from './lib/analytics';
 import OnboardingFlow from './components/OnboardingFlow';
 import { PageSkeleton } from './components/ui/Skeleton';
@@ -46,7 +45,6 @@ function greetingFor(hour: number): string {
 function HomeContent() {
   const [greeting] = useState(() => greetingFor(new Date().getHours()));
   const cardProgress = useLexicaStore(state => state.cardProgress);
-  const learnedCount = useLexicaStore(state => state.learnedWords.size);
   const selectedLevel = useLexicaStore(state => state.selectedLevel);
   const hasSeenWelcome = useLexicaStore(state => state.hasSeenWelcome);
   const isInTest = useLexicaStore(state => state.isInTest);
@@ -60,13 +58,10 @@ function HomeContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { buttonPress, click } = useSoundEffects();
-  const forceCortexReminder = searchParams.get('cortexReminder') === '1';
 
   // Session state - track if user has started learning session
   // A free swipe session (the Drop's cards, from "Luyện"): /?swipe=1
   const [sessionStarted, setSessionStarted] = useState(() => searchParams.get('swipe') === '1');
-
-  const [showCortexReminder, setShowCortexReminder] = useState(false);
 
   // Goal celebration state
   const [showGoalCelebration, setShowGoalCelebration] = useState(false);
@@ -90,11 +85,6 @@ function HomeContent() {
 
   // Redirect to onboarding or test if needed
   useEffect(() => {
-    // Skip redirects if we're in preview mode (for testing modals)
-    if (forceCortexReminder) {
-      return;
-    }
-
     // First time user → Onboarding
     if (!hasSeenOnboarding) {
       router.replace('/onboarding');
@@ -131,7 +121,7 @@ function HomeContent() {
     if (selectedLevel && !path) {
       router.replace('/path/setup');
     }
-  }, [hasSeenOnboarding, selectedLevel, isInTest, testScore, hasSeenWelcome, router, forceCortexReminder, path]);
+  }, [hasSeenOnboarding, selectedLevel, isInTest, testScore, hasSeenWelcome, router, path]);
 
   const progressStats = getProgressStats(cardProgress);
   const dueToday = progressStats.dueToday;
@@ -142,44 +132,6 @@ function HomeContent() {
       navigator.setAppBadge(progressStats.dueToday).catch(console.error);
     }
   }, [progressStats.dueToday]);
-
-  // Show Cortex Hub reminder after every 25 words learned (if not connected)
-  useEffect(() => {
-    // ?cortexReminder=1 forces the modal instantly (dev/preview only)
-    if (forceCortexReminder) {
-      const t = setTimeout(() => setShowCortexReminder(true), 0);
-      return () => clearTimeout(t);
-    }
-
-    // Nothing to connect to when Cortex isn't configured; not in the first days (F0)
-    if (!CORTEX_HUB_URL || tier < 1) return;
-
-    // Check if already connected
-    const cortexUserId = localStorage.getItem('cortex_user_id');
-    if (cortexUserId) return; // Already connected, no need to remind
-
-    // Check when last dismissed
-    const lastDismissedStr = localStorage.getItem('cortex_reminder_dismissed');
-    if (lastDismissedStr) {
-      const lastDismissed = new Date(lastDismissedStr);
-      const now = new Date();
-      const hoursSinceDismiss = (now.getTime() - lastDismissed.getTime()) / (1000 * 60 * 60);
-      if (hoursSinceDismiss < 24) return; // Dismissed within last 24 hours
-    }
-
-    // Check learned count - show every 25 words
-    const lastShownCount = parseInt(localStorage.getItem('cortex_reminder_last_count') || '0');
-    if (learnedCount >= lastShownCount + 25 && learnedCount > 0) {
-      const t = setTimeout(() => {
-        setShowCortexReminder(true);
-        localStorage.setItem('cortex_reminder_last_count', learnedCount.toString());
-      }, 1500); // Show after 1.5s delay
-      return () => clearTimeout(t);
-    }
-  }, [learnedCount, forceCortexReminder, tier]);
-
-
-
 
   // Track goal completion and show celebration
   useEffect(() => {
@@ -224,62 +176,6 @@ function HomeContent() {
 
   return (
     <div className="relative h-screen flex flex-col bg-bg overflow-hidden">
-      {/* Cortex Hub Reminder Modal */}
-      <AnimatePresence>
-        {showCortexReminder && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center px-4"
-            style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)' }}
-          >
-            <motion.div
-              initial={{ scale: 0.92, opacity: 0, y: 16 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.95, opacity: 0, y: 8 }}
-              transition={{ type: 'spring', stiffness: 340, damping: 28 }}
-              className="lx-hard w-full max-w-sm bg-surface rounded-[22px] p-6"
-            >
-              <div className="flex items-center gap-3 mb-3">
-                <div className="p-2.5 rounded-xl bg-surface-2">
-                  <Brain className="w-6 h-6 text-accent" />
-                </div>
-                <h2 className="text-lg font-bold text-ink">Kết nối Cortex Hub</h2>
-              </div>
-              <p className="text-ink-2 text-sm mb-1">
-                Bạn đã học được <span className="text-accent font-bold">{learnedCount} từ</span>!
-              </p>
-              <p className="text-muted text-xs mb-6">
-                Kết nối Cortex Hub để đồng bộ tiến độ học tập của bạn qua tất cả ứng dụng trong hệ sinh thái Cortex. Dữ liệu được phân tích bằng AI để cải thiện hiệu quả học tập.
-              </p>
-              <div className="flex gap-3">
-                <button
-                  onClick={() => {
-                    click();
-                    setShowCortexReminder(false);
-                    localStorage.setItem('cortex_reminder_dismissed', new Date().toISOString());
-                  }}
-                  className="flex-1 py-2.5 lx-soft rounded-xl text-ink-2 text-sm font-medium hover:border-line-strong hover:text-ink transition-colors"
-                >
-                  Để sau
-                </button>
-                <button
-                  onClick={() => {
-                    buttonPress();
-                    setShowCortexReminder(false);
-                    if (CORTEX_HUB_URL) window.open(CORTEX_HUB_URL, '_blank');
-                  }}
-                  className="lx-hard lx-press flex-1 py-2.5 rounded-xl bg-accent hover:bg-accent-strong text-on-accent text-sm font-extrabold transition-colors"
-                >
-                  Kết nối ngay →
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* Goal Celebration Modal */}
       <AnimatePresence>
         {showGoalCelebration && (
@@ -490,6 +386,7 @@ function HomeContent() {
             <ErrorBoundary>
               <TodayCard />
             </ErrorBoundary>
+            <BlendCard />
             {/* Home does one job: start today's session. Of the cards below, only the first that has
                 something to say shows (a card with nothing to say renders nothing, so the first child
                 in the DOM is the first that matters); putting one away shows the next. Order = priority. */}
@@ -500,7 +397,6 @@ function HomeContent() {
               <TierNote />
               <GuideCard />
               <TalkRanOutCard />
-              <BlendCard />
               <LevelHintCard />
               <RetakeCard />
             </div>

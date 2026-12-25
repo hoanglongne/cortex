@@ -126,6 +126,10 @@
 .lx-soft { border: 1.5px solid var(--color-line); }
 :root[data-theme="light"] .lx-soft { border-color: var(--outline); box-shadow: 2px 2px 0 var(--outline); }
 .lx-sticker { border: 1.5px solid var(--outline); box-shadow: 2px 2px 0 var(--outline); border-radius: 9999px; }
+/* Ích Xì's greeting (components/brand/IchXi.tsx): the arm waves three times, then rests. */
+.ichxi-wave { transform-origin: 100px 104px; animation: ichxi-wave .5s ease-in-out .4s 6 alternate; }
+@keyframes ichxi-wave { to { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) { .ichxi-wave { animation: none; } }
 .lx-press { transition: transform .08s ease, box-shadow .08s ease; }
 .lx-press:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--outline) !important; }
 @media (prefers-reduced-motion: reduce) { .lx-press { transition: none; } }

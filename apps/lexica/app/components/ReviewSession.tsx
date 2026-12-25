@@ -1,6 +1,6 @@
 'use client';
 
-import { ReviewDone } from './brand/Art';
+import { IchXi } from './brand/IchXi';
 import SendRace from './SendRace';
 import ExplainNote from './ExplainNote';
 import MnemonicNote from './MnemonicNote';
@@ -17,7 +17,10 @@ import { Check, X, Trophy, RotateCcw, BookOpen, Zap, Flame, Lock, Ghost, Shield,
 import { AudioService } from '../lib/audio/AudioService';
 import { useLexicaStore } from '../store/lexicaStore';
 import { getAllCards, getCard } from '../lib/content/repository';
-import TopicTag from './brand/TopicTag';
+import TopicIcon from './brand/TopicIcon';
+import { TOPIC_BLOCK } from '../lib/brand';
+import { fitWord } from '../lib/engagement/cardFace';
+import { TOPICS, topicOf } from '../lib/engagement/collection';
 import { trackCardEvent } from '../lib/content/events';
 import { updateCardProgress } from '../lib/eloAlgorithm';
 import { formatInterval } from '../lib/srs';
@@ -100,7 +103,7 @@ function highlightBlank(sentence: string) {
     const parts = sentence.split('______');
     return parts.map((p, i) => (
         i < parts.length - 1
-            ? <span key={i}>{p}<span className="inline-block bg-surface-3 rounded px-2 mx-0.5 text-subtle select-none font-mono">______</span></span>
+            ? <span key={i}>{p}<span className="mx-0.5 inline-block select-none rounded border-b-2 border-current px-5" aria-label="chỗ trống">&nbsp;</span></span>
             : <span key={i}>{p}</span>
     ));
 }
@@ -190,26 +193,38 @@ const TYPE_LABEL: Record<QuestionType, string> = {
 
 function RevealPanel({ question, picked, onContinue }: { question: Question; picked: string | null; onContinue: () => void }) {
     const { buttonPress } = useSoundEffects();
+    // On a short phone the panel lands below the fold, with its sticky button over the meaning.
+    const ref = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        // Braces matter: newer Chrome returns a promise here, which React would take for a cleanup.
+        ref.current?.scrollIntoView({ block: 'nearest' });
+    }, []);
 
     return (
         <motion.div
+            ref={ref}
             {...riseIn()}
             data-testid="review-reveal"
-            className="rounded-xl border border-ink/20 bg-ink/[0.03] p-4"
+            className="lx-hard scroll-mb-6 rounded-[22px] bg-surface p-4"
         >
+            {/* The poster's back: the meaning, huge, in the topic colour. */}
+            <div className="-mx-4 -mt-4 mb-3 rounded-t-[20px] bg-[var(--on-block)] px-5 py-4 text-white">
             {picked && (
-                <p className="text-muted text-xs mb-2.5 flex items-center gap-1.5 min-w-0">
+                <p className="text-white/75 text-xs mb-2.5 flex items-center gap-1.5 min-w-0">
                     <X className="w-3.5 h-3.5 shrink-0" />
                     <span className="shrink-0">{question.type === 'meaning-to-word' ? 'Bạn gõ:' : 'Bạn chọn:'}</span>
-                    <span className="text-ink-2 truncate">{picked}</span>
+                    <span className="truncate">{picked}</span>
                 </p>
             )}
             <div className="flex items-baseline gap-2.5 flex-wrap">
-                <Check className="w-4 h-4 text-accent self-center shrink-0" aria-label="Đáp án đúng" />
-                <p className="text-2xl font-bold text-ink tracking-wide">{question.word}</p>
-                {question.ipa && <p className="text-muted text-sm font-mono">/{question.ipa}/</p>}
+                <Check className="w-4 h-4 self-center shrink-0" aria-label="Đáp án đúng" />
+                <p className="text-xl font-extrabold lowercase">{question.word}</p>
+                {question.ipa && <p className="text-sm font-mono">/{question.ipa}/</p>}
             </div>
-            <p className="text-accent text-sm mb-2">{question.meaning}</p>
+            <p data-testid="review-meaning" className={`mt-1.5 font-extrabold leading-[1.08] tracking-[-0.03em] ${question.meaning.length <= 16 ? 'text-[40px]' : 'text-[26px]'}`} style={{ color: TOPIC_BLOCK[topicOf(getCard(question.cardId) ?? {})] }}>
+                {question.meaning}
+            </p>
+            </div>
             {question.aid && <p className="text-warning text-xs font-mono leading-relaxed mb-2 line-clamp-2">Mẹo nhớ: {question.aid}</p>}
             <ExplainNote cardId={question.cardId} />
             <MnemonicNote cardId={question.cardId} />
@@ -328,7 +343,7 @@ function QuestionCard({
         }
     };
 
-    const promptBorder = '';
+    const topic = topicOf(getCard(question.cardId) ?? {});
 
     return (
         <motion.div
@@ -364,34 +379,42 @@ function QuestionCard({
             <div className="flex gap-2 sm:gap-3">
             <div className="flex-1 min-w-0">
             {/* Question prompt */}
-            <div className={`lx-hard rounded-[22px] bg-surface p-5 mb-4 transition-colors duration-300 ${promptBorder}`}>
-                <p data-testid="review-type" className="text-[10px] text-muted uppercase font-mono font-semibold mb-2.5 flex items-center gap-2">
-                    <TopicTag scenario={getCard(question.cardId)?.scenario} />
+            <div className="lx-hard relative mb-4 overflow-hidden rounded-[22px] p-5 text-[var(--on-block)]" style={{ background: TOPIC_BLOCK[topic], containerType: 'inline-size' }}>
+                <p data-testid="review-type" className="mb-3 flex flex-wrap items-center gap-2 text-xs font-bold">
+                    <span className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--on-block)] px-2.5 py-1 text-white">
+                        <TopicIcon topic={topic} className="h-3.5 w-3.5" />
+                        {TOPICS.find(t => t.id === topic)?.label}
+                    </span>
                     {TYPE_LABEL[question.type]}
-                    {question.hard && <span className="flex items-center gap-1 text-warning"><Swords className="w-3 h-3" /> Từ khó</span>}
+                    {question.hard && <span className="flex items-center gap-1"><Swords className="w-3 h-3" /> Từ khó</span>}
                 </p>
 
                 {question.type === 'fill-in' ? (
-                    <p data-testid="review-prompt" className="text-ink text-base leading-relaxed italic">
-                        &ldquo;{highlightBlank(question.prompt)}&rdquo;
+                    <p data-testid="review-prompt" className="text-xl font-bold leading-snug">
+                        {highlightBlank(question.prompt)}
                     </p>
                 ) : question.type === 'meaning-to-word' ? (
-                    <p data-testid="review-prompt" className="text-ink text-base leading-relaxed">{question.prompt}</p>
+                    <p data-testid="review-prompt" className={`font-extrabold leading-[1.1] tracking-[-0.03em] ${question.prompt.length <= 16 ? 'text-[40px]' : 'text-[28px]'}`}>{question.prompt}</p>
                 ) : question.type === 'listen-meaning' ? (
                     <ListenPrompt key={question.cardId} text={question.prompt} revealed={answered} />
                 ) : (
-                    <p data-testid="review-prompt" className="text-3xl font-bold text-ink tracking-wide">{question.prompt}</p>
+                    // The poster: the word fills the block. Shorter when the options are whole sentences.
+                    <p
+                        data-testid="review-prompt"
+                        className={`flex items-center font-extrabold lowercase leading-[0.95] tracking-[-0.05em] ${question.type === 'word-to-meaning' && !showReveal ? 'min-h-32' : 'pb-1'}`}
+                        style={{ fontSize: fitWord(question.prompt, question.type === 'word-to-meaning' && !showReveal ? { height: 130, max: 104 } : { height: 100, max: 56 }) }}
+                    >
+                        {question.prompt}
+                    </p>
                 )}
 
+                {showReveal && <IchXi pose="sai" className="pointer-events-none absolute -bottom-3 right-2 h-[76px] w-[76px]" />}
                 {answered && (
-                    <motion.div
-                        {...popIn}
-                        className={`mt-3 flex items-center gap-1.5 text-sm font-medium ${isCorrect ? 'text-accent' : close ? 'text-warning' : 'text-muted'}`}
-                    >
+                    <motion.div {...popIn} className="mt-3 flex items-center gap-1.5 text-sm font-bold">
                         {isCorrect || close ? <Check className="w-4 h-4" /> : <X className="w-4 h-4" />}
                         {isCorrect ? 'Chính xác!' : close ? 'Gần đúng!' : timeLeft <= 0 ? 'Hết giờ!' : 'Sai rồi'}
                         {isCorrect && nextIn && (
-                            <span className="ml-1 font-mono text-[11px] text-muted">{nextIn === 'mai' ? 'Mai ôn lại' : `Ôn lại sau ${nextIn}`}</span>
+                            <span className="ml-1 font-mono text-[11px]">{nextIn === 'mai' ? 'Mai ôn lại' : `Ôn lại sau ${nextIn}`}</span>
                         )}
                     </motion.div>
                 )}
@@ -543,11 +566,11 @@ function ListenPrompt({ text, revealed }: { text: string; revealed: boolean }) {
                 type="button"
                 onClick={() => void AudioService.playText(text, 'en', 0.75)}
                 aria-label="Nghe lại"
-                className="w-12 h-12 lx-soft rounded-xl bg-surface-2 flex items-center justify-center text-ink hover:border-ink"
+                className="lx-hard lx-press flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-[var(--on-block)]"
             >
                 <Volume2 className="w-5 h-5" />
             </button>
-            <p data-testid="review-prompt" className={`text-2xl font-bold tracking-wide ${revealed ? 'text-ink' : 'text-subtle'}`}>
+            <p data-testid="review-prompt" className="text-2xl font-extrabold leading-tight tracking-tight">
                 {revealed ? text : 'Nghe và chọn nghĩa'}
             </p>
         </div>
@@ -1037,7 +1060,7 @@ export default function ReviewSession({
     if (dueCardIds.length === 0 && questions.length === 0 && !done) {
         return (
             <div className="min-h-screen bg-bg flex flex-col items-center justify-center px-4 text-center gap-4">
-                <ReviewDone className="h-32 w-48 mb-1" />
+                <span className="lx-hard mb-1 block rounded-[28px] px-6 pt-3" style={{ background: TOPIC_BLOCK.social }}><IchXi pose="ngu" className="h-36 w-36" /></span>
                 <h1 className="text-2xl font-bold text-ink">{emptyTitle}</h1>
                 <p className="text-muted text-sm max-w-xs">{emptyText}</p>
                 <Link

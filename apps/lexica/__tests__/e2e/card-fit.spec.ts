@@ -67,3 +67,30 @@ for (const vp of VIEWPORTS) {
         });
     }
 }
+
+for (const face of ['deck', 'chat'] as const) {
+    for (const width of [360, 1280]) {
+        test(`${face} face: a tap shows the meaning, nothing sticks out, at ${width}px`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 800 });
+            await injectLexicaState(page, makeBypassState());
+            await page.goto(`/dev/card-fit?face=${face}`);
+            const card = page.getByTestId('vocab-card');
+            await expect(card).toHaveAttribute('data-face', face);
+
+            const sticksOut = () =>
+                card.evaluate((el) => {
+                    const box = el.getBoundingClientRect();
+                    return [...el.querySelectorAll('p, button, li, mark')]
+                        .map((e) => e.getBoundingClientRect())
+                        .filter((r) => r.width && (r.right > box.right || r.left < box.left)).length;
+                });
+            expect(await sticksOut()).toBe(0);
+
+            // Tap the sentence, not the button: the whole card turns.
+            await card.locator('mark').first().click();
+            await expect(card.getByRole('button', { name: /Nghe phát âm/ })).toBeVisible();
+            await expect(page.locator('[data-tour-id="reveal-button"]')).toHaveCount(0);
+            expect(await sticksOut()).toBe(0);
+        });
+    }
+}

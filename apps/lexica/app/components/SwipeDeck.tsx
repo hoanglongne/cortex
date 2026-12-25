@@ -440,20 +440,16 @@ export default function SwipeDeck({
                 {cards.map((card, index) => {
                     if (index > 2) return null; // Only show top 3 cards for performance
 
-                    // Get exit direction for this card (left = negative, right = positive)
                     const exitDirection = cardExitDirections[card.id];
-                    const xMultiplier = exitDirection === 'left' ? -1 : 1;
 
                     return (
                         <motion.div
                             key={card.id}
-                            exit={{
-                                x: xMultiplier * 500,
-                                y: 200,
-                                opacity: 0,
-                                rotate: xMultiplier * 25,
-                                transition: { duration: 0.5, ease: 'easeInOut' },
-                            }}
+                            // Known: the card shrinks up into the session's progress ticks, collected.
+                            // Not yet: it is thrown aside and comes back later.
+                            exit={exitDirection === 'right'
+                                ? { y: -230, scale: 0.08, opacity: [1, 1, 0], rotate: 10, transition: { duration: 0.42, ease: 'easeIn' } }
+                                : { x: -500, y: 200, opacity: 0, rotate: -25, transition: { duration: 0.5, ease: 'easeInOut' } }}
                             className="absolute w-full top-1/2 -translate-y-1/2"
                             style={{ zIndex: cards.length - index }}
                             // Only the top card is live: the ones under it must not take keyboard

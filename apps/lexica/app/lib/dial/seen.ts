@@ -1,14 +1,9 @@
 /**
- * Whether to introduce Blend on Home (issue #221). Nobody found Blend: no menu
- * linked to it. The card shows to a learner who has enough words for Blend to
- * find some in a text, until they try it, and goes away for a week when put away.
+ * Blend's place on Home (issue #221): shown to a learner who has enough words for
+ * Blend to find some in a text, and whether they tried it yet.
  */
 export const BLEND_MIN_WORDS = 10;
 const TRIED_KEY = 'lexica-blend-tried-v1';
-
-export function showBlendIntro(input: { words: number; tried: boolean; dismissed: boolean }): boolean {
-    return input.words >= BLEND_MIN_WORDS && !input.tried && !input.dismissed;
-}
 
 export function blendTried(): boolean {
     try {
@@ -24,7 +19,7 @@ export function markBlendTried(): boolean {
     try {
         localStorage.setItem(TRIED_KEY, '1');
     } catch {
-        // Private mode: the card may show again, no harm.
+        // Private mode: the first-try event may be sent again, no harm.
     }
     return true;
 }
