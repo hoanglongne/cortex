@@ -11,6 +11,6 @@ Phản hồi: trên máy tính, trang chủ có quá nhiều thứ cùng lúc (2
 | 5 | Cột phải: thẻ Nhịp học, một dòng bốn con số (thay bốn ô lớn), một dòng Album + Bạn học (thay thẻ Sưu tầm). Bụi, Hộp và đối thủ ma chỉ còn trong trang Album. |
 | 6 | Điều hướng còn **bốn** chỗ ngoài trang chủ: Ôn tập, Luyện (từ F1), Từ của tôi, Tôi. Chơi nằm trong Luyện; Album và Bạn học là hàng trong Tôi (từ F2). Thanh dưới điện thoại bỏ tab Album tương ứng. |
 
-**Sửa ngày 25/12/2026** (chủ sản phẩm chọn mẫu đợt 2): khối lớn duy nhất ở đầu trang là phiên hôm nay (số từ, Ích Xì, nút mở phiên), dưới là bốn chặng dạng đường đi. **Blend có chỗ cố định** ngay dưới khi người học có từ 10 từ, không còn là thẻ giới thiệu chỉ hiện một lần. Vẫn chỉ một thẻ phụ sau đó. Đã bỏ popup "Kết nối Cortex Hub"; đường sang Cortex là một hàng trong Tôi.
+**Sửa ngày 25/12/2026** (chủ sản phẩm chọn mẫu đợt 2): khối lớn duy nhất ở đầu trang là phiên hôm nay (số từ, Ích Xì, nút mở phiên), dưới là các chặng dạng đường đi (năm chặng từ 26/12/2026, thêm Nghe). **Blend có chỗ cố định** ngay dưới khi người học có từ 10 từ, không còn là thẻ giới thiệu chỉ hiện một lần. Vẫn chỉ một thẻ phụ sau đó. Đã bỏ popup "Kết nối Cortex Hub"; đường sang Cortex là một hàng trong Tôi.
 
 Không đổi: các trang Album, Bạn học, Chơi vẫn ở nguyên đường dẫn cũ; chỉ đổi chỗ đi tới.

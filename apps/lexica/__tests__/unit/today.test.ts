@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EXTRA_WORDS, extraNewLeft, learnSize, logFor, newWordsLeft, pickPassage, wordsToRead, pickQuoteWord, pickSpeakWords, planLine, planToday, REVIEW_CAP, reviewIds, stepDelta } from '../../app/lib/journey/today';
+import { EXTRA_WORDS, extraNewLeft, learnSize, logFor, newWordsLeft, pickPassage, wordsToRead, pickQuoteWord, pickSpeakWords, planLine, planToday, REVIEW_CAP, reviewIds, stepDelta, type Stage } from '../../app/lib/journey/today';
 import { currentDay, dueCheckpoint, expectedBy, finalTestWords, finishLine, mostMissed, nextLevel, pathCells, pathDays } from '../../app/lib/journey/path';
 import { knownAlready, meet, sayClearly, understand, type Journeys } from '../../app/lib/journey/steps';
 
@@ -31,7 +31,7 @@ describe('Today plan', () => {
         const log = { date: '2026-10-20', done: [] as never[], start: { hieu: 0, nho: 0, gap: 0, dung: 0 } };
         // All the pace learned (newLeft 0) but the Học stage never closed, e.g. after a reload
         const p = planToday({ log, dueCount: 0, newLeft: 0, canRead: true, speakCount: 3, learnedThisRound: 10 });
-        expect(p.stages.map((s) => s.status)).toEqual(['empty', 'done', 'todo', 'todo']);
+        expect(p.stages.map((s) => s.status)).toEqual(['empty', 'done', 'empty', 'todo', 'todo']);
         expect(p.next).toBe('read');
         // Nothing learned and nothing left: still "empty"
         expect(planToday({ log, dueCount: 0, newLeft: 0, canRead: true, speakCount: 3, learnedThisRound: 0 }).stages[1].status).toBe('empty');
@@ -42,10 +42,25 @@ describe('Today plan', () => {
 
     it('runs the stages in order and skips the empty ones', () => {
         const plan = planToday({ log: null, dueCount: 0, newLeft: 10, canRead: true, speakCount: 3 });
-        expect(plan.stages.map((s) => s.status)).toEqual(['empty', 'todo', 'todo', 'todo']);
+        expect(plan.stages.map((s) => s.status)).toEqual(['empty', 'todo', 'empty', 'todo', 'todo']);
         expect(plan.next).toBe('learn');
         expect(plan.minutes).toBe(8);
         expect(planLine(plan)).toBe('Còn 3 chặng · ~8 phút');
+    });
+
+    it('puts Nghe after Học, once a day, and never sends the learner back to it', () => {
+        const base = { dueCount: 0, newLeft: 0, canListen: true, canRead: true, speakCount: 3, learnedThisRound: 10 };
+        const log = (done: Stage[], round = 1) => ({ date: '2026-12-26', done, start: zero, round });
+        const p = planToday({ ...base, log: log(['learn']) });
+        expect(p.next).toBe('listen');
+        expect(p.minutes).toBe(6);
+        expect(planToday({ ...base, log: log(['learn', 'listen']) }).next).toBe('read');
+        // The day was already past it (say, the app updated in the middle)
+        expect(planToday({ ...base, log: log(['learn', 'read', 'speak']) }).complete).toBe(true);
+        // "Học thêm" is for words
+        expect(planToday({ ...base, log: log([], 2) }).next).toBe('read');
+        // The first session has none
+        expect(planToday({ ...base, canListen: false, log: log(['learn']) }).next).toBe('read');
     });
 
     it('caps review and is complete when every stage is done or empty', () => {
