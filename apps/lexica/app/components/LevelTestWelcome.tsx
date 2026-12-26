@@ -1,108 +1,38 @@
 'use client';
 
-import { LexicaLogo } from './LexicaLogo';
-import { useState, useEffect } from 'react';
-import { FlaskConical, Gamepad2, Zap } from 'lucide-react';
+import { SectionHero } from './ui/SectionHero';
+import { BlockTile, TileText } from './ui/BlockTile';
+import { buttonClass } from './ui';
+import { IchXi } from './brand/IchXi';
+import { LEVEL_COLOR } from './brand/LevelArt';
+import { LEVELS } from '../lib/levels';
 import { useSoundEffects } from '../hooks/useSoundEffects';
 
-interface LevelTestWelcomeProps {
-    onStartTest: () => void;
-    onSkipToManual: () => void;
-}
+const FACTS = ['15–30 câu', 'Khoảng 6 phút', 'Khó dần theo bạn'];
 
-export default function LevelTestWelcome({ onStartTest, onSkipToManual }: LevelTestWelcomeProps) {
+/** /test: the test as the one big block, choosing a level by hand as the quiet way round it. */
+export default function LevelTestWelcome({ onStartTest, onSkipToManual, hasLevel }: { onStartTest: () => void; onSkipToManual: () => void; hasLevel: boolean }) {
     const { buttonPress, click } = useSoundEffects();
-    const [isScrolled, setIsScrolled] = useState(false);
-
-    useEffect(() => {
-        const handleScroll = () => {
-            setIsScrolled(window.scrollY > 50);
-        };
-
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
-
     return (
-        <div className="w-full px-4 relative">
-            {/* Logo - Top Left - Hidden on mobile when scrolled */}
-            <div className={`fixed top-4 left-4 md:top-6 md:left-6 z-50 transition-opacity duration-300 ${isScrolled ? 'opacity-0 md:opacity-100' : 'opacity-100'}`}>
-                <h1 className="text-ink">
-                    <LexicaLogo className="h-6 md:h-7 w-auto" />
-                </h1>
-            </div>
-
-            {/* Content */}
-            <div className="w-full max-w-xl mx-auto pt-16 md:pt-32 space-y-8 pb-8">
-                {/* Header */}
-                <div className="text-center space-y-3">
-                    <div className="lx-hard inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-accent text-on-accent">
-                        <Zap className="w-8 h-8" />
-                    </div>
-                    <div className="space-y-3">
-                        <h2 className="font-display text-3xl md:text-4xl font-extrabold text-ink tracking-tight">
-                            Bắt đầu từ đúng trình độ của bạn
-                        </h2>
-                        <p className="text-muted max-w-md mx-auto leading-relaxed">
-                            Làm bài kiểm tra ngắn, hoặc tự chọn. Đổi lúc nào cũng được.
-                        </p>
-                    </div>
-                </div>
-
-                {/* Options */}
-                <div className="space-y-3">
-                    {/* Test Option - Recommended */}
-                    <button
-                        onClick={() => {
-                            buttonPress();
-                            onStartTest();
-                        }}
-                        className="lx-soft lx-press w-full p-6 rounded-[20px] bg-surface group text-left"
-                    >
-                        <div className="flex items-start gap-4">
-                            <div className="lx-soft p-3 rounded-xl bg-surface-2 shrink-0">
-                                <FlaskConical className="w-6 h-6 text-ink" />
-                            </div>
-                            <div className="flex-1 space-y-2">
-                                <div className="flex items-center gap-2">
-                                    <h3 className="text-lg font-semibold text-ink">
-                                        Làm bài kiểm tra
-                                    </h3>
-                                    <span className="lx-sticker whitespace-nowrap text-[10px] font-mono font-bold uppercase px-2 py-0.5 bg-surface text-ink">
-                                        Khuyên dùng
-                                    </span>
-                                </div>
-                                <p className="text-sm text-muted leading-relaxed">
-                                    15–30 câu, khoảng 6 phút. Câu hỏi khó hay dễ dần theo câu trả lời của bạn.
-                                </p>
-                            </div>
-                        </div>
-                    </button>
-
-                    {/* Manual Option */}
-                    <button
-                        onClick={() => {
-                            click();
-                            onSkipToManual();
-                        }}
-                        className="lx-soft lx-press w-full p-6 rounded-[20px] bg-surface group text-left"
-                    >
-                        <div className="flex items-start gap-4">
-                            <div className="lx-soft p-3 rounded-xl bg-surface-2 shrink-0">
-                                <Gamepad2 className="w-6 h-6 text-muted group-hover:text-ink-2 transition-colors" />
-                            </div>
-                            <div className="flex-1 space-y-1">
-                                <h3 className="text-lg font-semibold text-ink">
-                                    Tự chọn trình độ
-                                </h3>
-                                <p className="text-sm text-muted leading-relaxed">
-                                    Chọn Cơ bản, Trung cấp, Nâng cao hoặc Chuyên gia. Lexica sẽ gợi ý đổi nếu từ quá dễ hay quá khó.
-                                </p>
-                            </div>
-                        </div>
-                    </button>
-                </div>
-            </div>
+        <div className="mx-auto max-w-xl space-y-4">
+            <SectionHero color="var(--topic-study)" title="Đo vốn từ" hint="Làm một bài ngắn, app chọn từ vừa sức cho bạn." back={hasLevel ? 'Quay lại' : null} fallback="/" art={<IchXi pose="nghi" className="h-24 w-24" />}>
+                <ul className="mt-4 flex flex-wrap gap-2">
+                    {FACTS.map((f) => (
+                        <li key={f} className="whitespace-nowrap rounded-xl border-2 border-[var(--outline)] bg-white px-2.5 py-1 text-sm font-bold">{f}</li>
+                    ))}
+                </ul>
+                <button type="button" onClick={() => { buttonPress(); onStartTest(); }} className={buttonClass('primary', 'lg', 'mt-4 w-full')}>
+                    Làm bài kiểm tra
+                </button>
+            </SectionHero>
+            <BlockTile onClick={() => { click(); onSkipToManual(); }} className="w-full items-center justify-between gap-3 px-5 py-4">
+                <TileText small title="Tự chọn trình độ" hint="Đổi lại lúc nào cũng được" />
+                <span className="flex shrink-0 items-end gap-1" aria-hidden>
+                    {LEVELS.map((l, i) => (
+                        <span key={l.id} className="w-3.5 rounded-[5px] border-2 border-[var(--outline)]" style={{ background: LEVEL_COLOR[l.id], height: 14 + i * 9 }} />
+                    ))}
+                </span>
+            </BlockTile>
         </div>
     );
 }

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLexicaStore } from '../store/lexicaStore';
-import OnboardingModal from './OnboardingModal';
+import FirstChoices from './FirstChoices';
 import TryFirst from './TryFirst';
 import { readBranchPick } from '../lib/journey/branchPick';
 import { localDate } from '../lib/engagement/ghost';
@@ -21,8 +21,7 @@ export default function OnboardingFlow() {
 
     if (!tried) return <TryFirst onDone={() => setTried(true)} />;
     return (
-        <OnboardingModal
-            firstTime
+        <FirstChoices
             onComplete={() => {
                 // No level test or path screen before the first session: beginner, the picked branch
                 // (Giao tiếp by default), 10 words a day. The test is offered after the first session.

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { VOCAB_DATABASE } from '@/app/data/vocabCards';
 import { CERT_TOO_EASY } from '@/app/data/certTooEasy';
 import { getDeckCards } from '@/app/lib/content/repository';
-import { deckSize, eloRangeText, LEVELS, levelForElo, levelStats, scalePosition, suggestedLevel } from '@/app/lib/levels';
+import { deckSize, LEVELS, levelForElo, levelStats, scalePosition, suggestedLevel } from '@/app/lib/levels';
 
 describe('levels', () => {
     it('counts words per level from the deck, each word once', () => {
@@ -39,8 +39,6 @@ describe('levels', () => {
         expect(levelForElo(2000)).toBe('expert');
         // contiguous bands, no gaps or overlaps
         for (let i = 1; i < LEVELS.length; i++) expect(LEVELS[i].eloMin).toBe(LEVELS[i - 1].eloMax);
-        expect(eloRangeText(LEVELS[1])).toBe('ELO 950–1150');
-        expect(eloRangeText(LEVELS[3])).toBe('ELO 1350+');
     });
 
     it('suggests from the test until the learner has swiped enough', () => {

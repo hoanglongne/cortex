@@ -3,18 +3,14 @@
 import { useRouter } from 'next/navigation';
 import { useLexicaStore } from '../store/lexicaStore';
 import LevelTestWelcome from '../components/LevelTestWelcome';
-import { ArrowLeft } from 'lucide-react';
-import { useSoundEffects } from '../hooks/useSoundEffects';
 import { capture } from '../lib/productAnalytics';
 
 export default function TestPage() {
     const router = useRouter();
     const selectedLevel = useLexicaStore(state => state.selectedLevel);
     const startTest = useLexicaStore(state => state.startTest);
-    const { buttonPress, click } = useSoundEffects();
-
+    
     const handleStartTest = () => {
-        buttonPress();
         capture('test_start', {});
         startTest();
         router.push('/test/quiz');
@@ -28,21 +24,8 @@ export default function TestPage() {
     };
 
     return (
-        <div className="min-h-screen bg-bg">
-            {/* Back button if user already has a level */}
-            {selectedLevel && (
-                <button
-                    onClick={() => {
-                        click();
-                        router.push('/');
-                    }}
-                    className="fixed top-4 left-4 md:top-6 md:left-6 z-50 flex items-center gap-2 px-4 py-2 rounded-lg bg-surface/90 border border-line hover:border-ink text-ink text-sm font-medium transition-colors"
-                >
-                    <ArrowLeft className="w-4 h-4" />
-                    Quay lại
-                </button>
-            )}
-            <LevelTestWelcome onStartTest={handleStartTest} onSkipToManual={handleSkipToManual} />
+        <div className="min-h-screen bg-bg px-4 py-6">
+            <LevelTestWelcome onStartTest={handleStartTest} onSkipToManual={handleSkipToManual} hasLevel={selectedLevel !== null} />
         </div>
     );
 }

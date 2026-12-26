@@ -21,7 +21,7 @@ const SWIPE = 90;
 export const FIRST_PHRASES = ['rain check', 'under the weather', 'call it a day', 'spill the beans', 'sleep on it', 'play it by ear', 'tell me about it', 'a third wheel', 'hit it off', 'get cold feet'];
 
 /** The sentence with the English phrase marked, the way the learner will meet it. */
-function Marked({ text, word }: { text: string; word: string }) {
+export function Marked({ text, word }: { text: string; word: string }) {
     const i = text.toLowerCase().indexOf(word.toLowerCase());
     if (i < 0) return <>{text}</>;
     return (

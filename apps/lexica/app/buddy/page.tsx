@@ -4,7 +4,7 @@ import { BuddyEmpty } from '../components/brand/Art';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bell, Check, ChevronDown, Copy, Flame, Loader2, LogOut, Pencil, Plus, Share2, Swords, Trophy, UserX, Users, Zap } from 'lucide-react';
+import { Bell, Check, ChevronDown, Copy, Flame, Loader2, LogOut, Pencil, Plus, Share2, Swords, Trophy, UserX, Zap } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '../context/AuthContext';
 import { useLexicaStore } from '../store/lexicaStore';
@@ -160,18 +160,12 @@ function Buddy() {
 
     if (!user) {
         return (
-            <div className="min-h-screen bg-bg flex flex-col items-center justify-center p-6">
-                <div className="lx-soft w-full max-w-sm bg-surface rounded-[18px] p-6 space-y-6">
-                    <div className="text-center space-y-2">
-                        <Users className="w-10 h-10 text-accent mx-auto" />
-                        <h1 className="text-xl font-bold text-ink">Bạn học</h1>
-                        <p className="text-muted text-sm">Học cùng tối đa 5 người bạn: thấy tuần học của nhau, giữ chuỗi đôi, nhắc nhau mỗi ngày.</p>
-                        {params.get('code') && <p className="text-sm text-accent">Đăng nhập để nhận lời mời của bạn.</p>}
-                    </div>
-                    <AuthGate reason="Cần tài khoản để kết nối với bạn bè." redirectPath={`/buddy${params.get('code') ? `?code=${params.get('code')}` : ''}`} />
-                    <Link href="/me" className="block text-center text-muted hover:text-ink text-sm">
-                        ← Tôi
-                    </Link>
+            <div className="min-h-screen bg-bg px-4 py-6">
+                <div className="mx-auto max-w-md space-y-4">
+                    <Link href="/me" className="inline-block pb-2 text-sm font-bold text-ink">← Tôi</Link>
+                    <h1 className="text-[44px] font-extrabold leading-none tracking-[-0.045em] text-ink">Bạn học</h1>
+                    <p className="text-[15px] text-muted">Học cùng tối đa 5 người bạn: thấy tuần học của nhau, giữ chuỗi đôi, nhắc nhau mỗi ngày.</p>
+                    <AuthGate reason={params.get('code') ? 'Đăng nhập để nhận lời mời của bạn.' : 'Cần tài khoản để kết nối với bạn bè.'} redirectPath={`/buddy${params.get('code') ? `?code=${params.get('code')}` : ''}`} />
                 </div>
             </div>
         );
@@ -239,7 +233,7 @@ function Buddy() {
                 </section>
 
                 {/* One thing at a time: the friends, what waits in the inbox, the week */}
-                <nav className="lx-soft flex gap-1 rounded-xl bg-surface p-1" role="tablist" aria-label="Buddy">
+                <nav className="lx-soft flex gap-1 rounded-xl bg-surface p-1" role="tablist" aria-label="Bạn học">
                     {([['friends', 'Bạn học'], ['inbox', 'Hộp thư'], ['week', 'Tuần này']] as const).map(([id, label]) => (
                         <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`h-9 flex-1 rounded-lg text-sm font-semibold ${tab === id ? 'bg-surface-2 text-accent' : 'text-ink-2'}`}>
                             {label}

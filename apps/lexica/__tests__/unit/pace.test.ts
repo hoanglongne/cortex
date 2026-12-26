@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { clampPace, dailyNewWords, paceNudge, projection, sessionMinutes } from '../../app/lib/journey/pace';
+import { STAGE_MINUTES } from '../../app/lib/journey/today';
 import type { StepCounts } from '../../app/lib/journey/steps';
 
 const c = (hieu: number): StepCounts => ({ hieu, nho: 0, gap: 0, dung: 0 });
@@ -18,8 +19,9 @@ describe('pace', () => {
     it('projects cumulative words and minutes', () => {
         expect(projection(12)[29]).toBe(360);
         expect(projection(10, 3)).toEqual([10, 20, 30]);
-        expect(sessionMinutes(10)).toBe(10);
-        expect(sessionMinutes(15)).toBe(13);
+        // The same number Hôm nay shows for the whole session at the usual pace
+        expect(sessionMinutes(10)).toBe(Object.values(STAGE_MINUTES).reduce((a, b) => a + b, 0));
+        expect(sessionMinutes(15)).toBe(15);
     });
 
     it('reads new words per day from snapshot growth', () => {

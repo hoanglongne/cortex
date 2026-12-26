@@ -2,19 +2,14 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, ChevronLeft, X, Zap, BookOpen, Trophy, Sprout, Sparkles, User, Briefcase, Laptop, GraduationCap } from 'lucide-react';
+import { ChevronRight, ChevronLeft, X, Zap, BookOpen, Trophy, Sprout, User, Briefcase, Laptop, GraduationCap } from 'lucide-react';
 import { useSoundEffects } from '../hooks/useSoundEffects';
 import { useLexicaStore } from '../store/lexicaStore';
 import type { UserArchetype } from '../types/vocab';
-import { BRANCH_HINT, BRANCH_LABEL, type Branch } from '../lib/journey/path';
-import BranchCompare from './BranchCompare';
-import { readBranchPick, writeBranchPick } from '../lib/journey/branchPick';
-import { capture } from '../lib/productAnalytics';
 
+/** The help behind "?" (Từ của tôi). A new learner's choices are in FirstChoices. */
 interface OnboardingModalProps {
     onComplete: () => void;
-    /** The first run: ask for the branch too. As help ("?"), the branch step is left out. */
-    firstTime?: boolean;
 }
 
 const STEPS = [
@@ -25,15 +20,6 @@ const STEPS = [
         title: 'Từ câu chêm đến câu của mình',
         body: 'Người Việt vẫn chêm tiếng Anh khi nói. Lexica bắt đầu từ đúng đó: mỗi từ mới đến trong một câu tiếng Việt quen thuộc, rồi được đẩy dần sang đọc và nói tiếng Anh, cho tới khi nó thành từ của bạn.',
         detail: '10 phút mỗi ngày. Sau 30 ngày bạn thấy rõ mình đã dùng được bao nhiêu từ.',
-    },
-    {
-        icon: Sparkles,
-        iconColor: 'text-accent',
-        iconBg: 'lx-soft bg-surface-2',
-        title: 'Bạn học tiếng Anh để làm gì?',
-        body: 'Hai nhánh dùng cùng một cách học, chỉ khác nội dung. Đổi được bất cứ lúc nào.',
-        detail: null,
-        isBranchSelection: true,
     },
     {
         icon: User,
@@ -49,7 +35,6 @@ const STEPS = [
         iconColor: 'text-accent',
         iconBg: 'lx-soft bg-surface-2',
         title: '4 bước của một từ',
-        helpOnly: true,
         body: 'Lexica chỉ đếm từ bạn dùng được. Mỗi từ đi qua 4 bước, theo thứ tự:',
         detail: 'Trả lời sai khi ôn thì từ lùi về Nhớ, nhưng giữ những lần Gặp và Dùng đã có.',
         cards: [
@@ -64,8 +49,7 @@ const STEPS = [
         iconColor: 'text-accent',
         iconBg: 'lx-soft bg-surface-2',
         title: 'Mỗi ngày một nút',
-        helpOnly: true,
-        body: 'Bấm "Bắt đầu hôm nay": Ôn → Học → Đọc → Nói, khoảng 10 phút. Không cần chọn làm gì.',
+        body: 'Bấm "Bắt đầu hôm nay": Ôn → Học → Nghe → Đọc → Nói, hơn 10 phút. Không cần chọn làm gì.',
         detail: 'Học thẻ: đọc câu, đoán nghĩa. Bấm "Đã nhớ" thì trả lời đúng một câu hỏi nhanh mới được tính.',
     },
     {
@@ -73,7 +57,6 @@ const STEPS = [
         iconColor: 'text-warning',
         iconBg: 'bg-warning/15 border-warning/30',
         title: 'Lộ trình 30 ngày',
-        helpOnly: true,
         body: 'Mốc ngày 7, 14, 21 cho bạn thấy mình đi được bao xa. Ngày 30 có bài kiểm tra 30 từ và thẻ kết quả để chia sẻ.',
         detail: 'Bỏ một ngày thì lộ trình dời theo, không mất gì. Album, hũ điểm và Bạn học là phần thưởng sau khi học.',
     },
@@ -121,15 +104,9 @@ const PERSONA_OPTIONS: Array<{
         },
     ];
 
-export default function OnboardingModal({ onComplete, firstTime = false }: OnboardingModalProps) {
-    // First time: only the two choices that change what is learned (branch, example sentences),
-    // then straight to the first session; the explanations (4 steps, one button a day, 30-day path)
-    // stay in the help this modal also is, and each screen explains itself when reached (issue #178).
-    const steps = firstTime
-        ? STEPS.filter(st => 'isBranchSelection' in st || 'isPersonaSelection' in st)
-        : STEPS.filter(st => !('isBranchSelection' in st));
+export default function OnboardingModal({ onComplete }: OnboardingModalProps) {
+    const steps = STEPS;
     const [step, setStep] = useState(0);
-    const [branch, setBranch] = useState<Branch | null>(() => readBranchPick());
     const [direction, setDirection] = useState(1);
     const [selectedPersona, setSelectedPersona] = useState<UserArchetype | null>(null);
     const { click } = useSoundEffects();
@@ -139,22 +116,14 @@ export default function OnboardingModal({ onComplete, firstTime = false }: Onboa
     const Icon = currentStep.icon;
     const isLast = step === steps.length - 1;
     const isPersonaStep = 'isPersonaSelection' in currentStep && currentStep.isPersonaSelection;
-    const isBranchStep = 'isBranchSelection' in currentStep && currentStep.isBranchSelection;
 
     const goNext = () => {
         // If on persona selection step, save the selection before proceeding
         if (isPersonaStep && selectedPersona) {
             setUserArchetype(selectedPersona);
         }
-        // The life style is optional: skipping it keeps the default, and we still learn how many skip.
-        if (isPersonaStep && firstTime) capture('onb_persona', { persona: selectedPersona ?? 'none' });
-        if (isBranchStep && branch) {
-            writeBranchPick(branch);
-            if (firstTime) capture('onb_branch', { branch });
-        }
 
         if (isLast) {
-            if (firstTime) capture('onb_steps_done', { skipped: false });
             onComplete();
             return;
         }
@@ -187,7 +156,6 @@ export default function OnboardingModal({ onComplete, firstTime = false }: Onboa
                 <button
                     onClick={() => {
                         click();
-                        if (firstTime) capture('onb_steps_done', { skipped: true, at_step: step });
                         onComplete();
                     }}
                     className="absolute top-4 right-4 p-2 rounded-lg hover:bg-surface-2 transition-colors text-muted hover:text-ink"
@@ -227,31 +195,6 @@ export default function OnboardingModal({ onComplete, firstTime = false }: Onboa
 
                         {/* Body */}
                         <p className="text-ink-2 text-sm leading-relaxed">{currentStep.body}</p>
-
-                        {/* Branch: Chứng chỉ or Giao tiếp (docs/LEXICA_DIRECTION.md) */}
-                        {isBranchStep && (
-                            <div className="space-y-2.5 mt-4">
-                                {(['cert', 'talk'] as const).map(b => (
-                                    <button
-                                        key={b}
-                                        data-testid={`branch-${b}`}
-                                        onClick={() => {
-                                            click();
-                                            setBranch(b);
-                                        }}
-                                        aria-pressed={branch === b}
-                                        className={`w-full text-left px-4 py-3.5 rounded-xl border transition-all ${branch === b ? '!border-ink bg-ink text-bg' : 'border-line-strong bg-surface-2 hover:bg-surface-2/50'}`}
-                                    >
-                                        <p className={`font-semibold text-sm flex items-center gap-2 ${branch === b ? 'text-bg' : 'text-ink'}`}>
-                                            {b === 'cert' ? <GraduationCap className="w-4 h-4" /> : <Briefcase className="w-4 h-4" />}
-                                            {BRANCH_LABEL[b]}
-                                        </p>
-                                        <p className={`text-xs mt-0.5 ${branch === b ? 'text-bg/70' : 'text-muted'}`}>{BRANCH_HINT[b]}</p>
-                                    </button>
-                                ))}
-                                <BranchCompare />
-                            </div>
-                        )}
 
                         {/* Persona Selection (step 2) */}
                         {isPersonaStep && (
@@ -328,10 +271,9 @@ export default function OnboardingModal({ onComplete, firstTime = false }: Onboa
                             click();
                             goNext();
                         }}
-                        disabled={isBranchStep && !branch}
-                        className="lx-hard lx-press flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-accent hover:bg-accent-strong text-on-accent font-extrabold text-sm transition-colors active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-accent-strong"
+                        className="lx-hard lx-press flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-accent hover:bg-accent-strong text-on-accent font-extrabold text-sm transition-colors active:scale-95"
                     >
-                        {isLast ? (firstTime ? 'Bắt đầu hôm nay' : 'Đã hiểu') : 'Tiếp theo'}
+                        {isLast ? 'Đã hiểu' : 'Tiếp theo'}
                         {!isLast && <ChevronRight className="w-4 h-4" />}
                     </button>
                 </div>

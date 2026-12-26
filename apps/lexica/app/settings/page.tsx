@@ -13,6 +13,7 @@ import { useLexicaStore } from '../store/lexicaStore';
 import { useSoundEffects } from '../hooks/useSoundEffects';
 import { deletePack, packMegabytes, packReady, pronBeta, setPronBeta } from '../lib/pronunciation/model/client';
 import { clearProsodyLog, readProsodyLog } from '../lib/pronunciation/prosodyLog';
+import { Toggle } from '../components/ui/Toggle';
 import { PageSkeleton } from '../components/ui/Skeleton';
 
 function SettingsPageContent() {
@@ -73,19 +74,7 @@ function SettingsPageContent() {
                                     <p className="text-muted text-xs">Hiệu ứng âm thanh khi học</p>
                                 </div>
                             </div>
-                            <button
-                                onClick={() => {
-                                    click();
-                                    toggleSound();
-                                }}
-                                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${soundEnabled ? 'bg-accent' : 'bg-surface-3'
- }`}
-                            >
-                                <span
-                                    className={`inline-block h-4 w-4 transform rounded-full bg-ink transition-transform ${soundEnabled ? 'translate-x-6' : 'translate-x-1'
- }`}
-                                />
-                            </button>
+                            <Toggle on={soundEnabled} label="Âm thanh" onChange={() => { click(); toggleSound(); }} />
                         </div>
 
                         {/* Speaking practice (it no longer blocks swiping) */}
@@ -118,19 +107,7 @@ function SettingsPageContent() {
                                     </p>
                                 </div>
                             </div>
-                            <button
-                                onClick={() => {
-                                    click();
-                                    toggleAutoReview();
-                                }}
-                                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${autoReviewInDeck ? 'bg-warning' : 'bg-surface-3'
- }`}
-                            >
-                                <span
-                                    className={`inline-block h-4 w-4 transform rounded-full bg-ink transition-transform ${autoReviewInDeck ? 'translate-x-6' : 'translate-x-1'
- }`}
-                                />
-                            </button>
+                            <Toggle on={autoReviewInDeck} label="Tự động ôn tập trong deck" onChange={() => { click(); toggleAutoReview(); }} />
                         </div>
 
                         {/* Hidden Reset Button */}
@@ -251,7 +228,7 @@ function BackupStatus() {
     }
 
     return (
-        <div className="lx-soft mb-6 rounded-[18px] bg-surface/60 p-4">
+        <div className="mb-6">
             <AuthGate
                 reason="Đăng nhập để sao lưu tiến trình học và tiếp tục trên máy khác."
                 redirectPath="/settings"
