@@ -26,7 +26,7 @@ export const FACE_MAX_CHARS: Record<CardFace, number> = { chat: 95, ticket: 95, 
 const TRIP = /sân bay|chuyến bay|máy bay|vé (tàu|xe khách|khứ hồi)|du lịch|khách sạn|homestay|resort|hành lý|hộ chiếu|\bvisa\b|đi phượt/i;
 /** Place names, with their capitals: "xã hội an toàn" is not Hội An. */
 const PLACE = /Đà Lạt|Phú Quốc|Sa Pa|Hội An|Nha Trang/;
-/** Real money, stricter than the Tiền bạc topic, whose pattern also catches "giáo viên" and "đánh giá". */
+/** Real money, stricter than the Tiền bạc topic (which also takes "mua" or "tiêu" alone). */
 const MONEY = /tiền|lương|giá (vàng|xăng|dầu|thuê|nhà|vé|rẻ|cả|bán|cao|tăng|giảm|gốc)|tăng giá|giảm giá|mua (hàng|sắm|nhà|xe|đồ|chịu)|ngân hàng|trả góp|voucher|hoá đơn|hóa đơn|tiết kiệm|đầu tư|chứng khoán|khoản (nợ|vay|chi)|nợ /i;
 const NEWS = /công nghệ|chính phủ|chính sách|nhà nước|báo chí|tin tức|khí hậu|bảo vệ môi trường|ô nhiễm|kinh tế|dân số|nghiên cứu|quốc gia|bầu cử|trận lũ|trận bão|động đất|nhà khoa học|dịch bệnh|đợt dịch|virus|người dân|thế giới|thành phố (sẽ|đang|vừa|cấm|quyết)/i;
 

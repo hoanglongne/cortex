@@ -41,7 +41,7 @@ Trang trưng bày: `/dev/brand` (bấm Tối / Sáng).
 | Áp phích | từ đã gặp | `ReviewSession`: từ thật to; trả lời sai thì nghĩa hiện to trên nền đen |
 
 - Luật chọn mặt và cỡ chữ (`fitWord`, theo bề rộng thẻ) ở `lib/engagement/cardFace.ts`.
-- Thứ tự xét: Câu của bạn → lá bài; rồi vé, tin nhắn, hoá đơn, mẩu báo; còn lại là lá bài. Trong 2.121 từ có khoảng 560 từ không phải lá bài.
+- Thứ tự xét: Câu của bạn → lá bài; rồi vé, tin nhắn, hoá đơn, mẩu báo; còn lại là lá bài. Trong 2.121 từ có khoảng 460 từ không phải lá bài.
 - Regex chọn mặt không dùng lookbehind (Safari cũ không đọc được, cả app sẽ hỏng).
 - Trên khối màu chỉ dùng chữ đen `--on-block`; trên nền đen dùng chữ trắng hoặc màu chủ đề.
 - Xem thử: `/dev/card-fit?face=deck|chat|ticket|bill|news[&back=1][&word=...]` (chỉ chạy ở máy dev).

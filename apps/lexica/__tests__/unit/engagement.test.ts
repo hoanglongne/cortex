@@ -109,6 +109,23 @@ describe('album sets', () => {
         expect(topicOf({ scenario: 'sếp hối deadline' })).toBe('work');
     });
 
+    it.each([
+        ['Mỗi giáo viên có STYLE dạy riêng.', 'study'],
+        ['Bức tranh rất ABSTRACT, xem mãi không hiểu.', 'life'],
+        ['Nhiệt độ tăng RAPIDLY rồi xuống thấp.', 'life'],
+        ['Chiều nay LIKELY sẽ có mưa to.', 'life'],
+        ['Hồ sơ phải đủ các yêu cầu của phường.', 'life'],
+        ['Cây cầu xây xong sau ba tháng.', 'life'],
+        ['Mục tiêu nhỏ mỗi ngày dễ đạt hơn.', 'life'],
+        ['Khách nói tiếng Anh rất FLUENT.', 'study'],
+        ['Ba mẹ dặn về sớm.', 'people'],
+        ['Giá thuê nhà lại tăng.', 'money'],
+        ['Đang yêu, nên cười suốt.', 'love'],
+        ['Cả nhóm rủ nhau đi ăn.', 'food'],
+    ] as const)('reads whole words: %s', (scenario, topic) => {
+        expect(topicOf({ scenario })).toBe(topic);
+    });
+
     it('reports owned and completed sets', () => {
         const set = { id: 's', label: 'S', kind: 'topic' as const, cardIds: ['a', 'b'] };
         const p = (state: 'seed' | 'mastered') => ({ cardId: 'x', state, lastReviewedAt: 0, nextReviewAt: 0, reviewCount: 1, wrongCount: 0 });
