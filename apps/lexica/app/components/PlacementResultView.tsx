@@ -1,11 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { LEVELS, levelDef, scalePosition } from '../lib/levels';
+import { levelDef } from '../lib/levels';
 import { ieltsRange, RETAKE_DAYS, RETAKE_REVIEWS, vocabSize } from '../lib/placement/engine';
 import { KIND_COLOR } from '../lib/placement/look';
 import { IchXi } from './brand/IchXi';
-import { LEVEL_COLOR, LevelSteps } from './brand/LevelArt';
+import { LEVEL_COLOR, LevelScale, LevelSteps } from './brand/LevelArt';
 import { buttonClass } from './ui';
 import type { TestOutcome } from './PlacementTest';
 
@@ -48,7 +48,7 @@ export default function PlacementResultView({
                         </div>
                         <IchXi pose="dung" className="h-32 w-32 shrink-0" />
                     </div>
-                    <Scale score={result.score} />
+                    <LevelScale score={result.score} />
                     <dl className="grid grid-cols-2 border-t-2 border-[var(--outline)] bg-white text-center">
                         <div className="border-r-2 border-[var(--outline)] px-2 py-3">
                             <dt className="text-xs font-bold">Từ vựng cỡ IELTS</dt>
@@ -108,22 +108,6 @@ export default function PlacementResultView({
                 <p className="text-center text-xs text-muted">
                     Thi lại được sau {RETAKE_DAYS} ngày và {RETAKE_REVIEWS} lượt ôn, để điểm phản ánh đúng những gì bạn học thêm.
                 </p>
-            </div>
-        </div>
-    );
-}
-
-/** The four levels as one strip, with a pin where the score falls. */
-function Scale({ score }: { score: number }) {
-    return (
-        <div className="px-5 pb-4 pt-3" aria-hidden>
-            <div className="relative h-5">
-                <div className="flex h-full overflow-hidden rounded-full border-2 border-[var(--outline)]">
-                    {LEVELS.map((l, i) => (
-                        <span key={l.id} className={i > 0 ? 'border-l-2 border-[var(--outline)]' : ''} style={{ width: `${(scalePosition(l.eloMax) - scalePosition(l.eloMin)) * 100}%`, background: LEVEL_COLOR[l.id] }} />
-                    ))}
-                </div>
-                <span className="absolute -top-1.5 h-8 w-3 -translate-x-1/2 rounded-full border-2 border-[var(--outline)] bg-white" style={{ left: `${Math.min(98, Math.max(2, scalePosition(score) * 100))}%` }} />
             </div>
         </div>
     );

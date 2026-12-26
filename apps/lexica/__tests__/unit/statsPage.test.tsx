@@ -4,6 +4,8 @@ import { render } from '@testing-library/react';
 const capture = vi.fn();
 vi.mock('../../app/lib/productAnalytics', () => ({ capture: (...a: unknown[]) => capture(...a) }));
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), back: vi.fn() }) }));
+
 import StatsPage from '../../app/stats/page';
 
 /** Issue #215: opening Thống kê is measured once per visit, with what the story said. */

@@ -2,7 +2,12 @@
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import { BadgeCheck, Copy, Gauge, Loader2, Share2 } from 'lucide-react';
+import { BadgeCheck, Copy, Loader2, Share2 } from 'lucide-react';
+import { IchXi } from '../components/brand/IchXi';
+import { LevelScale } from '../components/brand/LevelArt';
+import { buttonClass } from '../components/ui';
+import { SectionHero } from '../components/ui/SectionHero';
+import { TOPIC_BLOCK as C } from '../lib/brand';
 import { useLexicaStore } from '../store/lexicaStore';
 import { levelDef } from '../lib/levels';
 import { ieltsRange, retake, vocabSize, type Placement } from '../lib/placement/engine';
@@ -45,105 +50,107 @@ export default function ScorePage() {
 
     return (
         <div className="min-h-screen bg-bg px-4 py-6">
-            <div className="max-w-xl mx-auto space-y-5">
-                <div>
-                    <Link href="/me" className="text-muted hover:text-accent text-sm">
-                        ← Tôi
-                    </Link>
-                    <h1 className="mt-3 text-xl font-semibold text-ink">Điểm từ vựng</h1>
-                </div>
-
+            <div className="mx-auto max-w-xl space-y-5">
                 {!last ? (
-                    <section className="lx-soft rounded-[18px] bg-surface p-5 space-y-3">
-                        <p className="text-sm text-ink-2">Bạn chưa làm bài kiểm tra từ vựng. Khoảng 6 phút, ra điểm Lexica, mức tương đương IELTS và vốn từ ước lượng.</p>
-                        <Link href="/test/quiz" onClick={() => startTest()} className="lx-hard lx-press inline-flex h-11 px-5 items-center rounded-xl bg-accent text-on-accent text-sm font-extrabold">
+                    <>
+                        <SectionHero color={C.money} title="Điểm từ vựng" hint="Bạn chưa thi lần nào. Khoảng 6 phút là biết vốn từ của mình cỡ nào." back="Tôi" fallback="/me">
+                            <ul className="mt-4 space-y-1.5 pr-28 text-[15px] font-bold">
+                                <li>Điểm Lexica</li>
+                                <li>Mức từ vựng cỡ IELTS</li>
+                                <li>Vốn từ ước lượng</li>
+                            </ul>
+                            <IchXi pose="nghi" className="pointer-events-none absolute -bottom-4 -right-2 h-32 w-32" />
+                        </SectionHero>
+                        <Link href="/test/quiz" onClick={() => startTest()} className={buttonClass('primary', 'lg', 'w-full')}>
                             Làm bài kiểm tra
                         </Link>
-                    </section>
+                    </>
                 ) : (
                     <>
-                        <section className="lx-hard rounded-[22px] bg-surface p-5">
-                            <div className="flex items-start justify-between gap-3">
-                                <div>
-                                    <p className="font-mono text-[11px] uppercase tracking-wider text-accent">Điểm gần nhất</p>
-                                    <p className="mt-1 font-mono text-5xl font-bold text-ink">{last.score}</p>
-                                    <p className="text-xs text-muted">
-                                        ± {last.sd} · {new Date(last.at).toLocaleDateString('vi-VN')}
-                                        {before ? ` · ${last.score - before.score >= 0 ? '+' : ''}${last.score - before.score} so với lần trước` : ''}
-                                    </p>
+                        <div>
+                            <SectionHero color={C.money} title="Điểm từ vựng" back="Tôi" fallback="/me">
+                                <div className="mt-3 flex items-end justify-between gap-2">
+                                    <div>
+                                        <p className="text-[76px] font-extrabold leading-[0.9] tracking-[-0.06em] tabular-nums">{last.score}</p>
+                                        <p className="mt-2 flex flex-wrap items-center gap-2 text-sm font-bold">
+                                            ± {last.sd} điểm, {new Date(last.at).toLocaleDateString('vi-VN')}
+                                            {before && last.score !== before.score && (
+                                                <span className={`whitespace-nowrap rounded-full border-2 border-[var(--on-block)] px-2 py-0.5 text-xs font-extrabold ${last.score > before.score ? 'bg-accent' : 'bg-white'}`}>
+                                                    {last.score > before.score ? '+' : ''}
+                                                    {last.score - before.score} so với lần trước
+                                                </span>
+                                            )}
+                                        </p>
+                                    </div>
+                                    <IchXi pose="dung" className="-mt-6 h-28 w-28 shrink-0" />
                                 </div>
-                                <button onClick={() => void share()} disabled={sharing === 'busy'} className="h-10 px-3 shrink-0 whitespace-nowrap lx-soft rounded-xl text-accent text-sm font-medium flex items-center gap-1.5 hover:bg-accent/10">
-                                    {sharing === 'busy' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Share2 className="w-4 h-4" />} Chia sẻ
-                                </button>
-                            </div>
-                            <div className="mt-4 grid grid-cols-2 gap-2">
-                                <Stat label="Tương đương IELTS từ vựng" value={`khoảng ${ieltsRange(last.score, last.sd)}`} />
-                                <Stat label="Vốn từ ước lượng" value={`~${vocabSize(last.score).toLocaleString('vi-VN')} từ`} />
-                            </div>
+                                <div className="-mx-5">
+                                    <LevelScale score={last.score} />
+                                </div>
+                                <dl className="-mx-5 -mb-5 grid grid-cols-2 border-t-2 border-[var(--on-block)] bg-white text-center">
+                                    <div className="border-r-2 border-[var(--on-block)] px-2 py-3">
+                                        <dt className="text-xs font-bold">Từ vựng cỡ IELTS</dt>
+                                        <dd className="mt-0.5 text-xl font-extrabold tracking-[-0.02em]">{ieltsRange(last.score, last.sd)}</dd>
+                                    </div>
+                                    <div className="px-2 py-3">
+                                        <dt className="text-xs font-bold">Vốn từ ước lượng</dt>
+                                        <dd className="mt-0.5 text-xl font-extrabold tracking-[-0.02em]">~{vocabSize(last.score).toLocaleString('vi-VN')} từ</dd>
+                                    </div>
+                                </dl>
+                            </SectionHero>
+                            <p className="mt-3 px-1 text-xs text-muted">Ước lượng, không phải điểm thi IELTS chính thức.</p>
+                        </div>
+
+                        <div className="space-y-2.5">
+                            <button onClick={() => void share()} disabled={sharing === 'busy'} className={buttonClass(gate.ok ? 'secondary' : 'primary', 'lg', 'w-full')}>
+                                {sharing === 'busy' ? <Loader2 className="h-5 w-5 animate-spin" /> : <Share2 className="h-5 w-5" />} Chia sẻ điểm
+                            </button>
+                            {sharing === 'downloaded' && <p className="px-1 text-sm text-muted">Đã tải ảnh về máy. Đăng lên đâu tuỳ bạn.</p>}
                             {link ? (
                                 <button
                                     onClick={() => {
                                         void navigator.clipboard?.writeText(link).then(() => setCopied(true));
                                     }}
-                                    className="mt-3 w-full flex items-center gap-2 rounded-xl bg-bg/60 border border-line px-3 py-2 text-left"
+                                    className="lx-soft lx-press flex w-full items-center gap-3 rounded-2xl bg-surface px-4 py-3 text-left"
                                 >
-                                    <BadgeCheck className="w-4 h-4 text-accent shrink-0" />
-                                    <span className="flex-1 min-w-0">
-                                        <span className="block text-xs text-ink">Đã xác minh · ai mở link cũng thấy điểm này</span>
-                                        <span className="block font-mono text-[11px] text-muted truncate">{link.replace(/^https?:\/\//, '')}</span>
+                                    <BadgeCheck className="h-5 w-5 shrink-0 text-ink" />
+                                    <span className="min-w-0 flex-1" data-prose>
+                                        <span className="block text-sm font-bold text-ink">Đã xác minh, ai mở link cũng thấy</span>
+                                        <span className="block truncate text-xs text-muted">{link.replace(/^https?:\/\//, '')}</span>
                                     </span>
-                                    <span className="text-xs text-accent shrink-0 flex items-center gap-1">
-                                        <Copy className="w-3.5 h-3.5" /> {copied ? 'Đã chép' : 'Chép'}
+                                    <span className="flex shrink-0 items-center gap-1 whitespace-nowrap text-sm font-bold text-ink">
+                                        <Copy className="h-4 w-4" /> {copied ? 'Đã chép' : 'Chép'}
                                     </span>
                                 </button>
                             ) : (
-                                <p className="mt-3 text-xs text-muted">Điểm luyện tập (chấm trên máy). Đăng nhập rồi thi để có điểm đã xác minh và link chia sẻ.</p>
+                                <p className="px-1 text-sm text-muted">Điểm luyện tập, chấm trên máy. Đăng nhập rồi thi để có điểm đã xác minh và link chia sẻ.</p>
                             )}
-                            {sharing === 'downloaded' && <p className="mt-3 text-xs text-muted">Đã tải ảnh về máy. Đăng lên đâu tuỳ bạn.</p>}
-                        </section>
+                        </div>
 
                         {placements.length > 1 && <History list={placements} />}
 
-                        <section className="lx-soft rounded-[18px] bg-surface p-4 flex items-start gap-3">
-                            <span className="w-9 h-9 rounded-xl bg-surface-2 text-accent flex items-center justify-center shrink-0">
-                                <Gauge className="w-4 h-4" />
-                            </span>
-                            <div className="flex-1">
-                                {gate.ok ? (
-                                    <>
-                                        <p className="text-sm font-medium text-ink">Thi lại được rồi</p>
-                                        <p className="mt-0.5 text-xs text-muted">Bạn đã ôn thêm {reviews - last.reviewsAt} lượt từ lần trước.</p>
-                                        <Link href="/test/quiz" onClick={() => startTest()} className="mt-2 inline-block text-xs font-medium text-accent hover:underline">
-                                            Thi lại
-                                        </Link>
-                                    </>
-                                ) : (
-                                    <>
-                                        <p className="text-sm font-medium text-ink">Lần thi tới</p>
-                                        <p className="mt-0.5 text-xs text-muted">
-                                            Còn
-                                            {gate.daysLeft > 0 ? ` ${gate.daysLeft} ngày` : ''}
-                                            {gate.daysLeft > 0 && gate.reviewsLeft > 0 ? ' và' : ''}
-                                            {gate.reviewsLeft > 0 ? ` ${gate.reviewsLeft} lượt ôn` : ''}. Điểm mới chỉ có ý nghĩa khi bạn đã học thêm.
-                                        </p>
-                                    </>
-                                )}
-                            </div>
+                        <section className="lx-hard rounded-[24px] p-4 text-[var(--on-block)]" style={{ background: C.life }}>
+                            <h2 className="text-xl font-extrabold tracking-[-0.02em]">{gate.ok ? 'Thi lại được rồi' : 'Lần thi tới'}</h2>
+                            {gate.ok ? (
+                                <>
+                                    <p className="mt-1 text-[15px] font-medium">Bạn đã ôn thêm {reviews - last.reviewsAt} lượt từ lần trước.</p>
+                                    <Link href="/test/quiz" onClick={() => startTest()} className={buttonClass('primary', 'lg', 'mt-4 w-full')}>
+                                        Thi lại
+                                    </Link>
+                                </>
+                            ) : (
+                                <p className="mt-1 text-[15px] font-medium">
+                                    Còn
+                                    {gate.daysLeft > 0 ? ` ${gate.daysLeft} ngày` : ''}
+                                    {gate.daysLeft > 0 && gate.reviewsLeft > 0 ? ' và' : ''}
+                                    {gate.reviewsLeft > 0 ? ` ${gate.reviewsLeft} lượt ôn` : ''}. Điểm mới chỉ có ý nghĩa khi bạn đã học thêm.
+                                </p>
+                            )}
                         </section>
-                        <p className="text-center text-xs text-subtle">Ước lượng, không phải điểm thi IELTS chính thức.</p>
                     </>
                 )}
                 <canvas ref={canvas} className="hidden" aria-hidden />
             </div>
-        </div>
-    );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-    return (
-        <div className="rounded-xl bg-bg/60 border border-line p-3">
-            <p className="text-[11px] text-subtle">{label}</p>
-            <p className="mt-0.5 font-semibold text-ink">{value}</p>
         </div>
     );
 }
@@ -159,20 +166,20 @@ function History({ list }: { list: readonly Placement[] }) {
     const y = (v: number) => h - pad - ((v - lo) / Math.max(1, hi - lo)) * (h - 2 * pad);
     const line = list.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(p.score).toFixed(1)}`).join(' ');
     return (
-        <section className="lx-soft rounded-[18px] bg-surface p-4">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">Qua các lần thi</p>
+        <section className="lx-hard rounded-[24px] bg-surface p-4">
+            <h2 className="text-xl font-extrabold tracking-[-0.02em] text-ink">Qua các lần thi</h2>
             <svg viewBox={`0 0 ${w} ${h}`} className="mt-2 w-full h-auto" role="img" aria-label={`Điểm qua ${list.length} lần thi: ${list.map((p) => p.score).join(', ')}`}>
                 {list.map((p, i) => (
-                    <line key={`b${p.at}`} x1={x(i)} x2={x(i)} y1={y(p.score + p.sd)} y2={y(p.score - p.sd)} className="stroke-accent/25" strokeWidth={8} strokeLinecap="round" />
+                    <line key={`b${p.at}`} x1={x(i)} x2={x(i)} y1={y(p.score + p.sd)} y2={y(p.score - p.sd)} stroke={C.money} opacity={0.45} strokeWidth={12} strokeLinecap="round" />
                 ))}
-                <path d={line} fill="none" className="stroke-accent" strokeWidth={2.5} strokeLinejoin="round" />
+                <path d={line} fill="none" className="stroke-ink" strokeWidth={3} strokeLinejoin="round" />
                 {list.map((p, i) => (
                     <g key={p.at}>
-                        <circle cx={x(i)} cy={y(p.score)} r={4.5} className="fill-accent" />
-                        <text x={x(i)} y={y(p.score) - 12} textAnchor="middle" className="fill-ink font-mono" fontSize={11}>
+                        <circle cx={x(i)} cy={y(p.score)} r={5.5} fill={C.money} className="stroke-ink" strokeWidth={2.5} />
+                        <text x={x(i)} y={y(p.score) - 12} textAnchor="middle" className="fill-ink" fontWeight={800} fontSize={13}>
                             {p.score}
                         </text>
-                        <text x={x(i)} y={h - 4} textAnchor="middle" className="fill-muted" fontSize={10}>
+                        <text x={x(i)} y={h - 4} textAnchor="middle" className="fill-muted" fontWeight={600} fontSize={11}>
                             {new Date(p.at).toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric' })}
                         </text>
                     </g>
