@@ -132,7 +132,7 @@ export default function PlayPage() {
                                     style={{ background: GAME_COLOR[id] }}
                                 >
                                     <span data-prose className="block text-[13px] font-bold leading-tight">{why}</span>
-                                    <span className={`mt-1 block font-extrabold leading-[1.05] tracking-[-0.04em] ${i === 0 ? 'text-[32px]' : 'text-[23px]'}`}>{g.name}</span>
+                                    <span className={`mt-1 block font-extrabold leading-[1.05] tracking-[-0.04em] ${i === 0 ? 'text-[32px]' : g.name.length > 12 ? 'text-base' : g.name.length > 10 ? 'text-lg' : 'text-[23px]'}`}>{g.name}</span>
                                     {i === 0 && <span data-prose className="mt-2 block max-w-[68%] text-sm font-medium leading-snug">{g.hint}</span>}
                                     <GameIcon game={id} className={`pointer-events-none absolute ${i === 0 ? '-bottom-3 -right-2 h-28 w-28' : '-bottom-2 -right-1 h-20 w-20'}`} />
                                 </Link>
