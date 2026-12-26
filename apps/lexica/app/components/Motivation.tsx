@@ -50,7 +50,7 @@ export default function Motivation({ variant }: { variant: 'strip' | 'column' })
                     </span>
                 )}
                 <Link href="/buddy" className="flex items-center gap-1 shrink-0 hover:text-ink">
-                    <Users className="w-3.5 h-3.5" /> Buddy
+                    <Users className="w-3.5 h-3.5" /> Bạn học
                 </Link>
             </section>
         );

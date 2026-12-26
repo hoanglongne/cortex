@@ -91,3 +91,14 @@ So 2 tuần trước và sau D4, rồi sau D6:
 - tỉ lệ quay lại ngày 1 và ngày 7;
 - số người mở Album;
 - số phiên mỗi tuần.
+
+## 9. Vẽ lại nốt các màn còn cũ (từ 26/12/2026)
+Sau D6, nhiều màn mới đổi màu và viền, chưa có khối màu hay Ích Xì. Chia ba lô:
+
+| Lô | Màn | Trạng thái |
+|---|---|---|
+| 1. Người mới gặp đầu tiên | Hai câu hỏi đầu (`FirstChoices`), kiểm tra trình độ, kết quả, chọn độ khó, lộ trình (`/path/setup`), đăng nhập (`AuthGate`), trang 404 và trang lỗi | Xong 26/12/2026 |
+| 2. Mở từ Tôi | Lộ trình, mốc, Thống kê, Điểm từ vựng, Bộ sưu tập, Cài đặt, Plus | Chưa |
+| 3. Còn lại | Bắt gặp, Một câu hôm nay, trang đọc bài, Lexica có gì, Góp ý, Bạn học, Lớp học, Đấu trường | Chưa |
+
+Dùng chung: `SectionHero` cho đầu trang, `LEVEL_COLOR` và `LevelSteps` (`brand/LevelArt.tsx`) cho trình độ, `KIND_COLOR` (`lib/placement/look.ts`) cho dạng câu, `Toggle` cho công tắc, `BranchTiles` cho hai nhánh.

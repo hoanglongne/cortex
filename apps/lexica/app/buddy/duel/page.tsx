@@ -32,7 +32,7 @@ function DuelPage() {
             <div className="mx-auto flex min-h-[calc(100dvh-3rem)] max-w-xl flex-col">
                 <div className="flex items-center justify-between">
                     <Link href="/buddy" className="text-sm text-muted hover:text-accent">
-                        ← Buddy
+                        ← Bạn học
                     </Link>
                     <p className="flex items-center gap-1.5 font-bold text-ink">
                         <Swords className="h-4 w-4 text-accent" /> Thách đấu
@@ -190,7 +190,7 @@ function Duel({ id }: { id: string }) {
                 </ol>
                 <p className="mt-4 text-xs text-muted">Từ bạn sai đã được thêm vào bài ôn của bạn.</p>
                 <Link href="/buddy" className="lx-hard lx-press mt-6 h-11 rounded-xl bg-accent px-6 font-extrabold leading-[2.75rem] text-on-accent">
-                    Về Buddy
+                    Về Bạn học
                 </Link>
             </div>
         );

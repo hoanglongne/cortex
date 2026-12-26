@@ -1,11 +1,14 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, BadgeCheck, Check, Headphones, Loader2, Volume2, X } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, Check, Loader2, Volume2, X } from 'lucide-react';
 import { getDeckCards, useContentVersion } from '../lib/content/repository';
 import { VOICE_CACHE_URL } from '../lib/audio/AudioService';
 import { playRecording, sayModel, stopSpeaking } from '../lib/pronunciation/speech';
 import { isDone, MAX_ITEMS, nextItem, result, type BankCard, type Item, type ItemKind, type PlacementResult, type Response } from '../lib/placement/engine';
+import { buttonClass, Option } from './ui';
+import { IchXi } from './brand/IchXi';
+import { KIND_COLOR } from '../lib/placement/look';
 import { answerVerified, startVerified, VerifiedError } from '../lib/placement/verified';
 
 /** Seconds per question; running out counts as "không biết". */
@@ -155,32 +158,32 @@ export default function PlacementTest({ start, verify, onDone, onBack }: { start
 
     if (sound === null || !shown) {
         return (
-            <div className="min-h-screen bg-bg px-4 py-10">
-                <section className="lx-soft max-w-md mx-auto rounded-[22px] bg-surface p-6 space-y-4">
-                    <span className="w-11 h-11 rounded-2xl bg-surface-2 text-accent flex items-center justify-center">
-                        <Headphones className="w-5 h-5" />
-                    </span>
-                    <div>
-                        <p className="text-lg font-semibold text-ink">Bạn có nghe được tiếng không?</p>
-                        <p className="mt-1 text-sm text-muted">Có thì bài có thêm câu nghe: app đọc một từ, bạn chọn nghĩa của từ đó. Đang ở nơi đông người thì bỏ qua.</p>
-                    </div>
-                    <p className="flex items-start gap-2 text-xs text-muted">
-                        <BadgeCheck className={`w-4 h-4 shrink-0 ${mode === 'verified' ? 'text-accent' : 'text-subtle'}`} />
+            <div className="min-h-screen bg-bg px-4 py-6">
+                <div className="mx-auto max-w-xl space-y-4">
+                    <section className="lx-hard rounded-[28px] p-5 text-[var(--on-block)]" style={{ background: KIND_COLOR.listen }}>
+                        <div className="flex items-end justify-between gap-3">
+                            <h1 className="text-[32px] font-extrabold leading-[1.02] tracking-[-0.04em]">Bạn nghe được tiếng không?</h1>
+                            <IchXi pose="nghe" className="h-24 w-24 shrink-0" />
+                        </div>
+                        <p className="mt-3 text-[15px] font-medium leading-snug">Có thì bài thêm câu nghe: app đọc một từ, bạn chọn nghĩa. Đang ở chỗ đông người thì bỏ qua.</p>
+                        {note && <p className="mt-3 rounded-xl border-2 border-[var(--outline)] bg-white px-3 py-2 text-sm font-medium">{note}</p>}
+                        <div className="mt-4 grid gap-2.5">
+                            <button disabled={busy} onClick={() => void begin(true)} className={buttonClass('primary', 'lg')}>
+                                {busy && <Loader2 className="h-4 w-4 animate-spin" />} Có, thêm câu nghe
+                            </button>
+                            <button disabled={busy} onClick={() => void begin(false)} className="lx-hard lx-press h-12 rounded-[18px] bg-white font-bold disabled:opacity-60">
+                                Không, chỉ câu đọc
+                            </button>
+                        </div>
+                    </section>
+                    <p className="flex items-start gap-2 px-1 text-sm text-muted">
+                        <BadgeCheck className={`mt-0.5 h-4 w-4 shrink-0 ${mode === 'verified' ? 'text-accent' : 'text-subtle'}`} />
                         {mode === 'verified' ? 'Điểm đã xác minh: máy chủ chọn câu và chấm, có link để người khác kiểm tra.' : 'Điểm luyện tập: chấm trên máy bạn. Đăng nhập để có điểm đã xác minh.'}
                     </p>
-                    {note && <p className="rounded-lg bg-bg px-3 py-2 text-xs text-ink-2">{note}</p>}
-                    <div className="flex flex-col gap-2">
-                        <button disabled={busy} onClick={() => void begin(true)} className="lx-hard lx-press h-12 rounded-xl bg-accent hover:bg-accent-strong text-on-accent font-extrabold flex items-center justify-center gap-2 disabled:opacity-60">
-                            {busy && <Loader2 className="w-4 h-4 animate-spin" />} Có, có câu nghe
-                        </button>
-                        <button disabled={busy} onClick={() => void begin(false)} className="h-12 lx-soft rounded-xl text-sm text-ink-2 hover:border-line-strong disabled:opacity-60">
-                            Không, chỉ câu đọc
-                        </button>
-                    </div>
-                    <button onClick={onBack} className="text-xs text-muted hover:text-ink">
+                    <button onClick={onBack} className="block w-full py-2 text-center text-sm font-bold text-muted hover:text-ink">
                         Để sau
                     </button>
-                </section>
+                </div>
             </div>
         );
     }
@@ -190,65 +193,63 @@ export default function PlacementTest({ start, verify, onDone, onBack }: { start
 
     return (
         <div className="min-h-screen bg-bg px-4 py-6">
-            <div className="max-w-xl mx-auto space-y-6">
+            <div className="mx-auto max-w-xl space-y-4">
                 <div className="flex items-center gap-3">
-                    <button onClick={onBack} aria-label="Thoát" className="w-9 h-9 lx-soft rounded-lg flex items-center justify-center text-muted hover:text-ink">
-                        <ArrowLeft className="w-4 h-4" />
+                    <button onClick={onBack} aria-label="Thoát" className="lx-hard lx-press flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface text-ink">
+                        <ArrowLeft className="h-5 w-5" />
                     </button>
-                    <div className="flex-1">
-                        <div className="h-1.5 rounded-full bg-surface-3 overflow-hidden">
-                            <div className="h-full rounded-full bg-accent transition-all duration-300" style={{ width: `${Math.min(100, (count / MAX_ITEMS) * 100)}%` }} />
-                        </div>
+                    <div className="h-4 flex-1 overflow-hidden rounded-full border-2 border-[var(--outline)] bg-surface">
+                        <div className="h-full bg-accent transition-all duration-300" style={{ width: `${Math.min(100, (count / MAX_ITEMS) * 100)}%` }} />
                     </div>
-                    <span className="font-mono text-xs text-muted w-12 text-right">Câu {count + 1}</span>
+                    <span className="shrink-0 whitespace-nowrap text-sm font-extrabold text-ink">Câu {count + 1}</span>
                 </div>
 
-                <section className="lx-soft rounded-[22px] bg-surface p-5 sm:p-6">
-                    <div className="flex items-center justify-between gap-2">
-                        <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">{KIND_LABEL[shown.kind]}</p>
-                        <span className={`font-mono text-xs ${left <= 5 ? 'text-danger' : 'text-muted'}`}>{left}s</span>
+                <section className="lx-hard overflow-hidden rounded-[28px] text-[var(--on-block)]" style={{ background: KIND_COLOR[shown.kind] }}>
+                    <div className="flex items-center justify-between gap-2 px-5 pt-4">
+                        <p className="text-sm font-bold">{KIND_LABEL[shown.kind]}</p>
+                        <span className={`min-w-11 rounded-lg border-2 border-[var(--outline)] px-1.5 text-center text-sm font-extrabold tabular-nums ${left <= 5 ? 'bg-[#16150F] text-white' : 'bg-white'}`}>{left}s</span>
                     </div>
-                    <div className="mt-1 h-0.5 rounded-full bg-surface-3 overflow-hidden">
-                        <div className="h-full bg-surface-2 transition-all duration-1000 ease-linear" style={{ width: `${(left / SECONDS) * 100}%` }} />
+                    <div className="mx-5 mt-3 h-1.5 overflow-hidden rounded-full bg-[#16150F]/20">
+                        <div className="h-full rounded-full bg-[#16150F] transition-all duration-1000 ease-linear" style={{ width: `${(left / SECONDS) * 100}%` }} />
                     </div>
-                    {shown.kind === 'listen' ? (
-                        <div className="my-6 flex justify-center">
-                            <button onClick={play} aria-label="Nghe lại" className="w-20 h-20 rounded-full flex items-center justify-center lx-soft bg-surface-2">
-                                <Volume2 className="w-8 h-8" />
+                    <div className="flex min-h-44 items-center justify-center px-5 py-6">
+                        {shown.kind === 'listen' ? (
+                            <button onClick={play} aria-label="Nghe lại" className="lx-hard lx-press flex h-24 w-24 items-center justify-center rounded-full bg-white">
+                                <Volume2 className="h-10 w-10" />
                             </button>
-                        </div>
-                    ) : (
-                        <p className={`mt-6 mb-6 text-center font-semibold text-ink ${shown.kind === 'phrase' ? 'text-2xl' : 'text-3xl lowercase'}`}>{shown.prompt}</p>
-                    )}
-
-                    <div className={`grid gap-2 ${shown.kind === 'real' ? 'grid-cols-2' : 'grid-cols-1'}`}>
-                        {shown.options.map((o, i) => {
-                            const right = i === shown.answer;
-                            const mine = picked === i;
-                            const tone = picked === null ? 'border-line hover:border-ink bg-bg/40' : reveal && right ? '!border-ink bg-accent text-on-accent' : reveal && mine ? 'border-danger/60 bg-danger/10' : mine ? 'lx-soft bg-surface-2' : 'border-line opacity-50';
-                            return (
-                                <button key={o} disabled={picked !== null || busy} onClick={() => void answer(i)} className={`min-h-12 px-4 py-3 rounded-xl border text-left text-sm text-ink flex items-center gap-2 transition-colors ${tone}`}>
-                                    <span className="flex-1">{o}</span>
-                                    {reveal && right && <Check className="w-4 h-4 text-accent shrink-0" />}
-                                    {reveal && mine && !right && <X className="w-4 h-4 text-danger shrink-0" />}
-                                    {mine && busy && <Loader2 className="w-4 h-4 animate-spin text-muted shrink-0" />}
-                                </button>
-                            );
-                        })}
+                        ) : (
+                            <p className={`text-center font-extrabold leading-[1.1] tracking-[-0.03em] [overflow-wrap:anywhere] ${shown.kind === 'phrase' ? 'text-[28px]' : `lowercase ${(shown.prompt?.length ?? 0) > 12 ? 'text-[34px]' : 'text-[46px]'}`}`}>{shown.prompt}</p>
+                        )}
                     </div>
-                    <button disabled={picked !== null || busy} onClick={() => void answer('skip')} className="mt-3 w-full h-10 rounded-xl text-sm text-muted hover:text-ink disabled:opacity-40">
-                        Không biết
-                    </button>
-                    {note && session && <p className="mt-2 text-center text-xs text-danger">{note}</p>}
                 </section>
 
-                <p className="flex items-center justify-center gap-1.5 text-center text-xs text-subtle">
+                <div className={`grid gap-2.5 ${shown.kind === 'real' ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                    {shown.options.map((o, i) => {
+                        const right = i === shown.answer;
+                        const mine = picked === i;
+                        const state = picked === null ? 'idle' : reveal && right ? 'right' : reveal && mine ? 'wrong' : mine ? 'picked' : 'faded';
+                        return (
+                            <Option key={o} state={state} disabled={picked !== null || busy} onClick={() => void answer(i)} className="flex min-h-14 items-center gap-2">
+                                <span className="flex-1">{o}</span>
+                                {state === 'right' && <Check className="h-5 w-5 shrink-0" />}
+                                {state === 'wrong' && <X className="h-5 w-5 shrink-0 text-danger" />}
+                                {mine && busy && <Loader2 className="h-4 w-4 shrink-0 animate-spin" />}
+                            </Option>
+                        );
+                    })}
+                </div>
+                <button disabled={picked !== null || busy} onClick={() => void answer('skip')} className="h-11 w-full rounded-2xl text-[15px] font-bold text-muted underline underline-offset-4 hover:text-ink disabled:opacity-40">
+                    Không biết
+                </button>
+                {note && session && <p className="text-center text-sm text-danger">{note}</p>}
+
+                <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted">
                     {session ? (
                         <>
-                            <BadgeCheck className="w-3.5 h-3.5 text-accent" /> Điểm đã xác minh · máy chủ chấm
+                            <BadgeCheck className="h-3.5 w-3.5 text-accent" /> Điểm đã xác minh · máy chủ chấm
                         </>
                     ) : (
-                        'Điểm luyện tập · không biết thì bấm “Không biết”, đừng đoán'
+                        'Không biết thì đừng đoán, điểm sẽ sát hơn.'
                     )}
                 </p>
             </div>

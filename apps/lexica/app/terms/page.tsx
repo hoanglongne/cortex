@@ -13,7 +13,7 @@ export default function TermsPage() {
             sections={[
                 {
                     title: 'Lexica là gì',
-                    body: <p>Lexica là app học từ vựng tiếng Anh, thuộc hệ sinh thái Cortex. Bạn dùng được không cần tài khoản; đăng nhập để sao lưu, vào lớp, dùng Album và Buddy.</p>,
+                    body: <p>Lexica là app học từ vựng tiếng Anh, thuộc hệ sinh thái Cortex. Bạn dùng được không cần tài khoản; đăng nhập để sao lưu, vào lớp, dùng Album và Bạn học.</p>,
                 },
                 {
                     title: 'Bản thử nghiệm',

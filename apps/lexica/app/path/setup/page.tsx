@@ -4,14 +4,18 @@ import Link from 'next/link';
 import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { ArrowRight, Briefcase, GraduationCap } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useLexicaStore } from '../../store/lexicaStore';
-import { BRANCH_HINT, BRANCH_LABEL, nextLevel, PATH_DAYS, type Branch } from '../../lib/journey/path';
-import { STAGE_MINUTES } from '../../lib/journey/today';
+import { BRANCH_LABEL, nextLevel, PATH_DAYS, type Branch } from '../../lib/journey/path';
 import { levelDef } from '../../lib/levels';
 import { localDate } from '../../lib/engagement/ghost';
 import BranchCompare from '../../components/BranchCompare';
 import { BRANCH_PROMISE } from '../../lib/journey/branchInfo';
+import BranchTiles from '../../components/BranchTiles';
+import { IchXi } from '../../components/brand/IchXi';
+import { LEVEL_COLOR, LevelSteps } from '../../components/brand/LevelArt';
+import { SectionHero } from '../../components/ui/SectionHero';
+import { buttonClass } from '../../components/ui';
 import PaceChooser from '../../components/PaceChooser';
 import { readBranchPick } from '../../lib/journey/branchPick';
 import type { DifficultyLevel } from '../../types/vocab';
@@ -43,70 +47,61 @@ function SetupContent() {
         router.replace(hasWords ? '/' : '/today');
     };
 
-    const minutes = STAGE_MINUTES.review + STAGE_MINUTES.learn + STAGE_MINUTES.listen + STAGE_MINUTES.read + STAGE_MINUTES.speak;
-
     return (
-        <div className="min-h-screen bg-bg px-4 py-10">
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="max-w-xl mx-auto space-y-6">
-                <div>
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-accent">Lộ trình {PATH_DAYS} ngày</p>
-                    <h1 className="mt-2 text-2xl font-semibold text-ink">{levelUp ? `Lộ trình mới ở level ${levelDef(level).label}` : 'Chọn cách bạn học'}</h1>
-                    <p className="mt-2 text-sm text-muted">
-                        Mỗi ngày một phiên khoảng {minutes} phút: ôn, học từ mới, đọc, nói. Bỏ một ngày thì lộ trình dời theo, không mất gì.
-                    </p>
-                </div>
+        <div className="min-h-screen bg-bg px-4 py-6">
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-xl space-y-6">
+                <SectionHero
+                    color="var(--topic-study)"
+                    title={levelUp ? `Lên mức ${levelDef(level).label}` : 'Lộ trình'}
+                    hint={`${PATH_DAYS} ngày, mỗi ngày một phiên ngắn. Bỏ một ngày thì lộ trình dời theo, không mất gì.`}
+                    back={null}
+                    art={<IchXi pose="chao" className="h-28 w-28" />}
+                />
 
-                {!alreadyChosen && (
                 <fieldset>
-                    <legend className="text-sm font-semibold text-ink mb-2">Bạn học tiếng Anh để làm gì?</legend>
-                    <div className="grid gap-2 sm:grid-cols-2">
-                        {(['cert', 'talk'] as const).map((b) => (
-                            <button
-                                key={b}
-                                type="button"
-                                onClick={() => setBranch(b)}
-                                aria-pressed={branch === b}
-                                className={`text-left rounded-2xl border p-4 transition-colors ${branch === b ? '!border-ink bg-ink text-bg' : 'border-line bg-surface hover:border-line-strong'}`}
-                            >
-                                <span className="flex items-center gap-2 font-semibold text-ink">
-                                    {b === 'cert' ? <GraduationCap className="w-4 h-4" /> : <Briefcase className="w-4 h-4" />}
-                                    {BRANCH_LABEL[b]}
-                                </span>
-                                <span className="mt-1 block text-sm text-muted">{BRANCH_HINT[b]}</span>
-                            </button>
-                        ))}
-                    </div>
-                    <div className="mt-2">
-                        <BranchCompare />
-                    </div>
-                    <p data-testid="branch-promise" className="mt-2 text-xs text-muted">{BRANCH_PROMISE[branch]}</p>
+                    <legend className="mb-3 text-xl font-extrabold tracking-[-0.02em] text-ink">Bạn học tiếng Anh để làm gì?</legend>
+                    {alreadyChosen ? (
+                        <Row label={BRANCH_LABEL[branch]}>
+                            <button type="button" onClick={() => setAlreadyChosen(false)} className="p-2 text-sm font-bold text-ink underline underline-offset-4">Đổi</button>
+                        </Row>
+                    ) : (
+                        <div className="space-y-3">
+                            <BranchTiles value={branch} onChange={setBranch} />
+                            <BranchCompare />
+                        </div>
+                    )}
+                    <p data-testid="branch-promise" className="mt-2 px-1 text-sm text-muted">{BRANCH_PROMISE[branch]}</p>
                 </fieldset>
-                )}
-                {alreadyChosen && (
-                    <p data-testid="branch-promise" className="text-sm text-muted">
-                        Nhánh <span className="text-ink font-medium">{BRANCH_LABEL[branch]}</span>. {BRANCH_PROMISE[branch]}{' '}
-                        <button type="button" onClick={() => setAlreadyChosen(false)} className="text-accent underline">Đổi</button>
-                    </p>
-                )}
 
                 <fieldset>
-                    <legend className="text-sm font-semibold text-ink mb-2">Nhịp mỗi ngày</legend>
+                    <legend className="mb-3 text-xl font-extrabold tracking-[-0.02em] text-ink">Mỗi ngày học bao nhiêu?</legend>
                     <PaceChooser value={pace} onChange={setPace} />
                 </fieldset>
 
-                <div className="lx-soft rounded-[18px] bg-surface p-4 text-sm text-muted">
-                    Level: <span className="text-ink font-medium">{levelDef(level).label} · {levelDef(level).cefr}</span>
-                    {!levelUp && (
-                        <Link href="/level-select" className="ml-2 text-accent underline">
-                            Đổi
-                        </Link>
-                    )}
-                </div>
+                <section>
+                    <h2 className="mb-3 text-xl font-extrabold tracking-[-0.02em] text-ink">Độ khó</h2>
+                    <Row label={levelDef(level).label} hint={levelDef(level).cefr} art={<span className="flex h-11 w-14 items-center justify-center rounded-xl border-2 border-[var(--outline)]" style={{ background: LEVEL_COLOR[level] }}><LevelSteps level={level} className="h-7 w-10" /></span>}>
+                        {!levelUp && <Link href="/level-select" className="p-2 text-sm font-bold text-ink underline underline-offset-4">Đổi</Link>}
+                    </Row>
+                </section>
 
-                <button data-testid="path-start" onClick={start} className="lx-hard lx-press w-full h-14 rounded-xl bg-accent hover:bg-accent-strong text-on-accent font-extrabold text-lg flex items-center justify-center gap-2">
-                    {hasWords ? 'Bắt đầu lộ trình' : 'Bắt đầu phiên đầu tiên'} <ArrowRight className="w-5 h-5" />
+                <button data-testid="path-start" onClick={start} className={buttonClass('primary', 'lg', 'w-full')}>
+                    {hasWords ? 'Bắt đầu lộ trình' : 'Bắt đầu phiên đầu tiên'} <ArrowRight className="h-5 w-5" />
                 </button>
             </motion.div>
+        </div>
+    );
+}
+
+function Row({ label, hint, art, children }: { label: string; hint?: string; art?: React.ReactNode; children?: React.ReactNode }) {
+    return (
+        <div className="lx-hard flex min-h-16 items-center gap-3 rounded-[20px] bg-surface px-4 py-2.5">
+            {art}
+            <p className="min-w-0 flex-1 text-lg font-extrabold leading-tight text-ink">
+                {label}
+                {hint && <span className="block text-sm font-medium text-muted">{hint}</span>}
+            </p>
+            {children}
         </div>
     );
 }

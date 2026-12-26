@@ -42,11 +42,6 @@ export function levelForElo(elo: number): DifficultyLevel {
     return LEVELS[LEVELS.length - 1].id;
 }
 
-/** "ELO 950–1150", or "ELO 1350+" for the top level. */
-export function eloRangeText(l: LevelDef): string {
-    return l.id === LEVELS[LEVELS.length - 1].id ? `ELO ${l.eloMin}+` : `ELO ${l.eloMin}–${l.eloMax}`;
-}
-
 /** Where `elo` sits on the ELO_FLOOR…ELO_CEIL scale, 0–1. */
 export function scalePosition(elo: number): number {
     return Math.min(1, Math.max(0, (elo - ELO_FLOOR) / (ELO_CEIL - ELO_FLOOR)));
