@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Cpu } from 'lucide-react';
+import { buttonClass } from './ui';
 import { deviceVoiceStatus, disableDeviceVoice, enableDeviceVoice, environment, onDeviceVoiceChange, resumeDeviceVoice, synthOnDevice } from '../lib/audio/deviceVoice';
 import { capture } from '../lib/productAnalytics';
 
@@ -39,12 +39,10 @@ export default function DeviceVoiceCard() {
                       : `Tạo giọng tự nhiên ngay trên máy: không phụ thuộc mạng và máy chủ. Tải một lần khoảng ${config.downloadMB} MB. Máy sẽ thử tốc độ ngay sau khi tải, không đủ nhanh thì tự để tắt.`;
 
     return (
-        <section className="lx-soft rounded-[18px] bg-surface p-4 flex items-start justify-between gap-3">
-            <p className="min-w-0 text-sm text-ink-2">
-                <span className="flex items-center gap-1.5 font-semibold text-ink">
-                    <Cpu className="w-4 h-4 text-accent" /> Giọng tự nhiên trên máy
-                </span>
-                <span className="mt-1 block text-xs text-muted">{line}</span>
+        <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+                <p className="font-bold leading-tight text-ink">Giọng tự nhiên trên máy</p>
+                <p className="mt-0.5 text-sm leading-snug text-muted">{line}</p>
                 {state === 'ready' && (
                     <button
                         onClick={async () => {
@@ -57,13 +55,13 @@ export default function DeviceVoiceCard() {
                             const a = new Audio(URL.createObjectURL(blob));
                             void a.play().catch(() => undefined);
                         }}
-                        className="mt-2 h-8 lx-soft rounded-lg px-3 text-xs font-semibold text-ink-2"
+                        className={buttonClass('secondary', 'sm', 'mt-2')}
                     >
                         Nghe thử
                     </button>
                 )}
                 {tried && state === 'ready' && <span className="ml-2 text-xs text-muted">{tried}</span>}
-            </p>
+            </div>
             {config && state !== 'unavailable' && (
                 <button
                     onClick={async () => {
@@ -74,11 +72,11 @@ export default function DeviceVoiceCard() {
                         const r = await enableDeviceVoice();
                         capture('device_voice', { result: r, device: config.device });
                     }}
-                    className={`shrink-0 h-9 rounded-lg px-3 text-sm font-semibold ${state === 'ready' || busy ? 'border border-line text-ink-2' : 'bg-accent text-on-accent'}`}
+                    className={buttonClass('secondary', 'sm', 'shrink-0')}
                 >
                     {state === 'ready' ? 'Tắt' : busy ? 'Huỷ' : 'Bật'}
                 </button>
             )}
-        </section>
+        </div>
     );
 }

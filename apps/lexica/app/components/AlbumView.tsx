@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, ChevronDown, Gift, Hammer, HelpCircle, Leaf, Lock, Shield, Snowflake, Sparkles, Sprout, Ticket, Trophy, Wand2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Gift, Hammer, Leaf, Lock, Shield, Snowflake, Sparkles, Sprout, Ticket, Trophy, Wand2, X } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { getAlbumCards, getCard, getCurrentDrop, getQuotes, useContentVersion } from '../lib/content/repository';
 import { buildSets, isOwned, seasonOpen, setProgress, type CollectionSet } from '../lib/engagement/collection';
@@ -19,7 +19,10 @@ import AuthGate from './AuthGate';
 import { shareCardImage } from '../lib/engagement/shareCard';
 import { TOPIC_BLOCK } from '../lib/brand';
 import { capture } from '../lib/productAnalytics';
-import { topicOf } from '../lib/engagement/collection';
+import { TOPICS, topicOf, type TopicId } from '../lib/engagement/collection';
+import { IchXi } from './brand/IchXi';
+import TopicIcon from './brand/TopicIcon';
+import { buttonClass } from './ui';
 
 const STATE_ICON = { seed: Sprout, sprout: Leaf, gold: Sparkles, mastered: Trophy } as const;
 const STATE_LABEL = { seed: 'Mầm non', sprout: 'Đang nhớ', gold: 'Thuộc tốt', mastered: 'Thành thạo' } as const;
@@ -36,12 +39,45 @@ function daysLeft(iso?: string): number | null {
     return Math.max(0, Math.ceil((Date.parse(iso) - Date.now()) / 86_400_000));
 }
 
+/** An edition on a coloured card: an inner frame and a small tag in its own colour. */
+const EDITION_COLOR: Record<Exclude<Edition, 'common'>, string> = { silver: '#E3E6EB', holo: '#C6F432', legendary: '#F2C230' };
+
 /** Short label printed on a card of this edition (none for Common). */
 function editionTag(owned: OwnedEdition | undefined): string | null {
     if (!owned || owned.edition === 'common') return null;
-    if (owned.edition === 'legendary') return owned.serial != null ? `No.${String(owned.serial).padStart(4, '0')}` : 'HUYỀN THOẠI';
+    if (owned.edition === 'legendary') return owned.serial != null ? `No.${String(owned.serial).padStart(4, '0')}` : 'H.THOẠI';
     return owned.edition === 'silver' ? 'BẠC' : 'HOLO';
 }
+
+/** One album: a topic (its sets are the pages) or a season. */
+interface Album {
+    key: string;
+    label: string;
+    topic: TopicId | null;
+    sets: CollectionSet[];
+}
+
+function toAlbums(sets: CollectionSet[]): Album[] {
+    const seasons = sets.filter((s) => s.kind === 'season').map((s) => ({ key: s.id, label: s.label, topic: null, sets: [s] }));
+    const topics = TOPICS.map((t) => ({ key: t.id, label: t.label, topic: t.id, sets: sets.filter((s) => s.kind === 'topic' && s.id.split('-')[0] === t.id) }));
+    return [...seasons, ...topics].filter((a) => a.sets.length > 0);
+}
+
+/** The page to open first: the unfinished one with the most cards in it. */
+function startPage(album: Album, progress: Record<string, UserCardProgress>): number {
+    let best = 0;
+    let most = -1;
+    album.sets.forEach((set, i) => {
+        const p = setProgress(set, progress);
+        if (!p.complete && p.owned > most) {
+            most = p.owned;
+            best = i;
+        }
+    });
+    return best;
+}
+
+const albumColor = (album: Album) => (album.topic ? TOPIC_BLOCK[album.topic] : TOPIC_BLOCK.love);
 
 type Reveal =
     | { kind: 'mint'; cardId: string; edition: Edition; serial: number | null; boxes: number }
@@ -65,6 +101,15 @@ export default function AlbumView() {
         const drop = getCurrentDrop();
         return buildSets(getAlbumCards(useLexicaStore.getState().cardProgress), drop ? { [drop.id]: drop.title } : {});
     }, [version]);
+
+    const albums = useMemo(() => toAlbums(sets), [sets]);
+    const opened = albums.find((a) => a.key === openId) ?? null;
+    const top = useRef<HTMLDivElement>(null);
+    const openAlbum = (key: string | null) => {
+        setOpenId(key);
+        // The two views differ a lot in height: start each from its top.
+        requestAnimationFrame(() => top.current?.scrollIntoView({ block: 'start' }));
+    };
 
     const totals = useMemo(() => {
         const all = sets.reduce((n, s) => n + s.cardIds.length, 0);
@@ -125,78 +170,70 @@ export default function AlbumView() {
     };
 
     return (
-        <div data-testid="album-view">
-            <div className="max-w-2xl mx-auto">
-                <div className="flex items-center justify-end mb-1">
-                    <button onClick={() => setShowGuide(true)} className="flex justify-end text-muted hover:text-ink" aria-label="Từ điển Album">
-                        <HelpCircle className="w-5 h-5" />
-                    </button>
-                </div>
-                <p className="mb-5 text-center font-mono text-[11px] text-subtle">
-                    {totals.owned}/{totals.all} thẻ · {totals.complete}/{sets.length} bộ đủ
-                    {state && Object.keys(state.editions).length > 0 && ` · ${Object.keys(state.editions).length} đã đúc`}
-                </p>
-
-                {explainer && (
-                    <div data-testid="album-explainer" className="mb-3 lx-soft rounded-2xl bg-surface p-4 flex items-start gap-3">
-                        <span className="font-mono text-[10px] uppercase tracking-wider text-accent bg-surface-2 rounded-md px-1.5 py-0.5 shrink-0 mt-0.5">Mới</span>
-                        <p className="flex-1 text-sm text-ink-2">
-                            <span className="font-semibold text-ink">{explainer.name}:</span> {explainer.line}
+        <div data-testid="album-view" ref={top} className="scroll-mt-4 md:scroll-mt-20">
+            {opened ? (
+                <AlbumPages key={opened.key} album={opened} progress={cardProgress} economy={state} onBack={() => openAlbum(null)} onSelect={setSelected} />
+            ) : (
+                <div className="space-y-4">
+                    <div data-testid="album-next" className="lx-hard relative overflow-hidden rounded-[24px] p-4 pr-28 text-[var(--on-block)]" style={{ background: TOPIC_BLOCK.money }}>
+                        <p className="flex items-baseline gap-2">
+                            <span className="text-[40px] font-extrabold leading-none tracking-[-0.045em] tabular-nums">{totals.owned}</span>
+                            <span className="whitespace-nowrap text-sm font-bold">/ {totals.all.toLocaleString('vi-VN')} thẻ</span>
                         </p>
-                        <button onClick={() => setSeen(markExplained(explainer.id))} className="text-sm text-ink underline underline-offset-4 shrink-0">
-                            Hiểu rồi
+                        <ul className="mt-3 space-y-1.5">
+                            {goals.map((g) => (
+                                <li key={g.text} className="text-[15px] font-bold leading-snug" data-prose>
+                                    {g.text}
+                                    {g.reward && (
+                                        <span className="ml-1.5 inline-flex items-center gap-1 whitespace-nowrap rounded-lg border-2 border-[var(--on-block)] bg-white px-1.5 text-xs font-extrabold">
+                                            <ArrowRight className="h-3 w-3" /> {g.reward}
+                                        </span>
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
+                        <button onClick={() => setShowGuide(true)} className="mt-2 text-sm font-bold underline underline-offset-4" aria-label="Từ điển Album">
+                            Album là gì?
                         </button>
+                        <IchXi pose={totals.owned > 0 ? 'dung' : 'chao'} className="pointer-events-none absolute -bottom-5 -right-3 h-32 w-32" />
                     </div>
-                )}
 
-                <div data-testid="album-next" className="lx-soft mb-4 rounded-[18px] bg-surface p-4">
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">Tiếp theo</p>
-                    <ul className="mt-2 space-y-1.5">
-                        {goals.map((g) => (
-                            <li key={g.text} className="flex items-center gap-2 text-sm text-ink">
-                                <span className="flex-1">{g.text}</span>
-                                {g.reward && (
-                                    <span className="flex items-center gap-1 font-mono text-xs text-accent shrink-0">
-                                        <ArrowRight className="w-3.5 h-3.5" /> {g.reward}
-                                    </span>
-                                )}
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-
-                {signedOut && (
-                    <div className="mb-4">
-                        <p className="text-sm text-muted">
-                            Đăng nhập để nhận quà khi đủ bộ.{' '}
-                            <button onClick={() => setShowSignIn(!showSignIn)} className="text-ink underline underline-offset-4">
-                                Đăng nhập
+                    {explainer && (
+                        <div data-testid="album-explainer" className="lx-soft flex items-start gap-3 rounded-2xl bg-surface p-4">
+                            <p className="flex-1 text-sm text-ink-2">
+                                <span className="font-extrabold text-ink">{explainer.name}:</span> {explainer.line}
+                            </p>
+                            <button onClick={() => setSeen(markExplained(explainer.id))} className="shrink-0 text-sm font-bold text-ink underline underline-offset-4">
+                                Hiểu rồi
                             </button>
-                        </p>
-                        {showSignIn && (
-                            <div className="mt-3">
-                                <AuthGate reason="Đăng nhập để sưu tầm thẻ trên mọi máy." redirectPath="/learned?view=album" />
-                            </div>
-                        )}
-                    </div>
-                )}
-                {state && walletVisible(state) && <WalletBar state={state} busy={busy} onOpenBox={actions.openBox} onBuyTicket={actions.buyTicket} onMintNext={() => state.ready[0] && actions.mint(state.ready[0])} />}
-                {error && <p className="mb-4 rounded-xl border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">{error}</p>}
+                        </div>
+                    )}
 
-                <div className="space-y-3">
-                    {sets.map((set) => (
-                        <SetRow
-                            key={set.id}
-                            set={set}
-                            progress={cardProgress}
-                            economy={state}
-                            open={openId === set.id}
-                            onToggle={() => setOpenId(openId === set.id ? null : set.id)}
-                            onSelect={setSelected}
-                        />
-                    ))}
+                    {signedOut && (
+                        <div>
+                            <p className="px-1 text-sm text-muted">
+                                Đăng nhập để nhận quà khi đủ bộ.{' '}
+                                <button onClick={() => setShowSignIn(!showSignIn)} className="font-bold text-ink underline underline-offset-4">
+                                    Đăng nhập
+                                </button>
+                            </p>
+                            {showSignIn && (
+                                <div className="mt-3">
+                                    <AuthGate reason="Đăng nhập để sưu tầm thẻ trên mọi máy." redirectPath="/learned?view=album" />
+                                </div>
+                            )}
+                        </div>
+                    )}
+                    {state && walletVisible(state) && <WalletBar state={state} busy={busy} onOpenBox={actions.openBox} onBuyTicket={actions.buyTicket} onMintNext={() => state.ready[0] && actions.mint(state.ready[0])} />}
+                    {error && <p role="alert" className="lx-soft rounded-xl !border-danger bg-surface px-3 py-2 text-sm font-medium text-danger">{error}</p>}
+
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                        {albums.map((a) => (
+                            <AlbumCover key={a.key} album={a} progress={cardProgress} onOpen={() => openAlbum(a.key)} />
+                        ))}
+                    </div>
                 </div>
-            </div>
+            )}
 
             <AnimatePresence>
                 {selected && (
@@ -232,38 +269,38 @@ function WalletBar({
     const w = state.wallet;
     const price = state.config.prices.ticket;
     return (
-        <div className="lx-soft rounded-[18px] bg-surface p-4 mb-4 space-y-3">
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
+        <div className="lx-hard space-y-3 rounded-[24px] bg-surface p-3">
+            <ul className="grid grid-cols-2 gap-2">
                 {walletLines(state).map((line) => (
-                    <li key={line.key} className="flex items-center gap-2 text-sm">
-                        <span className="text-accent">{WALLET_ICON[line.key]}</span>
-                        <span className="text-ink">
-                            {line.name} <span className="font-mono">{line.amount}</span>
-                        </span>
-                        <span className="text-muted text-xs truncate">· {line.use}</span>
+                    <li key={line.key} className="rounded-2xl border-2 border-[var(--outline)] p-3 text-[var(--on-block)]" style={{ background: WALLET_COLOR[line.key] }}>
+                        <p className="flex items-center justify-between text-sm font-bold">
+                            {line.name} {WALLET_ICON[line.key]}
+                        </p>
+                        <p className="mt-1 text-[28px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{line.amount}</p>
+                        <p className="mt-1.5 text-xs font-medium leading-snug">{line.use}</p>
                     </li>
                 ))}
             </ul>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 empty:hidden">
                 {state.ready.length > 0 && (
-                    <button disabled={busy} onClick={onMintNext} className="lx-hard lx-press flex-1 min-w-36 py-2.5 rounded-xl bg-accent hover:bg-accent-strong text-on-accent text-sm font-extrabold disabled:opacity-50 flex items-center justify-center gap-2">
-                        <Hammer className="w-4 h-4" /> Đúc thẻ ({state.ready.length} sẵn sàng)
+                    <button disabled={busy} onClick={onMintNext} className={buttonClass('primary', 'md', 'min-w-36 flex-1')}>
+                        <Hammer className="h-4 w-4" /> Đúc thẻ ({state.ready.length})
                     </button>
                 )}
                 {w.boxes > 0 && (
-                    <button disabled={busy} onClick={onOpenBox} className="flex-1 min-w-36 py-2.5 lx-soft rounded-xl text-accent text-sm font-semibold disabled:opacity-50 flex items-center justify-center gap-2">
-                        <Gift className="w-4 h-4" /> Mở hộp
+                    <button disabled={busy} onClick={onOpenBox} className={buttonClass(state.ready.length > 0 ? 'secondary' : 'primary', 'md', 'min-w-36 flex-1')}>
+                        <Gift className="h-4 w-4" /> Mở hộp
                     </button>
                 )}
                 {w.dust >= price && (
-                    <button disabled={busy} onClick={onBuyTicket} className="flex-1 min-w-36 py-2.5 lx-soft rounded-xl text-ink-2 text-sm disabled:opacity-50 flex items-center justify-center gap-2">
-                        <Ticket className="w-4 h-4" /> Đổi vé ({price} Bụi)
+                    <button disabled={busy} onClick={onBuyTicket} className={buttonClass('secondary', 'md', 'min-w-36 flex-1')}>
+                        <Ticket className="h-4 w-4" /> Đổi vé ({price} Bụi)
                     </button>
                 )}
             </div>
-            <details className="text-xs text-muted">
+            <details className="px-1 text-xs text-muted">
                 <summary className="cursor-pointer">Tỉ lệ công khai</summary>
-                <p className="mt-2 font-mono leading-relaxed">
+                <p className="mt-2 leading-relaxed">
                     Đúc: Huyền thoại {pct(state.config.mint_odds.legendary)} · Holo {pct(state.config.mint_odds.holo)} · Bạc {pct(state.config.mint_odds.silver)} · Thường còn lại.
                     <br />
                     Chắc chắn ra Holo trở lên sau {state.config.pity.holo_after} lần đúc không có Holo (còn {Math.max(0, state.config.pity.holo_after - w.since_holo)}).
@@ -277,6 +314,8 @@ function WalletBar({
 
 const pct = (p: number) => `${(p * 100).toFixed(p < 0.01 ? 1 : 0)}%`;
 
+const WALLET_COLOR = { boxes: TOPIC_BLOCK.food, dust: TOPIC_BLOCK.study, ticket: TOPIC_BLOCK.love, freeze: TOPIC_BLOCK.life } as const;
+
 const WALLET_ICON = {
     boxes: <Gift className="w-4 h-4" />,
     dust: <Sparkles className="w-4 h-4" />,
@@ -284,90 +323,134 @@ const WALLET_ICON = {
     freeze: <Snowflake className="w-4 h-4" />,
 } as const;
 
-function SetRow({
-    set,
-    progress,
-    economy,
-    open,
-    onToggle,
-    onSelect,
-}: {
-    set: CollectionSet;
-    progress: Record<string, UserCardProgress>;
-    economy: EconomyState | null;
-    open: boolean;
-    onToggle: () => void;
-    onSelect: (id: string) => void;
-}) {
-    const p = setProgress(set, progress);
-    const pctOwned = p.total ? (p.owned / p.total) * 100 : 0;
-    const isSeason = set.kind === 'season';
-    const live = seasonOpen(set);
-    const left = daysLeft(set.expiresAt);
-    const allSilver = p.complete && economy && set.cardIds.every((id) => (economy.editions[id]?.edition ?? 'common') !== 'common' && economy.editions[id]);
-
+/** The cover of one album: its topic colour and icon, how many cards are in it. */
+function AlbumCover({ album, progress, onOpen }: { album: Album; progress: Record<string, UserCardProgress>; onOpen: () => void }) {
+    const parts = album.sets.map((s) => setProgress(s, progress));
+    const owned = parts.reduce((n, p) => n + p.owned, 0);
+    const total = parts.reduce((n, p) => n + p.total, 0);
+    const full = parts.filter((p) => p.complete).length;
+    const season = album.topic === null ? album.sets[0] : null;
+    const left = season ? daysLeft(season.expiresAt) : null;
     return (
-        <div className={`rounded-2xl border bg-surface ${allSilver ? 'lx-edition-silver' : p.complete ? 'border-line-strong' : 'border-line'}`}>
-            <button onClick={onToggle} className="w-full flex items-center gap-3 p-4 text-left">
-                <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                        <p className="font-bold text-ink truncate">{set.label}</p>
-                        {isSeason && (
-                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono ${live ? 'bg-surface-2 text-accent' : 'bg-surface-2 text-subtle'}`}>
-                                {live ? (left !== null ? `còn ${left} ngày` : 'mùa này') : 'đã đóng'}
-                            </span>
-                        )}
-                        {p.complete && <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-accent text-on-accent">{allSilver ? 'Đủ bộ foil' : 'Đủ bộ'}</span>}
-                    </div>
-                    <div className="mt-2 h-1.5 rounded-full bg-surface-3 overflow-hidden">
-                        <div className="h-full bg-accent rounded-full transition-all" style={{ width: `${pctOwned}%` }} />
-                    </div>
-                </div>
-                <span className="font-mono text-sm text-muted shrink-0">
-                    {p.owned}/{p.total}
+        <button
+            type="button"
+            data-testid={`album-${album.key}`}
+            onClick={onOpen}
+            className={`lx-hard lx-press flex min-h-[148px] flex-col justify-between gap-3 rounded-[24px] p-3.5 text-left text-[var(--on-block)] ${season ? 'col-span-full' : ''}`}
+            style={{ background: albumColor(album) }}
+        >
+            <span className="flex w-full items-start justify-between gap-2">
+                {album.topic ? <TopicIcon topic={album.topic} className="h-11 w-11" /> : <Sparkles className="h-9 w-9" />}
+                {full > 0 && <Badge>{full === parts.length ? 'Đủ bộ' : `${full} trang đủ`}</Badge>}
+                {full === 0 && season && <Badge>{seasonOpen(season) ? (left !== null ? `còn ${left} ngày` : 'mùa này') : 'đã đóng'}</Badge>}
+            </span>
+            <span className="block w-full">
+                <span className="block text-[clamp(16px,4.6vw,19px)] font-extrabold leading-tight tracking-[-0.03em]">{album.label}</span>
+                <span className="mt-0.5 block text-sm font-medium tabular-nums">
+                    {owned}/{total} thẻ
                 </span>
-                <ChevronDown className={`w-4 h-4 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
-            </button>
+                <span className="mt-2 block h-3 w-full overflow-hidden rounded-full border-2 border-[var(--on-block)] bg-white">
+                    <span className="block h-full bg-[var(--on-block)]" style={{ width: `${total ? Math.max(owned > 0 ? 4 : 0, (owned / total) * 100) : 0}%` }} />
+                </span>
+            </span>
+        </button>
+    );
+}
 
-            {open && (
-                <div className="px-4 pb-4 grid grid-cols-4 sm:grid-cols-6 gap-2">
+function Badge({ children }: { children: React.ReactNode }) {
+    return <span className="whitespace-nowrap rounded-full border-2 border-[var(--on-block)] bg-white px-2 py-0.5 text-xs font-extrabold">{children}</span>;
+}
+
+/** An open album: its pages, and the cards of one page with a dashed slot for each card still missing. */
+function AlbumPages({ album, progress, economy, onBack, onSelect }: { album: Album; progress: Record<string, UserCardProgress>; economy: EconomyState | null; onBack: () => void; onSelect: (id: string) => void }) {
+    const [page, setPage] = useState(() => startPage(album, progress));
+    const set = album.sets[page];
+    const p = setProgress(set, progress);
+    const closed = set.kind === 'season' && !seasonOpen(set);
+    const allSilver = p.complete && economy !== null && set.cardIds.every((id) => economy.editions[id] && economy.editions[id].edition !== 'common');
+    const missing = p.total - p.owned;
+    return (
+        <section className="lx-hard overflow-hidden rounded-[28px] bg-surface" data-testid="album-pages">
+            <header className="border-b-2 border-[var(--outline)] p-4 text-[var(--on-block)]" style={{ background: albumColor(album) }}>
+                <button type="button" onClick={onBack} className="-m-2 mb-1 inline-flex items-center gap-1 p-2 text-sm font-bold">
+                    <ArrowLeft className="h-4 w-4" /> Các bộ khác
+                </button>
+                <div className="flex items-end justify-between gap-3">
+                    <h2 className="text-[30px] font-extrabold leading-none tracking-[-0.04em]">{album.label}</h2>
+                    {album.topic && <TopicIcon topic={album.topic} className="h-12 w-12 shrink-0" />}
+                </div>
+                {album.sets.length > 1 && (
+                    <div role="tablist" aria-label="Trang" className="mt-4 flex flex-wrap gap-1.5">
+                        {album.sets.map((s, i) => {
+                            const full = setProgress(s, progress).complete;
+                            return (
+                                <button key={s.id} type="button" role="tab" aria-selected={i === page} aria-label={`Trang ${i + 1}${full ? ', đủ' : ''}`} onClick={() => setPage(i)} className={`h-10 min-w-10 rounded-xl border-2 border-[var(--on-block)] px-2 text-[15px] font-extrabold ${i === page ? 'bg-[var(--on-block)] text-white' : full ? 'bg-accent' : 'bg-white'}`}>
+                                    {i + 1}
+                                </button>
+                            );
+                        })}
+                    </div>
+                )}
+            </header>
+            <div className="p-3 sm:p-4">
+                <p className="mb-3 flex items-center justify-between gap-2 px-1 text-sm font-bold text-ink">
+                    <span>{p.complete ? (allSilver ? 'Đủ bộ, toàn Bạc trở lên' : 'Đủ bộ') : closed ? 'Mùa này đã đóng' : `Còn ${missing} từ là đủ bộ`}</span>
+                    <span className="tabular-nums text-muted">
+                        {p.owned}/{p.total}
+                    </span>
+                </p>
+                {/* Cards you have, big; the ones still missing, small below, so a new page is not a wall of empty slots. */}
+                <div className="grid grid-cols-3 gap-2.5 empty:hidden sm:grid-cols-5">
                     {set.cardIds.map((id) => {
                         const cp = progress[id];
-                        if (!cp || !isOwned(cp)) {
-                            return (
-                                <div
-                                    key={id}
-                                    className="aspect-[3/4] rounded-xl border border-dashed border-line-strong flex items-center justify-center text-subtle"
-                                    aria-label="Thẻ chưa có"
-                                >
-                                    {isSeason && !live ? <Lock className="w-4 h-4" /> : <span className="font-mono text-xs">?</span>}
-                                </div>
-                            );
-                        }
-                        const card = getCard(id);
-                        const Icon = STATE_ICON[cp.state];
-                        const owned = economy?.editions[id];
-                        const ready = economy?.ready.includes(id);
-                        return (
-                            <button
-                                key={id}
-                                onClick={() => onSelect(id)}
-                                className={`relative aspect-[3/4] rounded-xl p-2 flex flex-col justify-between text-left lx-press lx-sticker !rounded-xl lx-onblock ${owned ? EDITION_CLASS[owned.edition] : ''}`}
-                                style={{ background: TOPIC_BLOCK[topicOf({ scenario: card?.scenario })] }}
-                            >
-
-                                <span className="flex items-center justify-between">
-                                    <Icon className="w-3.5 h-3.5" />
-                                    {ready && <span className="w-2 h-2 rounded-full bg-accent animate-pulse" aria-label="Sẵn sàng đúc" />}
-                                    {editionTag(owned) && <span className={`font-mono text-[8px] tracking-wider lx-edition-label-${owned!.edition}`}>{editionTag(owned)}</span>}
-                                </span>
-                                <span className={`font-bold leading-tight [overflow-wrap:anywhere] ${(card?.word.length ?? 0) >= 9 ? 'text-[8.5px]' : 'text-[10px] tracking-wide'}`}>{card?.word ?? id}</span>
-                            </button>
-                        );
+                        return cp && isOwned(cp) ? <AlbumCard key={id} id={id} progress={cp} owned={economy?.editions[id]} ready={economy?.ready.includes(id) ?? false} onSelect={onSelect} /> : null;
                     })}
                 </div>
-            )}
-        </div>
+                {missing > 0 && (
+                    <ul className={`grid grid-cols-6 gap-1.5 sm:grid-cols-9 ${p.owned > 0 ? 'mt-4' : ''}`} aria-label={`${missing} thẻ chưa có`}>
+                        {set.cardIds.map((id, i) =>
+                            progress[id] && isOwned(progress[id]) ? null : (
+                                <li key={id} className="flex aspect-[3/4] items-center justify-center rounded-lg border-2 border-dashed border-line-strong text-sm font-extrabold text-subtle tabular-nums">
+                                    {closed ? <Lock className="h-4 w-4" /> : i + 1}
+                                </li>
+                            ),
+                        )}
+                    </ul>
+                )}
+            </div>
+        </section>
+    );
+}
+
+function AlbumCard({ id, progress, owned, ready, onSelect }: { id: string; progress: UserCardProgress; owned?: OwnedEdition; ready: boolean; onSelect: (id: string) => void }) {
+    const card = getCard(id);
+    const raw = card?.word ?? id;
+    const word = raw === raw.toUpperCase() ? raw.toLowerCase() : raw;
+    // Sized by its longest part, so a long word stays on one line in a slot about 90px wide.
+    const longest = Math.max(...word.split(/[\s-]+/).map((w) => w.length));
+    const size = Math.min(17, Math.max(9, Math.floor(68 / (longest * 0.56))));
+    const Icon = STATE_ICON[progress.state];
+    const tag = editionTag(owned);
+    // Legendary is framed in ink with gold text: gold on the yellow Tiền bạc cards would not show.
+    const legendary = owned?.edition === 'legendary';
+    const frame = legendary ? '#16150F' : owned && owned.edition !== 'common' ? EDITION_COLOR[owned.edition] : null;
+    return (
+        <button
+            type="button"
+            onClick={() => onSelect(id)}
+            className="lx-press flex aspect-[3/4] flex-col justify-between rounded-2xl border-2 border-[var(--outline)] p-2.5 text-left text-[var(--on-block)]"
+            style={{ background: TOPIC_BLOCK[topicOf({ scenario: card?.scenario })], boxShadow: `${frame ? `inset 0 0 0 4px ${frame}, inset 0 0 0 5.5px var(--on-block), ` : ''}2px 2px 0 var(--outline)` }}
+        >
+            <span className="flex items-center justify-between gap-1">
+                <Icon className="h-4 w-4 shrink-0" aria-label={STATE_LABEL[progress.state]} />
+                {ready && <span className="rounded-md border-[1.5px] border-[var(--on-block)] bg-accent px-1 text-[10px] font-extrabold">Đúc</span>}
+                {tag && <span className="whitespace-nowrap rounded-md border-[1.5px] border-[var(--on-block)] px-1 text-[9px] font-extrabold" style={{ background: frame ?? '#FFFFFF', color: legendary ? EDITION_COLOR.legendary : undefined }}>{tag}</span>}
+            </span>
+            <span className="font-extrabold leading-[1.1] tracking-[-0.02em]" style={{ fontSize: size }} data-prose>
+                {word}
+                <span className="mt-1 line-clamp-2 text-[11px] font-medium leading-[1.2] tracking-normal">{card?.translationHint}</span>
+            </span>
+        </button>
     );
 }
 
@@ -405,9 +488,10 @@ function CardSheet({
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: 40, opacity: 0 }}
                 onClick={(e) => e.stopPropagation()}
-                className={`relative w-full max-w-md max-h-[90vh] overflow-y-auto lx-soft rounded-2xl bg-surface p-5 ${owned ? EDITION_CLASS[owned.edition] : ''}`}
+                className="lx-hard relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[28px] bg-surface p-5"
             >
                 <div>
+                    <div className="-mx-5 -mt-5 mb-4 border-b-2 border-[var(--outline)] px-5 py-6" style={{ background: TOPIC_BLOCK[topicOf({ scenario: card.scenario })] }}>
                     <WordCard
                         card={{ word: card.word, ipa: card.ipa, meaning: card.translationHint, example: shownSentence, scenario: card.scenario }}
                         edition={owned?.edition ?? 'common'}
@@ -415,18 +499,21 @@ function CardSheet({
                         onSpeak={() => void AudioService.play(cardId, 'word')}
                         className="mx-auto w-56"
                     />
-                    <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-muted">
-                        <Icon className="w-3.5 h-3.5" /> {STATE_LABEL[progress.state]}
+                    </div>
+                    <p className="flex items-center justify-center gap-1.5 text-base font-extrabold text-ink">
+                        <Icon className="h-4 w-4" /> {STATE_LABEL[progress.state]}
                     </p>
+                    <p className="mt-0.5 text-center text-sm text-muted">Ôn đúng {progress.reviewCount} lần, sai {progress.wrongCount} lần</p>
 
                     {/* What each edition adds for learning; the ones this card has are lit. */}
-                    <ul data-testid="edition-perks" className="mt-3 space-y-1 font-mono text-[11px]">
+                    <ul data-testid="edition-perks" className="mt-4 space-y-1.5 text-[13px]">
                         {(['silver', 'holo', 'legendary'] as const).map((ed) => {
                             const has = !!owned && EDITION_RANK[owned.edition] >= EDITION_RANK[ed];
                             const added = editionPerks(ed).filter((p) => !editionPerks(ed === 'silver' ? 'common' : ed === 'holo' ? 'silver' : 'holo').includes(p));
                             return (
-                                <li key={ed} className={has ? 'text-accent' : 'text-subtle'}>
-                                    {EDITION_LABEL[ed]}: + {added.map((p) => PERK_LABEL[p]).join(', ')}
+                                <li key={ed} className={`flex items-start gap-2 ${has ? 'font-bold text-ink' : 'text-muted'}`}>
+                                    <span aria-hidden className={`mt-0.5 h-4 w-4 shrink-0 rounded-md border-2 border-[var(--outline)] ${has ? '' : 'opacity-40'}`} style={{ background: EDITION_COLOR[ed] }} />
+                                    <span>{EDITION_LABEL[ed]}: thêm {added.map((p) => PERK_LABEL[p]).join(', ')}</span>
                                 </li>
                             );
                         })}
@@ -435,20 +522,20 @@ function CardSheet({
                     {/* Silver and better: a second example sentence. */}
                     {owned && EDITION_RANK[owned.edition] >= EDITION_RANK.silver && second && (
                         <div className="mt-3 rounded-xl bg-surface-2 p-3 text-xs text-ink-2">
-                            <p className="font-mono uppercase text-[10px] text-accent mb-1">Câu ví dụ thứ 2</p>
+                            <p className="mb-1 text-xs font-extrabold text-ink">Câu ví dụ thứ 2</p>
                             <p className="italic leading-relaxed">&ldquo;{second}&rdquo;</p>
                         </div>
                     )}
 
                     {/* Holo and better: the word's origin, and a shield in "Liều hay Dừng". */}
                     {owned && EDITION_RANK[owned.edition] >= EDITION_RANK.holo && (
-                        <p className="mt-3 flex items-center gap-1.5 text-xs text-accent">
+                        <p className="mt-3 flex items-center gap-1.5 text-xs font-bold text-ink">
                             <Shield className="w-3.5 h-3.5" /> Khiên: sai từ này trong &ldquo;Liều hay Dừng&rdquo; vẫn giữ hũ (1 lần mỗi ngày)
                         </p>
                     )}
                     {owned && (owned.edition === 'holo' || owned.edition === 'legendary') && card.surgeryModule && (
                         <div className="mt-3 rounded-xl bg-surface-2 p-3 text-xs text-ink-2 space-y-1">
-                            <p className="font-mono uppercase text-[10px] text-accent">Gốc từ</p>
+                            <p className="text-xs font-extrabold text-ink">Gốc từ</p>
                             {[card.surgeryModule.prefix, card.surgeryModule.root, card.surgeryModule.suffix]
                                 .filter(Boolean)
                                 .map((part) => (
@@ -462,13 +549,9 @@ function CardSheet({
                     {/* Legendary: real quotes with the word. */}
                     {owned?.edition === 'legendary' && <InTheWild word={card.word} quotes={getQuotes(cardId)} />}
 
-                    <div className="mt-4 flex items-center gap-2 font-mono text-xs text-muted">
-                        <Icon className="w-3.5 h-3.5" /> {STATE_LABEL[progress.state]} · ôn đúng {progress.reviewCount} · sai {progress.wrongCount}
-                    </div>
-
                     <div className="mt-4 grid grid-cols-2 gap-2">
                         {ready && (
-                            <button disabled={busy} onClick={() => actions.mint(cardId)} className="lx-hard lx-press col-span-2 py-2.5 rounded-xl bg-accent text-on-accent text-sm font-extrabold disabled:opacity-50 flex items-center justify-center gap-2">
+                            <button disabled={busy} onClick={() => actions.mint(cardId)} className={buttonClass('primary', 'lg', 'col-span-2')}>
                                 <Hammer className="w-4 h-4" /> Đúc thẻ
                             </button>
                         )}
@@ -477,26 +560,26 @@ function CardSheet({
                         )}
                         {!owned && !ready && !waitingUntil && economy && <MintNeeds state={progress.state} reviews={progress.reviewCount} rules={economy.config.mint_rules} />}
                         {owned && owned.edition !== 'legendary' && economy && economy.wallet.reroll_tickets > 0 && (
-                            <button disabled={busy} onClick={() => actions.reroll(cardId)} className="py-2.5 lx-soft rounded-xl text-accent text-sm disabled:opacity-50 flex items-center justify-center gap-2">
+                            <button disabled={busy} onClick={() => actions.reroll(cardId)} className={buttonClass('secondary', 'md', 'text-sm')}>
                                 <Wand2 className="w-4 h-4" /> Quay lại
                             </button>
                         )}
                         {owned?.edition === 'common' && prices && economy && economy.wallet.dust >= prices.upgrade_silver && (
-                            <button disabled={busy} onClick={() => actions.upgrade(cardId)} className="py-2.5 lx-soft rounded-xl text-ink-2 text-sm disabled:opacity-50">
+                            <button disabled={busy} onClick={() => actions.upgrade(cardId)} className={buttonClass('secondary', 'md', 'text-sm')}>
                                 Lên Bạc ({prices.upgrade_silver} Bụi)
                             </button>
                         )}
                         {owned && (
                             <button
                                 onClick={() => void shareCardImage({ word: card.word, ipa: card.ipa, meaning: card.translationHint, scenario: card.scenario ?? '', edition: owned.edition, serial: owned.serial })}
-                                className="py-2.5 lx-soft rounded-xl text-ink-2 text-sm"
+                                className={buttonClass('secondary', 'md', 'text-sm')}
                             >
                                 Chia sẻ ảnh
                             </button>
                         )}
                     </div>
 
-                    <button onClick={onClose} className="mt-3 w-full py-2.5 lx-soft rounded-xl text-sm text-ink-2">
+                    <button onClick={onClose} className={buttonClass('secondary', 'md', 'mt-3 w-full')}>
                         Đóng
                     </button>
                 </div>
@@ -602,12 +685,12 @@ function AlbumDictionary({ onClose }: { onClose: () => void }) {
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: 40, opacity: 0 }}
                 onClick={(e) => e.stopPropagation()}
-                className="lx-soft relative w-full max-w-md rounded-[18px] bg-surface p-5 max-h-[85vh] overflow-y-auto"
+                className="lx-hard relative max-h-[85vh] w-full max-w-md overflow-y-auto rounded-[28px] bg-surface p-5"
                 role="dialog"
                 aria-label="Từ điển Album"
             >
                 <div className="flex items-center justify-between">
-                    <p className="font-bold text-ink">Từ điển Album</p>
+                    <p className="text-xl font-extrabold tracking-[-0.02em] text-ink">Từ điển Album</p>
                     <button onClick={onClose} className="text-muted hover:text-ink" aria-label="Đóng">
                         <X className="w-5 h-5" />
                     </button>
@@ -645,8 +728,8 @@ function MintNeeds({ state, reviews, rules }: { state: keyof typeof STATE_LABEL;
     return (
         <div className="col-span-2 text-xs text-muted">
             <p>Để đúc ấn bản, từ này cần {steps.length ? steps.join(' và ') : 'thêm vài ngày'}.</p>
-            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={Math.min(reviews, rules.min_reviews)} aria-valuemax={rules.min_reviews} aria-label="Lần ôn đúng">
-                <div className="h-full rounded-full bg-accent" style={{ width: `${(Math.min(reviews, rules.min_reviews) / Math.max(1, rules.min_reviews)) * 100}%` }} />
+            <div className="mt-1.5 h-3 overflow-hidden rounded-full border-2 border-[var(--outline)] bg-surface-2" role="progressbar" aria-valuenow={Math.min(reviews, rules.min_reviews)} aria-valuemax={rules.min_reviews} aria-label="Lần ôn đúng">
+                <div className="h-full bg-ink" style={{ width: `${(Math.min(reviews, rules.min_reviews) / Math.max(1, rules.min_reviews)) * 100}%` }} />
             </div>
             <p className="mt-1">Từ cũng cần học ít nhất {rules.min_days} ngày.</p>
         </div>

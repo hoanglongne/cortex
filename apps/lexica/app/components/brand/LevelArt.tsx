@@ -1,3 +1,4 @@
+import { LEVELS, scalePosition } from '../../lib/levels';
 import type { DifficultyLevel } from '../../types/vocab';
 
 /** Each level has one block colour, the same in the picker, the test result and the scale. */
@@ -19,5 +20,21 @@ export function LevelSteps({ level, className = 'h-12 w-[70px]' }: { level: Diff
                 return <rect key={l} x={2 + i * 17} y={46 - h} width="13" height={h} rx="4" fill={i <= at ? '#16150F' : 'none'} stroke="#16150F" strokeWidth="3" />;
             })}
         </svg>
+    );
+}
+
+/** The four levels as one strip, with a pin where the score falls. */
+export function LevelScale({ score }: { score: number }) {
+    return (
+        <div className="px-5 pb-4 pt-3" aria-hidden>
+            <div className="relative h-5">
+                <div className="flex h-full overflow-hidden rounded-full border-2 border-[var(--outline)]">
+                    {LEVELS.map((l, i) => (
+                        <span key={l.id} className={i > 0 ? 'border-l-2 border-[var(--outline)]' : ''} style={{ width: `${(scalePosition(l.eloMax) - scalePosition(l.eloMin)) * 100}%`, background: LEVEL_COLOR[l.id] }} />
+                    ))}
+                </div>
+                <span className="absolute -top-1.5 h-8 w-3 -translate-x-1/2 rounded-full border-2 border-[var(--outline)] bg-white" style={{ left: `${Math.min(98, Math.max(2, scalePosition(score) * 100))}%` }} />
+            </div>
+        </div>
     );
 }

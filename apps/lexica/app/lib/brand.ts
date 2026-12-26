@@ -5,6 +5,7 @@
  * with the same outlines.
  */
 import type { TopicId } from './engagement/collection';
+import type { WordStep } from './journey/steps';
 
 /** One block colour per topic; text and icons on it are always near-black. */
 export const TOPIC_BLOCK: Record<TopicId, string> = {
@@ -31,3 +32,6 @@ export const BRAND = {
 /** Small fixed tilts so stacked cards and stickers look hand-placed, never random per render. */
 export const TILTS = [-6, 3, -2, 5, -4, 2] as const;
 export const tiltOf = (i: number) => TILTS[((i % TILTS.length) + TILTS.length) % TILTS.length];
+
+/** The four steps of a word (Hiểu → Dùng), each with one colour wherever they are drawn. */
+export const STEP_COLOR: Record<WordStep, string> = { hieu: '#8CD4FF', nho: '#A98BFF', gap: '#FF8A4C', dung: '#C6F432' };

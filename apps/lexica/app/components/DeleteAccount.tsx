@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { deleteMyAccount } from '../lib/auth';
+import { buttonClass } from './ui';
 import { useLexicaStore } from '../store/lexicaStore';
 
 const CONFIRM_WORD = 'XÓA';
@@ -21,7 +22,7 @@ export default function DeleteAccount() {
     const [state, setState] = useState<'idle' | 'failed' | 'done'>('idle');
 
     if (state === 'done') {
-        return <p role="status" className="mb-6 rounded-[18px] bg-surface/60 p-4 text-center text-sm text-ink">Đã xóa tài khoản và dữ liệu của bạn.</p>;
+        return <p role="status" className="text-center text-sm font-bold text-ink">Đã xóa tài khoản và dữ liệu của bạn.</p>;
     }
     if (!user) return null;
 
@@ -41,28 +42,28 @@ export default function DeleteAccount() {
     };
 
     return (
-        <div className="lx-soft mb-6 rounded-[18px] bg-surface/60 p-4">
+        <div className="text-center">
             {!open ? (
-                <button type="button" onClick={() => setOpen(true)} className="text-xs font-semibold text-danger underline">
+                <button type="button" onClick={() => setOpen(true)} className="p-2 text-sm font-bold text-danger underline underline-offset-4">
                     Xóa tài khoản
                 </button>
             ) : (
-                <div className="space-y-3">
-                    <h2 className="text-sm font-bold text-ink">Xóa tài khoản {user.email}</h2>
-                    <ul className="list-disc space-y-1 pl-5 text-xs text-muted">
+                <div className="space-y-3 text-left">
+                    <h3 className="font-extrabold text-ink [overflow-wrap:anywhere]">Xóa tài khoản {user.email}</h3>
+                    <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
                         <li>Xóa email đăng nhập, bản sao lưu tiến độ, Album, bạn học, thách đấu và bài viết đã nộp.</li>
                         <li>Xóa tiến độ học đang lưu trên máy này.</li>
                         <li>Nếu bạn là giáo viên, các lớp bạn tạo cũng bị xóa với học viên trong đó.</li>
                         <li>Không khôi phục được.</li>
                     </ul>
-                    <label className="block text-xs text-muted">
+                    <label className="block text-sm text-muted">
                         Gõ <b className="text-ink">{CONFIRM_WORD}</b> để xác nhận
                         <input
                             value={typed}
                             onChange={(e) => setTyped(e.target.value)}
                             autoCapitalize="characters"
                             autoComplete="off"
-                            className="mt-1 block w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm text-ink"
+                            className="mt-1 block w-full rounded-xl border-2 border-[var(--outline)] bg-surface px-3 py-2.5 text-base text-ink"
                         />
                     </label>
                     {state === 'failed' && <p role="alert" className="text-xs text-danger">Chưa xóa được. Kiểm tra mạng và thử lại, hoặc gửi yêu cầu ở trang Góp ý.</p>}
@@ -71,11 +72,11 @@ export default function DeleteAccount() {
                             type="button"
                             disabled={busy || typed.trim().toUpperCase() !== CONFIRM_WORD}
                             onClick={remove}
-                            className="rounded-lg bg-danger px-3 py-2 text-xs font-bold text-white disabled:opacity-40"
+                            className={buttonClass('danger', 'md', 'flex-1')}
                         >
                             {busy ? 'Đang xóa…' : 'Xóa vĩnh viễn'}
                         </button>
-                        <button type="button" disabled={busy} onClick={() => { setOpen(false); setTyped(''); setState('idle'); }} className="rounded-lg border border-line px-3 py-2 text-xs font-semibold text-ink">
+                        <button type="button" disabled={busy} onClick={() => { setOpen(false); setTyped(''); setState('idle'); }} className={buttonClass('secondary', 'md', 'flex-1')}>
                             Giữ tài khoản
                         </button>
                     </div>
