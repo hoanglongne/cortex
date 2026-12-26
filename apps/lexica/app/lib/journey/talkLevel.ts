@@ -18,18 +18,24 @@ const KNOWN_DAYS = 30;
 
 type Lookup = (cardId: string) => { elo: number; branch?: 'cert' | 'talk' } | undefined;
 
-export function talkTarget(level: DifficultyLevel | 'all' | null | undefined, progress: Record<string, UserCardProgress>, known: KnownWords, card: Lookup): number {
-    const start = (level && level !== 'all' && START[level]) || 1000;
+/** Difficulty of the last few words of a branch the learner knew at first sight, newest first. */
+export function knownElos(branch: 'cert' | 'talk', progress: Record<string, UserCardProgress>, known: KnownWords, card: Lookup, since = 0): number[] {
     const signals: [cardId: string, at: number][] = [
         ...Object.entries(known),
-        ...Object.values(progress).filter((p) => (p.intervalDays ?? 0) >= KNOWN_DAYS && p.wrongCount === 0).map((p): [string, number] => [p.cardId, p.lastReviewedAt]),
+        ...Object.values(progress).filter((p) => (p.intervalDays ?? 0) >= KNOWN_DAYS && p.wrongCount === 0 && p.reviewCount <= 1).map((p): [string, number] => [p.cardId, p.lastReviewedAt]),
     ];
-    const elos = signals
+    return signals
+        .filter(([, at]) => at >= since)
         .sort((a, b) => b[1] - a[1])
         .map(([id]) => card(id))
-        .filter((c) => c?.branch === 'talk')
+        .filter((c) => c && (c.branch ?? 'cert') === branch)
         .slice(0, WINDOW)
         .map((c) => c!.elo);
+}
+
+export function talkTarget(level: DifficultyLevel | 'all' | null | undefined, progress: Record<string, UserCardProgress>, known: KnownWords, card: Lookup): number {
+    const start = (level && level !== 'all' && START[level]) || 1000;
+    const elos = knownElos('talk', progress, known, card);
     if (elos.length < ENOUGH) return start;
     const mean = elos.reduce((a, b) => a + b, 0) / elos.length;
     return Math.min(TALK_TARGET_MAX, Math.max(start, Math.round(mean) + STEP));

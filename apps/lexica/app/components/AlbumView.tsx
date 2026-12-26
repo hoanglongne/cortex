@@ -63,7 +63,7 @@ export default function AlbumView() {
     const sets = useMemo(() => {
         void version;
         const drop = getCurrentDrop();
-        return buildSets(getAlbumCards(), drop ? { [drop.id]: drop.title } : {});
+        return buildSets(getAlbumCards(useLexicaStore.getState().cardProgress), drop ? { [drop.id]: drop.title } : {});
     }, [version]);
 
     const totals = useMemo(() => {

@@ -23,7 +23,7 @@ export default function Motivation({ variant }: { variant: 'strip' | 'column' })
         void version;
         const drop = getCurrentDrop();
         let best: { label: string; owned: number; total: number } | null = null;
-        for (const set of buildSets(getAlbumCards(), drop ? { [drop.id]: drop.title } : {})) {
+        for (const set of buildSets(getAlbumCards(useLexicaStore.getState().cardProgress), drop ? { [drop.id]: drop.title } : {})) {
             const p = setProgress(set, cardProgress);
             if (p.complete) continue;
             if (!best || p.total - p.owned < best.total - best.owned) best = { label: set.label, owned: p.owned, total: p.total };

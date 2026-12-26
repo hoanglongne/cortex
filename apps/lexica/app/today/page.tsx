@@ -277,7 +277,7 @@ function Recap({ lucky, firstDay }: { lucky: LuckyReward[]; firstDay: boolean })
     const delta = log ? stepDelta(now, log.start) : undefined;
     const checkpoint = path ? dueCheckpoint(path, daysDone) : null;
     const drop = getCurrentDrop();
-    const nearest = nearestSet(buildSets(getAlbumCards(), drop ? { [drop.id]: drop.title } : {}), cardProgress);
+    const nearest = nearestSet(buildSets(getAlbumCards(cardProgress), drop ? { [drop.id]: drop.title } : {}), cardProgress);
     const dust = lucky.filter((l) => l.item === 'dust').reduce((n, l) => n + l.amount, 0);
     const boxes = lucky.filter((l) => l.item === 'box').reduce((n, l) => n + l.amount, 0);
     // F0 (lib/tiers.ts): the numbers and one invitation (back up the progress). The pledge,

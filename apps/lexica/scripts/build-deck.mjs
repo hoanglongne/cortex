@@ -15,6 +15,7 @@ const load = (file) => {
     return mod.exports;
 };
 const { VOCAB_DATABASE } = load('app/data/vocabCards.ts');
+const { CERT_TOO_EASY } = load('app/data/certTooEasy.ts');
 const { CORE_PASSAGES } = load('app/data/passages.ts');
 if (!Array.isArray(VOCAB_DATABASE) || VOCAB_DATABASE.length < 100 || !Array.isArray(CORE_PASSAGES)) throw new Error('deck not read');
 fs.mkdirSync(`${root}public/deck`, { recursive: true });
@@ -33,6 +34,6 @@ fs.writeFileSync(`${root}public/deck/core.json`, JSON.stringify({ cards: lean, p
 fs.writeFileSync(`${root}public/deck/labs.json`, JSON.stringify(labs));
 // The starter cards: a new learner's first screen (TryFirst picks an easy beginner word) shows
 // with these while the whole deck loads (components/HydrationGate.tsx).
-const starter = VOCAB_DATABASE.filter((c) => c.level === 'beginner' && c.word.length <= 9).slice(0, 40);
+const starter = VOCAB_DATABASE.filter((c) => c.level === 'beginner' && c.word.length <= 9 && !CERT_TOO_EASY.has(c.word.toLowerCase())).slice(0, 40);
 fs.writeFileSync(`${root}public/deck/starter.json`, JSON.stringify({ cards: starter }));
 console.log(`public/deck/core.json: ${VOCAB_DATABASE.length} cards, ${CORE_PASSAGES.length} passages; labs.json: ${Object.keys(labs).length}; starter.json: ${starter.length} cards`);
