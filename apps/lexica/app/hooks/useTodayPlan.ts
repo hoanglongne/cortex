@@ -9,6 +9,7 @@ import { canGenerateReading } from '../lib/content/generated';
 import { localDate } from '../lib/engagement/ghost';
 import { extraNewLeft, learnSize, logFor, newWordsLeft, pickPassage, pickQuoteWord, pickSpeakWords, planToday, reviewIds, wordsToRead, type Stage, type TodayPlan } from '../lib/journey/today';
 import { classWordsToRefresh, newClassWords, onlyClassWords } from '../lib/classes';
+import { sceneForToday, type SceneKind } from '../lib/games/scenes';
 import type { Passage } from '../lib/content/passages';
 
 export interface TodayPicks {
@@ -18,6 +19,8 @@ export interface TodayPicks {
     newLeft: number;
     /** 2+ in an extra round ("Học thêm"). */
     round: number;
+    /** The listening scene of the Nghe stage. */
+    scene: SceneKind;
     passage: Passage | null;
     /** Words to ask the API to write a passage around, when no ready-made one has them. */
     generate: string[] | null;
@@ -100,10 +103,12 @@ export function useTodayPlan(): TodayPicks {
             reopen,
             newLeft,
             learnedThisRound: Math.max(0, learnedToday.length - (round > 1 ? (log?.learnedAtStart ?? 0) : 0)),
+            // The first session stays short: listening joins from the second day.
+            canListen: daysDone.some((d) => d !== today),
             // Before the Học stage, today's words do not exist yet: a passage can be written once they do.
             canRead: Boolean(passage || generate || quoteWord || (canGenerateReading() && newLeft >= 2)),
             speakCount: speakIds.length || (newLeft > 0 ? 1 : 0),
         });
-        return { plan, reviewIds: reviewIds(due), newLeft, round, passage, generate, fallback, quoteWord, speakIds, learnedToday };
+        return { plan, reviewIds: reviewIds(due), newLeft, round, scene: sceneForToday(path?.branch ?? null, daysDone.length), passage, generate, fallback, quoteWord, speakIds, learnedToday };
     }, [version, cardProgress, journeys, allJourneys, spokenAt, todayLog, daysDone, path, dailyGoal, todayLearned, lastReset, read, now]);
 }

@@ -1,25 +1,26 @@
 /**
- * "Hôm nay" (docs/LEXICA_DIRECTION.md): one button runs four stages in a
+ * "Hôm nay" (docs/LEXICA_DIRECTION.md): one button runs five stages in a
  * fixed order, each one moving words along a step. Ôn → Nhớ, Học → Hiểu,
- * Đọc → Gặp, Nói → Dùng. A stage with nothing to do is skipped. Pure
+ * Nghe and Đọc → Gặp, Nói → Dùng. A stage with nothing to do is skipped. Pure
  * functions, unit tested; the store keeps the day's log.
  */
 import type { Passage } from '../content/passages';
 import { stepOf, wordsAt, type Journeys, type StepCounts } from './steps';
 
-export type Stage = 'review' | 'learn' | 'read' | 'speak';
+export type Stage = 'review' | 'learn' | 'listen' | 'read' | 'speak';
 
-export const STAGES: readonly Stage[] = ['review', 'learn', 'read', 'speak'];
+export const STAGES: readonly Stage[] = ['review', 'learn', 'listen', 'read', 'speak'];
 
-export const STAGE_LABEL: Record<Stage, string> = { review: 'Ôn', learn: 'Học', read: 'Đọc', speak: 'Nói' };
+export const STAGE_LABEL: Record<Stage, string> = { review: 'Ôn', learn: 'Học', listen: 'Nghe', read: 'Đọc', speak: 'Nói' };
 export const STAGE_TITLE: Record<Stage, string> = {
     review: 'Ôn từ đến hạn',
     learn: 'Học từ mới',
+    listen: 'Nghe một chuyện ngắn',
     read: 'Đọc một đoạn ngắn',
     speak: 'Nói thành tiếng',
 };
 /** Rough minutes, shown on the Today card. */
-export const STAGE_MINUTES: Record<Stage, number> = { review: 3, learn: 4, read: 2, speak: 2 };
+export const STAGE_MINUTES: Record<Stage, number> = { review: 3, learn: 4, listen: 2, read: 2, speak: 2 };
 
 /** At most this many due words in the Ôn stage (about 3 minutes). */
 export const REVIEW_CAP = 12;
@@ -63,6 +64,8 @@ export function planToday(input: {
     log: TodayLog | null;
     dueCount: number;
     newLeft: number;
+    /** Whether a listening scene is offered (not in the very first session). */
+    canListen?: boolean;
     canRead: boolean;
     speakCount: number;
     /** Stages to run again although done (a class lesson arrived after them). */
@@ -73,6 +76,7 @@ export function planToday(input: {
     const size: Record<Stage, number> = {
         review: Math.min(REVIEW_CAP, input.dueCount),
         learn: Math.max(0, input.newLeft),
+        listen: input.canListen ? 1 : 0,
         read: input.canRead ? 1 : 0,
         speak: Math.min(SPEAK_WORDS, input.speakCount),
     };
@@ -80,6 +84,8 @@ export function planToday(input: {
     for (const stage of input.reopen ?? []) done.delete(stage);
     // "Học thêm" is for more words: the day's review was done in round 1, it does not come back first
     if ((input.log?.round ?? 1) > 1 && !(input.reopen ?? []).includes('review')) done.add('review');
+    // One scene a day: an extra round is for words, and a session already past Đọc or Nói does not go back.
+    if (done.has('read') || done.has('speak') || (input.log?.round ?? 1) > 1) done.add('listen');
     // Learning the day's words uses them up: Học with no words left but words learned this round is
     // done (even if the stage was never closed, say after a reload), not "empty".
     if (!done.has('learn') && size.learn === 0 && (input.learnedThisRound ?? 0) > 0 && !(input.reopen ?? []).includes('learn')) done.add('learn');

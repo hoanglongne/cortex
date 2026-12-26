@@ -102,6 +102,24 @@ export default function GameIcon({ game, className = 'w-12 h-12' }: { game: Game
                     <circle cx="48" cy="34" r="3" {...F} />
                 </>
             )}
+            {game === 'voice' && (
+                <>
+                    <path d="M8 12h40v26H26l-10 9v-9H8z" {...P} />
+                    <path d="M18 23v4M25 19v12M32 22v6M39 24v2" {...P} />
+                </>
+            )}
+            {game === 'order' && (
+                <>
+                    <path d="M12 7h32v41l-5-4-5 4-6-4-6 4-5-4-5 4z" {...P} />
+                    <path d="M20 18l3 3 6-6M34 19h3M20 32h17" {...P} />
+                </>
+            )}
+            {game === 'airport' && (
+                <>
+                    <path d="M8 24v10h8l16 10V14L16 24z" {...P} />
+                    <path d="M40 22a10 10 0 0 1 0 14M45 15a20 20 0 0 1 0 28" {...P} />
+                </>
+            )}
             {game === 'cloze' && (
                 <>
                     <path d="M12 6h22l10 10v34H12z" {...P} />

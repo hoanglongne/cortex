@@ -39,7 +39,7 @@ function HeldCard({ card, side }: { card: Held; side: 'left' | 'right' }) {
 /**
  * The one main button of the app (docs/LEXICA_DIRECTION.md) in the one big block of
  * Home: how many words wait, Ích Xì holding two of them, the lime button. Under it,
- * the session's four stages as a route.
+ * the session's stages as a route.
  */
 export default function TodayCard() {
     const { plan, reviewIds, newLeft } = useTodayPlan();
@@ -81,15 +81,15 @@ export default function TodayCard() {
                     </div>
                 ) : (
                     <Link href="/today" data-testid="today-start" className={buttonClass('primary', 'lg', 'mt-3 w-full justify-between lg:mt-6 lg:self-start')}>
-                        <span>{doneCount > 0 ? `Tiếp tục (${doneCount}/4)` : 'Mở phiên hôm nay'}</span>
+                        <span>{doneCount > 0 ? `Tiếp tục (${doneCount}/${plan.stages.length})` : 'Mở phiên hôm nay'}</span>
                         <span className="flex items-center gap-1 font-mono text-sm font-medium">{plan.minutes}′ <ArrowRight className="h-5 w-5" /></span>
                     </Link>
                 )}
             </div>
 
             <div className="relative mt-5">
-                <span aria-hidden className="absolute inset-x-[12.5%] top-[18px] border-t-[3px] border-dotted border-subtle" />
-                <ol className="relative grid grid-cols-4" aria-label={planLine(plan)}>
+                <span aria-hidden className="absolute inset-x-[10%] top-[18px] border-t-[3px] border-dotted border-subtle" />
+                <ol className="relative grid grid-cols-5" aria-label={planLine(plan)}>
                     {plan.stages.map((s, i) => {
                         const look = s.status === 'done' ? 'bg-ink text-bg' : s.stage === next ? 'bg-accent text-on-accent' : 'bg-surface text-ink';
                         return (

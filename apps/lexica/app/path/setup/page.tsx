@@ -43,7 +43,7 @@ function SetupContent() {
         router.replace(hasWords ? '/' : '/today');
     };
 
-    const minutes = STAGE_MINUTES.review + STAGE_MINUTES.learn + STAGE_MINUTES.read + STAGE_MINUTES.speak;
+    const minutes = STAGE_MINUTES.review + STAGE_MINUTES.learn + STAGE_MINUTES.listen + STAGE_MINUTES.read + STAGE_MINUTES.speak;
 
     return (
         <div className="min-h-screen bg-bg px-4 py-10">

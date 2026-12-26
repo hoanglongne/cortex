@@ -8,6 +8,8 @@ import { getPassages } from '../../lib/content/repository';
 import { dictationRounds, fillRounds, linkedRounds } from '../../lib/games/listen';
 import { DictateGame, FillGame, LinkedGame } from '../ListenGames';
 import { bossRounds, blitzRounds, clozeRounds, detectiveRounds, liarRounds, listenRounds, sentencesOf, upgradeRounds } from '../../lib/games/rounds';
+import { SceneGame } from '../scenes/Scene';
+import { SCENE_KINDS, type SceneKind } from '../../lib/games/scenes';
 import BossGame from '../BossGame';
 import ChainGame from '../ChainGame';
 import GridGame from '../GridGame';
@@ -34,7 +36,7 @@ const MCQ: Record<McqMode, { make: Make; n: number }> = {
     cloze: { make: (k, b, n) => clozeRounds(k, b, sentencesOf(getPassages().filter((p) => p.kind !== 'dialogue').map((p) => p.text)), n), n: 8 },
     upgrade: { make: (k, _b, n) => upgradeRounds(k, n), n: 8 },
 };
-const IDS = ['market', 'run', 'rain', 'boss', 'grid', 'blitz', 'detective', 'liar', 'listen', 'cloze', 'upgrade', 'match', 'spell', 'chain', 'dictate', 'fill', 'linked'];
+const IDS: string[] = ['market', 'run', 'rain', 'boss', 'grid', 'blitz', 'detective', 'liar', 'listen', 'cloze', 'upgrade', 'match', 'spell', 'chain', 'dictate', 'fill', 'linked', ...SCENE_KINDS];
 
 export default function GameRoute() {
     return <QueryPage><GamePage /></QueryPage>;
@@ -96,6 +98,8 @@ function Play({ game }: { game: string }) {
         body = <DictateGame key={round} rounds={dictation} onAgain={again} />;
     } else if (game === 'fill') {
         body = <FillGame key={round} rounds={fills} onAgain={again} />;
+    } else if (SCENE_KINDS.includes(game as SceneKind)) {
+        body = <SceneGame key={round} kind={game as SceneKind} onAgain={again} />;
     } else if (game === 'linked') {
         body = <LinkedGame key={round} rounds={linked} onAgain={again} />;
     } else if (game === 'market') {

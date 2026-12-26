@@ -46,6 +46,15 @@ const GROUPS: { title: string; hint: string; games: { id: GameId; name: string; 
         ],
     },
     {
+        title: 'Nghe rồi làm theo',
+        hint: 'Có người, có chuyện',
+        games: [
+            { id: 'voice', name: 'Tin nhắn thoại', hint: 'Bạn bè gửi voice, bạn chọn câu trả lời' },
+            { id: 'order', name: 'Ghi order', hint: 'Khách gọi món rồi đổi ý, bạn ghi phiếu' },
+            { id: 'airport', name: 'Loa sân bay', hint: 'Loa đổi cổng, đổi giờ, bạn sửa trên vé' },
+        ],
+    },
+    {
         title: 'Luyện nghe',
         hint: 'Giọng tổng hợp, không thay bài thi thật',
         games: [

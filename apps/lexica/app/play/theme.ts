@@ -1,5 +1,5 @@
 /** Each game has one hue (app/globals.css, --color-game-*); the page and the game both read it from here. */
-export type GameId = 'market' | 'boss' | 'grid' | 'rain' | 'run' | 'blitz' | 'detective' | 'liar' | 'listen' | 'cloze' | 'upgrade' | 'match' | 'spell' | 'chain' | 'dictate' | 'fill' | 'linked';
+export type GameId = 'market' | 'boss' | 'grid' | 'rain' | 'run' | 'blitz' | 'detective' | 'liar' | 'listen' | 'cloze' | 'upgrade' | 'match' | 'spell' | 'chain' | 'dictate' | 'fill' | 'linked' | 'voice' | 'order' | 'airport';
 
 const HUE = {
     amber: 'var(--color-warning)',
@@ -28,6 +28,9 @@ export const GAME_COLOR: Record<GameId, string> = {
     dictate: HUE.mint,
     fill: HUE.sky,
     linked: HUE.violet,
+    voice: 'var(--topic-people)',
+    order: 'var(--topic-food)',
+    airport: 'var(--topic-life)',
 };
 
 /** A soft tint of a hue over the surface, for card backgrounds. */

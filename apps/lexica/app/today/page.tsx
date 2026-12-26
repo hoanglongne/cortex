@@ -26,6 +26,8 @@ import ReviewSession from '../components/ReviewSession';
 import SwipeDeck from '../components/SwipeDeck';
 import PassageReader from '../components/PassageReader';
 import QuoteMeet from '../components/QuoteMeet';
+import { ListenStage } from '../play/scenes/Scene';
+import type { SceneKind } from '../lib/games/scenes';
 import SpeakDrill from '../components/SpeakDrill';
 import StepNumbers from '../components/StepNumbers';
 import InstallCard from '../components/InstallCard';
@@ -40,11 +42,12 @@ import { classWordsToQueue } from '../lib/classes';
 type Frozen =
     | { stage: 'review'; ids: string[] }
     | { stage: 'learn'; size: number }
+    | { stage: 'listen'; scene: SceneKind }
     | { stage: 'read'; passageId: string | null; generate: string[] | null; fallbackId: string | null; quoteWord: string | null }
     | { stage: 'speak'; ids: string[] };
 
 /**
- * "Hôm nay" (docs/LEXICA_DIRECTION.md): Ôn → Học → Đọc → Nói in one run,
+ * "Hôm nay" (docs/LEXICA_DIRECTION.md): Ôn → Học → Nghe → Đọc → Nói in one run,
  * each stage moving words one step, then a recap with the four numbers and
  * the rewards. Leaving midway keeps what is done; the Home card resumes it.
  */
@@ -71,7 +74,7 @@ export default function TodayPage() {
     useEffect(() => {
         if (!started.current) {
             started.current = true;
-            // "Học thêm" (?more=1) after the day's session: another round of the four stages.
+            // "Học thêm" (?more=1) after the day's session: another round of the stages.
             const more = new URLSearchParams(window.location.search).get('more') === '1';
             if (more && plan.complete) startExtraRound();
             else startToday();
@@ -93,7 +96,9 @@ export default function TodayPage() {
                     ? { stage, ids: picks.reviewIds }
                     : stage === 'learn'
                       ? { stage, size: picks.newLeft }
-                      : stage === 'read'
+                      : stage === 'listen'
+                        ? { stage, scene: picks.scene }
+                        : stage === 'read'
                         ? { stage, passageId: picks.passage?.id ?? null, generate: picks.generate, fallbackId: picks.fallback?.id ?? null, quoteWord: picks.quoteWord }
                         : { stage, ids: picks.speakIds.length > 0 ? picks.speakIds : picks.learnedToday.slice(0, 3) },
             );
@@ -156,6 +161,7 @@ export default function TodayPage() {
                             />
                         </div>
                     )}
+                    {frozen?.stage === 'listen' && <ListenStage kind={frozen.scene} onDone={() => done('listen')} />}
                     {frozen?.stage === 'read' && <ReadStage frozen={frozen} onDone={(source) => done('read', source)} />}
                     {frozen?.stage === 'speak' &&
                         (frozen.ids.length > 0 ? (
@@ -172,7 +178,7 @@ export default function TodayPage() {
 
 function StageBar({ plan, active }: { plan: ReturnType<typeof useTodayPlan>['plan']; active: Stage | null }) {
     return (
-        <ol data-testid="stage-bar" className="grid grid-cols-4 gap-2" aria-label="Các chặng hôm nay">
+        <ol data-testid="stage-bar" className="grid grid-cols-5 gap-2" aria-label="Các chặng hôm nay">
             {STAGES.map((stage) => {
                 const s = plan.stages.find((x) => x.stage === stage)!;
                 const on = active === stage;

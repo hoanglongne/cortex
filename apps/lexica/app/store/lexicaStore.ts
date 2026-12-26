@@ -146,7 +146,7 @@ interface LexicaStore {
     /** Opens today's log (keeps it if it is already today's). */
     startToday: () => void;
     finishStage: (stage: Stage) => void;
-    /** "Học thêm" after the day's session: the four stages again, with their own words. */
+    /** "Học thêm" after the day's session: the stages again, with their own words. */
     startExtraRound: () => void;
     /** The last stage is done: today counts as a day of the path. */
     completeToday: () => void;

@@ -5,15 +5,15 @@
  */
 import type { Branch } from '../journey/path';
 
-export type PickId = 'market' | 'boss' | 'grid' | 'rain' | 'run' | 'blitz' | 'detective' | 'liar' | 'listen' | 'cloze' | 'upgrade' | 'match' | 'spell' | 'chain' | 'dictate' | 'fill' | 'linked';
+export type PickId = 'market' | 'boss' | 'grid' | 'rain' | 'run' | 'blitz' | 'detective' | 'liar' | 'listen' | 'cloze' | 'upgrade' | 'match' | 'spell' | 'chain' | 'dictate' | 'fill' | 'linked' | 'voice' | 'order' | 'airport';
 
 export interface Pick { id: PickId; why: string }
 
 const CHALLENGE: PickId[] = ['market', 'run', 'rain', 'boss', 'grid'];
 const FOR_BRANCH: Record<Branch | 'none', PickId[]> = {
-    cert: ['cloze', 'upgrade', 'fill', 'dictate'],
-    talk: ['linked', 'listen', 'dictate', 'chain'],
-    none: ['detective', 'liar', 'listen', 'match'],
+    cert: ['cloze', 'order', 'upgrade', 'fill', 'airport', 'dictate'],
+    talk: ['voice', 'linked', 'order', 'listen', 'airport', 'chain'],
+    none: ['voice', 'detective', 'order', 'liar', 'airport', 'match'],
 };
 const QUICK: PickId[] = ['blitz', 'match', 'spell', 'liar', 'detective'];
 
@@ -37,7 +37,7 @@ export function todaysPicks(date: string, branch: Branch | null, dueWords: numbe
         }
     };
     add(CHALLENGE, 'Thử thách hôm nay');
-    add(FOR_BRANCH[branch ?? 'none'], branch === 'cert' ? 'Hợp hướng Chứng chỉ' : branch === 'talk' ? 'Hợp hướng Giao tiếp' : 'Luyện suy luận');
+    add(FOR_BRANCH[branch ?? 'none'], branch === 'cert' ? 'Hợp hướng Chứng chỉ' : branch === 'talk' ? 'Hợp hướng Giao tiếp' : 'Đổi món');
     // Many words due: a fast game clears the most of them.
     if (dueWords >= 10) add(['blitz', 'match'], `${dueWords} từ đến hạn ôn`);
     else add(QUICK, 'Nhanh, 1–2 phút', 1);
