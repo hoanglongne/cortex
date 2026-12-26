@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { VOCAB_DATABASE } from '@/app/data/vocabCards';
+import { CERT_TOO_EASY } from '@/app/data/certTooEasy';
 import { getDeckCards } from '@/app/lib/content/repository';
 import { deckSize, eloRangeText, LEVELS, levelForElo, levelStats, scalePosition, suggestedLevel } from '@/app/lib/levels';
 
 describe('levels', () => {
-    it('counts words per level from the deck, each card once', () => {
-        const unique = new Map(VOCAB_DATABASE.map((c) => [c.id, c]));
+    it('counts words per level from the deck, each word once', () => {
+        // One card per word, without the words too easy to teach
+        const unique = new Map([...VOCAB_DATABASE].reverse().filter((c) => !CERT_TOO_EASY.has(c.word.toLowerCase())).map((c) => [c.word, c]));
         const cert = getDeckCards().filter((c) => (c.branch ?? 'cert') === 'cert');
         const stats = levelStats(cert, {});
         for (const l of LEVELS) {

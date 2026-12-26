@@ -76,7 +76,7 @@ export default function SwipeDeck({
     const sets = useMemo(() => {
         void contentVersion;
         const drop = getCurrentDrop();
-        return buildSets(getAlbumCards(), drop ? { [drop.id]: drop.title } : {});
+        return buildSets(getAlbumCards(useLexicaStore.getState().cardProgress), drop ? { [drop.id]: drop.title } : {});
     }, [contentVersion]);
 
     // Ask which of the upcoming cards are lucky (signed-in users only).

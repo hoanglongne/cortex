@@ -53,7 +53,7 @@ export default function EngagementSync() {
     const completedSets = useMemo(() => {
         void contentVersion;
         const drop = getCurrentDrop();
-        return buildSets(getAlbumCards(), drop ? { [drop.id]: drop.title } : {})
+        return buildSets(getAlbumCards(useLexicaStore.getState().cardProgress), drop ? { [drop.id]: drop.title } : {})
             .filter((set) => setProgress(set, cardProgress).complete)
             .map((set) => ({ id: set.id, label: set.label }));
     }, [contentVersion, cardProgress]);
