@@ -12,7 +12,7 @@
     const host = location.hostname;
     const local = { lexica: init.lexica ?? null, knownLocal: init.knownLocal ?? {}, pendingTaps: [], pageStats: {} };
     // This tab exists only for Blend, so it is on for whatever site it shows.
-    const sync = { sites: { [host]: true }, level: init.level ?? 50, intensity: init.intensity ?? null, mode: init.mode ?? null, en: false };
+    const sync = { sites: { [host]: true }, level: init.level ?? 50, intensity: init.intensity ?? 'heavy', mode: init.mode ?? null, en: false };
     const listeners = [];
 
     const read = (store, q) => {

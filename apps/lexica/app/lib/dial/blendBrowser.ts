@@ -6,6 +6,7 @@
  *
  * Pure helpers here (tested); `openBlendSite` is the only part that needs the packaged app.
  */
+import type { DialIntensity } from './prefs';
 import { parseDialEvents, TAPS_EVENT, TAPS_KEY, type DialEvent } from './bridge';
 
 export interface BlendSite { id: 'threads' | 'facebook'; name: string; url: string }
@@ -39,8 +40,19 @@ export function blendState(store: { cardProgress?: unknown; dialKnown?: unknown 
 }
 
 /** The line that goes before the Blend script: hands it the learner's words. */
-export function blendPreamble(state: BlendState): string {
-    return `window.__LEXICA_BLEND__ = ${JSON.stringify({ lexica: { ...state, syncedAt: Date.now(), via: 'app' } })};\n`;
+export function blendPreamble(state: BlendState, intensity?: DialIntensity): string {
+    return `window.__LEXICA_BLEND__ = ${JSON.stringify({ lexica: { ...state, syncedAt: Date.now(), via: 'app' }, intensity })};\n`;
+}
+
+/**
+ * Wraps the injected script so the learner (and we, while this is a trial) can see whether it ran:
+ * a small note at the top for a few seconds, or the error it died with.
+ */
+export function blendBadge(script: string, learned: number): string {
+    return `(function(){if(window.__lexicaBlendOn)return;window.__lexicaBlendOn=1;function note(t,bad){try{var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:2147483647;padding:6px 12px;border-radius:999px;font:12px sans-serif;color:#fff;background:'+(bad?'#b3261e':'#1b7f4b');document.documentElement.appendChild(d);setTimeout(function(){d.remove()},5000)}catch(e){}}
+try{
+${script}
+note('Blend bật · ${learned} từ đang học');try{window.mobileApp.postMessage({detail:{type:'lexica-blend-ready'}})}catch(e){}}catch(e){note('Blend lỗi: '+(e&&e.message||e),true)}})();`;
 }
 
 /** Events sent by the page script; only well-formed ones get through (same checks as the extension's). */
@@ -66,15 +78,37 @@ export async function inNativeApp(): Promise<boolean> {
 }
 
 /** Opens a site in the app's browser tab with Blend running. Resolves when the tab is open. */
-export async function openBlendSite(site: BlendSite, state: BlendState): Promise<void> {
+export async function openBlendSite(site: BlendSite, state: BlendState, intensity?: DialIntensity): Promise<void> {
     const [{ InAppBrowser, ToolBarType }, res] = await Promise.all([import('@capgo/inappbrowser'), fetch('/blend-webview.js')]);
     if (!res.ok) throw new Error('blend script missing');
-    const script = blendPreamble(state) + (await res.text());
+    const script = blendBadge(blendPreamble(state, intensity) + (await res.text()), state.learned);
+    // The plugin names the tab; the first event from it tells us which one is ours, so a second visit in the same
+    // app run is not served by (or confused with) the first one.
+    let tab: string | undefined;
+    const mine = (e: { id?: string }) => {
+        if (!tab && e.id) tab = e.id;
+        return !tab || !e.id || e.id === tab;
+    };
+    // Running the script twice on one page is harmless (it guards itself), so inject on every sign the page is ready and
+    // again a little later: an event the plugin does not send for a reused or slow tab must not leave the tab without Blend.
+    const inject = () => void InAppBrowser.executeScript(tab ? { code: script, id: tab } : { code: script }).catch(() => {});
+    const timers = [1500, 4000, 9000].map((ms) => setTimeout(inject, ms));
     const handles = [
         // Every page load (Facebook reloads for each page; Threads changes pages without reloading, the script watches the page itself).
-        await InAppBrowser.addListener('browserPageLoaded', () => { void InAppBrowser.executeScript({ code: script }); }),
-        await InAppBrowser.addListener('messageFromWebview', (e) => deliverEvents(eventsFromPage(e.detail))),
+        await InAppBrowser.addListener('browserPageLoaded', (e) => { if (mine(e)) inject(); }),
+        // Threads changes pages without reloading; if the first injection met a page that was then replaced, this one runs.
+        await InAppBrowser.addListener('urlChangeEvent', (e) => { if (mine(e)) inject(); }),
+        await InAppBrowser.addListener('messageFromWebview', (e) => {
+            if (!mine(e as { id?: string })) return;
+            // The script is running: the late retries are not needed any more.
+            if ((e.detail as { type?: unknown } | null)?.type === 'lexica-blend-ready') timers.forEach(clearTimeout);
+            else deliverEvents(eventsFromPage(e.detail));
+        }),
     ];
-    const closed = await InAppBrowser.addListener('closeEvent', () => { [...handles, closed].forEach((h) => void h.remove()); });
-    await InAppBrowser.openWebView({ url: site.url, title: site.name, toolbarType: ToolBarType.NAVIGATION });
+    const closed = await InAppBrowser.addListener('closeEvent', (e) => {
+        if (!mine(e as { id?: string })) return;
+        timers.forEach(clearTimeout);
+        [...handles, closed].forEach((h) => void h.remove());
+    });
+    await InAppBrowser.openWebView({ url: site.url, title: site.name, toolbarType: ToolBarType.NAVIGATION, preventDeeplink: true });
 }
