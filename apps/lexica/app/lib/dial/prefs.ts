@@ -20,6 +20,19 @@ export const INTENSITY: Record<DialIntensity, { label: string; cap: number; shar
     medium: { label: 'Vừa', cap: 8, share: 60 },
     heavy: { label: 'Nhiều', cap: 20, share: 100 },
 };
+
+/** About one screen of posts: the text that earns a full cap of new words on an endless feed. */
+export const FEED_CHARS = 1000;
+
+/**
+ * Words still counted against the cap after `chars` of text were added to the open page.
+ * Without this an endless feed (Facebook, Threads) stops changing words once the cap is
+ * reached; tied to the amount of text, a page that adds small bits does not fill with words.
+ */
+export function shownAfterNewText(shown: number, chars: number, intensity: DialIntensity): number {
+    return Math.max(0, shown - (INTENSITY[intensity].cap * chars) / FEED_CHARS);
+}
+
 export const INTENSITIES: DialIntensity[] = ['light', 'medium', 'heavy'];
 
 export const MODE_LABEL: Record<DialMode, string> = {

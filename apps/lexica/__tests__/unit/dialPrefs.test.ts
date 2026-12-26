@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultMode, estimate, estimateLine, hitText, intensityFromLevel, isBlocked, onSite, pageLanguage, ruleKey } from '../../app/lib/dial/prefs';
+import { defaultMode, estimate, estimateLine, hitText, intensityFromLevel, isBlocked, onSite, pageLanguage, ruleKey, shownAfterNewText } from '../../app/lib/dial/prefs';
 
 describe('Blend prefs', () => {
     it('N1: estimate from reading habits, capped by intensity', () => {
@@ -10,6 +10,14 @@ describe('Blend prefs', () => {
         expect(intensityFromLevel(30)).toBe('light');
         expect(intensityFromLevel(50)).toBe('medium');
         expect(intensityFromLevel(100)).toBe('heavy');
+    });
+
+    it('N1: new text on an endless feed earns room under the cap, by its length', () => {
+        expect(shownAfterNewText(8, 1000, 'medium')).toBe(0);
+        expect(shownAfterNewText(8, 250, 'medium')).toBe(6);
+        expect(shownAfterNewText(20, 500, 'heavy')).toBe(10);
+        // Never below zero: a long post does not save up room for later.
+        expect(shownAfterNewText(2, 5000, 'medium')).toBe(0);
     });
 
     it('N2: three ways to show a word, replacing by default', () => {
