@@ -137,7 +137,7 @@ function Chain({ dict, known, bank, onAgain }: { dict: Dict; known: GameCard[]; 
                 <p className="text-xs text-muted">{chain.length === 1 ? "Máy ra từ đầu tiên. Nối tiếp bằng chữ cuối" : "Từ mới nhất của máy. Nối tiếp bằng chữ cuối"}</p>
                 <p className="mt-1 text-4xl font-bold tracking-tight text-ink">
                     {last.slice(0, -1)}
-                    <span style={{ color: c }}>{last.slice(-1)}</span>
+                    <span className="rounded-lg px-1.5 text-[var(--on-block)]" style={{ background: c }}>{last.slice(-1)}</span>
                 </p>
             </motion.div>
             <ol className="space-y-1" aria-label="Chuỗi từ">

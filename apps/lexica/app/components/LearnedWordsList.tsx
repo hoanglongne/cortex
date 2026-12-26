@@ -1,6 +1,8 @@
 'use client';
 
-import { FanCards } from './brand/Art';
+import { BRAND, TOPIC_BLOCK } from '../lib/brand';
+import { TOPICS, topicOf } from '../lib/engagement/collection';
+import { IchXi } from './brand/IchXi';
 import { useMemo, useCallback, useState, useEffect } from 'react';
 import {
     Sprout,
@@ -60,11 +62,12 @@ const STATE_COLOR = {
     gold: 'text-accent',
     mastered: 'text-warning',
 } as const;
-const BAR_COLOR = {
-    seed: 'bg-subtle',
-    sprout: 'bg-accent/60',
-    gold: 'bg-accent',
-    mastered: 'bg-warning',
+/** One block colour per stage: the bar and its tile share it. */
+const STATE_BLOCK = {
+    seed: TOPIC_BLOCK.life,
+    sprout: TOPIC_BLOCK.people,
+    gold: BRAND.lime,
+    mastered: TOPIC_BLOCK.money,
 } as const;
 const STATE_LABEL = {
     seed: 'Mầm non',
@@ -349,7 +352,7 @@ export default function LearnedWordsList() {
     if (rows.length === 0) {
         return (
             <EmptyState
-                art={<FanCards />}
+                art={<IchXi pose="nghi" className="h-32 w-32" />}
                 title="Chưa học từ nào"
                 text="Học xong phiên đầu, từ của bạn sẽ nằm ở đây."
             />
@@ -363,7 +366,7 @@ export default function LearnedWordsList() {
             aria-pressed={filter === id}
             data-testid={`filter-${id}`}
             onClick={() => setFilterAndReset(filter === id ? 'all' : id)}
-            className={`h-9 shrink-0 rounded-full border px-3 text-sm font-medium transition-colors ${filter === id ? '!border-ink bg-ink text-bg' : 'border-line text-ink-2 hover:border-line-strong'}`}
+            className={`h-10 shrink-0 rounded-full border-2 px-4 text-sm font-bold transition-colors ${filter === id ? '!border-ink bg-ink text-bg' : 'border-line text-ink-2 hover:border-line-strong'}`}
         >
             {label}
             {count !== undefined && <span className="ml-1.5 font-mono text-xs opacity-70">{count}</span>}
@@ -381,7 +384,7 @@ export default function LearnedWordsList() {
                 className="lx-soft mb-3 rounded-[18px] bg-surface p-3"
             >
                 <div
-                    className="flex h-2.5 w-full overflow-hidden rounded-full bg-surface-2"
+                    className="flex h-5 w-full overflow-hidden rounded-full border-2 border-[var(--on-block)] bg-surface-2"
                     role="img"
                     aria-label={STATE_ORDER.map((k) => `${summary.byState[k]} ${STATE_LABEL[k].toLowerCase()}`).join(
                         ', ',
@@ -390,8 +393,8 @@ export default function LearnedWordsList() {
                     {STATE_ORDER.map((k) => (
                         <span
                             key={k}
-                            className={BAR_COLOR[k]}
                             style={{
+                                background: STATE_BLOCK[k],
                                 width: `${(summary.byState[k] / summary.total) * 100}%`,
                             }}
                         />
@@ -408,15 +411,16 @@ export default function LearnedWordsList() {
                                 aria-pressed={on}
                                 data-testid={`state-${k}`}
                                 onClick={() => setFilterAndReset(on ? 'all' : (k as StateKey))}
-                                className={`flex flex-col items-start gap-1 rounded-xl border px-2 py-2 text-left transition-colors ${on ? '!border-ink bg-surface-2' : 'border-line hover:border-line-strong'}`}
+                                className={`lx-press flex min-w-0 flex-col items-start gap-1 rounded-[14px] border-2 border-[var(--on-block)] px-1.5 py-2 text-left text-[var(--on-block)] ${on ? 'shadow-[3px_3px_0_var(--color-ink)]' : ''}`}
+                                style={{ background: STATE_BLOCK[k] }}
                             >
                                 <span className="flex items-center gap-1.5">
-                                    <Icon className={`h-3.5 w-3.5 shrink-0 ${STATE_COLOR[k]}`} />
-                                    <span className="font-display text-lg font-extrabold leading-none text-ink">
+                                    <Icon className="h-4 w-4 shrink-0" />
+                                    <span className="text-[22px] font-extrabold leading-none tracking-[-0.03em]">
                                         {summary.byState[k]}
                                     </span>
                                 </span>
-                                <span className="block w-full truncate text-[11px] text-muted">{STATE_LABEL[k]}</span>
+                                <span className="block w-full truncate text-[clamp(10.5px,3vw,13px)] font-bold tracking-[-0.03em]">{STATE_LABEL[k]}</span>
                             </button>
                         );
                     })}
@@ -502,12 +506,12 @@ export default function LearnedWordsList() {
                     Không có từ nào khớp.
                 </p>
             ) : (
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                     {pageCards.map((card) => {
                         if (!card) return null;
                         const state = card.progress?.state || 'seed';
                         const StateIcon = STATE_ICON[state];
-                        const stateColor = STATE_COLOR[state];
+                        const topic = topicOf(card);
                         const reviewLabel = formatNextReview(card.progress?.nextReviewAt, state === 'mastered');
                         const due =
                             state !== 'mastered' &&
@@ -518,46 +522,32 @@ export default function LearnedWordsList() {
                             <button
                                 key={card.id}
                                 onClick={() => setSelectedCard(card)}
-                                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-surface border border-line/60 hover:border-ink hover:bg-surface-2/50 transition-all text-left cursor-pointer group"
+                                className="lx-soft lx-press group flex w-full cursor-pointer items-center gap-3 rounded-[18px] bg-surface p-2.5 text-left"
                             >
-                                <StateIcon className={`w-3.5 h-3.5 shrink-0 ${stateColor}`} />
+                                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] border-2 border-[var(--on-block)] text-[var(--on-block)]" style={{ background: TOPIC_BLOCK[topic] }} title={`${TOPICS.find((t) => t.id === topic)?.label} · ${STATE_LABEL[state]}`}>
+                                    <StateIcon className="h-5 w-5" />
+                                </span>
                                 <div className="flex flex-col min-w-0 flex-1">
                                     <div className="flex items-center gap-2">
-                                        <span className="font-bold text-ink text-sm group-hover:text-ink transition-colors">
+                                        <span className="truncate text-lg font-extrabold lowercase leading-tight tracking-[-0.03em] text-ink">
                                             {card.word}
                                         </span>
                                         <StepDots journey={journeys[card.id]} />
                                         <span
                                             onClick={(e) => speakWord(e, card.word)}
-                                            className="text-subtle hover:text-accent transition-colors shrink-0 cursor-pointer"
+                                            className="-m-2 shrink-0 cursor-pointer p-2 text-muted transition-colors hover:text-accent"
                                             title="Nghe phát âm"
                                         >
-                                            <Volume2 className="w-3 h-3" />
+                                            <Volume2 className="h-4 w-4" />
                                         </span>
-                                        {(card.surgeryModule || card.upgradeModule) && (
-                                            <div className="flex gap-1 shrink-0">
-                                                {card.surgeryModule && (
-                                                    <div
-                                                        className="w-1.5 h-1.5 rounded-full bg-accent"
-                                                        title="Có Surgery Lab"
-                                                    />
-                                                )}
-                                                {card.upgradeModule && (
-                                                    <div
-                                                        className="w-1.5 h-1.5 rounded-full bg-warning"
-                                                        title="Có Upgrade Lab"
-                                                    />
-                                                )}
-                                            </div>
-                                        )}
                                     </div>
-                                    <span className="text-muted text-[10px] md:text-xs truncate">
+                                    <span className="truncate text-[13px] text-muted">
                                         {card.translationHint}
                                     </span>
                                 </div>
 
-                                <div className="flex items-center gap-3 shrink-0">
-                                    <span className={`text-[10px] md:text-xs ${due ? 'text-warning' : 'text-subtle'}`}>
+                                <div className="flex items-center gap-1.5 shrink-0">
+                                    <span className={`text-xs ${due ? 'rounded-full border-[1.5px] border-[var(--on-block)] bg-warning px-2 py-0.5 font-bold text-[var(--on-block)]' : 'text-muted'}`}>
                                         {reviewLabel}
                                     </span>
                                     <ChevronRight className="w-3.5 h-3.5 text-subtle group-hover:text-accent group-hover:translate-x-0.5 transition-all" />

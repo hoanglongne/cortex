@@ -1,7 +1,7 @@
 /**
  * Lexica brand, direction B ("thẻ sưu tầm"): bold flat colour blocks, thick
  * black outlines and flat black drop shadows, sticker-like labels.
- * Spec: docs/LEXICA_DESIGN_B.md. Dark is the default; light is cream paper
+ * Spec: docs/LEXICA_DESIGN_B.md. Cream paper is the default; dark is a choice
  * with the same outlines.
  */
 import type { TopicId } from './engagement/collection';
@@ -15,7 +15,7 @@ export const TOPIC_BLOCK: Record<TopicId, string> = {
     social: '#3FD0C9',
     food: '#FF8A4C',
     people: '#7BD389',
-    life: '#B9BDC6',
+    life: '#8CD4FF',
 };
 
 /** Accent colours used outside topics (stickers, rewards). */

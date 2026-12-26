@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 const capture = vi.fn();
 vi.mock('../../app/lib/productAnalytics', () => ({ capture: (...a: unknown[]) => capture(...a) }));
@@ -32,7 +32,8 @@ describe('BlendCard', () => {
         const card = await screen.findByTestId('blend-card');
         expect(card).toHaveTextContent('Đọc tiếng Việt, gặp từ của bạn');
         expect(card).toHaveAttribute('href', '/blend?from=home');
-        expect(capture).toHaveBeenCalledWith('blend_card_view', { from: 'home' });
+        // The card is in the DOM a moment before React runs the effect that reports it.
+        await waitFor(() => expect(capture).toHaveBeenCalledWith('blend_card_view', { from: 'home' }));
         fireEvent.click(card);
         expect(capture).toHaveBeenCalledWith('blend_card_click', { from: 'home' });
     });
@@ -48,6 +49,7 @@ describe('BlendCard', () => {
         markBlendTried();
         render(<BlendCard />);
         expect(await screen.findByTestId('blend-card')).toBeVisible();
+        await act(async () => { await new Promise((r) => setTimeout(r, 10)); });
         expect(capture).not.toHaveBeenCalled();
     });
 });

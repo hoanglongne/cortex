@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import VocabCard from '../../components/VocabCard';
 import { getAllCards } from '../../lib/content/repository';
 import { mnemonic } from '../../lib/engagement/hard';
-import { CHAT_MAX_CHARS, type CardFace } from '../../lib/engagement/cardFace';
+import { FACE_MAX_CHARS, type CardFace } from '../../lib/engagement/cardFace';
 import type { CheckKind, RecallCheck } from '../../lib/engagement/recall';
 import type { VocabCardData } from '../../types/vocab';
 
@@ -33,13 +33,13 @@ function worstCase(kind: CheckKind): { card: VocabCardData; check: RecallCheck }
     return { card, check: { cardId: card.id, kind, options, answer, peeked: kind !== 'meaning', isNew: kind !== 'type' } };
 }
 
-/** ?face=deck|chat[&back=1][&word=...]: that face with the longest sentence it can get, or a chosen word. */
+/** ?face=deck|chat|ticket|bill|news[&back=1][&word=...]: that face with the longest sentence it can get, or a chosen word. */
 function FaceFixture({ params }: { params: URLSearchParams }) {
     const face = params.get('face') as CardFace;
     const card = useMemo(() => {
         const all = getAllCards();
         const word = params.get('word')?.toLowerCase();
-        const pool = face === 'chat' ? all.filter((c) => (c.scenario ?? '').length <= CHAT_MAX_CHARS) : all;
+        const pool = all.filter((c) => (c.scenario ?? '').length <= FACE_MAX_CHARS[face]);
         const base = (word && all.find((c) => c.word.toLowerCase() === word)) || {
             ...longest(pool, (c) => (c.scenario ?? '').length),
             translationHint: longest(all, (c) => c.translationHint.length).translationHint,

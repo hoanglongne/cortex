@@ -25,7 +25,7 @@ export default function LearningSettings() {
     const mySentenceOff = useLexicaStore((s) => s.mySentencePrompt.off);
     const setMySentenceOff = useLexicaStore((s) => s.setMySentenceOff);
 
-    const [theme, setTheme] = useState<ThemePref>('dark');
+    const [theme, setTheme] = useState<ThemePref>('light');
     useEffect(() => {
         // After mount (the server cannot read localStorage), one tick later
         const t = setTimeout(() => {
@@ -52,7 +52,7 @@ export default function LearningSettings() {
                         </button>
                     ))}
                 </div>
-                <p className="text-xs text-muted">Tối là mặc định. Sáng là nền giấy kem.</p>
+                <p className="text-xs text-muted">Sáng là nền giấy kem, dùng sẵn cho người mới.</p>
             </section>
                 <DeviceVoiceCard />
 

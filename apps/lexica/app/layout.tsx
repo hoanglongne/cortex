@@ -73,7 +73,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: "#101012",
+  themeColor: "#FBF6EA",
 };
 
 export default function RootLayout({
@@ -85,11 +85,11 @@ export default function RootLayout({
     <html
       lang="vi"
       className="h-full antialiased"
-      data-theme="dark"
+      data-theme="light"
       suppressHydrationWarning
     >
       <head>
-        {/* Light theme and branch accent before first paint (lib/theme.ts). */}
+        {/* Theme and branch accent before first paint (lib/theme.ts). */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
         {/* The cards (lib/content/repository.ts): start downloading them with the page, not after the app's code (#178).
             A new learner needs only the starter cards first; a returning one, the whole deck. */}

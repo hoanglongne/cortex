@@ -41,13 +41,13 @@ export default function RecapHero({ words, headline }: { words: number; headline
                 <svg viewBox="0 0 120 120" className="absolute inset-0 h-full w-full" aria-hidden>
                     {ARCS.map((d, i) => (
                         <g key={i}>
-                            <path d={d} fill="none" strokeWidth="9" strokeLinecap="round" className="stroke-surface-3" />
+                            <path d={d} fill="none" strokeWidth="9" strokeLinecap="round" stroke="var(--on-block)" strokeOpacity="0.18" />
                             <motion.path
                                 d={d}
                                 fill="none"
                                 strokeWidth="9"
                                 strokeLinecap="round"
-                                className="stroke-accent"
+                                stroke="var(--on-block)"
                                 initial={still ? false : { pathLength: 0 }}
                                 animate={{ pathLength: 1 }}
                                 transition={{ duration: 0.25, delay: i * 0.18, ease: 'easeOut' }}
@@ -61,7 +61,7 @@ export default function RecapHero({ words, headline }: { words: number; headline
                             key={deg}
                             aria-hidden
                             className="absolute left-1/2 top-1/2 h-1.5 w-1.5 rounded-full"
-                            style={{ background: i % 2 ? 'var(--color-warning)' : 'var(--color-accent)' }}
+                            style={{ background: i % 2 ? '#FFFFFF' : 'var(--on-block)' }}
                             initial={{ x: 0, y: 0, opacity: 0, scale: 0.5 }}
                             animate={{
                                 x: Math.cos((deg * Math.PI) / 180) * 78,
@@ -84,16 +84,16 @@ export default function RecapHero({ words, headline }: { words: number; headline
             </div>
             {words > 0 && (
             <motion.p
-                className="mt-3 text-4xl font-bold text-ink"
+                className="mt-3 text-4xl font-extrabold tracking-[-0.04em]"
                 initial={still ? false : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.7 }}
             >
                 +<CountUp to={words} still={still} />
-                <span className="ml-1.5 text-base font-medium text-muted">bước tiến hôm nay</span>
+                <span className="ml-1.5 text-lg font-bold tracking-normal">bước tiến hôm nay</span>
             </motion.p>
             )}
-            <h1 className="mt-3 text-base font-semibold text-ink-2">{headline}</h1>
+            <h1 className="mt-3 text-lg font-bold leading-snug">{headline}</h1>
         </div>
     );
 }

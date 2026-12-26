@@ -108,7 +108,7 @@ export default function AppNav() {
                             style={active === t.id ? { color: navTabColor(t.id) } : undefined}
                         >
                             <NavIcon tab={t.id} active={active === t.id} />
-                            <span className={`text-[11px] whitespace-nowrap ${active === t.id ? 'font-bold' : 'font-medium'}`}>{t.label}</span>
+                            <span className={`text-[11px] whitespace-nowrap ${active === t.id ? 'font-bold text-ink' : 'font-medium'}`}>{t.label}</span>
                         </Link>
                     ))}
                 </div>

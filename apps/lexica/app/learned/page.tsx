@@ -3,8 +3,11 @@
 import KnowUseLexica from '../components/KnowUseLexica';
 import LearnerFacets from '../components/LearnerFacets';
 import Link from 'next/link';
-import { ChevronDown, Trophy } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
+import { IchXi } from '../components/brand/IchXi';
+import { SectionHero } from '../components/ui/SectionHero';
+import { TOPIC_BLOCK } from '../lib/brand';
 import LearnedWordsList from '../components/LearnedWordsList';
 import KnownWordsList from '../components/KnownWordsList';
 import OnboardingModal from '../components/OnboardingModal';
@@ -51,43 +54,39 @@ function LearnedContent() {
             {showHelp && <OnboardingModal onComplete={() => setShowHelp(false)} />}
 
             <div className="max-w-3xl mx-auto space-y-5">
-                <header>
-                    <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted hover:text-accent transition-colors mb-3">
-                        <span aria-hidden>←</span> Trang chính
-                    </Link>
-                    <div className="flex items-center justify-between gap-3">
-                        <h1 className="font-display text-3xl font-extrabold text-ink">Từ của tôi</h1>
+                <SectionHero
+                    color={TOPIC_BLOCK.study}
+                    title="Từ của tôi"
+                    back={null}
+                    hint={learnedCount > 0 ? <><b className="font-extrabold">{learnedCount} từ</b>{masteredCount > 0 && ` · ${masteredCount} thành thạo (${pct}%)`}</> : 'Học xong phiên đầu, từ của bạn sẽ nằm ở đây.'}
+                    art={
                         <button
                             onClick={() => {
                                 click();
                                 setShowHelp(true);
                             }}
-                            className="h-9 w-9 shrink-0 rounded-full border border-line-strong text-sm font-bold text-muted transition-colors hover:border-ink hover:text-accent"
+                            className="lx-press h-11 w-11 rounded-full border-2 border-[var(--on-block)] bg-white text-lg font-extrabold"
                             aria-label="Hướng dẫn"
                         >
                             ?
                         </button>
+                    }
+                >
+                    <div role="tablist" aria-label="Chế độ xem" className="mt-5 grid grid-cols-2 gap-1 rounded-2xl border-2 border-[var(--on-block)] bg-white p-1">
+                        {([['words', 'Từ đã học'], ['album', 'Bộ sưu tập']] as const).map(([id, label]) => (
+                            <button
+                                key={id}
+                                role="tab"
+                                aria-selected={view === id}
+                                data-testid={`view-${id}`}
+                                onClick={() => { click(); setView(id); }}
+                                className={`h-11 rounded-xl font-extrabold ${view === id ? 'bg-[var(--on-block)] text-white' : ''}`}
+                            >
+                                {label}
+                            </button>
+                        ))}
                     </div>
-                    <p className="mt-1 text-sm text-muted">
-                        {learnedCount} từ
-                        {masteredCount > 0 && <> · <span className="inline-flex items-center gap-1 text-warning"><Trophy className="w-3.5 h-3.5" />{masteredCount} thành thạo ({pct}%)</span></>}
-                    </p>
-                </header>
-
-                <div role="tablist" aria-label="Chế độ xem" className="grid grid-cols-2 gap-1 rounded-xl bg-surface p-1">
-                    {([['words', 'Từ đã học'], ['album', 'Bộ sưu tập']] as const).map(([id, label]) => (
-                        <button
-                            key={id}
-                            role="tab"
-                            aria-selected={view === id}
-                            data-testid={`view-${id}`}
-                            onClick={() => { click(); setView(id); }}
-                            className={`h-11 rounded-lg text-sm font-semibold transition-colors ${view === id ? 'bg-bg text-ink' : 'text-muted hover:text-ink'}`}
-                        >
-                            {label}
-                        </button>
-                    ))}
-                </div>
+                </SectionHero>
 
                 {view === 'album' ? <AlbumView /> : (
                 <>
@@ -97,13 +96,13 @@ function LearnedContent() {
                         href={next.href}
                         onClick={() => buttonPress()}
                         data-testid={next.testid}
-                        className="lx-hard flex items-center justify-between gap-3 rounded-[18px] bg-surface p-4 active:scale-[0.99] transition"
+                        className="lx-hard lx-press relative flex h-[124px] flex-col justify-center overflow-hidden rounded-[24px] px-[18px] pr-32 text-[var(--on-block)]"
+                        style={{ background: hard.length > 0 ? TOPIC_BLOCK.food : TOPIC_BLOCK.people }}
                     >
-                        <span className="min-w-0">
-                            <span className="block font-display text-lg font-extrabold text-ink">{next.title}</span>
-                            <span className="block text-sm text-muted">{next.hint}</span>
-                        </span>
-                        <span className="shrink-0 rounded-xl bg-warning px-4 py-2 text-sm font-bold text-bg">{next.cta}</span>
+                        <span className="text-[26px] font-extrabold leading-none tracking-[-0.03em]">{next.title}</span>
+                        <span className="mt-1.5 text-sm font-medium leading-snug" data-prose>{next.hint}</span>
+                        <span className="mt-2 text-[15px] font-extrabold underline decoration-2 underline-offset-4">{next.cta}</span>
+                        <IchXi pose="nghi" className="pointer-events-none absolute -bottom-7 -right-4 h-32 w-32" />
                     </Link>
                 )}
 
