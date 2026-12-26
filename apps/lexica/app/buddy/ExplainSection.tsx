@@ -11,6 +11,9 @@ import { hardWords } from '../lib/engagement/hard';
 import { localDate } from '../lib/engagement/ghost';
 import { capture } from '../lib/productAnalytics';
 import { EXPLAIN_MAX, PROMPT_MAX, buddyHardGet, cleanExplain, explainCandidates, explainInbox, explainProblem, explainRate, explainReady, explainReport, explainSend, readSkipped, skipToday, type ExplainBox } from '../lib/explain';
+import { Button } from '../components/ui';
+import { BlockSection, fieldClass } from '../components/ui/BlockSection';
+import { TOPIC_BLOCK } from '../lib/brand';
 import { useKnownWords } from './DuelsSection';
 
 const wordOf = (id: string) => getCard(id)?.word ?? id;
@@ -67,10 +70,7 @@ export default function ExplainSection({ reloadKey }: { reloadKey: number }) {
     const rows = box?.received ?? [];
     if (prompts.length === 0 && rows.length === 0) return null;
     return (
-        <section data-testid="explain-section" className="lx-soft rounded-[18px] bg-surface p-4">
-            <h2 className="flex items-center gap-2 font-semibold text-ink">
-                <Lightbulb className="h-4 w-4 text-accent" /> Giải thích từ
-            </h2>
+        <BlockSection data-testid="explain-section" color={TOPIC_BLOCK.life} title="Giải thích từ" icon={<Lightbulb />} bodyClassName="divide-y-[1.5px] divide-line px-4">
             {prompts.map((p) => (
                 <PromptBox
                     key={p.partnerId + p.card}
@@ -83,35 +83,33 @@ export default function ExplainSection({ reloadKey }: { reloadKey: number }) {
                 />
             ))}
             {rows.length > 0 && (
-                <ul className="mt-3 divide-y divide-line">
+                <ul className="divide-y-[1.5px] divide-line">
                     {rows.map((r) => (
-                        <li key={r.id} className="py-2.5 text-sm">
-                            <p className="text-xs text-muted">
+                        <li key={r.id} className="py-3.5">
+                            <p className="text-sm text-muted">
                                 {r.from_name ?? 'Bạn học'} giải thích từ <b lang="en" className="text-ink">{wordOf(r.card_id)}</b>
                             </p>
-                            <p className="mt-0.5 text-ink">{r.body}</p>
-                            <div className="mt-1.5 flex gap-2 text-xs">
+                            <p className="mt-1 text-[17px] font-bold leading-snug text-ink">{r.body}</p>
+                            <div className="mt-2.5 flex items-center gap-2 text-sm">
                                 {r.helpful === null ? (
                                     <>
-                                        <button
+                                        <Button tone="secondary" size="sm"
                                             onClick={() => void explainRate(r.id, true).then(() => { capture('buddy_explain_helpful', { helpful: true }); resetExplainBox(); return loadBox(); })}
-                                            className="h-8 rounded-lg border border-line px-3 text-ink-2"
                                         >
                                             Dễ hiểu
-                                        </button>
-                                        <button
+                                        </Button>
+                                        <Button tone="secondary" size="sm"
                                             onClick={() => void explainRate(r.id, false).then(() => { capture('buddy_explain_helpful', { helpful: false }); resetExplainBox(); return loadBox(); })}
-                                            className="h-8 rounded-lg border border-line px-3 text-ink-2"
                                         >
                                             Chưa rõ
-                                        </button>
+                                        </Button>
                                     </>
                                 ) : (
                                     <span className="flex h-8 items-center gap-1 text-muted">
                                         <Check className="h-3.5 w-3.5" /> {r.helpful ? 'Bạn thấy dễ hiểu' : 'Bạn thấy chưa rõ'}
                                     </span>
                                 )}
-                                <button onClick={() => void explainReport(r.id).then(() => { resetExplainBox(); return loadBox(); })} className="h-8 rounded-lg px-2 text-subtle hover:text-danger">
+                                <button onClick={() => void explainReport(r.id).then(() => { resetExplainBox(); return loadBox(); })} className="h-9 px-2 font-bold text-muted hover:text-danger">
                                     Báo cáo
                                 </button>
                             </div>
@@ -119,7 +117,7 @@ export default function ExplainSection({ reloadKey }: { reloadKey: number }) {
                     ))}
                 </ul>
             )}
-        </section>
+        </BlockSection>
     );
 }
 
@@ -142,11 +140,11 @@ function PromptBox({ prompt, onDone, today }: { prompt: Prompt; onDone: () => vo
         }
     };
     return (
-        <div data-testid="explain-prompt" className="mt-3 rounded-xl bg-surface-2 p-3">
-            <p className="text-sm text-ink">
+        <div data-testid="explain-prompt" className="py-4">
+            <p className="text-[17px] leading-snug text-ink">
                 {prompt.name} hay sai từ <b lang="en">{wordOf(prompt.card)}</b>. Bạn đã thuộc từ này: viết một câu giải thích cho bạn ấy?
             </p>
-            <label className="mt-2 block">
+            <label className="mt-2.5 block">
                 <span className="sr-only">Lời giải thích</span>
                 <textarea
                     value={text}
@@ -154,27 +152,27 @@ function PromptBox({ prompt, onDone, today }: { prompt: Prompt; onDone: () => vo
                     rows={2}
                     maxLength={EXPLAIN_MAX}
                     placeholder="Ví dụ: nghĩa là rất nhiều, như “abundant rain”."
-                    className="lx-soft w-full resize-none rounded-lg bg-surface px-3 py-2 text-sm text-ink"
+                    className={`${fieldClass} block w-full resize-none py-2.5 text-base`}
                 />
             </label>
-            <div className="mt-1 flex items-center justify-between text-[11px] text-subtle">
+            <div className="mt-1 flex items-center justify-between text-[13px] text-muted">
                 <span>{cleanExplain(text).length}/{EXPLAIN_MAX}. Không gửi đường dẫn hay số điện thoại.</span>
             </div>
             <div className="mt-2 flex gap-2">
-                <button onClick={() => void send()} disabled={!explainReady(text) || busy} className="lx-hard lx-press flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent text-sm font-extrabold text-on-accent disabled:opacity-40">
+                <Button onClick={() => void send()} disabled={!explainReady(text) || busy} className="flex-1">
                     {busy && <Loader2 className="h-4 w-4 animate-spin" />} Gửi
-                </button>
-                <button
+                </Button>
+                <Button
+                    tone="secondary"
                     onClick={() => {
                         skipToday(prompt.card, today);
                         onDone();
                     }}
-                    className="h-9 rounded-lg border border-line px-3 text-sm text-ink-2"
                 >
                     Để sau
-                </button>
+                </Button>
             </div>
-            {(problem || error) && <p className="mt-1.5 text-xs text-danger">{problem || error}</p>}
+            {(problem || error) && <p className="mt-1.5 text-sm font-medium text-danger">{problem || error}</p>}
         </div>
     );
 }

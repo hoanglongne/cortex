@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { Check, Sparkles } from 'lucide-react';
 import { checkSentence, isSentenceLimit, type SentenceFeedback } from '../lib/content/sentenceCheck';
 import { usesWord } from '../lib/journey/outside';
+import { Button } from './ui';
+import { fieldClass } from './ui/BlockSection';
 import { usePlusOpen } from '../lib/plus';
 
 /**
@@ -53,15 +55,15 @@ export default function SentenceBox({
             <textarea
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                rows={2}
+                rows={3}
                 maxLength={400}
                 placeholder={placeholder}
                 aria-label={placeholder}
-                className="w-full lx-soft rounded-xl bg-bg px-3 py-2 text-ink outline-none focus:border-accent"
+                className={`${fieldClass} w-full py-3 text-[17px]`}
             />
-            {missing && <p className="text-xs text-warning">Câu chưa có “{word}” (hoặc một dạng của nó).</p>}
+            {missing && <p className="text-sm font-medium text-danger">Câu chưa có “{word}” (hoặc một dạng của nó).</p>}
             {limited && fresh && (
-                <p data-testid="sentence-limit" className="rounded-xl bg-surface-2 p-3 text-sm text-ink-2">
+                <p data-testid="sentence-limit" className="rounded-2xl bg-surface-2 p-3.5 text-sm text-ink-2">
                     Bạn đã dùng hết lượt AI chữa câu miễn phí hôm nay. Câu của bạn vẫn được lưu, mai bạn lại có lượt mới.
                     {plusOpen && (
                         <>
@@ -74,8 +76,8 @@ export default function SentenceBox({
                 </p>
             )}
             {feedback && fresh && (
-                <div data-testid="sentence-feedback" className="rounded-xl bg-surface-2 p-3 text-sm space-y-1">
-                    <p className={feedback.uses && feedback.ok ? 'text-accent' : 'text-ink-2'}>{feedback.note}</p>
+                <div data-testid="sentence-feedback" className="space-y-1 rounded-2xl bg-surface-2 p-3.5 text-[15px]">
+                    <p className={feedback.uses && feedback.ok ? 'font-bold text-ink' : 'text-ink-2'}>{feedback.note}</p>
                     {feedback.better && (
                         <p className="text-ink">
                             <span className="text-muted">Tự nhiên hơn: </span>
@@ -86,17 +88,13 @@ export default function SentenceBox({
             )}
             <div className="flex flex-wrap gap-2">
                 {has && !missing && !fresh && (
-                    <button onClick={() => void check()} disabled={busy} className="h-10 px-3 lx-soft rounded-xl text-sm text-ink flex items-center gap-1.5 hover:border-line-strong disabled:opacity-50">
-                        <Sparkles className="w-4 h-4" /> {busy ? 'Đang xem…' : 'Nhờ xem giúp'}
-                    </button>
+                    <Button tone="secondary" onClick={() => void check()} disabled={busy}>
+                        <Sparkles className="h-5 w-5" /> {busy ? 'Đang xem…' : 'Nhờ xem giúp'}
+                    </Button>
                 )}
-                <button
-                    onClick={() => onSave(text.trim())}
-                    disabled={!optional && (!has || missing)}
-                    className="lx-hard lx-press h-10 px-4 rounded-xl bg-accent text-on-accent text-sm font-extrabold flex items-center gap-1.5 disabled:opacity-40"
-                >
-                    <Check className="w-4 h-4" /> {saveLabel}
-                </button>
+                <Button onClick={() => onSave(text.trim())} disabled={!optional && (!has || missing)}>
+                    <Check className="h-5 w-5" /> {saveLabel}
+                </Button>
             </div>
         </div>
     );
