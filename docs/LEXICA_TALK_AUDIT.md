@@ -71,3 +71,13 @@ Bỏ (ngừng phát) cụm mà người học từ B1 đã biết và đứng ri
 Đã làm: ngừng phát **125 thẻ** (`TALK_RETIRED` trong `app/data/talkCards.ts`; thẻ vẫn còn trong bộ nên tiến độ đã có không mất), thêm **41 thẻ** sâu hơn (g475 đến g516). Còn lại để phát: 61 Cơ bản, 224 Trung cấp, 95 Nâng cao. Người chọn mức Cơ bản chỉ có khoảng 6 ngày thẻ mới rồi được gợi ý lên mức tiếp (thẻ "hết thẻ mới" của #218).
 
 Chưa làm được: người bản ngữ duyệt (#218). Việc phân loại "quá dễ" ở đây là phán đoán của AI, nên danh sách `TALK_RETIRED` là chỗ người duyệt nên xem đầu tiên.
+
+## Đổi luật chọn thẻ (2026-12-26, thay cho mục trên)
+Người dùng thử vẫn thấy nhiều cụm "nhảm tới mức nực cười". Lần trước chỉ bỏ những cụm trông quá dễ, nên phần còn lại vẫn đầy "to go", "I'm full", "the bill". Luật mới đảo ngược: **cụm nào không viết được lý do đáng học thì không được phát**.
+
+- Lý do nằm ở `app/data/talkNotes.ts`, hiện ngay dưới nghĩa trên thẻ. Lý do hợp lệ: nghĩa không đoán được từ từng chữ, lỗi người Việt hay mắc, hoặc nói được với ai. "Hay dùng" không phải lý do.
+- `TALK_RETIRED` tự tính: mọi thẻ không có ghi chú. Thẻ đó không được phát, không vào Ôn, Nói, Chơi, Album; tiến độ cũ vẫn giữ.
+- Đang phát **292 thẻ**: 139 thẻ cũ có lý do, 153 cụm mới (g517 đến g669). Không còn mức Cơ bản trong nhánh này.
+- Nhánh Giao tiếp không còn chặn theo mức. Độ khó bắt đầu theo mức đã chọn rồi tăng theo những cụm người học nói đã biết (`lib/journey/talkLevel.ts`).
+- Thẻ thử đầu tiên khi mở app chỉ lấy từ `FIRST_PHRASES` (`TryFirst.tsx`): cụm trông dễ mà nghĩa bất ngờ.
+- Ghi chú và cụm mới do AI soạn, vẫn cần người bản ngữ duyệt (#218). Gói `talk` từ Studio không qua luật này.

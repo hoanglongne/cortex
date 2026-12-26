@@ -11,11 +11,12 @@ import { capture } from '../lib/productAnalytics';
 export default function TalkRanOutCard() {
     const path = useLexicaStore((s) => s.path);
     const progress = useLexicaStore((s) => s.cardProgress);
+    const known = useLexicaStore((s) => s.knownWords);
     const setPath = useLexicaStore((s) => s.setPath);
-    if (!path || !talkRanOut(path, progress)) return null;
+    if (!path || !talkRanOut(path, progress, known)) return null;
     return (
         <section data-testid="talk-ran-out" className="lx-soft w-full rounded-[18px] bg-surface p-4">
-            <p className="text-sm font-medium text-ink">Bạn đã học hết cụm Giao tiếp ở mức này</p>
+            <p className="text-sm font-medium text-ink">Bạn đã học hết cụm Giao tiếp</p>
             <p className="mt-1 text-xs text-muted">Các cụm đã học vẫn được ôn đúng hạn. Muốn học từ mới tiếp, chuyển sang nhánh Chứng chỉ (từ học thuật). Đổi lại được trong Cài đặt.</p>
             <button
                 onClick={() => {

@@ -1,6 +1,8 @@
 import { hardInterval, isHard } from './engagement/hard';
 import { currentSchedule, DAY_MS, nextSchedule, type Quality } from './srs';
-import { getCard, getCurrentDropCards, getDeckCards } from './content/repository';
+import { getCard, getCurrentDropCards, getDeckCards, isTooEasy } from './content/repository';
+import { talkTarget } from './journey/talkLevel';
+import { withoutKnown, type KnownWords } from './journey/known';
 import { VocabCardData, DifficultyLevel } from '../types/vocab';
 
 /**
@@ -188,15 +190,20 @@ export function generateInitialDeck(
     forcedCardIds: string[] = [],
     shouldInjectReview: boolean = true,
     /** The learner's branch (docs/LEXICA_DIRECTION.md): only its cards are dealt as new. */
-    branch: 'cert' | 'talk' = 'cert'
+    branch: 'cert' | 'talk' = 'cert',
+    /** "Đã biết, không học": never dealt, and how the Giao tiếp branch finds the right difficulty. */
+    known: KnownWords = {}
 ): VocabCardData[] {
     const deck: VocabCardData[] = [];
     const DECK_SIZE = 10;
 
     // Filter database by branch, and by level if specified
-    const ofBranch = getDeckCards().filter(card => (card.branch ?? 'cert') === branch);
-    const filteredDatabase = (selectedLevel && selectedLevel !== 'all')
-        ? ofBranch.filter(card => card.level === selectedLevel)
+    const ofBranch = withoutKnown(getDeckCards(), known).filter(card => (card.branch ?? 'cert') === branch);
+    // Giao tiếp has no level wall: its phrases are picked near a target that climbs with what the learner
+    // already knows (lib/journey/talkLevel.ts), so nobody is stuck among the easiest ones.
+    const levelFilter = branch === 'talk' ? null : selectedLevel;
+    const filteredDatabase = (levelFilter && levelFilter !== 'all')
+        ? ofBranch.filter(card => card.level === levelFilter)
         : ofBranch;
 
     // Local copy of seenCardIds to avoid mutating the Zustand store directly
@@ -214,6 +221,7 @@ export function generateInitialDeck(
         deck.push({
             ...cardData,
             state: progress?.state || 'seed',
+            queued: true,
         });
 
         seenCardIds.push(cardData.id);
@@ -293,8 +301,9 @@ export function generateInitialDeck(
     });
 
     const localStats = { ...userStats, seenCardIds };
+    if (branch === 'talk') localStats.currentElo = talkTarget(selectedLevel, cardProgress, known, (id) => getCard(id));
     while (deck.length < DECK_SIZE) {
-        const nextCard = selectNextCard(localStats, newCardsOnly, selectedLevel);
+        const nextCard = selectNextCard(localStats, newCardsOnly, levelFilter);
         if (!nextCard) break; // No more cards available
 
         // Check if card has existing progress
@@ -488,7 +497,7 @@ export function getDueCards(
 ): UserCardProgress[] {
     // Hard words first, then the longest overdue.
     return Object.values(cardProgress)
-        .filter(isCardDue)
+        .filter((p) => isCardDue(p) && !isTooEasy(p.cardId))
         .sort((a, b) => Number(isHard(b)) - Number(isHard(a)) || a.nextReviewAt - b.nextReviewAt);
 }
 
@@ -515,7 +524,7 @@ export function getProgressStats(cardProgress: Record<string, UserCardProgress>)
     Object.values(cardProgress).forEach(progress => {
         stats.total++;
         stats[progress.state]++;
-        if (isCardDue(progress)) {
+        if (isCardDue(progress) && !isTooEasy(progress.cardId)) {
             stats.dueToday++;
         }
     });

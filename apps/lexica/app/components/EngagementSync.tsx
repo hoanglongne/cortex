@@ -8,7 +8,7 @@ import { useEconomy } from '../lib/engagement/economy';
 import { freezeTarget, pendingClaims, readClaimed, rememberClaimed } from '../lib/engagement/claims';
 import { localDate, previousDate } from '../lib/engagement/ghost';
 import { buildSets, setProgress } from '../lib/engagement/collection';
-import { getAllCards, getCurrentDrop, useContentVersion } from '../lib/content/repository';
+import { getAlbumCards, getCurrentDrop, useContentVersion } from '../lib/content/repository';
 
 /**
  * Mount once in the root layout. For signed-in users it loads the wallet,
@@ -53,7 +53,7 @@ export default function EngagementSync() {
     const completedSets = useMemo(() => {
         void contentVersion;
         const drop = getCurrentDrop();
-        return buildSets(getAllCards(), drop ? { [drop.id]: drop.title } : {})
+        return buildSets(getAlbumCards(), drop ? { [drop.id]: drop.title } : {})
             .filter((set) => setProgress(set, cardProgress).complete)
             .map((set) => ({ id: set.id, label: set.label }));
     }, [contentVersion, cardProgress]);

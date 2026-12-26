@@ -178,6 +178,9 @@ export default function VocabCard({ card, index, onSwipe, revealed: controlledRe
     const speak = <SpeakButton word={card.word} onSpeak={speakWord} />;
     const extras = (
         <>
+            {card.note && (
+                <p data-testid="card-note" className="rounded-xl border-2 border-[var(--on-block)] bg-accent px-3 py-2 text-[15px] font-bold leading-snug text-on-accent">{card.note}</p>
+            )}
             <InTheWild word={card.word} quotes={quotes} />
             {aid && <p className="text-sm leading-relaxed">Mẹo nhớ: {aid}</p>}
             {restoreOriginal && (

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, ChevronDown, Gift, Hammer, HelpCircle, Leaf, Lock, Shield, Snowflake, Sparkles, Sprout, Ticket, Trophy, Wand2, X } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
-import { getAllCards, getCard, getCurrentDrop, getQuotes, useContentVersion } from '../lib/content/repository';
+import { getAlbumCards, getCard, getCurrentDrop, getQuotes, useContentVersion } from '../lib/content/repository';
 import { buildSets, isOwned, seasonOpen, setProgress, type CollectionSet } from '../lib/engagement/collection';
 import { CONCEPTS, editionPerks, markExplained, nextExplainer, nextGoal, PERK_LABEL, readExplained, secondExample, walletLines, walletVisible, type Concept } from '../lib/engagement/albumGuide';
 import { scenarioFor } from '../lib/content/persona';
@@ -63,7 +63,7 @@ export default function AlbumView() {
     const sets = useMemo(() => {
         void version;
         const drop = getCurrentDrop();
-        return buildSets(getAllCards(), drop ? { [drop.id]: drop.title } : {});
+        return buildSets(getAlbumCards(), drop ? { [drop.id]: drop.title } : {});
     }, [version]);
 
     const totals = useMemo(() => {
