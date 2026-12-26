@@ -3,10 +3,14 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { School } from 'lucide-react';
 import { QueryPage, useQueryParam } from '../lib/useQueryParam';
 import { useAuth } from '../context/AuthContext';
 import AuthGate from '../components/AuthGate';
+import { IchXi } from '../components/brand/IchXi';
+import { Button } from '../components/ui';
+import { fieldClass } from '../components/ui/BlockSection';
+import { SectionHero } from '../components/ui/SectionHero';
+import { TOPIC_BLOCK } from '../lib/brand';
 import { joinClass } from '../lib/classes';
 import { capture } from '../lib/productAnalytics';
 import { EVENTS } from '@cortex/events';
@@ -48,30 +52,20 @@ function JoinPage() {
 
     if (loading) return <div className="min-h-screen bg-bg" />;
     return (
-        <div className="min-h-screen bg-bg px-4 py-10">
+        <div className="min-h-screen bg-bg px-4 py-6">
             <div className="max-w-md mx-auto space-y-4">
-                <section className="lx-soft rounded-[18px] bg-surface p-5">
-                    <p className="flex items-center gap-2 font-semibold text-ink">
-                        <School className="w-4 h-4 text-accent" /> Vào lớp <span className="font-mono tracking-widest">{clean}</span>
-                    </p>
-                    <p className="mt-1 text-sm text-muted">Giáo viên sẽ thấy tên bạn, 4 con số Hiểu, Nhớ, Gặp, Dùng, tiến độ trên những từ lớp giao, và số lần sai theo từng nhóm âm. Không thấy gì khác: không có bản ghi giọng nói.</p>
+                <SectionHero color={TOPIC_BLOCK.social} title="Vào lớp" back={null} hint={<>Mã lớp <b className="tracking-widest">{clean}</b></>} art={<IchXi pose="chao" className="h-28 w-28" />}>
                     {user && (
-                        <div className="mt-4 space-y-2">
-                            <input
-                                value={shownName}
-                                onChange={(e) => setName(e.target.value)}
-                                maxLength={40}
-                                placeholder="Tên hiện trong lớp"
-                                aria-label="Tên hiện trong lớp"
-                                className="lx-soft w-full h-11 rounded-xl bg-bg px-3 text-ink"
-                            />
-                            <button onClick={() => void join()} disabled={busy || !shownName.trim()} className="lx-hard lx-press w-full h-11 rounded-xl bg-accent text-on-accent font-extrabold disabled:opacity-40">
+                        <div className="mt-5 space-y-3">
+                            <input value={shownName} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Tên hiện trong lớp" aria-label="Tên hiện trong lớp" className={`${fieldClass} h-12 w-full text-base font-bold`} />
+                            <Button size="lg" onClick={() => void join()} disabled={busy || !shownName.trim()} className="w-full">
                                 {busy ? 'Đang vào…' : 'Vào lớp và học hôm nay'}
-                            </button>
-                            {error && <p className="text-sm text-danger">{error}</p>}
+                            </Button>
+                            {error && <p className="font-bold">{error}</p>}
                         </div>
                     )}
-                </section>
+                </SectionHero>
+                <p className="px-1 text-sm leading-snug text-muted">Giáo viên sẽ thấy tên bạn, 4 con số Hiểu, Nhớ, Gặp, Dùng, tiến độ trên những từ lớp giao, và số lần sai theo từng nhóm âm. Không thấy gì khác: không có bản ghi giọng nói.</p>
                 {!user && <AuthGate reason="Đăng nhập bằng email để vào lớp." redirectPath={`/join?code=${clean}`} />}
                 <p className="text-center">
                     <Link href="/" className="text-sm text-muted hover:text-accent">

@@ -1,6 +1,10 @@
 'use client';
 
+import { IchXi } from '../../components/brand/IchXi';
 import Link from 'next/link';
+import { buttonClass } from '../../components/ui';
+import { SectionHero } from '../../components/ui/SectionHero';
+import { TOPIC_BLOCK } from '../../lib/brand';
 import { getPassage, useContentVersion } from '../../lib/content/repository';
 import PassageReader from '../../components/PassageReader';
 import { QueryPage, useQueryParam } from '../../lib/useQueryParam';
@@ -16,11 +20,14 @@ function ReadPassagePage() {
 
     if (!passage) {
         return (
-            <div className="min-h-screen bg-bg flex flex-col items-center justify-center gap-4 px-4 text-center">
-                <p className="text-ink font-semibold">Không tìm thấy đoạn văn này.</p>
-                <Link href="/read" className="text-accent underline">
-                    Xem các đoạn khác
-                </Link>
+            <div className="min-h-screen bg-bg px-4 py-6">
+                <div className="mx-auto max-w-2xl">
+                    <SectionHero color={TOPIC_BLOCK.life} title="Lạc mất bài" wide back="Đọc" fallback="/read" hint="Không tìm thấy đoạn văn này." art={<IchXi pose="nghi" className="h-24 w-24" />}>
+                        <Link href="/read" className={buttonClass('primary', 'lg', 'mt-4 w-full')}>
+                            Xem các đoạn khác
+                        </Link>
+                    </SectionHero>
+                </div>
             </div>
         );
     }

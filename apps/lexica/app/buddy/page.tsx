@@ -4,8 +4,7 @@ import { BuddyEmpty } from '../components/brand/Art';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bell, Check, ChevronDown, Copy, Flame, Loader2, LogOut, Pencil, Plus, Share2, Swords, Trophy, UserX, Zap } from 'lucide-react';
-import Link from 'next/link';
+import { Bell, Check, ChevronDown, Copy, Flame, Loader2, Pencil, Share2, Swords, Trophy, UserPlus, UserX, Zap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLexicaStore } from '../store/lexicaStore';
 import AuthGate from '../components/AuthGate';
@@ -37,7 +36,11 @@ import { cheersToday, type CheerKind, type CheersToday } from '../lib/cheers';
 import { askInbox, buddyBlock, dateList, dateStatus, giftInbox, questWeek, shiftDate, shieldsTeam, weekDates, weekStart, type Quest, type Shield } from '../lib/buddySocial';
 import { capture } from '../lib/productAnalytics';
 import { AsksCard, DatesCard, GiftsCard, GivePanel, PushCard, QuestCard, TodayWordsCard } from './Social';
-import { EmptyState } from '../components/ui';
+import { Button, buttonClass, Chip, EmptyState } from '../components/ui';
+import { BlockSection, fieldClass } from '../components/ui/BlockSection';
+import { SectionHero } from '../components/ui/SectionHero';
+import { IchXi } from '../components/brand/IchXi';
+import { BRAND, TOPIC_BLOCK } from '../lib/brand';
 
 type Week = Record<string, Record<string, DailyActivity>>;
 
@@ -77,7 +80,7 @@ export default function BuddyPage() {
  */
 function Buddy() {
     const params = useSearchParams();
-    const { user, profile, loading: authLoading, signOut, refreshProfile } = useAuth();
+    const { user, profile, loading: authLoading, refreshProfile } = useAuth();
     const currentStreak = useLexicaStore((s) => s.currentStreak);
     const daysDone = useLexicaStore((s) => s.daysDone);
     const dailyProgress = useLexicaStore((s) => s.dailyProgress);
@@ -162,9 +165,7 @@ function Buddy() {
         return (
             <div className="min-h-screen bg-bg px-4 py-6">
                 <div className="mx-auto max-w-md space-y-4">
-                    <Link href="/me" className="inline-block pb-2 text-sm font-bold text-ink">← Tôi</Link>
-                    <h1 className="text-[44px] font-extrabold leading-none tracking-[-0.045em] text-ink">Bạn học</h1>
-                    <p className="text-[15px] text-muted">Học cùng tối đa 5 người bạn: thấy tuần học của nhau, giữ chuỗi đôi, nhắc nhau mỗi ngày.</p>
+                    <SectionHero color={TOPIC_BLOCK.people} title="Bạn học" back="Tôi" fallback="/me" hint="Học cùng tối đa 5 người bạn: thấy tuần học của nhau, giữ chuỗi đôi, nhắc nhau mỗi ngày." art={<IchXi pose="chao" className="h-24 w-24" />} />
                     <AuthGate reason={params.get('code') ? 'Đăng nhập để nhận lời mời của bạn.' : 'Cần tài khoản để kết nối với bạn bè.'} redirectPath={`/buddy${params.get('code') ? `?code=${params.get('code')}` : ''}`} />
                 </div>
             </div>
@@ -182,62 +183,60 @@ function Buddy() {
     return (
         <div className="min-h-screen bg-bg pb-8">
             <div className="max-w-md lg:max-w-2xl mx-auto px-4 lg:px-8 pt-6 space-y-4">
-                <div className="flex items-center justify-between">
-                    <Link href="/me" className="text-muted hover:text-accent text-sm">
-                        ← Tôi
-                    </Link>
-                    <p className="text-ink font-bold">Bạn học</p>
-                    <button onClick={signOut} className="text-muted hover:text-ink" aria-label="Đăng xuất">
-                        <LogOut className="w-4 h-4" />
-                    </button>
-                </div>
-
                 {/* Me: name, streak, today, this week */}
-                <section className={`rounded-2xl border p-4 ${goalMet ? 'lx-soft bg-surface-2' : 'border-line bg-surface'}`}>
-                    <div className="flex items-center justify-between gap-2">
-                        {editingName ? (
-                            <div className="flex items-center gap-1">
-                                <input
-                                    autoFocus
-                                    value={nameInput}
-                                    onChange={(e) => setNameInput(e.target.value)}
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter') void saveName();
-                                        if (e.key === 'Escape') setEditingName(false);
+                <SectionHero
+                    color={TOPIC_BLOCK.people}
+                    title="Bạn học"
+                    back="Tôi"
+                    fallback="/me"
+                    hint={goalMet ? 'Hôm nay bạn đã đạt mục tiêu. Bạn bè sẽ thấy điều đó.' : 'Xong phiên Hôm nay là đạt mục tiêu ngày, giữ chuỗi đôi với bạn bè.'}
+                    art={<IchXi pose={goalMet ? 'dung' : 'chao'} className="h-24 w-24 sm:h-28 sm:w-28" />}
+                >
+                    <div className="mt-4 rounded-[20px] border-2 border-[var(--on-block)] bg-white p-3.5">
+                        <div className="flex min-h-11 items-center justify-between gap-2">
+                            {editingName ? (
+                                <div className="flex min-w-0 items-center gap-1">
+                                    <input
+                                        autoFocus
+                                        value={nameInput}
+                                        onChange={(e) => setNameInput(e.target.value)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') void saveName();
+                                            if (e.key === 'Escape') setEditingName(false);
+                                        }}
+                                        maxLength={20}
+                                        aria-label="Tên hiển thị"
+                                        className="h-11 w-40 min-w-0 rounded-xl border-2 border-[var(--on-block)] bg-white px-3 text-base font-bold outline-none"
+                                    />
+                                    <button onClick={() => void saveName()} disabled={savingName || !nameInput.trim()} className="p-2 disabled:opacity-40" aria-label="Lưu tên">
+                                        {savingName ? <Loader2 className="h-5 w-5 animate-spin" /> : <Check className="h-5 w-5 stroke-[3]" />}
+                                    </button>
+                                </div>
+                            ) : (
+                                <button
+                                    onClick={() => {
+                                        setNameInput(profile?.nickname ?? '');
+                                        setEditingName(true);
                                     }}
-                                    maxLength={20}
-                                    aria-label="Tên hiển thị"
-                                    className="w-36 h-9 px-2 bg-surface-2 border border-accent rounded-lg text-ink text-sm outline-none"
-                                />
-                                <button onClick={() => void saveName()} disabled={savingName || !nameInput.trim()} className="p-2 text-accent disabled:opacity-40" aria-label="Lưu tên">
-                                    {savingName ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+                                    className="flex min-w-0 items-center gap-2 text-left text-lg font-extrabold tracking-[-0.02em]"
+                                >
+                                    <span className="min-w-0 truncate">{profile?.nickname ?? 'Đặt tên của bạn'}</span> <Pencil className="h-4 w-4 shrink-0" />
                                 </button>
-                            </div>
-                        ) : (
-                            <button
-                                onClick={() => {
-                                    setNameInput(profile?.nickname ?? '');
-                                    setEditingName(true);
-                                }}
-                                className="flex items-center gap-1.5 font-semibold text-ink hover:text-accent"
-                            >
-                                {profile?.nickname ?? 'Đặt tên để bạn bè nhận ra'} <Pencil className="w-3.5 h-3.5 text-muted" />
-                            </button>
-                        )}
-                        <span className="flex items-center gap-1 text-sm text-ink-2">
-                            <Flame className={`w-4 h-4 ${currentStreak > 0 ? 'text-warning' : 'text-subtle'}`} /> {currentStreak} ngày
-                        </span>
+                            )}
+                            <span className="flex shrink-0 items-center gap-1 font-extrabold">
+                                <Flame className="h-5 w-5" /> {currentStreak} ngày
+                            </span>
+                        </div>
+                        <WeekDots days={days} acts={week[user.id]} today={today} forceToday={goalMet} onWhite />
                     </div>
-                    <p className="mt-1 text-sm text-muted">{goalMet ? 'Hôm nay bạn đã đạt mục tiêu. Bạn bè sẽ thấy điều đó.' : 'Xong phiên Hôm nay là đạt mục tiêu ngày, giữ chuỗi đôi với bạn bè.'}</p>
-                    <WeekDots days={days} acts={week[user.id]} today={today} forceToday={goalMet} />
-                </section>
+                </SectionHero>
 
                 {/* One thing at a time: the friends, what waits in the inbox, the week */}
-                <nav className="lx-soft flex gap-1 rounded-xl bg-surface p-1" role="tablist" aria-label="Bạn học">
+                <nav className="lx-soft flex gap-1 rounded-2xl bg-surface p-1" role="tablist" aria-label="Bạn học">
                     {([['friends', 'Bạn học'], ['inbox', 'Hộp thư'], ['week', 'Tuần này']] as const).map(([id, label]) => (
-                        <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`h-9 flex-1 rounded-lg text-sm font-semibold ${tab === id ? 'bg-surface-2 text-accent' : 'text-ink-2'}`}>
+                        <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`h-11 flex-1 whitespace-nowrap rounded-xl text-[15px] font-extrabold ${tab === id ? 'bg-ink text-bg' : 'text-ink-2'}`}>
                             {label}
-                            {id === 'inbox' && waiting > 0 && <span className="ml-1.5 rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-bold text-on-accent">{waiting}</span>}
+                            {id === 'inbox' && waiting > 0 && <span className="ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full border-[1.5px] border-[var(--on-block)] bg-[var(--topic-love)] px-1 text-xs font-extrabold text-[var(--on-block)]">{waiting}</span>}
                         </button>
                     ))}
                 </nav>
@@ -260,24 +259,21 @@ function Buddy() {
                 {tab === 'week' && (
                     <div className="space-y-4">
                         <QuestCard quest={quest} last={lastQuest.members.length > 1 && lastQuest.damage > 0 ? lastQuest : null} meId={user.id} today={today} days={weekDates(thisMonday)} onShield={() => void load(user.id)} />
-                {/* Weekly ranking, only with friends */}
-                {buddies.length > 0 && (
-                    <section className="lx-soft rounded-[18px] bg-surface p-4">
-                        <h2 className="flex items-center gap-2 font-semibold text-ink">
-                            <Trophy className="w-4 h-4 text-warning" /> Tuần này
-                        </h2>
-                        <ol className="mt-2 space-y-1.5">
-                            {ranking.map((r, i) => (
-                                <li key={r.id} className={`flex items-center gap-3 rounded-lg px-2 py-1.5 ${r.id === user.id ? 'bg-surface-2' : ''}`}>
-                                    <span className="w-5 font-mono text-sm text-muted">{i + 1}</span>
-                                    <span className="flex-1 truncate text-sm text-ink">{r.id === user.id ? `${r.name} (bạn)` : r.name}</span>
-                                    <span className="text-xs text-muted tabular-nums">
-                                        {r.days}/7 ngày · {r.words} từ
-                                    </span>
-                                </li>
-                            ))}
-                        </ol>
-                    </section>
+                        {/* Weekly ranking, only with friends */}
+                        {buddies.length > 0 && (
+                            <BlockSection color={BRAND.gold} title="Tuần này" icon={<Trophy />} bodyClassName="">
+                                <ol className="divide-y-[1.5px] divide-line">
+                                    {ranking.map((r, i) => (
+                                        <li key={r.id} className={`flex items-center gap-3 px-4 py-3 ${r.id === user.id ? 'bg-surface-2' : ''}`}>
+                                            <span className="w-6 text-2xl font-extrabold leading-none tabular-nums text-ink">{i + 1}</span>
+                                            <span className="min-w-0 flex-1 truncate font-bold text-ink">{r.id === user.id ? `${r.name} (bạn)` : r.name}</span>
+                                            <span className="shrink-0 text-sm tabular-nums text-muted">
+                                                {r.days}/7 ngày · {r.words} từ
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ol>
+                            </BlockSection>
                 )}
 
                     </div>
@@ -285,20 +281,20 @@ function Buddy() {
 
                 {tab === 'friends' && (
                     <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                    <h2 className="text-ink font-semibold">
-                        Bạn học ({buddies.length}/{MAX_BUDDIES})
+                <div className="flex items-center justify-between gap-3 px-1">
+                    <h2 className="whitespace-nowrap text-xl font-extrabold text-ink">
+                        {buddies.length}/{MAX_BUDDIES} bạn
                     </h2>
                     {buddies.length < MAX_BUDDIES && (
-                        <button onClick={() => setShowAdd((v) => !v)} className="flex items-center gap-1 text-accent text-sm">
-                            <Plus className="w-4 h-4" /> Thêm bạn
-                        </button>
+                        <Button size={buddies.length === 0 ? 'md' : 'sm'} tone={buddies.length === 0 && !showAdd ? 'primary' : 'secondary'} aria-expanded={showAdd} onClick={() => setShowAdd((v) => !v)}>
+                            <UserPlus className="h-5 w-5" /> Thêm bạn
+                        </Button>
                     )}
                 </div>
 
                 <AnimatePresence>
                     {showAdd && (
-                        <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+                        <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="-mx-1 overflow-hidden px-1 pb-1.5">
                             <AddBuddy userId={user.id} initialCode={params.get('code') ?? ''} onAdded={() => void load(user.id)} />
                         </motion.div>
                     )}
@@ -311,18 +307,19 @@ function Buddy() {
                 ) : buddies.length === 0 ? (
                     <EmptyState art={<BuddyEmpty className="h-28 w-44 text-ink" />} title="Chưa có bạn học nào" text="Bấm “Thêm bạn”, gửi link mời qua Zalo hoặc Messenger. Bạn ấy mở link là kết nối." />
                 ) : (
-                    <div className="space-y-3">
-                        <div className="flex items-center gap-1.5 text-xs" role="group" aria-label="Chọn game thách đấu">
-                            <span className="text-muted mr-1">Thách đấu bằng</span>
+                    <div className="space-y-4">
+                        <div className="flex flex-wrap items-center gap-2 px-1" role="group" aria-label="Chọn game thách đấu">
+                            <span className="w-full text-sm font-bold text-muted">Thách đấu bằng</span>
                             {DUEL_GAMES.map((g) => (
-                                <button key={g.id} onClick={() => setDuelGame(g.id)} aria-pressed={duelGame === g.id} className={`h-8 px-3 rounded-lg border font-medium ${duelGame === g.id ? 'bg-ink border-ink text-bg font-bold' : 'bg-surface-2 border-line-strong/50 text-ink-2'}`}>
+                                <Chip key={g.id} onClick={() => setDuelGame(g.id)} on={duelGame === g.id}>
                                     {g.label}
-                                </button>
+                                </Chip>
                             ))}
                         </div>
-                        {buddies.map((b) => (
+                        {buddies.map((b, i) => (
                             <BuddyCard
                                 key={b.id}
+                                color={BUDDY_COLORS[i % BUDDY_COLORS.length]}
                                 buddy={b}
                                 days={days}
                                 week={week[b.id]}
@@ -345,6 +342,7 @@ function Buddy() {
                         ))}
                     </div>
                 )}
+                {duel.error && <p className="px-1 text-sm font-medium text-danger" role="alert">{duel.error}</p>}
                 <AnonCard hasBuddies={buddies.length > 0} onChange={setAnonPaired} />
                     </div>
                 )}
@@ -353,8 +351,11 @@ function Buddy() {
     );
 }
 
-/** Seven days, oldest first: filled when the person studied that day. */
-function WeekDots({ days, acts, today, forceToday = false }: { days: string[]; acts: Record<string, DailyActivity> | undefined; today: string; forceToday?: boolean }) {
+/** Each friend keeps one colour in the list. */
+const BUDDY_COLORS = [TOPIC_BLOCK.work, TOPIC_BLOCK.love, TOPIC_BLOCK.money, TOPIC_BLOCK.study, TOPIC_BLOCK.food];
+
+/** Seven days, oldest first: ticked when the day's goal was met, a dot when they only studied a little. `onWhite`: inside the coloured top block. */
+function WeekDots({ days, acts, today, forceToday = false, onWhite = false }: { days: string[]; acts: Record<string, DailyActivity> | undefined; today: string; forceToday?: boolean; onWhite?: boolean }) {
     return (
         <ol className="mt-3 grid grid-cols-7 gap-1.5" aria-label="7 ngày qua">
             {days.map((d) => {
@@ -363,10 +364,10 @@ function WeekDots({ days, acts, today, forceToday = false }: { days: string[]; a
                 const met = Boolean(a?.goal_met) || (d === today && forceToday);
                 return (
                     <li key={d} className="flex flex-col items-center gap-1" title={`${weekday(d)} ${Number(d.slice(8))}/${Number(d.slice(5, 7))}: ${met ? 'đạt mục tiêu' : studied ? 'có học' : 'chưa học'}`}>
-                        <span className={`w-7 h-7 rounded-full flex items-center justify-center ${met ? 'bg-accent text-on-accent' : studied ? 'bg-surface-2' : 'bg-surface-2'} ${d === today ? 'ring-1 ring-ink-2' : ''}`}>
-                            {met && <Check className="w-3.5 h-3.5" />}
+                        <span className={`flex aspect-square w-full max-w-10 items-center justify-center rounded-xl border-2 border-[var(--outline)] ${met ? 'bg-accent text-on-accent' : onWhite ? 'bg-white' : 'bg-surface-2'}`}>
+                            {met ? <Check className="h-5 w-5 stroke-[3]" /> : studied ? <span className={`h-2.5 w-2.5 rounded-full ${onWhite ? 'bg-[var(--on-block)]' : 'bg-ink'}`} /> : null}
                         </span>
-                        <span className={`text-[10px] ${d === today ? 'text-ink' : 'text-subtle'}`}>{d === today ? 'Nay' : weekday(d)}</span>
+                        <span className={`text-xs ${d === today ? 'font-extrabold' : onWhite ? 'font-medium' : 'text-muted'}`}>{d === today ? 'Nay' : weekday(d)}</span>
                     </li>
                 );
             })}
@@ -402,32 +403,30 @@ function AddBuddy({ userId, initialCode, onAdded }: { userId: string; initialCod
     };
 
     return (
-        <div className="lx-soft rounded-[18px] bg-surface p-4 space-y-4">
-            <div className="space-y-2">
-                <p className="text-sm text-ink-2">Mời một người bạn</p>
+        <BlockSection color={TOPIC_BLOCK.money} title="Mời một người bạn" icon={<UserPlus />} bodyClassName="">
+            <div className="p-4">
                 {code ? (
-                    <>
+                    <div className="space-y-2.5">
                         <div className="flex gap-2">
-                            <div className="flex-1 h-11 rounded-lg bg-surface-2 text-ink font-mono text-lg tracking-widest flex items-center justify-center">{code}</div>
-                            <button onClick={() => void navigator.clipboard.writeText(code)} className="h-11 px-3 lx-soft rounded-lg text-ink" aria-label="Chép mã">
-                                <Copy className="w-4 h-4" />
+                            <div className="flex h-14 min-w-0 flex-1 items-center justify-center rounded-2xl border-2 border-[var(--outline)] bg-surface-2 text-2xl font-extrabold tracking-[0.2em] text-ink">{code}</div>
+                            <button onClick={() => void navigator.clipboard.writeText(code)} className="lx-soft lx-press flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-surface text-ink" aria-label="Chép mã">
+                                <Copy className="h-5 w-5" />
                             </button>
                         </div>
-                        <button onClick={() => void send()} className="lx-hard lx-press w-full h-11 rounded-xl bg-accent text-on-accent font-extrabold flex items-center justify-center gap-2">
-                            <Share2 className="w-4 h-4" /> Gửi link mời
-                        </button>
-                        <p className="text-xs text-muted text-center">{shared || 'Mã và link dùng được trong 48 giờ, cho một người.'}</p>
-                    </>
+                        <Button size="lg" onClick={() => void send()} className="w-full">
+                            <Share2 className="h-5 w-5" /> Gửi link mời
+                        </Button>
+                        <p className="text-center text-sm text-muted">{shared || 'Mã và link dùng được trong 48 giờ, cho một người.'}</p>
+                    </div>
                 ) : (
-                    <button onClick={() => void create()} className="w-full h-11 rounded-xl bg-surface-2 hover:bg-surface-3 text-ink text-sm">
+                    <Button size="lg" tone={joinCode ? 'secondary' : 'primary'} onClick={() => void create()} className="w-full">
                         Tạo link mời
-                    </button>
+                    </Button>
                 )}
             </div>
-            <div className="border-t border-line" />
-            <div className="space-y-2">
-                <p className="text-sm text-ink-2">Có mã từ bạn bè?</p>
-                <div className="flex gap-2">
+            <div className="border-t-2 border-[var(--outline)] p-4">
+                <p className="font-extrabold text-ink">Có mã từ bạn bè?</p>
+                <div className="mt-2.5 flex gap-2">
                     <input
                         value={joinCode}
                         onChange={(e) => {
@@ -438,20 +437,20 @@ function AddBuddy({ userId, initialCode, onAdded }: { userId: string; initialCod
                         placeholder="ABC123"
                         maxLength={6}
                         aria-label="Mã mời"
-                        className="flex-1 h-11 px-4 bg-surface-2 border border-line-strong rounded-lg text-ink font-mono text-center text-lg tracking-widest outline-none focus:border-accent uppercase"
+                        className={`${fieldClass} h-14 min-w-0 flex-1 text-center text-2xl font-extrabold uppercase tracking-[0.2em]`}
                     />
-                    <button onClick={() => void join()} disabled={joinCode.length < 6 || status === 'loading'} className="lx-hard lx-press h-11 px-4 rounded-lg bg-accent text-on-accent font-extrabold disabled:opacity-40">
-                        {status === 'loading' ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Kết bạn'}
-                    </button>
+                    <Button size="lg" tone={joinCode ? 'primary' : 'secondary'} onClick={() => void join()} disabled={joinCode.length < 6 || status === 'loading'}>
+                        {status === 'loading' ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Kết bạn'}
+                    </Button>
                 </div>
-                {status === 'error' && <p className="text-danger text-xs">{error}</p>}
-                {status === 'success' && <p className="text-accent text-xs">Đã kết nối! Từ giờ hai bạn thấy tuần học của nhau.</p>}
+                {status === 'error' && <p className="mt-2 text-sm font-medium text-danger">{error}</p>}
+                {status === 'success' && <p className="mt-2 text-[15px] font-bold text-ink">Đã kết nối! Từ giờ hai bạn thấy tuần học của nhau.</p>}
             </div>
-        </div>
+        </BlockSection>
     );
 }
 
-function BuddyCard({ buddy, days, week, today, myGoalMet, onGift, onDuel, duelBusy, cheerSent, onCheer, onBlock, onRemove }: { buddy: BuddyInfo; days: string[]; week: Record<string, DailyActivity> | undefined; today: string; myGoalMet: boolean; onGift: () => void; onDuel: () => void; duelBusy: boolean; cheerSent: CheerKind | undefined; onCheer: (kind: CheerKind) => void; onBlock: () => void; onRemove: () => void }) {
+function BuddyCard({ color, buddy, days, week, today, myGoalMet, onGift, onDuel, duelBusy, cheerSent, onCheer, onBlock, onRemove }: { color: string; buddy: BuddyInfo; days: string[]; week: Record<string, DailyActivity> | undefined; today: string; myGoalMet: boolean; onGift: () => void; onDuel: () => void; duelBusy: boolean; cheerSent: CheerKind | undefined; onCheer: (kind: CheerKind) => void; onBlock: () => void; onRemove: () => void }) {
     const [confirm, setConfirm] = useState(false);
     const [more, setMore] = useState(false);
     const [nudged, setNudged] = useState('');
@@ -460,69 +459,69 @@ function BuddyCard({ buddy, days, week, today, myGoalMet, onGift, onDuel, duelBu
     const both = myGoalMet && buddyMet;
 
     return (
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className={`rounded-2xl border p-4 ${both ? 'lx-soft bg-surface-2' : 'border-line bg-surface'}`}>
-            <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                    <p className="font-semibold text-ink truncate">{buddy.nickname}</p>
-                    <p className="mt-0.5 flex items-center gap-3 text-xs text-muted">
-                        <span className="flex items-center gap-0.5">
-                            <Flame className="w-3 h-3 text-warning" /> {buddy.today?.streak ?? 0} ngày
-                        </span>
-                        <span className={`flex items-center gap-0.5 ${both ? 'text-accent' : ''}`} title="Số ngày cả hai cùng đạt mục tiêu liên tiếp">
-                            <Zap className="w-3 h-3" /> chuỗi đôi {buddy.duoStreak}
-                        </span>
-                    </p>
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="lx-hard overflow-hidden rounded-[24px] bg-surface">
+            <div className="flex items-center gap-3 border-b-2 border-[var(--outline)] px-4 py-3 text-[var(--on-block)]" style={{ background: color }}>
+                <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-[var(--on-block)] bg-white text-2xl font-extrabold uppercase">{[...buddy.nickname][0]}</span>
+                <div className="min-w-0 flex-1">
+                    <p className="truncate text-xl font-extrabold leading-tight tracking-[-0.03em]">{buddy.nickname}</p>
+                    <p className="text-sm font-bold">{buddyMet ? 'Đạt mục tiêu' : studied ? 'Đang học' : 'Chưa học hôm nay'}</p>
                 </div>
-                <span className={`text-xs font-medium ${buddyMet ? 'text-accent' : studied ? 'text-ink-2' : 'text-muted'}`}>{buddyMet ? 'Đạt mục tiêu' : studied ? 'Đang học' : 'Chưa học hôm nay'}</span>
+                <span className="flex shrink-0 flex-col items-center leading-none" title="Số ngày cả hai cùng đạt mục tiêu liên tiếp">
+                    <span className="flex items-center gap-0.5 text-2xl font-extrabold tabular-nums"><Zap className="h-5 w-5" />{buddy.duoStreak}</span>
+                    <span className="mt-0.5 text-xs font-bold">chuỗi đôi</span>
+                </span>
             </div>
-            <WeekDots days={days} acts={week} today={today} />
-            {both && <p className="mt-3 text-center text-xs font-medium text-accent">Cả hai đều đạt mục tiêu hôm nay: chuỗi đôi +1</p>}
-            <div className="mt-3 flex items-center justify-between gap-2">
-                <button onClick={onDuel} disabled={duelBusy} className="lx-hard lx-press h-9 px-3 rounded-lg bg-accent text-on-accent text-sm font-extrabold flex items-center gap-1.5 disabled:opacity-50">
-                    {duelBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Swords className="w-4 h-4" />} Thách đấu
+            <div className="p-4">
+                {both && <p className="-mt-1 mb-1 text-sm font-bold text-ink" data-prose>Cả hai đều đạt mục tiêu hôm nay: chuỗi đôi +1</p>}
+                <div className="-mt-3"><WeekDots days={days} acts={week} today={today} /></div>
+                <div className="mt-4 flex items-center justify-between gap-2">
+                    <Button tone="secondary" onClick={onDuel} disabled={duelBusy}>
+                        {duelBusy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Swords className="h-5 w-5" />} Thách đấu
+                    </Button>
+                    <CheerButtons buddyId={buddy.id} sent={cheerSent} onSent={onCheer} />
+                </div>
+                <button onClick={() => setMore((v) => !v)} aria-expanded={more} className="-mb-2 mt-2 flex h-10 items-center gap-1 text-sm font-bold text-ink">
+                    <ChevronDown className={`h-4 w-4 transition-transform ${more ? 'rotate-180' : ''}`} /> {more ? 'Thu gọn' : 'Tặng từ, đố bạn, nhắc, xoá'}
                 </button>
-                <CheerButtons buddyId={buddy.id} sent={cheerSent} onSent={onCheer} />
-            </div>
-            <button onClick={() => setMore((v) => !v)} aria-expanded={more} className="mt-2 flex items-center gap-1 text-xs text-muted hover:text-ink">
-                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${more ? 'rotate-180' : ''}`} /> {more ? 'Thu gọn' : 'Tặng từ, đố bạn, nhắc, xoá'}
-            </button>
-            {more && (
-                <div className="mt-1">
-                    <GivePanel buddy={buddy} onDone={onGift} />
-                    <div className="mt-3 flex items-center justify-between gap-2">
-                        {!studied ? (
-                            <button
-                                onClick={async () => {
-                                    const r = await share(nudgeText(buddy.nickname, window.location.origin));
-                                    setNudged(r === 'copied' ? 'Đã chép lời nhắc' : r === 'shared' ? 'Đã nhắc' : '');
-                                }}
-                                className="h-9 px-3 lx-soft rounded-lg text-sm text-ink flex items-center gap-1.5 hover:border-line-strong"
-                            >
-                                <Bell className="w-4 h-4" /> {nudged || 'Nhắc bạn học'}
-                            </button>
-                        ) : (
-                            <span />
-                        )}
-                        {confirm ? (
-                            <span className="flex gap-3 text-xs">
-                                <button onClick={() => setConfirm(false)} className="text-muted">
-                                    Huỷ
+                {more && (
+                    <div className="mt-2">
+                        <GivePanel buddy={buddy} onDone={onGift} />
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t-[1.5px] border-line pt-3">
+                            {!studied ? (
+                                <Button
+                                    tone="secondary"
+                                    size="sm"
+                                    onClick={async () => {
+                                        const r = await share(nudgeText(buddy.nickname, window.location.origin));
+                                        setNudged(r === 'copied' ? 'Đã chép lời nhắc' : r === 'shared' ? 'Đã nhắc' : '');
+                                    }}
+                                >
+                                    <Bell className="h-4 w-4" /> {nudged || 'Nhắc bạn học'}
+                                </Button>
+                            ) : (
+                                <span />
+                            )}
+                            {confirm ? (
+                                <span className="flex flex-wrap items-center gap-2">
+                                    <button onClick={() => setConfirm(false)} className={buttonClass('secondary', 'sm')}>
+                                        Huỷ
+                                    </button>
+                                    <button onClick={onBlock} className={buttonClass('secondary', 'sm')} title="Gỡ bạn và không cho kết bạn lại">
+                                        Chặn
+                                    </button>
+                                    <button onClick={onRemove} className={buttonClass('danger', 'sm')}>
+                                        <UserX className="h-4 w-4" /> Xoá bạn này
+                                    </button>
+                                </span>
+                            ) : (
+                                <button onClick={() => setConfirm(true)} className="h-9 px-1 text-sm font-bold text-muted hover:text-danger">
+                                    Xoá hoặc chặn
                                 </button>
-                                <button onClick={onBlock} className="text-muted" title="Gỡ bạn và không cho kết bạn lại">
-                                    Chặn
-                                </button>
-                                <button onClick={onRemove} className="text-danger flex items-center gap-1">
-                                    <UserX className="w-3 h-3" /> Xoá bạn này
-                                </button>
-                            </span>
-                        ) : (
-                            <button onClick={() => setConfirm(true)} className="text-xs text-subtle hover:text-muted">
-                                Xoá hoặc chặn
-                            </button>
-                        )}
+                            )}
+                        </div>
                     </div>
-                </div>
-            )}
+                )}
+            </div>
         </motion.div>
     );
 }
