@@ -99,7 +99,7 @@ Kho 570 thẻ là khoảng 700 KB. **2.000 thẻ sẽ là khoảng 3 MB**, phá 
 - **Từ lặp**: 84 từ có 2 đến 5 thẻ (121 thẻ thừa). Mỗi từ giờ chỉ chia một lần, kể cả khi đã gặp ở thẻ khác. Album giữ bản người học đã có.
 - **Xếp lại `elo` và `level`** cho khoảng 170 từ lệch: "cognitive", "dilemma" từng ở Cơ bản; "overview", "disadvantage" từng ở Nâng cao; "ephemeral" từng ở Trung cấp.
 - **Không còn chặn theo mức** (`app/lib/journey/certLevel.ts`): bắt đầu trong mức đã chọn, từ ba từ "đã biết" trở lên thì từ mới khó dần, sang cả mức sau. Chọn lại mức thì tính lại từ đầu. Trang chủ gợi ý đổi mức khi đã vượt mức đang chọn.
-- Còn 1.804 từ được chia. Đổi `elo` thì phải sinh lại và chạy lại `supabase/placement_bank.sql`.
+- Còn 1.804 từ được chia. Ngân hàng câu của bài kiểm tra có xác minh đổi theo ở `supabase/migrations/0023_placement_bank.sql`; lần sau đổi `elo` thì thêm migration mới (cách làm: đầu file `placementBank.test.ts`).
 
 ## B. Phân cấp tính năng
 
