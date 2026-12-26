@@ -14,6 +14,12 @@ import { capture } from '../lib/productAnalytics';
 
 const SWIPE = 90;
 
+/**
+ * Phrases for the very first card: every word looks easy, the meaning is a surprise ("rain check",
+ * "tell me about it"). A phrase everyone knows here tells a new learner the app is beneath them.
+ */
+export const FIRST_PHRASES = ['rain check', 'under the weather', 'call it a day', 'spill the beans', 'sleep on it', 'play it by ear', 'tell me about it', 'a third wheel', 'hit it off', 'get cold feet'];
+
 /** The sentence with the English phrase marked, the way the learner will meet it. */
 function Marked({ text, word }: { text: string; word: string }) {
     const i = text.toLowerCase().indexOf(word.toLowerCase());
@@ -38,7 +44,7 @@ export default function TryFirst({ onDone }: { onDone: () => void }) {
     const [card] = useState(() => {
         // A code-switched sentence (the "câu chêm"), so the first card already shows what Lexica does differently.
         const all = getAllCards();
-        const sentences = all.filter((c) => c.branch === 'talk' && c.level === 'beginner' && (c.scenario ?? '').toLowerCase().includes(c.word.toLowerCase()));
+        const sentences = all.filter((c) => c.branch === 'talk' && FIRST_PHRASES.includes(c.word));
         const pool = sentences.length > 0 ? sentences : all.filter((c) => c.level === 'beginner' && c.word.length <= 9);
         return pool[Math.floor(Math.random() * Math.max(1, pool.length))] ?? all[0];
     });
@@ -107,7 +113,8 @@ export default function TryFirst({ onDone }: { onDone: () => void }) {
                         >
                             <p className="font-display text-xl font-extrabold lowercase">{card.word}</p>
                             <p className="mt-2 font-display text-2xl font-extrabold">{card.translationHint}</p>
-                            <p className="mt-4 text-sm">
+                            {card.note && <p data-testid="try-note" className="mt-3 text-sm font-bold">{card.note}</p>}
+                            <p className="mt-3 text-sm">
                                 {answer === 'know' ? 'Tốt! Từ bạn đã biết sẽ ít khi quay lại.' : 'Không sao. Từ chưa biết sẽ quay lại đúng lúc bạn sắp quên.'}
                             </p>
                         </motion.div>

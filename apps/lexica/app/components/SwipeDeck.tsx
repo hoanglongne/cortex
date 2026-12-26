@@ -13,7 +13,7 @@ import { useLexicaStore } from '../store/lexicaStore';
 import { useSoundEffects } from '../hooks/useSoundEffects';
 import { analytics } from '../lib/analytics';
 import { capture } from '../lib/productAnalytics';
-import { getAllCards, getCurrentDrop, useContentVersion } from '../lib/content/repository';
+import { getAlbumCards, getAllCards, getCurrentDrop, useContentVersion } from '../lib/content/repository';
 import { buildSets } from '../lib/engagement/collection';
 import { useEconomy } from '../lib/engagement/economy';
 import { useLucky } from '../lib/engagement/lucky';
@@ -76,7 +76,7 @@ export default function SwipeDeck({
     const sets = useMemo(() => {
         void contentVersion;
         const drop = getCurrentDrop();
-        return buildSets(getAllCards(), drop ? { [drop.id]: drop.title } : {});
+        return buildSets(getAlbumCards(), drop ? { [drop.id]: drop.title } : {});
     }, [contentVersion]);
 
     // Ask which of the upcoming cards are lucky (signed-in users only).

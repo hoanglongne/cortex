@@ -199,9 +199,17 @@ export function getCardByWord(word: string): ContentCard | undefined {
     return byWord.get(word.trim().toLowerCase());
 }
 
+/** A Giao tiếp phrase with nothing to teach (data/talkNotes.ts, #339): not dealt, reviewed, played or collected. */
+export const isTooEasy = (cardId: string): boolean => TALK_RETIRED.has(cardId);
+
+/** The cards the Album is made of: every card that can still be earned. */
+export function getAlbumCards(): ContentCard[] {
+    return all.filter(c => !isTooEasy(c.id));
+}
+
 function isDealable(card: ContentCard, now: number): boolean {
     if (retired.has(card.id)) return false;
-    if (TALK_RETIRED.has(card.id)) return false; // too easy for the learners it is aimed at (#339)
+    if (isTooEasy(card.id)) return false;
     const expiresAt = card.trend?.expiresAt;
     if (expiresAt && Date.parse(expiresAt) < now) return false;
     return true;
@@ -271,7 +279,7 @@ export function getPassages(): readonly Passage[] {
     if (passageCache) return passageCache;
     // Giao tiếp phrases ("to go", "on sale") are common English: only dialogues mark them.
     const deck = [...byWord.values()].filter(c => c.branch !== 'talk').map(c => ({ id: c.id, word: c.word }));
-    const talkDeck = [...byWord.values()].map(c => ({ id: c.id, word: c.word }));
+    const talkDeck = [...byWord.values()].filter(c => !isTooEasy(c.id)).map(c => ({ id: c.id, word: c.word }));
     const seen = new Set<string>();
     passageCache = [];
     // Finding a passage's deck words is the slow part. The result depends only on which words are in the deck, so keep it
@@ -281,9 +289,10 @@ export function getPassages(): readonly Passage[] {
         wordsKey = deckKey;
         wordsCache.clear();
     }
-    for (const p of [...corePassages, ...remotePassages]) {
-        if (seen.has(p.id)) continue;
-        seen.add(p.id);
+    for (const raw of [...corePassages, ...remotePassages]) {
+        if (seen.has(raw.id)) continue;
+        seen.add(raw.id);
+        const p = raw.newWords.some(isTooEasy) ? { ...raw, newWords: raw.newWords.filter((id) => !isTooEasy(id)) } : raw;
         let words = p.words;
         if (words.length === 0) {
             const hit = wordsCache.get(p.id);

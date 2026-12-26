@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { getDueCards } from '../lib/eloAlgorithm';
-import { getCard, getPassages, getQuotes, useContentVersion } from '../lib/content/repository';
+import { getCard, getPassages, getQuotes, isTooEasy, useContentVersion } from '../lib/content/repository';
 import { readPassages } from '../lib/engagement/reading';
 import { canGenerateReading } from '../lib/content/generated';
 import { localDate } from '../lib/engagement/ghost';
@@ -35,7 +35,9 @@ export interface TodayPicks {
 export function useTodayPlan(): TodayPicks {
     const version = useContentVersion();
     const cardProgress = useLexicaStore((s) => s.cardProgress);
-    const journeys = useLexicaStore((s) => s.journeys);
+    const allJourneys = useLexicaStore((s) => s.journeys);
+    // Phrases dropped as too easy are not read about or said aloud again.
+    const journeys = useMemo(() => Object.fromEntries(Object.entries(allJourneys).filter(([id]) => !isTooEasy(id))), [allJourneys]);
     const spokenAt = useLexicaStore((s) => s.spokenAt);
     const todayLog = useLexicaStore((s) => s.todayLog);
     const daysDone = useLexicaStore((s) => s.daysDone);
@@ -55,7 +57,7 @@ export function useTodayPlan(): TodayPicks {
         // Class words the learner had before the lesson come back in Ôn once, so the lesson counts.
         const refresh = classWordsToRefresh(journeys, cardProgress);
         const due = [...new Set([...refresh, ...getDueCards(cardProgress).map((p) => p.cardId)])];
-        const firstSession = daysDone.length === 0 && Object.keys(journeys).length === 0;
+        const firstSession = daysDone.length === 0 && Object.keys(allJourneys).length === 0;
         const paceLeft =
             round > 1
                 ? extraNewLeft(learnedToday.length, log?.learnedAtStart ?? 0)
@@ -103,5 +105,5 @@ export function useTodayPlan(): TodayPicks {
             speakCount: speakIds.length || (newLeft > 0 ? 1 : 0),
         });
         return { plan, reviewIds: reviewIds(due), newLeft, round, passage, generate, fallback, quoteWord, speakIds, learnedToday };
-    }, [version, cardProgress, journeys, spokenAt, todayLog, daysDone, path, dailyGoal, todayLearned, lastReset, read, now]);
+    }, [version, cardProgress, journeys, allJourneys, spokenAt, todayLog, daysDone, path, dailyGoal, todayLearned, lastReset, read, now]);
 }
