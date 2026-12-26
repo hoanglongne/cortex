@@ -717,12 +717,12 @@ export const useLexicaStore = create<LexicaStore>()(
                 const newDeck = withoutKnown(generateInitialDeck(userStats, cardProgress, selectedLevel, forcedCardIds, shouldInjectReview, get().path?.branch ?? 'cert', get().knownWords ?? {}), get().knownWords ?? {});
 
                 // Mark that we've injected review cards (so it won't happen again on next loadNewDeck)
-                const dealt = new Set(newDeck.map(c => c.id));
-                const queued = forcedCardIds.filter(id => !dealt.has(id));
+                // The deck is not saved, so a queued word stays in the queue until it is answered (it then has
+                // progress and is filtered out above). Dropping it once dealt lost it on a page reload.
                 if (shouldInjectReview) {
-                    set({ currentDeck: newDeck, queuedCardIds: queued, reviewCardsInjectedThisSession: true });
+                    set({ currentDeck: newDeck, queuedCardIds: forcedCardIds, reviewCardsInjectedThisSession: true });
                 } else {
-                    set({ currentDeck: newDeck, queuedCardIds: queued });
+                    set({ currentDeck: newDeck, queuedCardIds: forcedCardIds });
                 }
             },
 

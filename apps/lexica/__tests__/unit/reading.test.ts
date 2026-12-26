@@ -109,7 +109,20 @@ describe('adding words to the session', () => {
         useLexicaStore.getState().loadNewDeck();
         const deck = useLexicaStore.getState().currentDeck;
         expect(deck[0]).toMatchObject({ id: 'v004', state: 'seed' }); // a beginner card, dealt despite the expert level
+    });
+
+    it('keeps a dealt word queued until it is answered, so a reload deals it again', () => {
+        useLexicaStore.getState().queueCards(['v004']);
+        useLexicaStore.getState().loadNewDeck();
+        // A reload: the queue is saved, the deck is not.
+        useLexicaStore.setState({ currentDeck: [] });
+        useLexicaStore.getState().loadNewDeck();
+        expect(useLexicaStore.getState().currentDeck[0].id).toBe('v004');
+
+        useLexicaStore.getState().swipeCard('v004', 'right');
+        useLexicaStore.getState().loadNewDeck();
         expect(useLexicaStore.getState().queuedCardIds).toEqual([]);
+        expect(useLexicaStore.getState().currentDeck.map((c) => c.id)).not.toContain('v004');
     });
 
     it('does not queue words already learned', () => {
