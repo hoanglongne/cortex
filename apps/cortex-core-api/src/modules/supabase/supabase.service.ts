@@ -2,6 +2,21 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
+/**
+ * supabase-js throws while making a client when Node has no WebSocket of its
+ * own (Node 20), which stopped the whole API from starting (#340). The API
+ * only reads and writes; it never listens to Supabase Realtime, so it says
+ * which socket to use and that one refuses to be opened.
+ */
+class NoRealtime {
+  constructor() {
+    throw new Error('Supabase Realtime is not used in the API');
+  }
+}
+const realtime = {
+  transport: NoRealtime as unknown as typeof WebSocket,
+};
+
 @Injectable()
 export class SupabaseService {
   private readonly logger = new Logger(SupabaseService.name);
@@ -22,7 +37,7 @@ export class SupabaseService {
       return;
     }
 
-    this.client = createClient(supabaseUrl, supabaseKey);
+    this.client = createClient(supabaseUrl, supabaseKey, { realtime });
     this.logger.log('Supabase client initialized successfully');
   }
 
@@ -40,6 +55,7 @@ export class SupabaseService {
     if (!url || !key) return null;
     return createClient(url, key, {
       auth: { persistSession: false, autoRefreshToken: false },
+      realtime,
     });
   }
 
@@ -56,6 +72,7 @@ export class SupabaseService {
     return createClient(url, key, {
       global: { headers: { Authorization: `Bearer ${accessToken}` } },
       auth: { persistSession: false, autoRefreshToken: false },
+      realtime,
     });
   }
 

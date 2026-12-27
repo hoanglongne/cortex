@@ -110,6 +110,21 @@ describe('AI quota', () => {
     expect(APP_PER_DAY.sentence).toBeGreaterThan(3);
   });
 
+  it('says whose limit it was, and a shared one costs the learner nothing', async () => {
+    const q = quota({ LEXICA_AI_DAY_CAP: 'reading=1' });
+    const who = { ip: '7.1.1.1', token: '' };
+    const hit = (asker = who) => q.limitHit('reading', asker, day);
+    expect(await hit({ ip: '7.2.2.2', token: '' })).toBeNull();
+    // More refusals than the learner has tries: still the app's limit, not theirs
+    for (let i = 0; i < FREE_PER_DAY.reading + 2; i++)
+      expect(await hit()).toBe('shared');
+
+    const q2 = quota();
+    for (let i = 0; i < FREE_PER_DAY.reading; i++)
+      expect(await q2.limitHit('reading', who, day)).toBeNull();
+    expect(await q2.limitHit('reading', who, day)).toBe('learner');
+  });
+
   it('turns a kind off with 0', async () => {
     const q = quota({ LEXICA_AI_FREE: 'reading=0' });
     expect(await q.take('reading', { ip: '4.4.4.4', token: '' }, day)).toBe(

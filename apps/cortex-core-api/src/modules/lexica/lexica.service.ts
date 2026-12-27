@@ -117,23 +117,34 @@ export class LexicaService {
       return hit;
     }
     await this.take('reading', who);
+    // Two tries. The main model is often overloaded for a moment and says so at
+    // once; the small model is a separate pool, so it writes the second one.
+    let useLite = false;
     for (let attempt = 0; attempt < 2; attempt++) {
       let json: unknown;
       try {
-        json = (await this.llm.generateJson(readingPrompt(input))).json;
+        json = useLite
+          ? await this.liteJson([{ text: readingPrompt(input) }], 0.9)
+          : (await this.llm.generateJson(readingPrompt(input))).json;
       } catch (e) {
-        // The model did not answer (busy, key, network): the learner got nothing, so the try is not used up
-        this.log.warn(`reading failed: ${String(e)}`);
-        await this.quota.refund('reading', who);
-        throw new ServiceUnavailableException('Could not write a reading');
+        this.log.warn(
+          `reading try ${attempt + 1} failed (${useLite ? 'small' : 'main'} model): ${String(e)}`,
+        );
+        useLite = Boolean(this.config.get<string>('GEMINI_API_KEY'));
+        continue;
       }
       const draft = readingFromReply(input, json);
-      if (!draft) continue;
+      if (!draft) {
+        this.log.warn(`reading try ${attempt + 1} unusable`);
+        continue;
+      }
       const out = { id: `r_${readingKey(input)}`, ...draft };
       this.readings.set(key, out);
       void this.save(key, Buffer.from(JSON.stringify(out)), 'application/json');
       return out;
     }
+    // The learner got nothing, so the try is not used up
+    await this.quota.refund('reading', who);
     throw new ServiceUnavailableException('Could not write a reading');
   }
 
@@ -282,9 +293,14 @@ export class LexicaService {
   }
 
   private async take(kind: AiKind, who: Asker) {
-    if (!(await this.quota.take(kind, who)))
+    const limit = await this.quota.limitHit(kind, who);
+    if (limit)
       throw new HttpException(
-        'Free AI for today is used up, try again tomorrow',
+        {
+          statusCode: HttpStatus.TOO_MANY_REQUESTS,
+          message: 'Free AI for today is used up, try again tomorrow',
+          limit,
+        },
         HttpStatus.TOO_MANY_REQUESTS,
       );
   }

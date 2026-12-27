@@ -100,6 +100,9 @@ export class MemoryCounts {
   }
 }
 
+/** Whose limit stopped a request: the learner's own, or one shared with others (the IP, the app, or AI switched off). */
+export type LimitHit = 'learner' | 'shared';
+
 export interface Asker {
   ip: string;
   token: string;
@@ -137,21 +140,39 @@ export class AiQuota {
 
   /** True when one more AI result of this kind is allowed today; counts it. */
   async take(kind: AiKind, asker: Asker, now = new Date()): Promise<boolean> {
+    return (await this.limitHit(kind, asker, now)) === null;
+  }
+
+  /** Counts one more AI result of this kind; null when it is allowed, else whose limit stopped it. */
+  async limitHit(
+    kind: AiKind,
+    asker: Asker,
+    now = new Date(),
+  ): Promise<LimitHit | null> {
     const free = this.free[kind];
-    if (free === 0 || this.app[kind] === 0) return false;
+    if (free === 0 || this.app[kind] === 0) return 'shared';
     const day = vnDay(now);
     const user = asker.token ? await this.auth.userOf(asker.token) : null;
     if (user && (await this.plusStatus.isPlus(user)))
-      return (await this.add(day, `${kind}:u:${user}`)) <= this.plus[kind];
+      return (await this.add(day, `${kind}:u:${user}`)) <= this.plus[kind]
+        ? null
+        : 'learner';
     const checks: [string, number][] = [
       [user ? `u:${user}` : `ip1:${asker.ip}`, free],
       [`ip:${asker.ip}`, free * PEOPLE_PER_IP],
       // Last: a learner already over their own limit does not use up the app's
       ['app', this.app[kind]],
     ];
-    for (const [who, max] of checks)
-      if ((await this.add(day, `${kind}:${who}`)) > max) return false;
-    return true;
+    for (const [i, [who, max]] of checks.entries()) {
+      if ((await this.add(day, `${kind}:${who}`)) <= max) continue;
+      if (i === 0) return 'learner';
+      // Refused for a shared limit: the learner got nothing, so give back what was just counted
+      for (const [counted] of checks.slice(0, i + 1))
+        await this.add(day, `${kind}:${counted}`, -1);
+      this.log.warn(`${kind}: shared limit reached (${who.split(':')[0]})`);
+      return 'shared';
+    }
+    return null;
   }
 
   /** Gives one result back when the AI failed after it was counted (the learner got nothing for it). */
