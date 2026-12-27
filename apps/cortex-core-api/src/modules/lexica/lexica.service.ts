@@ -117,35 +117,74 @@ export class LexicaService {
       return hit;
     }
     await this.take('reading', who);
-    // Two tries. The main model is often overloaded for a moment and says so at
-    // once; the small model is a separate pool, so it writes the second one.
-    let useLite = false;
-    for (let attempt = 0; attempt < 2; attempt++) {
-      let json: unknown;
+    const writers = this.readingWriters(readingPrompt(input));
+    const tries: string[] = [];
+    for (const [i, { name, write }] of writers.entries()) {
+      const started = Date.now();
+      let why: string;
       try {
-        json = useLite
-          ? await this.liteJson([{ text: readingPrompt(input) }], 0.9)
-          : (await this.llm.generateJson(readingPrompt(input))).json;
+        const last = i === writers.length - 1;
+        const { draft, failed } = readingFromReply(input, await write(), last);
+        if (draft) {
+          const out = { id: `r_${readingKey(input)}`, ...draft };
+          this.readings.set(key, out);
+          void this.save(
+            key,
+            Buffer.from(JSON.stringify(out)),
+            'application/json',
+          );
+          return out;
+        }
+        why = failed.join(',');
       } catch (e) {
-        this.log.warn(
-          `reading try ${attempt + 1} failed (${useLite ? 'small' : 'main'} model): ${String(e)}`,
-        );
-        useLite = Boolean(this.config.get<string>('GEMINI_API_KEY'));
-        continue;
+        this.log.warn(`reading, ${name} model: ${String(e)}`);
+        why =
+          e instanceof Error && e.name === 'TimeoutError'
+            ? 'timeout'
+            : 'no answer';
       }
-      const draft = readingFromReply(input, json);
-      if (!draft) {
-        this.log.warn(`reading try ${attempt + 1} unusable`);
-        continue;
-      }
-      const out = { id: `r_${readingKey(input)}`, ...draft };
-      this.readings.set(key, out);
-      void this.save(key, Buffer.from(JSON.stringify(out)), 'application/json');
-      return out;
+      tries.push(`${name}: ${why} (${Date.now() - started} ms)`);
     }
+    this.log.warn(`reading failed: ${tries.join('; ')}`);
     // The learner got nothing, so the try is not used up
     await this.quota.refund('reading', who);
-    throw new ServiceUnavailableException('Could not write a reading');
+    throw new ServiceUnavailableException({
+      statusCode: HttpStatus.SERVICE_UNAVAILABLE,
+      message: 'Could not write a reading',
+      tries,
+    });
+  }
+
+  /**
+   * Who writes a reading, in order. The small model answers in seconds; the
+   * main one is slower and sometimes hangs, so it is the second try. Both
+   * together stay under the app's wait (READING_TIMEOUT_MS, 45 s).
+   */
+  private readingWriters(
+    prompt: string,
+  ): { name: string; write: () => Promise<unknown> }[] {
+    const useGemini =
+      Boolean(this.config.get<string>('GEMINI_API_KEY')) &&
+      this.config.get<string>('STUDIO_LLM_PROVIDER') !== 'groq';
+    if (!useGemini) {
+      const write = async () => (await this.llm.generateJson(prompt)).json;
+      return [
+        { name: 'studio', write },
+        { name: 'studio', write },
+      ];
+    }
+    const lite =
+      this.config.get<string>('LEXICA_LITE_MODEL') ?? DEFAULT_GEMINI_LITE_MODEL;
+    const main =
+      this.config.get<string>('GEMINI_MODEL') ?? DEFAULT_GEMINI_MODEL;
+    const parts = [{ text: prompt }];
+    return [
+      {
+        name: 'small',
+        write: () => this.geminiJson(lite, parts, 0.9, 15_000),
+      },
+      { name: 'main', write: () => this.geminiJson(main, parts, 0.9, 25_000) },
+    ];
   }
 
   /** Kind feedback on a sentence the learner wrote with a word. Not cached: every sentence differs. */
@@ -265,23 +304,34 @@ export class LexicaService {
       DEFAULT_GEMINI_LITE_MODEL;
     const main =
       this.config.get<string>('GEMINI_MODEL') ?? DEFAULT_GEMINI_MODEL;
-    const ask = (m: string) =>
-      this.gemini(m, {
+    try {
+      return await this.geminiJson(lite, parts, temperature);
+    } catch (e) {
+      if (lite === main || !this.config.get<string>('GEMINI_API_KEY')) throw e;
+      this.log.warn(`${lite} failed, asking ${main}`);
+      return this.geminiJson(main, parts, temperature);
+    }
+  }
+
+  /** One JSON answer from one model, with as little thinking as it allows. Null when it is not JSON. */
+  private async geminiJson(
+    model: string,
+    parts: GeminiPart[],
+    temperature: number,
+    waitMs = 25_000,
+  ): Promise<unknown> {
+    const reply = await this.gemini(
+      model,
+      {
         contents: [{ role: 'user', parts }],
         generationConfig: {
           responseMimeType: 'application/json',
           temperature,
-          ...leastThinking(m),
+          ...leastThinking(model),
         },
-      });
-    let reply: GeminiReply | null;
-    try {
-      reply = await ask(lite);
-    } catch (e) {
-      if (lite === main || !this.config.get<string>('GEMINI_API_KEY')) throw e;
-      this.log.warn(`${lite} failed, asking ${main}`);
-      reply = await ask(main);
-    }
+      },
+      waitMs,
+    );
     const text = reply?.candidates?.[0]?.content?.parts
       ?.map((p) => p.text ?? '')
       .join('');
@@ -308,14 +358,18 @@ export class LexicaService {
   private async gemini(
     model: string,
     body: unknown,
+    waitMs = 60_000,
   ): Promise<GeminiReply | null> {
     const key = this.config.get<string>('GEMINI_API_KEY');
     if (!key) throw new ServiceUnavailableException('GEMINI_API_KEY not set');
+    // A model that hangs must not hold the learner (and this request) for minutes
+    const signal = AbortSignal.timeout(waitMs);
     const call = () =>
       fetch(`${GEMINI}/${model}:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
         body: JSON.stringify(body),
+        signal,
       });
     let res = await call();
     // Rate limit: one more try after a short wait, then give up (the app falls back to another voice)

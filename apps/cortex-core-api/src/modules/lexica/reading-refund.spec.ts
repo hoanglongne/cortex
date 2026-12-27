@@ -21,7 +21,7 @@ const good = {
   translation: 'Tôi tự hỏi làm sao giảm bớt tiếng ồn. '.repeat(18),
   questions: [],
 };
-const lite = (json: unknown) =>
+const answer = (json: unknown) =>
   new Response(
     JSON.stringify({
       candidates: [{ content: { parts: [{ text: JSON.stringify(json) }] } }],
@@ -51,31 +51,72 @@ const overloaded = () => Promise.reject(new Error('503 overloaded'));
 describe('writing a reading', () => {
   afterEach(() => jest.restoreAllMocks());
 
-  it('asks the small model when the main one is overloaded', async () => {
+  const modelOf = (call: unknown[]) =>
+    /models\/([^:]+):/.exec(call[0] as string)?.[1];
+
+  it('asks the small model first, and the main one only when it must', async () => {
     const fetched = jest
       .spyOn(global, 'fetch')
-      .mockResolvedValueOnce(lite(good));
-    const { svc, quota, generateJson } = setup(overloaded, {
-      GEMINI_API_KEY: 'k',
-    });
+      .mockResolvedValueOnce(answer(good));
+    const { svc, generateJson } = setup(overloaded, { GEMINI_API_KEY: 'k' });
     await expect(svc.reading(body, who)).resolves.toMatchObject({
       title: 'Một ngày',
     });
-    expect(generateJson).toHaveBeenCalledTimes(1);
-    expect(fetched.mock.calls[0][0]).toContain('lite');
+    expect(fetched.mock.calls.map(modelOf)).toEqual([
+      'gemini-flash-lite-latest',
+    ]);
+    expect(generateJson).not.toHaveBeenCalled();
+  });
+
+  it('asks the main model when the small one hangs past its time', async () => {
+    const timeout = new DOMException('took too long', 'TimeoutError');
+    const fetched = jest
+      .spyOn(global, 'fetch')
+      .mockRejectedValueOnce(timeout)
+      .mockResolvedValueOnce(answer(good));
+    const { svc, quota } = setup(overloaded, { GEMINI_API_KEY: 'k' });
+    await expect(svc.reading(body, who)).resolves.toMatchObject({
+      title: 'Một ngày',
+    });
+    expect(fetched.mock.calls.map(modelOf)).toHaveLength(2);
+    // Every call can be stopped
+    for (const [, init] of fetched.mock.calls)
+      expect(init?.signal).toBeInstanceOf(AbortSignal);
     expect(quota.refund).not.toHaveBeenCalled();
   });
 
-  it('gives the try back when every model fails', async () => {
+  it('takes a text with most of the words on the last try only', async () => {
+    const five = {
+      level: 'beginner',
+      words: ['wonder', 'mitigate', 'noise', 'budget', 'river'].map((w) => ({
+        id: w,
+        word: w,
+        meaning: '',
+      })),
+    };
+    // Holds three of the five words
+    const fetched = jest
+      .spyOn(global, 'fetch')
+      .mockImplementation(() => Promise.resolve(answer(good)));
+    const { svc } = setup(overloaded, { GEMINI_API_KEY: 'k' });
+    await expect(svc.reading(five, who)).resolves.toMatchObject({
+      title: 'Một ngày',
+    });
+    expect(fetched).toHaveBeenCalledTimes(2);
+  });
+
+  it('gives the try back and says what went wrong when every model fails', async () => {
     jest
       .spyOn(global, 'fetch')
       .mockImplementation(() =>
         Promise.resolve(new Response('', { status: 503 })),
       );
     const { svc, quota } = setup(overloaded, { GEMINI_API_KEY: 'k' });
-    await expect(svc.reading(body, who)).rejects.toBeInstanceOf(
-      ServiceUnavailableException,
-    );
+    const e = await svc.reading(body, who).catch((x: unknown) => x);
+    expect(e).toBeInstanceOf(ServiceUnavailableException);
+    const { tries } = (e as HttpException).getResponse() as { tries: string[] };
+    expect(tries[0]).toMatch(/^small: no answer/);
+    expect(tries[1]).toMatch(/^main: no answer/);
     expect(quota.refund).toHaveBeenCalledTimes(1);
     expect(quota.refund).toHaveBeenCalledWith('reading', who);
   });
