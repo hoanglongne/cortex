@@ -45,7 +45,7 @@ function LearnedContent() {
     const next = hard.length > 0
         ? { href: '/review?hard=1', testid: 'hard-words', title: `${hard.length} từ khó`, hint: 'Những từ bạn hay quên. Ôn để nhớ chắc.', cta: 'Ôn ngay' }
         : fading > 0
-            ? { href: '/review', testid: 'fading-words', title: `${fading} từ sắp quên`, hint: 'Ôn trong 2 ngày tới để giữ chúng lại.', cta: 'Ôn ngay' }
+            ? { href: '/review', testid: 'fading-words', title: learnedCount > 0 ? `${fading} từ sắp quên` : `${fading} từ đã gặp`, hint: learnedCount > 0 ? 'Ôn trong 2 ngày tới để giữ chúng lại.' : 'Gặp lại một lần nữa để nhớ.', cta: 'Ôn ngay' }
             : null;
     const pct = learnedCount > 0 ? Math.round((masteredCount / learnedCount) * 100) : 0;
 
@@ -58,7 +58,7 @@ function LearnedContent() {
                     color={TOPIC_BLOCK.study}
                     title="Từ của tôi"
                     back={null}
-                    hint={learnedCount > 0 ? <><b className="font-extrabold">{learnedCount} từ</b>{masteredCount > 0 && ` · ${masteredCount} thành thạo (${pct}%)`}</> : 'Học xong phiên đầu, từ của bạn sẽ nằm ở đây.'}
+                    hint={learnedCount > 0 ? <><b className="font-extrabold">{learnedCount} từ</b>{masteredCount > 0 && ` · ${masteredCount} thành thạo (${pct}%)`}</> : fading > 0 ? 'Các từ đã gặp sẽ vào đây khi bạn nhớ được.' : 'Học xong phiên đầu, từ của bạn sẽ nằm ở đây.'}
                     art={
                         <button
                             onClick={() => {

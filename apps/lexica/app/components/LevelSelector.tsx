@@ -6,6 +6,7 @@ import { useSoundEffects } from '../hooks/useSoundEffects';
 import { useLexicaStore } from '../store/lexicaStore';
 import { getDeckCards, useContentVersion } from '../lib/content/repository';
 import { deckSize, LEVELS, levelStats, suggestedLevel } from '../lib/levels';
+import { talkSamples } from '../lib/journey/talkLevel';
 import BackLink from './BackLink';
 import { BlockTile, ScreenTitle, TileText } from './ui/BlockTile';
 import { IchXi } from './brand/IchXi';
@@ -30,12 +31,15 @@ export default function LevelSelector({ onSelect, currentLevel }: LevelSelectorP
     const testScore = useLexicaStore((s) => (s.placements.length > 0 ? s.userStats.currentElo : s.testScore));
     const version = useContentVersion();
     const branch = useLexicaStore((s) => s.path?.branch ?? 'cert');
+    const talk = branch === 'talk';
 
-    const { stats, total } = useMemo(() => {
+    const { stats, total, samples } = useMemo(() => {
         void version; // recount when remote packs load
         // Counts for the learner's branch (docs/LEXICA_DIRECTION.md).
         const cards = getDeckCards().filter((c) => (c.branch ?? 'cert') === branch);
-        return { stats: levelStats(cards, cardProgress), total: deckSize(cards) };
+        // Giao tiếp has no level wall (lib/journey/talkLevel.ts): a level is where to start, not a list of its own.
+        const samples = Object.fromEntries(LEVELS.map((l) => [l.id, talkSamples(cards, l.id)]));
+        return { stats: levelStats(cards, cardProgress), total: deckSize(cards), samples };
     }, [cardProgress, version, branch]);
     const suggested = suggestedLevel({ elo, swipes, tested });
 
@@ -49,7 +53,7 @@ export default function LevelSelector({ onSelect, currentLevel }: LevelSelectorP
             <header>
                 {currentLevel && <BackLink fallback="/" label="Quay lại" className="-m-2 mb-1 p-2 text-sm font-bold text-ink" />}
                 <ScreenTitle>Chọn độ khó</ScreenTitle>
-                <p className="mt-2 text-[15px] text-muted">Đổi lúc nào cũng được, từ đã học vẫn giữ nguyên.</p>
+                <p className="mt-2 text-[15px] text-muted">{talk ? `Giao tiếp có ${total} cụm. Mức bạn chọn là chỗ bắt đầu, rồi app tự khó dần theo bạn.` : 'Đổi lúc nào cũng được, từ đã học vẫn giữ nguyên.'}</p>
             </header>
 
             <div className="grid gap-3 lg:grid-cols-2">
@@ -64,16 +68,16 @@ export default function LevelSelector({ onSelect, currentLevel }: LevelSelectorP
                                         <span className="text-[26px] font-extrabold leading-none tracking-[-0.03em]">{l.label}</span>
                                         {selected ? <Mark dark>Đang học</Mark> : suggested === l.id && <Mark>Đề xuất</Mark>}
                                     </span>
-                                    <span className="mt-1.5 block text-sm font-medium">{l.cefr} · {l.band}</span>
+                                    <span className="mt-1.5 block text-sm font-medium">{talk ? l.cefr : `${l.cefr} · ${l.band}`}</span>
                                 </span>
                                 <LevelSteps level={l.id} className="h-11 w-16 shrink-0" />
                             </span>
                             <span className="mt-3 flex flex-wrap gap-1.5">
-                                {s.samples.map((w) => (
+                                {(talk ? samples[l.id] : s.samples).map((w) => (
                                     <span key={w} className="whitespace-nowrap rounded-lg border-2 border-[var(--outline)] bg-white px-2 py-0.5 text-sm font-bold">{w}</span>
                                 ))}
                             </span>
-                            <span className="mt-2.5 block text-sm font-medium">{s.remembered > 0 ? `Đã nhớ ${s.remembered}/${s.total} từ` : `${s.total} từ`}</span>
+                            {!talk && <span className="mt-2.5 block text-sm font-medium">{s.remembered > 0 ? `Đã nhớ ${s.remembered}/${s.total} từ` : `${s.total} từ`}</span>}
                         </button>
                     );
                 })}

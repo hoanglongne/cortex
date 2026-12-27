@@ -12,14 +12,16 @@ const MILESTONES = [7, 14, 30];
 
 const x = (day: number) => PAD.l + ((day - 1) / 29) * (W - PAD.l - PAD.r);
 const y = (words: number) => H - PAD.b - (words / AXIS_MAX) * (H - PAD.t - PAD.b);
-const line = (pace: number) => projection(pace).map((v, i) => `${i ? 'L' : 'M'}${x(i + 1)},${y(v)}`).join(' ');
+const line = (pace: number, max: number) => projection(pace).map((v, i) => `${i ? 'L' : 'M'}${x(i + 1)},${y(Math.min(max, v))}`).join(' ');
 
 /**
  * Pick any number of new words per day and see the next 30 days: the line is
  * the words learned so far, the dashed one is where the current pace would be.
+ * `available`: new words the branch still has; the promise never goes past it.
  */
-export default function PaceChooser({ value, onChange, compareTo }: { value: number; onChange: (n: number) => void; compareTo?: number }) {
-    const total = value * 30;
+export default function PaceChooser({ value, onChange, compareTo, available = Infinity }: { value: number; onChange: (n: number) => void; compareTo?: number; available?: number }) {
+    const total = Math.min(value * 30, available);
+    const lastDay = Math.max(1, Math.ceil(available / value));
 
     return (
         <div className="space-y-3" data-testid="pace-chooser">
@@ -52,16 +54,16 @@ export default function PaceChooser({ value, onChange, compareTo }: { value: num
                     <line x1={PAD.l} x2={W - PAD.r} y1={y(0)} y2={y(0)} stroke={INK} strokeWidth="2" strokeLinecap="round" />
                     {/* The other common choices, faint, to see where this one stands */}
                     {PACE_PRESETS.filter((n) => n !== value).map((n) => (
-                        <path key={n} d={line(n)} fill="none" stroke={INK} strokeWidth="1.5" opacity="0.18" />
+                        <path key={n} d={line(n, available)} fill="none" stroke={INK} strokeWidth="1.5" opacity="0.18" />
                     ))}
-                    {compareTo !== undefined && compareTo !== value && <path d={line(compareTo)} fill="none" stroke={INK} strokeWidth="2" strokeDasharray="4 4" />}
-                    <path d={line(value)} fill="none" stroke={INK} strokeWidth="4.5" strokeLinecap="round" />
+                    {compareTo !== undefined && compareTo !== value && <path d={line(compareTo, available)} fill="none" stroke={INK} strokeWidth="2" strokeDasharray="4 4" />}
+                    <path d={line(value, available)} fill="none" stroke={INK} strokeWidth="4.5" strokeLinecap="round" />
                     {MILESTONES.map((d) => (
                         <g key={d}>
-                            <circle cx={x(d)} cy={y(value * d)} r="6" fill="#FFFFFF" stroke={INK} strokeWidth="3" />
+                            <circle cx={x(d)} cy={y(Math.min(available, value * d))} r="6" fill="#FFFFFF" stroke={INK} strokeWidth="3" />
                             {d !== 30 && (
-                                <text x={x(d)} y={y(value * d) - 12} textAnchor="middle" fontSize="13" fontWeight="800" fill={INK}>
-                                    {value * d}
+                                <text x={x(d)} y={y(Math.min(available, value * d)) - 12} textAnchor="middle" fontSize="13" fontWeight="800" fill={INK}>
+                                    {Math.min(available, value * d)}
                                 </text>
                             )}
                             <text x={d === 30 ? W - 2 : x(d)} y={H - 3} textAnchor={d === 30 ? 'end' : 'middle'} fontSize="12" fontWeight="600" fill={INK}>
@@ -70,6 +72,7 @@ export default function PaceChooser({ value, onChange, compareTo }: { value: num
                         </g>
                     ))}
                 </svg>
+                {total > 0 && lastDay < 28 && <p data-testid="pace-short" className="mt-2 text-sm font-medium">Nhánh này còn {available} từ mới, đủ khoảng {lastDay} ngày ở nhịp này. Sau đó bạn ôn tiếp hoặc đổi nhánh.</p>}
                 {value >= 25 && <p className="mt-2 text-sm font-medium">Nhịp cao: nếu hay không học hết, app sẽ gợi ý hạ xuống.</p>}
                 {value <= 7 && <p className="mt-2 text-sm font-medium">Nhịp nhẹ: dễ giữ đều, nhưng cần hơn một tháng để đủ vốn từ.</p>}
             </div>

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useLexicaStore } from '../store/lexicaStore';
 import { ARCHETYPE_OPTIONS } from '../lib/content/persona';
 import { BRANCH_LABEL } from '../lib/journey/path';
+import { newCardsLeft } from '../lib/journey/talkLeft';
 import { BRANCH_PROMISE } from '../lib/journey/branchInfo';
 import BranchCompare from './BranchCompare';
 import PaceChooser from './PaceChooser';
@@ -56,6 +57,8 @@ function ThemeSwatch({ pref }: { pref: ThemePref }) {
 export default function LearningSettings() {
     const router = useRouter();
     const path = useLexicaStore((s) => s.path);
+    const cardProgress = useLexicaStore((s) => s.cardProgress);
+    const knownWords = useLexicaStore((s) => s.knownWords);
     const setPath = useLexicaStore((s) => s.setPath);
     const userArchetype = useLexicaStore((s) => s.userArchetype);
     const setUserArchetype = useLexicaStore((s) => s.setUserArchetype);
@@ -106,7 +109,7 @@ export default function LearningSettings() {
                         <p className="mt-2 text-sm text-muted">{BRANCH_PROMISE[path.branch]}</p>
                     </div>
                     <BranchCompare />
-                    <PaceChooser value={path.pace || 10} onChange={(n) => setPath({ ...path, pace: n })} compareTo={path.pace} />
+                    <PaceChooser value={path.pace || 10} onChange={(n) => setPath({ ...path, pace: n })} compareTo={path.pace} available={newCardsLeft(path.branch, cardProgress, knownWords)} />
                 </SettingsCard>
             )}
 

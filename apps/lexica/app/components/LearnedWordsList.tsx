@@ -350,11 +350,12 @@ export default function LearnedWordsList() {
     }, []);
 
     if (rows.length === 0) {
+        const met = Object.keys(cardProgress).length > 0;
         return (
             <EmptyState
                 art={<IchXi pose="nghi" className="h-32 w-32" />}
-                title="Chưa học từ nào"
-                text="Học xong phiên đầu, từ của bạn sẽ nằm ở đây."
+                title={met ? 'Các từ đang chờ bạn' : 'Chưa học từ nào'}
+                text={met ? 'Nhớ được từ nào, từ đó sẽ vào đây.' : 'Học xong phiên đầu, từ của bạn sẽ nằm ở đây.'}
             />
         );
     }

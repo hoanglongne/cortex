@@ -7,9 +7,10 @@ import { getCard, getPassages, getQuotes, isTooEasy, useContentVersion } from '.
 import { readPassages } from '../lib/engagement/reading';
 import { canGenerateReading } from '../lib/content/generated';
 import { localDate } from '../lib/engagement/ghost';
-import { extraNewLeft, learnSize, logFor, newWordsLeft, pickPassage, pickQuoteWord, pickSpeakWords, planToday, reviewIds, wordsToRead, type Stage, type TodayPlan } from '../lib/journey/today';
+import { extraNewLeft, learnSize, logFor, newWordsLeft, pickPassage, pickQuoteWord, pickSpeakWords, planToday, reviewIds, SPEAK_WORDS, wordsToRead, type Stage, type TodayPlan } from '../lib/journey/today';
 import { classWordsToRefresh, newClassWords, onlyClassWords } from '../lib/classes';
 import { sceneForToday, type SceneKind } from '../lib/games/scenes';
+import { newCardsLeft } from '../lib/journey/talkLeft';
 import type { Passage } from '../lib/content/passages';
 
 export interface TodayPicks {
@@ -42,6 +43,7 @@ export function useTodayPlan(): TodayPicks {
     // Phrases dropped as too easy are not read about or said aloud again.
     const journeys = useMemo(() => Object.fromEntries(Object.entries(allJourneys).filter(([id]) => !isTooEasy(id))), [allJourneys]);
     const spokenAt = useLexicaStore((s) => s.spokenAt);
+    const knownWords = useLexicaStore((s) => s.knownWords);
     const todayLog = useLexicaStore((s) => s.todayLog);
     const daysDone = useLexicaStore((s) => s.daysDone);
     const path = useLexicaStore((s) => s.path);
@@ -66,7 +68,7 @@ export function useTodayPlan(): TodayPicks {
                 ? extraNewLeft(learnedToday.length, log?.learnedAtStart ?? 0)
                 : newWordsLeft({ pace: path ? path.pace : dailyGoal, learnedToday: learnedToday.length, firstSession });
         const pending = newClassWords(cardProgress).length;
-        const newLeft = learnSize({ newLeft: paceLeft, pending, onlyPending: onlyClassWords((id) => Boolean(cardProgress[id])).length });
+        const newLeft = learnSize({ newLeft: paceLeft, pending, onlyPending: onlyClassWords((id) => Boolean(cardProgress[id])).length, available: newCardsLeft(path?.branch ?? 'cert', cardProgress, knownWords) });
         // A lesson given after today's Ôn or Học opens that stage again (once).
         const again = new Set(log?.again ?? []);
         const reopen: Stage[] = [...(refresh.length > 0 && !again.has('review') ? ['review' as const] : []), ...(pending > 0 && !again.has('learn') ? ['learn' as const] : [])];
@@ -96,7 +98,10 @@ export function useTodayPlan(): TodayPicks {
         // If writing fails (offline), a ready-made passage with known words, or a quote, stands in.
         const fallback = generate && pick ? pick.passage : null;
         const quoteWord = passage ? null : pickQuoteWord(journeys, (id) => getQuotes(id).length > 0);
-        const speakIds = pickSpeakWords(journeys, learnedToday, undefined, (id) => (spokenAt[id] ?? 0) >= startOfDay);
+        const spokenToday = (id: string) => (spokenAt[id] ?? 0) >= startOfDay;
+        const toSpeak = pickSpeakWords(journeys, learnedToday, undefined, spokenToday);
+        // Nothing remembered yet (a hard first day): say the words met today, never an empty stage.
+        const speakIds = toSpeak.length > 0 ? toSpeak : studiedToday.filter((id) => getCard(id) && !isTooEasy(id) && !spokenToday(id)).slice(0, SPEAK_WORDS);
         const plan = planToday({
             log,
             dueCount: due.length,
@@ -107,8 +112,8 @@ export function useTodayPlan(): TodayPicks {
             canListen: daysDone.some((d) => d !== today),
             // Before the Học stage, today's words do not exist yet: a passage can be written once they do.
             canRead: Boolean(passage || generate || quoteWord || (canGenerateReading() && newLeft >= 2)),
-            speakCount: speakIds.length || (newLeft > 0 ? 1 : 0),
+            speakCount: speakIds.length || (newLeft > 0 && !log?.done.includes('learn') ? 1 : 0),
         });
         return { plan, reviewIds: reviewIds(due), newLeft, round, scene: sceneForToday(path?.branch ?? null, daysDone.length), passage, generate, fallback, quoteWord, speakIds, learnedToday };
-    }, [version, cardProgress, journeys, allJourneys, spokenAt, todayLog, daysDone, path, dailyGoal, todayLearned, lastReset, read, now]);
+    }, [version, cardProgress, journeys, allJourneys, spokenAt, knownWords, todayLog, daysDone, path, dailyGoal, todayLearned, lastReset, read, now]);
 }

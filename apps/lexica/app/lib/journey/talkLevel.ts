@@ -16,6 +16,15 @@ const STEP = 70;
 /** A phrase known at first sight is scheduled this far out (markAsMastered in the store). */
 const KNOWN_DAYS = 30;
 
+/** Where a Giao tiếp learner of this level starts. */
+export const talkStart = (level: DifficultyLevel): number => START[level] ?? 1000;
+
+/** Three phrases a learner of this level meets first: the ones nearest its starting point. */
+export function talkSamples(cards: readonly { id: string; word: string; elo: number }[], level: DifficultyLevel, n = 3): string[] {
+    const at = talkStart(level);
+    return [...cards].sort((a, b) => Math.abs(a.elo - at) - Math.abs(b.elo - at) || a.word.length - b.word.length || a.id.localeCompare(b.id)).slice(0, n).map((c) => c.word.toLowerCase());
+}
+
 type Lookup = (cardId: string) => { elo: number; branch?: 'cert' | 'talk' } | undefined;
 
 /** Difficulty of the last few words of a branch the learner knew at first sight, newest first. */
@@ -34,7 +43,7 @@ export function knownElos(branch: 'cert' | 'talk', progress: Record<string, User
 }
 
 export function talkTarget(level: DifficultyLevel | 'all' | null | undefined, progress: Record<string, UserCardProgress>, known: KnownWords, card: Lookup): number {
-    const start = (level && level !== 'all' && START[level]) || 1000;
+    const start = level && level !== 'all' ? talkStart(level) : 1000;
     const elos = knownElos('talk', progress, known, card);
     if (elos.length < ENOUGH) return start;
     const mean = elos.reduce((a, b) => a + b, 0) / elos.length;

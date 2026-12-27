@@ -10,6 +10,7 @@ import { BRANCH_LABEL, nextLevel, PATH_DAYS, type Branch } from '../../lib/journ
 import { levelDef } from '../../lib/levels';
 import { localDate } from '../../lib/engagement/ghost';
 import BranchCompare from '../../components/BranchCompare';
+import { newCardsLeft } from '../../lib/journey/talkLeft';
 import { BRANCH_PROMISE } from '../../lib/journey/branchInfo';
 import BranchTiles from '../../components/BranchTiles';
 import { IchXi } from '../../components/brand/IchXi';
@@ -39,6 +40,9 @@ function SetupContent() {
     const [alreadyChosen, setAlreadyChosen] = useState(() => Boolean(old?.branch ?? readBranchPick()));
     // Default is Giao tiếp, the lead audience for the first weeks (marketing plan, 2026-11).
     const [branch, setBranch] = useState<Branch>(() => old?.branch ?? readBranchPick() ?? 'talk');
+    const cardProgress = useLexicaStore((s) => s.cardProgress);
+    const knownWords = useLexicaStore((s) => s.knownWords);
+    const available = newCardsLeft(branch, cardProgress, knownWords);
     const [pace, setPace] = useState<number>(old?.pace || 10);
 
     const start = () => {
@@ -75,7 +79,7 @@ function SetupContent() {
 
                 <fieldset>
                     <legend className="mb-3 text-xl font-extrabold tracking-[-0.02em] text-ink">Mỗi ngày học bao nhiêu?</legend>
-                    <PaceChooser value={pace} onChange={setPace} />
+                    <PaceChooser value={pace} onChange={setPace} available={available} />
                 </fieldset>
 
                 <section>
