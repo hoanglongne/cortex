@@ -1,0 +1,36 @@
+name: API watch
+
+# Calls the live API and Lexica twice an hour. While something is down there is
+# one open issue, assigned to the repository's owner so GitHub sends an email;
+# it closes itself when all is well again (scripts/api-watch.mjs, issue #340).
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+    # Once a day it also asks the AI (08:52 in Vietnam)
+    - cron: "52 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: api-watch
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/api-watch.mjs ${{ (github.event_name == 'workflow_dispatch' || github.event.schedule == '52 1 * * *') && '--ai' || '' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # Set these repository variables if an address changes
+          API_URL: ${{ vars.CORTEX_API_URL }}
+          APP_URL: ${{ vars.LEXICA_URL }}
