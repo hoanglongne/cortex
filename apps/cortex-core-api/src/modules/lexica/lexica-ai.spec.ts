@@ -53,11 +53,11 @@ describe('Lexica reading', () => {
         { question: 'What day?', options: ['Sunday', 'Monday'], answer: 0 },
       ],
     };
-    expect(readingFromReply(input, reply)?.title).toBe('Một ngày mưa');
+    expect(readingFromReply(input, reply).draft?.title).toBe('Một ngày mưa');
     expect(
-      readingFromReply(input, { ...reply, text: 'It was a boring day.' }),
+      readingFromReply(input, { ...reply, text: 'It was a boring day.' }).draft,
     ).toBeNull();
-    expect(readingFromReply(input, 'nope')).toBeNull();
+    expect(readingFromReply(input, 'nope').draft).toBeNull();
   });
 });
 
