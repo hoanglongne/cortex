@@ -11,7 +11,7 @@ const who = { ip: '1.1.1.1', token: 'jwt' };
 
 function make(env: Record<string, string>, plus: boolean) {
   const quota = {
-    take: jest.fn(() => Promise.resolve(true)),
+    limitHit: jest.fn(() => Promise.resolve(null)),
     isPaidAsker: jest.fn(() => Promise.resolve(plus)),
   };
   const svc = new LexicaService(
@@ -35,7 +35,7 @@ describe('new voices are part of Plus', () => {
     await expect(svc.tts({ text: 'hello there' }, who)).rejects.toBeInstanceOf(
       ForbiddenException,
     );
-    expect(quota.take).not.toHaveBeenCalled();
+    expect(quota.limitHit).not.toHaveBeenCalled();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -46,13 +46,13 @@ describe('new voices are part of Plus', () => {
       false,
     );
     await svc.tts({ text: 'hello there' }, who).catch(() => undefined);
-    expect(quota.take).toHaveBeenCalledWith('tts', who);
+    expect(quota.limitHit).toHaveBeenCalledWith('tts', who);
   });
 
   it('lets a Plus account make a voice (and counts it)', async () => {
     fetchMock.mockResolvedValue({ ok: false, status: 500 });
     const { svc, quota } = make({ GEMINI_API_KEY: 'k' }, true);
     await svc.tts({ text: 'hello there' }, who).catch(() => undefined);
-    expect(quota.take).toHaveBeenCalledWith('tts', who);
+    expect(quota.limitHit).toHaveBeenCalledWith('tts', who);
   });
 });

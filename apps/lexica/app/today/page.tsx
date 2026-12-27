@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '../components/ui';
 import { BlockTile, TileText } from '../components/ui/BlockTile';
 import { TOPIC_BLOCK } from '../lib/brand';
 import Link from 'next/link';
@@ -16,7 +17,7 @@ import { countSteps } from '../lib/journey/steps';
 import { BRANCH_LABEL, currentDay, dueCheckpoint, PATH_DAYS } from '../lib/journey/path';
 import { localDate } from '../lib/engagement/ghost';
 import { getAlbumCards, getCard, getCurrentDrop, getPassage, useContentVersion } from '../lib/content/repository';
-import { generatedReading, readingFailureText, ReadingError, wordsIn, type ReadingFailure } from '../lib/content/generated';
+import { canRetryReading, generatedReading, readingFailureText, ReadingError, wordsIn, type ReadingFailure } from '../lib/content/generated';
 import type { Passage } from '../lib/content/passages';
 import { buildSets } from '../lib/engagement/collection';
 import { nearestSet, type LuckyReward } from '../lib/engagement/session';
@@ -212,6 +213,11 @@ function WrittenForYou({ ids, fallbackId, quoteWord, onDone }: { ids: string[]; 
     const level = useLexicaStore((s) => (s.selectedLevel && s.selectedLevel !== 'all' ? s.selectedLevel : 'beginner'));
     const branch = useLexicaStore((s) => s.path?.branch ?? 'cert');
     const [state, setState] = useState<{ passage: Passage } | { failed: true; reason?: ReadingFailure } | null>(null);
+    const [attempt, setAttempt] = useState(0);
+    const retry = () => {
+        setState(null);
+        setAttempt((n) => n + 1);
+    };
     useEffect(() => {
         let live = true;
         generatedReading(ids, level, branch === 'talk' ? 'dialogue' : 'text')
@@ -224,7 +230,7 @@ function WrittenForYou({ ids, fallbackId, quoteWord, onDone }: { ids: string[]; 
         return () => {
             live = false;
         };
-    }, [ids, level, branch]);
+    }, [ids, level, branch, attempt]);
     if (!state) {
         return (
             <div data-testid="reading-writing" className="lx-soft rounded-[18px] bg-surface p-6 text-center">
@@ -240,6 +246,7 @@ function WrittenForYou({ ids, fallbackId, quoteWord, onDone }: { ids: string[]; 
         );
     }
     if ('passage' in state) return <PassageReader passage={state.passage} onDone={() => onDone('ai')} />;
+    const onRetry = canRetryReading(state.reason) ? retry : undefined;
     const asked = ids.map((id) => getCard(id)).filter((c): c is NonNullable<ReturnType<typeof getCard>> => Boolean(c));
     const fallback = fallbackId ? getPassage(fallbackId) : undefined;
     // A ready text is offered only when it really holds some of today's words, and it says what it is
@@ -248,24 +255,32 @@ function WrittenForYou({ ids, fallbackId, quoteWord, onDone }: { ids: string[]; 
         const names = held.map((id) => getCard(id)?.word.toLowerCase()).filter(Boolean).join(', ');
         return (
             <div className="space-y-3">
-                <p data-testid="reading-fallback" className="lx-soft rounded-xl bg-surface-2 px-4 py-3 text-sm text-ink-2">
-                    Chưa viết được đoạn riêng cho bạn, nên đây là một đoạn có sẵn có {names}.
-                </p>
+                <div data-testid="reading-fallback" className="lx-soft rounded-xl bg-surface-2 px-4 py-3 text-sm text-ink-2">
+                    <p>Chưa viết được đoạn riêng cho bạn, nên đây là một đoạn có sẵn có {names}.</p>
+                    {onRetry && (
+                        <button onClick={onRetry} className="mt-2 font-bold text-ink underline underline-offset-4">
+                            Thử viết lại
+                        </button>
+                    )}
+                </div>
                 <PassageReader passage={fallback} onDone={() => onDone('ready')} />
             </div>
         );
     }
     if (quoteWord) return <QuoteMeet cardId={quoteWord} onDone={() => onDone('quote')} />;
-    return <Skip text={readingFailureText('reason' in state ? state.reason : undefined)} onDone={() => onDone('none')} />;
+    return <Skip text={readingFailureText(state.reason)} onRetry={onRetry} onDone={() => onDone('none')} />;
 }
 
-function Skip({ text, onDone }: { text: string; onDone: () => void }) {
+function Skip({ text, onRetry, onDone }: { text: string; onRetry?: () => void; onDone: () => void }) {
     return (
         <div className="lx-soft rounded-[18px] bg-surface p-5 text-center">
             <p className="text-ink">{text}</p>
-            <button data-testid="stage-next" onClick={onDone} className="lx-hard lx-press mt-4 h-11 px-5 rounded-xl bg-accent text-on-accent font-extrabold">
-                Tiếp tục →
-            </button>
+            <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+                {onRetry && <Button onClick={onRetry}>Thử lại</Button>}
+                <Button data-testid="stage-next" tone={onRetry ? 'secondary' : 'primary'} onClick={onDone}>
+                    Tiếp tục →
+                </Button>
+            </div>
         </div>
     );
 }
