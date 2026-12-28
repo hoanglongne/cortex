@@ -5,9 +5,9 @@ import { Flame, Hand, HeartHandshake } from 'lucide-react';
 import { CHEER_KINDS, CHEER_LABEL, cheerSend, teamLine, type CheerKind, type CheersToday, type TeamWeek } from '../lib/cheers';
 
 const ICON: Record<CheerKind, React.ReactNode> = {
-    fire: <Flame className="w-4 h-4" />,
-    clap: <Hand className="w-4 h-4" />,
-    muscle: <HeartHandshake className="w-4 h-4" />,
+    fire: <Flame className="h-5 w-5" />,
+    clap: <Hand className="h-5 w-5" />,
+    muscle: <HeartHandshake className="h-5 w-5" />,
 };
 
 /** The group's week as a ring: goal days reached by all members out of 5 each. */
@@ -45,10 +45,10 @@ export function TeamCard({ team, me }: { team: TeamWeek; me: string }) {
 export function CheersBanner({ cheers }: { cheers: CheersToday | null }) {
     if (!cheers || cheers.received.length === 0) return null;
     return (
-        <section className="rounded-2xl p-3 text-sm text-ink lx-soft bg-surface-2">
+        <section className="lx-hard space-y-1.5 rounded-[24px] p-4 text-[17px] leading-snug text-[var(--on-block)]" style={{ background: 'var(--topic-love)' }}>
             {cheers.received.map((c) => (
                 <p key={c.from_id} className="flex items-center gap-2">
-                    <span className="text-accent">{ICON[c.kind]}</span>
+                    <span className="shrink-0">{ICON[c.kind]}</span>
                     <span>
                         <b>{c.from_name ?? 'Bạn học'}</b> cổ vũ bạn: {CHEER_LABEL[c.kind]}
                     </span>
@@ -63,7 +63,7 @@ export function CheerButtons({ buddyId, sent, onSent }: { buddyId: string; sent:
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     return (
-        <div className="flex items-center gap-1" aria-label="Cổ vũ">
+        <div className="flex items-center gap-1.5" aria-label="Cổ vũ">
             {CHEER_KINDS.map((k) => (
                 <button
                     key={k}
@@ -83,7 +83,7 @@ export function CheerButtons({ buddyId, sent, onSent }: { buddyId: string; sent:
                             setBusy(false);
                         }
                     }}
-                    className={`h-9 w-9 rounded-lg border flex items-center justify-center ${sent === k ? '!border-ink bg-ink text-bg' : 'border-line text-ink-2 hover:border-line-strong'}`}
+                    className={`lx-soft lx-press flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-2xl ${sent === k ? '!border-ink bg-ink text-bg' : 'bg-surface text-ink'}`}
                 >
                     {ICON[k]}
                 </button>

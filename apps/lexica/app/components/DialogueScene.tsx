@@ -2,13 +2,15 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Eye, Mic, Square, Volume2, X } from 'lucide-react';
+import { Eye, Mic, Square, Languages, Volume2 } from 'lucide-react';
 import { guessOptions, guessTurns, lineMatch, speakersOf, type Turn } from '../lib/content/dialogue';
 import { AudioService, NATURAL_VOICES, speakNatural } from '../lib/audio/AudioService';
 import { englishVoices, listenOnce, recognitionCtor, speakWith } from '../lib/pronunciation/speech';
 import { CORTEX_API_URL } from '../lib/cortexConfig';
 import { alignAttempt } from '../lib/pronunciation/align';
 import AlignedLine from './pron/AlignedLine';
+import { IchXi } from './brand/IchXi';
+import { Button, Option } from './ui';
 
 /** Each speaker keeps one voice through the scene. */
 async function sayAs(text: string, speaker: number, slow = false): Promise<void> {
@@ -20,6 +22,18 @@ async function sayAs(text: string, speaker: number, slow = false): Promise<void>
 
 const LEVEL = { clear: 'Rõ', close: 'Gần đúng', unclear: 'Chưa rõ' } as const;
 
+/** A line of a dialogue: the first speaker on the left, the other on the right. */
+export const bubbleClass = (first: boolean) => `lx-soft rounded-[20px] px-4 py-3 ${first ? 'mr-8 rounded-bl-md bg-surface' : 'ml-8 rounded-br-md bg-surface-2'}`;
+
+/** The speaker's name as a sticker; the first speaker has the passage's colour. */
+export function SpeakerName({ name, color }: { name: string; color?: string }) {
+    return (
+        <span className={`mb-1.5 inline-block rounded-full border-[1.5px] border-[var(--outline)] px-2.5 py-0.5 text-[13px] font-extrabold leading-tight ${color ? 'text-[var(--on-block)]' : 'bg-ink text-bg'}`} style={color ? { background: color } : undefined}>
+            {name}
+        </span>
+    );
+}
+
 /**
  * A dialogue as a scene (lib/content/dialogue.ts). "Từng lượt": the turns
  * appear one by one, each read in its speaker's voice, with a few "what
@@ -29,12 +43,15 @@ const LEVEL = { clear: 'Rõ', close: 'Gần đúng', unclear: 'Chưa rõ' } as c
  */
 export default function DialogueScene({
     turns,
+    color,
     mode,
     renderLine,
     onComplete,
     onSaid,
 }: {
     turns: Turn[];
+    /** The passage's block colour (lib/content/passageColor.ts). */
+    color: string;
     mode: 'scene' | 'roleplay';
     renderLine: (line: string) => React.ReactNode;
     onComplete: () => void;
@@ -42,6 +59,7 @@ export default function DialogueScene({
     onSaid: (line: string) => void;
 }) {
     const speakers = useMemo(() => speakersOf(turns), [turns]);
+    const toggleMeaning = (i: number) => setMeaningOpen((s) => new Set(s.has(i) ? [...s].filter((x) => x !== i) : [...s, i]));
     const voiceOf = (speaker: string) => Math.max(0, speakers.indexOf(speaker));
     const [role, setRole] = useState<string | null>(null);
     const [shown, setShown] = useState(1);
@@ -83,15 +101,20 @@ export default function DialogueScene({
 
     if (!ready) {
         return (
-            <div className="lx-soft rounded-[18px] bg-surface p-5 space-y-3">
-                <p className="text-ink font-semibold">Bạn muốn đóng vai ai?</p>
-                <p className="text-sm text-muted">App đọc câu của người kia. Tới lượt bạn, app chỉ hiện ý tiếng Việt: bạn nói câu tiếng Anh, rồi xem câu gốc.</p>
-                <div className="flex flex-wrap gap-2">
-                    {speakers.map((s) => (
-                        <button key={s} onClick={() => setRole(s)} className="h-11 px-5 lx-soft rounded-xl bg-bg text-ink font-medium hover:border-ink">
-                            {s}
-                        </button>
-                    ))}
+            <div className="lx-hard overflow-hidden rounded-[24px] bg-surface">
+                <div className="flex items-center gap-3 border-b-2 border-[var(--outline)] p-4 text-[var(--on-block)]" style={{ background: color }}>
+                    <IchXi pose="nghe" className="h-20 w-20 shrink-0" />
+                    <p className="text-[22px] font-extrabold leading-tight tracking-[-0.03em]" data-prose>Bạn muốn đóng vai ai?</p>
+                </div>
+                <div className="space-y-4 p-4">
+                    <p className="text-[15px] leading-snug text-muted">App đọc câu của người kia. Tới lượt bạn, app chỉ hiện ý tiếng Việt: bạn nói câu tiếng Anh, rồi xem câu gốc.</p>
+                    <div className="grid grid-cols-2 gap-2.5">
+                        {speakers.map((s) => (
+                            <Button key={s} size="lg" tone="secondary" onClick={() => setRole(s)}>
+                                {s}
+                            </Button>
+                        ))}
+                    </div>
                 </div>
             </div>
         );
@@ -99,8 +122,8 @@ export default function DialogueScene({
 
     return (
         <div className="space-y-3">
-            <label className="flex items-center gap-2 text-xs text-muted">
-                <input type="checkbox" checked={autoplay} onChange={(e) => setAutoplay(e.target.checked)} className="accent-current" />
+            <label className="flex items-center gap-2 px-1 text-sm font-medium text-ink-2">
+                <input type="checkbox" checked={autoplay} onChange={(e) => setAutoplay(e.target.checked)} className="h-4 w-4 accent-current" />
                 Tự đọc từng câu
             </label>
             <AnimatePresence initial={false}>
@@ -113,17 +136,21 @@ export default function DialogueScene({
                             key={i}
                             initial={{ opacity: 0, y: 12 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className={`rounded-2xl border px-4 py-3 ${left ? 'border-line bg-surface mr-8' : 'border-line-strong bg-surface-2 ml-8'}`}
+                            className={bubbleClass(left)}
                         >
                             <div className="flex items-center justify-between gap-2">
-                                <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">
-                                    {t.speaker}
-                                    {mine(i) ? ' (bạn)' : ''}
-                                </p>
+                                <SpeakerName name={`${t.speaker}${mine(i) ? ' (bạn)' : ''}`} color={left ? color : undefined} />
                                 {!hidden && (
-                                    <button onClick={() => void sayAs(t.line, voiceOf(t.speaker))} className="p-1 text-muted hover:text-ink" aria-label="Nghe câu này">
-                                        <Volume2 className="w-4 h-4" />
-                                    </button>
+                                    <span className="-m-1.5 flex">
+                                        {t.meaning && (
+                                            <button onClick={() => toggleMeaning(i)} className="p-1.5 text-ink" aria-label="Xem nghĩa câu này" aria-pressed={meaningOpen.has(i)}>
+                                                <Languages className="h-5 w-5" />
+                                            </button>
+                                        )}
+                                        <button onClick={() => void sayAs(t.line, voiceOf(t.speaker))} className="p-1.5 text-ink" aria-label="Nghe câu này">
+                                            <Volume2 className="h-5 w-5" />
+                                        </button>
+                                    </span>
                                 )}
                             </div>
                             {hidden ? (
@@ -138,13 +165,12 @@ export default function DialogueScene({
                                 />
                             ) : (
                                 <>
-                                    <button onClick={() => setMeaningOpen((s) => new Set(s.has(i) ? [...s].filter((x) => x !== i) : [...s, i]))} className="block text-left w-full" aria-label="Bấm để xem nghĩa">
-                                        <span className="text-lg leading-relaxed text-ink-2">{renderLine(t.line)}</span>
-                                    </button>
-                                    {meaningOpen.has(i) && t.meaning && <p className="mt-1.5 text-sm text-muted">{t.meaning}</p>}
+                                    {/* Not a button: the words inside are buttons. The icon above does the same for keyboards and screen readers. */}
+                                    <div onClick={() => toggleMeaning(i)} className="cursor-pointer text-[19px] leading-[1.65] text-ink">{renderLine(t.line)}</div>
+                                    {meaningOpen.has(i) && t.meaning && <p className="mt-1.5 text-[15px] leading-snug text-muted">{t.meaning}</p>}
                                     {result && result !== 'skipped' && (
                                         <>
-                                            <p className={`mt-2 text-sm ${result.level === 'clear' ? 'text-accent' : 'text-muted'}`}>
+                                            <p className={`mt-2 text-sm font-bold ${result.level === 'clear' ? 'text-accent' : 'text-muted'}`}>
                                                 {LEVEL[result.level]} · máy nghe: “{result.heard || '…'}”
                                             </p>
                                             {result.level !== 'clear' && <AlignedLine alignment={alignAttempt(t.line, [{ transcript: result.heard, confidence: 0 }])} />}
@@ -160,11 +186,11 @@ export default function DialogueScene({
             {mustGuess && next !== null && <Guess turns={turns} index={next} seed={seed} onPicked={(pick) => setGuessed((g) => ({ ...g, [next]: pick }))} />}
 
             {next !== null && !mustGuess && !waitingForMe && (
-                <button onClick={() => setShown((n) => n + 1)} className="w-full h-12 lx-soft rounded-xl bg-surface text-ink font-semibold hover:border-ink">
+                <Button size="lg" onClick={() => setShown((n) => n + 1)} className="w-full">
                     {guessed[next] ? 'Xem câu tiếp' : 'Tiếp'} ({shown}/{turns.length})
-                </button>
+                </Button>
             )}
-            {mode === 'scene' && <p className="text-center text-xs text-subtle">Bấm vào một câu để xem nghĩa tiếng Việt.</p>}
+            {mode === 'scene' && <p className="text-center text-sm text-muted">Bấm vào một câu để xem nghĩa tiếng Việt.</p>}
             <div ref={endRef} />
         </div>
     );
@@ -174,25 +200,20 @@ function Guess({ turns, index, seed, onPicked }: { turns: Turn[]; index: number;
     const g = guessOptions(turns, index, seed)!;
     const [pick, setPick] = useState<string | null>(null);
     return (
-        <div className="rounded-2xl border border-dashed border-line-strong p-4 space-y-2">
-            <p className="text-sm text-ink">
-                Đoán xem <b>{turns[index].speaker}</b> sẽ nói ý nào?
-            </p>
-            {g.options.map((o) => {
-                const right = o === g.answer;
-                const state = pick === null ? '' : right ? '!border-ink bg-accent text-on-accent' : pick === o ? 'border-danger/50 bg-danger/5' : 'opacity-60';
-                return (
-                    <button key={o} disabled={pick !== null} onClick={() => setPick(o)} className={`lx-soft w-full rounded-xl bg-surface px-3 py-2.5 text-left text-sm text-ink ${state}`}>
-                        {pick !== null && right && <Check className="inline w-4 h-4 mr-1 text-accent" />}
-                        {pick === o && !right && <X className="inline w-4 h-4 mr-1 text-danger" />}
-                        {o}
-                    </button>
-                );
-            })}
+        <div className="lx-hard space-y-2.5 rounded-[24px] bg-surface p-4">
+            <div className="-mx-4 -mt-4 mb-3 flex items-center gap-3 rounded-t-[22px] border-b-2 border-[var(--outline)] px-4 py-2 text-[var(--on-block)]" style={{ background: 'var(--topic-money)' }}>
+                <IchXi pose={pick === null ? 'nghi' : pick === g.answer ? 'dung' : 'sai'} className="h-16 w-16 shrink-0" />
+                <p className="text-lg font-extrabold leading-tight tracking-[-0.02em]" data-prose>Đoán xem {turns[index].speaker} sẽ nói ý nào?</p>
+            </div>
+            {g.options.map((o) => (
+                <Option key={o} disabled={pick !== null} onClick={() => setPick(o)} state={pick === null ? 'idle' : o === g.answer ? 'right' : pick === o ? 'wrong' : 'faded'}>
+                    {o}
+                </Option>
+            ))}
             {pick !== null && (
-                <button onClick={() => onPicked(pick)} className="lx-hard lx-press w-full h-11 rounded-xl bg-accent text-on-accent font-extrabold">
+                <Button tone="secondary" onClick={() => onPicked(pick)} className="w-full">
                     {pick === g.answer ? 'Đúng rồi! Nghe câu đó' : 'Nghe câu thật'}
-                </button>
+                </Button>
             )}
         </div>
     );
@@ -222,24 +243,24 @@ function MyTurn({ meaning, line, canListen, onResult }: { meaning: string; line:
 
     return (
         <div className="mt-1 space-y-2">
-            <p className="text-ink">{meaning || '…'}</p>
-            <p className="text-xs text-muted">Nói câu này bằng tiếng Anh.</p>
+            <p className="text-lg font-bold leading-snug text-ink">{meaning || '…'}</p>
+            <p className="text-sm text-muted">Nói câu này bằng tiếng Anh.</p>
             <div className="flex flex-wrap gap-2">
                 {canListen &&
                     (listening ? (
-                        <button onClick={() => stop.current?.abort()} className="h-10 px-4 rounded-xl bg-danger text-bg font-semibold flex items-center gap-2">
+                        <button onClick={() => stop.current?.abort()} className="lx-hard lx-press flex h-11 items-center gap-2 rounded-2xl bg-danger px-4 font-extrabold text-bg">
                             <Square className="w-4 h-4" /> Xong
                         </button>
                     ) : (
-                        <button onClick={() => void speak()} className="lx-hard lx-press h-10 px-4 rounded-xl bg-accent text-on-accent font-extrabold flex items-center gap-2">
-                            <Mic className="w-4 h-4" /> Nói
-                        </button>
+                        <Button onClick={() => void speak()}>
+                            <Mic className="h-5 w-5" /> Nói
+                        </Button>
                     ))}
-                <button onClick={() => onResult('skipped')} className="h-10 px-4 lx-soft rounded-xl text-sm text-ink-2 flex items-center gap-2">
-                    <Eye className="w-4 h-4" /> Xem câu
-                </button>
+                <Button tone="secondary" onClick={() => onResult('skipped')}>
+                    <Eye className="h-5 w-5" /> Xem câu
+                </Button>
             </div>
-            {error && <p className="text-xs text-warning">{error}</p>}
+            {error && <p className="text-sm font-medium text-danger">{error}</p>}
         </div>
     );
 }

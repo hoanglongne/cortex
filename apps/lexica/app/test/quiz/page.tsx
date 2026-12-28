@@ -8,6 +8,9 @@ import PlacementTest, { type TestOutcome } from '../../components/PlacementTest'
 import { signedIn } from '../../lib/engagement/economy';
 import PlacementResultView from '../../components/PlacementResultView';
 import { retake } from '../../lib/placement/engine';
+import { SectionHero } from '../../components/ui/SectionHero';
+import { buttonClass } from '../../components/ui';
+import { IchXi } from '../../components/brand/IchXi';
 import { capture } from '../../lib/productAnalytics';
 
 /**
@@ -62,19 +65,27 @@ export default function TestQuizPage() {
 
     if (!gate.ok) {
         return (
-            <div className="min-h-screen bg-bg px-4 py-10">
-                <section className="lx-soft max-w-md mx-auto rounded-[18px] bg-surface p-5 space-y-3">
-                    <p className="font-semibold text-ink">Chưa tới lúc thi lại</p>
-                    <p className="text-sm text-muted">
-                        Điểm mới chỉ có ý nghĩa khi bạn đã học thêm. Còn
-                        {gate.daysLeft > 0 ? ` ${gate.daysLeft} ngày` : ''}
-                        {gate.daysLeft > 0 && gate.reviewsLeft > 0 ? ' và' : ''}
-                        {gate.reviewsLeft > 0 ? ` ${gate.reviewsLeft} lượt ôn` : ''} nữa.
-                    </p>
-                    <Link href="/" onClick={() => useLexicaStore.setState({ isInTest: false })} className="lx-hard lx-press inline-flex h-10 px-4 items-center rounded-xl bg-accent text-on-accent text-sm font-extrabold">
-                        Về học tiếp
-                    </Link>
-                </section>
+            <div className="min-h-screen bg-bg px-4 py-6">
+                <div className="mx-auto max-w-xl">
+                    <SectionHero
+                        color="var(--topic-life)"
+                        title="Chưa tới lúc thi lại"
+                        hint={
+                            <>
+                                Điểm mới chỉ có ý nghĩa khi bạn đã học thêm. Còn
+                                {gate.daysLeft > 0 ? ` ${gate.daysLeft} ngày` : ''}
+                                {gate.daysLeft > 0 && gate.reviewsLeft > 0 ? ' và' : ''}
+                                {gate.reviewsLeft > 0 ? ` ${gate.reviewsLeft} lượt ôn` : ''} nữa.
+                            </>
+                        }
+                        back={null}
+                        art={<IchXi pose="ngu" className="h-24 w-24" />}
+                    >
+                        <Link href="/" onClick={() => useLexicaStore.setState({ isInTest: false })} className={buttonClass('primary', 'lg', 'mt-4 w-full')}>
+                            Về học tiếp
+                        </Link>
+                    </SectionHero>
+                </div>
             </div>
         );
     }

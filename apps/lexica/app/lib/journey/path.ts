@@ -51,9 +51,9 @@ export function dueCheckpoint(path: Pick<LearningPath, 'startDate' | 'seen' | 'f
     return CHECKPOINTS.find((c) => n >= c && !path.seen.includes(c)) ?? null;
 }
 
-/** What the promise says after `day` days at this pace (Nhớ), and the end goal. */
-export function expectedBy(pace: number, day: number): { nho: number; goal: number } {
-    return { nho: pace * Math.min(day, PATH_DAYS), goal: pace * PATH_DAYS };
+/** What the promise says after `day` days at this pace (Nhớ), and the end goal; never more than the branch holds. */
+export function expectedBy(pace: number, day: number, available = Infinity): { nho: number; goal: number } {
+    return { nho: Math.min(available, pace * Math.min(day, PATH_DAYS)), goal: Math.min(available, pace * PATH_DAYS) };
 }
 
 /** Each of the 30 days: done, today, or still ahead. */

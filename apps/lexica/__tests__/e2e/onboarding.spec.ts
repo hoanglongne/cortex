@@ -10,7 +10,7 @@
  */
 
 import { test, expect } from '@playwright/test';
-import { clearLexicaState } from './helpers';
+import { clearLexicaState, injectLexicaState, makeBypassState } from './helpers';
 
 // ---------------------------------------------------------------------------
 // Bộ test chính
@@ -47,8 +47,26 @@ test.describe('Onboarding Flow — lần đầu sử dụng', () => {
     // A page that needs every card waits for the deck, then shows.
     release();
     await page.goto('/test');
-    await expect(page.getByRole('heading', { name: 'Lexica' })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: 'Đo vốn từ' })).toBeVisible({ timeout: 15_000 });
     await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+  });
+
+  test('làm bài kiểm tra tới kết quả, nhận mức gợi ý rồi về Hôm nay', async ({ page }) => {
+    test.setTimeout(90_000);
+    await injectLexicaState(page, makeBypassState({ selectedLevel: null }));
+    await page.goto('/test');
+    await page.getByRole('button', { name: 'Làm bài kiểm tra' }).click();
+    await page.getByRole('button', { name: 'Không, chỉ câu đọc' }).click({ timeout: 20_000 });
+    const accept = page.getByRole('button', { name: /^Học mức/ });
+    const skip = page.getByRole('button', { name: 'Không biết', exact: true });
+    for (let i = 0; i < 40 && !(await accept.isVisible()); i++) {
+      await skip.click({ timeout: 2_000 }).catch(() => {});
+      await page.waitForTimeout(100);
+    }
+    await expect(page.getByText('Điểm từ vựng', { exact: true })).toBeVisible();
+    await accept.click();
+    await page.waitForURL((u) => u.pathname === '/');
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('lexica-storage') ?? '{}').state?.selectedLevel)).toBeTruthy();
   });
 
   // -------------------------------------------------------------------------

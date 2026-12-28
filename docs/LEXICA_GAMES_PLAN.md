@@ -123,3 +123,19 @@ Ba game mới trong nhóm "Luyện nghe" của trang Chơi, ghi vào ôn tập n
 **Khác với issue:** L4 "nghe nhanh dần" làm thành bộ chọn tốc độ ngay trong Nghe chép (cùng một câu, đổi tốc độ, nghe lại), không làm game riêng ba lượt. Âm nối chưa nối với Sổ âm (SoundBook), chỉ có liên kết tới trang Nói.
 
 **Giới hạn, có ghi dưới mỗi game:** giọng tổng hợp, chỉ vài giọng Mỹ. Đây là luyện nghe hiểu và nghe chép, không thay cho bài thi Listening thật. Câu có tiếng Việt hoặc nhãn người nói ("Cô Ngọc:") bị loại vì giọng đọc không đọc được.
+
+## 10. Nghe rồi làm theo (26/12/2026)
+
+Phần nghe bị chê chán so với phần học: một nút "Nghe" rồi gõ hoặc chọn, không biết ai nói với ai. Ba màn mới có người, có chỗ, và nghe xong phải làm gì đó.
+
+| Màn | Người học làm gì | Nghe sai thì sao | Nội dung |
+|---|---|---|---|
+| **Tin nhắn thoại** (`voice`) | Chọn câu trả lời cho tin thoại của bạn bè | Bạn đáp lại ngơ ngác, nói lại ý cho rõ | 10 chuyện, mỗi chuyện 3 tin, mỗi tin xoay quanh một cụm Giao tiếp |
+| **Ghi order** (`order`) | Ghi phiếu cho 3 khách, có người đổi ý | Khách trả lại, chỗ sai tô đỏ | 12 order |
+| **Loa sân bay** (`airport`) | Sửa cổng, giờ trên vé, hoặc nhận ra loa gọi chuyến khác | Nghe lại | 4 chuyến, mỗi chuyến 4 lần loa |
+
+- **Mã:** lời thoại ở `app/data/listenScenes.ts`, logic thuần ở `app/lib/games/scenes.ts`, màn hình ở `app/play/scenes/`.
+- **Chọn chuyện:** chuyện chưa chơi trước, trong đó chuyện có nhiều cụm đã học lên đầu; hết thì quay lại chuyện chơi lâu nhất. Nhớ trên máy (`lexica-scenes-played`), không đồng bộ.
+- **Ôn tập:** cụm đã học hiểu ngay lần đầu tính một lần nhớ, hiểu sai thì quay lại phần Ôn.
+- **Phiên Hôm nay:** thêm chặng **Nghe** sau Học, mỗi ngày một màn, từ ngày thứ hai. Giao tiếp nghe tin nhắn; Chứng chỉ xen kẽ order và sân bay (số, giờ, đổi ý là thứ IELTS Listening phần 1 hay hỏi).
+- **Giọng:** làm sẵn bằng Kokoro, nằm trong app ở `public/listen/` (khoảng 4 MB, chỉ tải khi chơi tới). Đổi một câu thì chạy `npm run scenes` trong `tools/lexica-voices` (cần ffmpeg); test `listenScenes` báo đỏ nếu quên. Mất mạng thì app đọc bằng giọng khác, vẫn chơi tiếp được.

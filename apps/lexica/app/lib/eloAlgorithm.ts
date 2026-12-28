@@ -1,6 +1,7 @@
 import { hardInterval, isHard } from './engagement/hard';
 import { currentSchedule, DAY_MS, nextSchedule, type Quality } from './srs';
 import { getCard, getCurrentDropCards, getDeckCards, isTooEasy } from './content/repository';
+import { certTarget, nearTarget } from './journey/certLevel';
 import { talkTarget } from './journey/talkLevel';
 import { withoutKnown, type KnownWords } from './journey/known';
 import { VocabCardData, DifficultyLevel } from '../types/vocab';
@@ -192,19 +193,26 @@ export function generateInitialDeck(
     /** The learner's branch (docs/LEXICA_DIRECTION.md): only its cards are dealt as new. */
     branch: 'cert' | 'talk' = 'cert',
     /** "Đã biết, không học": never dealt, and how the Giao tiếp branch finds the right difficulty. */
-    known: KnownWords = {}
+    known: KnownWords = {},
+    /** When the level was last chosen (lib/journey/certLevel.ts). */
+    levelSince = 0
 ): VocabCardData[] {
     const deck: VocabCardData[] = [];
     const DECK_SIZE = 10;
 
     // Filter database by branch, and by level if specified
     const ofBranch = withoutKnown(getDeckCards(), known).filter(card => (card.branch ?? 'cert') === branch);
-    // Giao tiếp has no level wall: its phrases are picked near a target that climbs with what the learner
-    // already knows (lib/journey/talkLevel.ts), so nobody is stuck among the easiest ones.
-    const levelFilter = branch === 'talk' ? null : selectedLevel;
-    const filteredDatabase = (levelFilter && levelFilter !== 'all')
-        ? ofBranch.filter(card => card.level === levelFilter)
-        : ofBranch;
+    // No level wall: new cards are picked near a target that climbs with what the learner already knows
+    // (lib/journey/talkLevel.ts, certLevel.ts), so nobody is stuck among the easiest ones.
+    // A word met under another card id (the IELTS deck repeats some) is not new either.
+    const met = new Set<string>();
+    if (branch === 'cert') {
+        for (const id of [...Object.keys(cardProgress), ...Object.keys(known)]) {
+            const card = getCard(id);
+            if (card && card.branch !== 'talk') met.add(card.word.toLowerCase());
+        }
+    }
+    const filteredDatabase = ofBranch.filter(card => cardProgress[card.id] || !met.has(card.word.toLowerCase()));
 
     // Local copy of seenCardIds to avoid mutating the Zustand store directly
     const seenCardIds = [...userStats.seenCardIds];
@@ -301,9 +309,12 @@ export function generateInitialDeck(
     });
 
     const localStats = { ...userStats, seenCardIds };
-    if (branch === 'talk') localStats.currentElo = talkTarget(selectedLevel, cardProgress, known, (id) => getCard(id));
+    localStats.currentElo = branch === 'talk'
+        ? talkTarget(selectedLevel, cardProgress, known, (id) => getCard(id))
+        : certTarget({ level: selectedLevel, elo: userStats.currentElo, progress: cardProgress, known, since: levelSince }, (id) => getCard(id));
+    const pool = branch === 'talk' ? newCardsOnly : nearTarget(newCardsOnly, localStats.currentElo);
     while (deck.length < DECK_SIZE) {
-        const nextCard = selectNextCard(localStats, newCardsOnly, levelFilter);
+        const nextCard = selectNextCard(localStats, pool);
         if (!nextCard) break; // No more cards available
 
         // Check if card has existing progress

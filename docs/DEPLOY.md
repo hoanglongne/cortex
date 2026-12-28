@@ -20,6 +20,7 @@ merge vào main           → Actions chạy lại CI
 - **Chỉ deploy khi CI xanh.** Build lỗi như font hay `SITE_URL` sẽ dừng ở Actions, không tới Vercel.
 - Chọn app đổi bằng `scripts/affected-apps.mjs`: cùng luật với `vercel-ignore.mjs` (thư mục app, gói workspace nó dùng, file gốc), bỏ qua thay đổi `.md` và `.html`.
 - API (NestJS) vẫn do Railway tự deploy, không đổi.
+- **Báo động khi API hỏng:** `.github/workflows/api-watch.yml` gọi API thật và trang Lexica mỗi 30 phút, mỗi ngày hỏi AI một lần. Hỏng cả 4 lần thử thì mở một issue gán cho chủ repo (GitHub gửi email), chạy lại thì tự đóng. Đổi địa chỉ API thì đặt biến repo `CORTEX_API_URL`.
 
 ## Thiết lập (một lần, bạn làm)
 

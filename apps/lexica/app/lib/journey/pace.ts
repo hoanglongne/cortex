@@ -19,9 +19,9 @@ export function clampPace(n: number): number {
     return Math.min(PACE_MAX, Math.max(PACE_MIN, Math.round(Number.isFinite(n) ? n : PACE_MIN)));
 }
 
-/** Rough minutes for a full session at this pace (10 → 10, 15 → 13). */
+/** Rough minutes for a full session at this pace: 9 for Ôn, Nghe, Đọc and Nói (STAGE_MINUTES), plus the new words (10 → 13, 15 → 15). */
 export function sessionMinutes(pace: number): number {
-    return Math.round(4 + pace * 0.6);
+    return Math.round(9 + pace * 0.4);
 }
 
 /** Cumulative new words on each of the 30 days at this pace. */

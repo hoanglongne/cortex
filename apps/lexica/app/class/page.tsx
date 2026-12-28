@@ -3,9 +3,16 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ClipboardCheck, Crown, LogOut, School, Swords, Users } from 'lucide-react';
+import { ClipboardCheck, Crown, LogOut, School, Swords, Trophy } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AuthGate from '../components/AuthGate';
+import { IchXi } from '../components/brand/IchXi';
+import { Button, buttonClass } from '../components/ui';
+import { BlockSection, fieldClass } from '../components/ui/BlockSection';
+import { BlockTile, TileText } from '../components/ui/BlockTile';
+import { SectionHero } from '../components/ui/SectionHero';
+import { BRAND, STEP_COLOR, TOPIC_BLOCK } from '../lib/brand';
+import { STEP_LABEL, STEPS } from '../lib/journey/steps';
 import { useLexicaStore } from '../store/lexicaStore';
 import { capture } from '../lib/productAnalytics';
 import { EVENTS } from '@cortex/events';
@@ -50,21 +57,20 @@ export default function ClassPage() {
     const teaching = (classes ?? []).some((c) => c.role === 'teacher');
 
     return (
-        <div className="min-h-screen bg-bg px-4 py-8">
-            <div className="max-w-2xl mx-auto space-y-5">
-                <div className="flex items-center justify-between">
-                    <Link href="/" className="text-muted hover:text-accent text-sm">
-                        ← Học
-                    </Link>
-                    <p className="text-ink font-bold">Lớp học</p>
-                    {teaching && TEACH_URL ? (
-                        <a href={TEACH_URL} className="text-xs text-muted hover:text-ink text-right whitespace-nowrap">
-                            Trang giáo viên
-                        </a>
-                    ) : (
-                        <span className="w-16" />
+        <div className="min-h-screen bg-bg px-4 py-6">
+            <div className="mx-auto max-w-2xl space-y-5">
+                <SectionHero
+                    color={TOPIC_BLOCK.social}
+                    title="Lớp học"
+                    back="Tôi"
+                    fallback="/me"
+                    hint={!user ? 'Vào lớp của trung tâm, học đúng bài được giao.' : mine.length > 0 ? 'Từ của lớp luôn được chia trước trong phiên Hôm nay.' : classes === null ? 'Đang tải lớp của bạn…' : 'Bạn chưa ở lớp nào. Nhập mã lớp giáo viên gửi để bắt đầu.'}
+                    art={<IchXi pose="chao" className="h-24 w-24 sm:h-28 sm:w-28" />}
+                >
+                    {teaching && TEACH_URL && (
+                        <a href={TEACH_URL} className="mt-3 inline-block text-sm font-bold underline underline-offset-4">Trang giáo viên</a>
                     )}
-                </div>
+                </SectionHero>
 
                 {!user ? (
                     <AuthGate reason="Đăng nhập để vào lớp của trung tâm và gửi tiến độ cho giáo viên." redirectPath="/class" />
@@ -72,15 +78,9 @@ export default function ClassPage() {
                     <>
                         <OpenArenas />
                         <ClassTests />
-                        <JoinForm onJoined={load} onError={setError} />
-                        {error && <p className="text-sm text-danger">{error}</p>}
-                        {classes === null ? (
-                            <p className="text-sm text-muted">Đang tải…</p>
-                        ) : mine.length === 0 ? (
-                            <p className="text-sm text-muted">Bạn chưa ở lớp nào. Nhập mã lớp giáo viên gửi để bắt đầu.</p>
-                        ) : (
-                            mine.map((c) => <ClassCard key={c.id} cls={c} onLeft={load} />)
-                        )}
+                        {mine.map((c) => <ClassCard key={c.id} cls={c} onLeft={load} />)}
+                        <JoinForm first={mine.length === 0} onJoined={load} onError={setError} />
+                        {error && <p className="px-1 font-medium text-danger">{error}</p>}
                     </>
                 )}
             </div>
@@ -108,13 +108,10 @@ function OpenArenas() {
     return (
         <>
             {rooms.map((r) => (
-                <Link key={r.id} href={`/arena?code=${r.code}`} className="flex items-center gap-3 rounded-2xl bg-accent p-4 text-on-accent">
-                    <Swords className="h-6 w-6 shrink-0" />
-                    <span className="min-w-0">
-                        <span className="block font-bold">Vào đấu trường</span>
-                        <span className="block text-sm opacity-80">{r.class} đang chơi quiz từ vựng trên lớp</span>
-                    </span>
-                </Link>
+                <BlockTile key={r.id} href={`/arena?code=${r.code}`} color={TOPIC_BLOCK.love} className="w-full items-center gap-4 p-5">
+                    <Swords className="h-9 w-9 shrink-0" />
+                    <TileText title="Vào đấu trường" hint={`${r.class} đang chơi quiz từ vựng trên lớp`} />
+                </BlockTile>
             ))}
         </>
     );
@@ -139,40 +136,35 @@ function ClassTests() {
     const done = tests.filter((t) => t.status === 'submitted').slice(0, 5);
     if (todo.length + done.length === 0) return null;
     return (
-        <section className="lx-soft rounded-[18px] bg-surface p-4">
-            <p className="flex items-center gap-2 font-semibold text-ink">
-                <ClipboardCheck className="h-4 w-4 text-accent" /> Bài kiểm tra
-            </p>
-            <ul className="mt-2 space-y-1.5">
+        <BlockSection color={TOPIC_BLOCK.food} title="Bài kiểm tra" icon={<ClipboardCheck />} bodyClassName="">
+            <ul className="divide-y-[1.5px] divide-line">
                 {todo.map((t) => (
-                    <li key={t.id}>
-                        <Link href={`/class/test?id=${encodeURIComponent(t.id)}`} className="flex items-center justify-between gap-3 rounded-xl bg-accent px-3 py-2.5 text-on-accent">
-                            <span className="min-w-0">
-                                <span className="block font-bold">{t.title}</span>
-                                <span className="block text-xs opacity-80">
-                                    {t.class} · {t.total} câu{t.due_on ? ` · ${dueLabel(t.due_on)}` : ''}
-                                </span>
+                    <li key={t.id} className="flex items-center justify-between gap-3 px-4 py-3.5">
+                        <span className="min-w-0">
+                            <span className="block text-[17px] font-extrabold leading-tight text-ink" data-prose>{t.title}</span>
+                            <span className="mt-0.5 block text-sm text-muted" data-prose>
+                                {t.class} · {t.total} câu{t.due_on ? ` · ${dueLabel(t.due_on)}` : ''}
                             </span>
-                            <span className="shrink-0 text-sm font-bold">{t.status === 'started' ? 'Làm tiếp' : 'Làm bài'}</span>
-                        </Link>
+                        </span>
+                        <Link href={`/class/test?id=${encodeURIComponent(t.id)}`} className={buttonClass('primary', 'md', 'shrink-0')}>{t.status === 'started' ? 'Làm tiếp' : 'Làm bài'}</Link>
                     </li>
                 ))}
                 {done.map((t) => (
                     <li key={t.id}>
-                        <Link href={`/class/test?id=${encodeURIComponent(t.id)}`} className="flex items-center justify-between gap-3 px-1 py-1.5 text-sm">
-                            <span className="min-w-0 truncate text-ink-2">{t.title}</span>
-                            <span className="shrink-0 font-mono text-ink">
+                        <Link href={`/class/test?id=${encodeURIComponent(t.id)}`} className="flex items-center justify-between gap-3 px-4 py-3">
+                            <span className="min-w-0 truncate font-medium text-ink-2">{t.title}</span>
+                            <span className="shrink-0 font-extrabold tabular-nums text-ink">
                                 {t.correct}/{t.total}
                             </span>
                         </Link>
                     </li>
                 ))}
             </ul>
-        </section>
+        </BlockSection>
     );
 }
 
-function JoinForm({ onJoined, onError }: { onJoined: () => void; onError: (e: string) => void }) {
+function JoinForm({ first, onJoined, onError }: { /** Not in a class yet: joining is the main thing on the page. */ first: boolean; onJoined: () => void; onError: (e: string) => void }) {
     const { profile } = useAuth();
     const [code, setCode] = useState('');
     const [name, setName] = useState(profile?.nickname ?? '');
@@ -194,20 +186,17 @@ function JoinForm({ onJoined, onError }: { onJoined: () => void; onError: (e: st
         }
     };
     return (
-        <section className="lx-soft rounded-[18px] bg-surface p-4">
-            <p className="font-semibold text-ink flex items-center gap-2">
-                <School className="w-4 h-4 text-accent" /> Vào lớp bằng mã
-            </p>
-            <p className="mt-1 text-xs text-muted">Giáo viên sẽ thấy tên bạn, 4 con số Hiểu, Nhớ, Gặp, Dùng, và số lần sai theo từng nhóm âm. Không thấy gì khác: không có bản ghi giọng nói.</p>
-            <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-                <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Mã lớp (6 ký tự)" maxLength={6} className="lx-soft h-11 rounded-xl bg-bg px-3 font-mono tracking-widest text-ink" aria-label="Mã lớp" />
-                <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Tên hiện trong lớp" maxLength={40} className="lx-soft h-11 rounded-xl bg-bg px-3 text-ink" aria-label="Tên hiện trong lớp" />
-                <button onClick={() => void join()} disabled={busy || code.trim().length < 6 || !name.trim()} className="lx-hard lx-press h-11 px-5 rounded-xl bg-accent text-on-accent font-extrabold disabled:opacity-40">
+        <BlockSection color={TOPIC_BLOCK.money} title={first ? 'Vào lớp bằng mã' : 'Vào thêm lớp'} icon={<School />}>
+            <div className="grid gap-2.5 sm:grid-cols-[1fr_1fr_auto]">
+                <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Mã lớp" maxLength={6} className={`${fieldClass} h-14 min-w-0 text-center text-2xl font-extrabold tracking-[0.2em] placeholder:text-base placeholder:font-medium placeholder:tracking-normal`} aria-label="Mã lớp" />
+                <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Tên hiện trong lớp" maxLength={40} className={`${fieldClass} h-14 min-w-0 text-base font-bold placeholder:font-medium`} aria-label="Tên hiện trong lớp" />
+                <Button size="lg" tone={first ? 'primary' : 'secondary'} onClick={() => void join()} disabled={busy || code.trim().length < 6 || !name.trim()}>
                     {busy ? 'Đang vào…' : 'Vào lớp'}
-                </button>
+                </Button>
             </div>
+            <p className="mt-3 text-sm leading-snug text-muted">Giáo viên sẽ thấy tên bạn, 4 con số Hiểu, Nhớ, Gặp, Dùng, và số lần sai theo từng nhóm âm. Không thấy gì khác: không có bản ghi giọng nói.</p>
             <ClaimForm onClaimed={onJoined} onError={onError} />
-        </section>
+        </BlockSection>
     );
 }
 
@@ -217,10 +206,10 @@ function ClaimForm({ onClaimed, onError }: { onClaimed: () => void; onError: (e:
     const [code, setCode] = useState('');
     const [busy, setBusy] = useState(false);
     const [done, setDone] = useState(false);
-    if (done) return <p className="mt-3 text-sm text-accent">Xong, lớp của bạn đã hiện ở dưới. Điểm danh giáo viên đã ghi vẫn được giữ.</p>;
+    if (done) return <p className="mt-3 text-[15px] font-bold text-ink">Xong, lớp của bạn đã hiện ở trên. Điểm danh giáo viên đã ghi vẫn được giữ.</p>;
     if (!open)
         return (
-            <button onClick={() => setOpen(true)} className="mt-3 text-sm text-accent hover:underline">
+            <button onClick={() => setOpen(true)} className="mt-3 text-sm font-bold text-ink underline underline-offset-4">
                 Tôi có mã nhận hồ sơ
             </button>
         );
@@ -240,13 +229,13 @@ function ClaimForm({ onClaimed, onError }: { onClaimed: () => void; onError: (e:
         }
     };
     return (
-        <div className="mt-3 space-y-2">
-            <p className="text-xs text-muted">Trung tâm đã thêm tên bạn vào lớp? Nhập mã 8 ký tự giáo viên đưa để nhận lại chỗ của mình, kèm điểm danh đã ghi.</p>
+        <div className="mt-4 space-y-2.5 border-t-[1.5px] border-line pt-4">
+            <p className="text-sm leading-snug text-muted">Trung tâm đã thêm tên bạn vào lớp? Nhập mã 8 ký tự giáo viên đưa để nhận lại chỗ của mình, kèm điểm danh đã ghi.</p>
             <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
-                <input value={code} onChange={(e) => setCode(e.target.value.toLowerCase())} placeholder="Mã nhận hồ sơ (8 ký tự)" maxLength={8} className="lx-soft h-11 rounded-xl bg-bg px-3 font-mono tracking-widest text-ink" aria-label="Mã nhận hồ sơ" />
-                <button onClick={() => void claim()} disabled={busy || code.trim().length < 8} className="lx-soft h-11 px-5 rounded-xl bg-surface-2 text-ink font-medium disabled:opacity-40">
+                <input value={code} onChange={(e) => setCode(e.target.value.toLowerCase())} placeholder="Mã nhận hồ sơ (8 ký tự)" maxLength={8} className={`${fieldClass} h-12 min-w-0 text-base font-bold tracking-wider placeholder:font-medium placeholder:tracking-normal`} aria-label="Mã nhận hồ sơ" />
+                <Button tone="secondary" className="!h-12" onClick={() => void claim()} disabled={busy || code.trim().length < 8}>
                     {busy ? 'Đang nhận…' : 'Nhận hồ sơ'}
-                </button>
+                </Button>
             </div>
         </div>
     );
@@ -274,11 +263,11 @@ function ClassCard({ cls, onLeft }: { cls: ClassInfo; onLeft: () => void }) {
     };
 
     return (
-        <section data-testid="class-card" className="lx-soft rounded-[18px] bg-surface p-5 space-y-4">
-            <div className="flex items-start justify-between gap-3">
-                <div>
-                    <p className="text-lg font-semibold text-ink">{cls.name}</p>
-                    <p className="font-mono text-[11px] text-muted">
+        <section data-testid="class-card" className="lx-hard overflow-hidden rounded-[28px] bg-surface">
+            <div className="flex items-start justify-between gap-3 border-b-2 border-[var(--outline)] p-5 text-[var(--on-block)]" style={{ background: TOPIC_BLOCK.study }}>
+                <div className="min-w-0">
+                    <h2 className="break-words text-[28px] font-extrabold leading-[1.05] tracking-[-0.04em]" data-prose>{cls.name}</h2>
+                    <p className="mt-1.5 text-[15px] font-medium">
                         {BRANCH_LABEL[branch]} · {cls.members} học viên
                     </p>
                 </div>
@@ -289,49 +278,59 @@ function ClassCard({ cls, onLeft }: { cls: ClassInfo; onLeft: () => void }) {
                             onLeft();
                         });
                     }}
-                    className="text-xs text-muted hover:text-danger flex items-center gap-1"
+                    className="-m-2 flex shrink-0 items-center gap-1 p-2 text-sm font-bold"
                 >
-                    <LogOut className="w-3.5 h-3.5" /> Rời lớp
+                    <LogOut className="h-4 w-4" /> Rời lớp
                 </button>
             </div>
 
             {lessons.length > 0 && (
-                <div>
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">Từ được giao</p>
-                    <p className="mt-1 text-sm text-ink">
-                        {mine.dung ?? 0}/{mine.total} từ đã Dùng · {mine.nho ?? 0} Nhớ · {mine.hieu ?? 0} Hiểu
-                    </p>
-                    <ul className="mt-2 space-y-1.5 text-sm">
+                <div className="p-4">
+                    <div className="flex overflow-hidden rounded-[18px] border-2 border-[var(--outline)] text-[var(--on-block)]">
+                        {STEPS.map((k, i) => (
+                            <span key={k} className={`min-w-0 flex-1 py-2 text-center ${i > 0 ? 'border-l-2 border-[var(--outline)]' : ''}`} style={{ background: STEP_COLOR[k] }}>
+                                <b className="block text-2xl font-extrabold leading-tight tabular-nums">{mine[k] ?? 0}</b>
+                                <span className="text-sm font-bold">{STEP_LABEL[k]}</span>
+                            </span>
+                        ))}
+                    </div>
+                    <p className="mt-2 text-sm text-muted">Trên {mine.total} từ lớp giao.</p>
+                    <Button size="lg" onClick={learnNow} className="mt-3 w-full">
+                        Học từ của lớp
+                    </Button>
+                    <ul className="mt-4 divide-y-[1.5px] divide-line border-t-[1.5px] border-line">
                         {lessons.slice(0, 5).map(({ a, words }) => (
-                            <li key={a.id} className="text-ink-2">
-                                <span className="font-medium text-ink">{a.title}</span>
-                                {a.due_on && <span className={`ml-1.5 font-mono text-[11px] ${daysUntil(a.due_on) <= 1 ? 'text-warning' : 'text-subtle'}`}>{dueLabel(a.due_on)}</span>}
-                                <span className="text-muted"> · {words.card_ids.map((id) => getCard(id)?.word.toLowerCase()).filter(Boolean).slice(0, 6).join(', ')}{words.card_ids.length > 6 ? '…' : ''}</span>
+                            <li key={a.id} className="py-3">
+                                <p className="flex items-start justify-between gap-3">
+                                    <span className="min-w-0 font-extrabold leading-snug text-ink">{a.title}</span>
+                                    {a.due_on && (
+                                        <span className={`shrink-0 whitespace-nowrap rounded-full border-[1.5px] border-[var(--outline)] px-2.5 py-0.5 text-[13px] font-bold ${daysUntil(a.due_on) <= 1 ? 'text-[var(--on-block)]' : 'text-ink'}`} style={daysUntil(a.due_on) <= 1 ? { background: BRAND.gold } : undefined}>
+                                            {dueLabel(a.due_on)}
+                                        </span>
+                                    )}
+                                </p>
+                                <p lang="en" className="mt-0.5 text-sm leading-snug text-muted">{words.card_ids.map((id) => getCard(id)?.word.toLowerCase()).filter(Boolean).slice(0, 6).join(', ')}{words.card_ids.length > 6 ? '…' : ''}</p>
                             </li>
                         ))}
                     </ul>
-                    <button onClick={learnNow} className="lx-hard lx-press mt-3 h-11 px-4 rounded-xl bg-accent text-on-accent font-extrabold">
-                        Học từ của lớp trong phiên hôm nay
-                    </button>
-                    <p className="mt-1 text-xs text-muted">Phiên Hôm nay luôn chia từ của lớp trước.</p>
                 </div>
             )}
 
             {board && board.length > 0 && (
-                <div>
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-subtle flex items-center gap-1.5">
-                        <Users className="w-3.5 h-3.5" /> Xếp hạng theo từ Dùng
-                    </p>
-                    <ol className="mt-2 space-y-1">
+                <div className="border-t-2 border-[var(--outline)] p-4">
+                    <h3 className="flex items-center gap-2 text-lg font-extrabold tracking-[-0.02em] text-ink">
+                        <Trophy className="h-5 w-5" /> Xếp hạng theo từ Dùng
+                    </h3>
+                    <ol className="mt-2.5 space-y-1.5">
                         {board.slice(0, 10).map((r, i) => (
-                            <li key={`${r.name}-${i}`} className={`flex items-center gap-2 rounded-lg px-2 py-1 text-sm ${r.me ? 'bg-surface-2 text-ink' : 'text-ink-2'}`}>
-                                <span className="w-5 font-mono text-xs text-muted">{i + 1}</span>
-                                {i === 0 && <Crown className="w-3.5 h-3.5 text-warning" />}
-                                <span className="flex-1 truncate">
+                            <li key={`${r.name}-${i}`} className={`flex items-center gap-2.5 rounded-2xl px-3 py-2 ${i === 0 ? 'border-2 border-[var(--outline)] text-[var(--on-block)]' : r.me ? 'border-2 border-[var(--outline)] text-ink' : 'text-ink'}`} style={i === 0 ? { background: BRAND.gold } : undefined}>
+                                <span className="w-5 text-center font-extrabold tabular-nums">{i + 1}</span>
+                                <span className="min-w-0 flex-1 truncate font-bold">
                                     {r.name}
                                     {r.me ? ' (bạn)' : ''}
                                 </span>
-                                <span className="font-mono text-xs">{dungFromScore(r.score)} Dùng</span>
+                                {i === 0 && <Crown className="h-5 w-5" />}
+                                <span className="shrink-0 font-extrabold tabular-nums">{dungFromScore(r.score)}</span>
                             </li>
                         ))}
                     </ol>

@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { NextConfig } from "next";
 
 // @ts-expect-error - next-pwa types are outdated for Next.js 16
@@ -46,16 +49,59 @@ const nextConfig: NextConfig = {
   },
 };
 
+/** Cached files change name (its revision) with their content. */
+const revision = (file: string) => createHash("md5").update(readFileSync(join(process.cwd(), "public", file), "base64")).digest("hex");
+/** All that is downloaded up front: the page shown when nothing else is there, and the icons of a notification. */
+const PRECACHE = ["offline.html", "icon-192.png", "manifest.json"];
+
+// Everything else is kept as it is used (app/lib/serviceWorker.ts keeps the first visit's files). The
+// old way, all 183 files (7.6 MB) at the first visit, cost newcomers data and looked like a bot to the host.
 const withPWAConfig = withPWA({
   dest: "public",
-  register: true,
+  register: false, // app/components/ServiceWorkerBoot.tsx does it
   skipWaiting: true,
   disable: process.env.NODE_ENV === "development" || NATIVE,
-  // The pronouncing dictionary loads when the speaking drill opens, and the
-  // on-device scorer (onnxruntime) only when a tester downloads its pack:
-  // neither belongs in the install-time precache.
-  publicExcludes: ["!noprecache/**/*", "!pron/**/*", "!tts-lab.html", "!device-voice-worker.js"],
-  buildExcludes: [/middleware-manifest\.json$/, /\.wasm$/, /ort\.wasm/],
+  cacheStartUrl: false,
+  dynamicStartUrl: false,
+  additionalManifestEntries: PRECACHE.map((f) => ({ url: `/${f}`, revision: revision(f) })),
+  buildExcludes: [/./],
+  runtimeCaching: [
+    {
+      // Named by their content, so never stale; kept across updates, so an open tab still finds its files.
+      urlPattern: /^https?:\/\/[^/]+\/_next\/static\/.+/i,
+      handler: "CacheFirst",
+      options: { cacheName: "lexica-static", expiration: { maxEntries: 400, maxAgeSeconds: 30 * 86400 }, cacheableResponse: { statuses: [200] } },
+    },
+    {
+      urlPattern: ({ url }: { url: URL }) => self.origin === url.origin && url.pathname.startsWith("/deck/"),
+      handler: "NetworkFirst",
+      options: { cacheName: "lexica-deck", networkTimeoutSeconds: 10, cacheableResponse: { statuses: [200] } },
+    },
+    {
+      urlPattern: ({ url }: { url: URL }) => self.origin === url.origin && !url.pathname.startsWith("/_next/") && /\.(?:png|svg|ico|webp)$/.test(url.pathname),
+      handler: "StaleWhileRevalidate",
+      options: { cacheName: "lexica-images", expiration: { maxEntries: 60 }, cacheableResponse: { statuses: [200] } },
+    },
+    {
+      // Pages: always the newest while there is a network. Kept without the query, which may hold a code.
+      urlPattern: ({ request, url }: { request: Request; url: URL }) => request.mode === "navigate" && self.origin === url.origin && !url.pathname.startsWith("/api/"),
+      handler: "NetworkFirst",
+      options: {
+        cacheName: "lexica-pages",
+        expiration: { maxEntries: 60, maxAgeSeconds: 30 * 86400 },
+        cacheableResponse: { statuses: [200] },
+        plugins: [
+          {
+            cacheKeyWillBeUsed: async ({ request }: { request: Request }) => {
+              const url = new URL(request.url);
+              return url.origin + url.pathname;
+            },
+            handlerDidError: async () => caches.match("/offline.html", { ignoreSearch: true }),
+          },
+        ],
+      },
+    },
+  ],
   // Push notifications: the handlers for "push" and "notificationclick" (docs/LEXICA_PUSH_SPEC.md)
   importScripts: ["/push-sw.js"],
 });

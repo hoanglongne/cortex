@@ -1,18 +1,19 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { ARENA_SHAPES, testScoreLine, type TestTake } from '@cortex/classroom';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { testScoreLine, type TestTake } from '@cortex/classroom';
 import { QueryPage, useQueryParam } from '../../lib/useQueryParam';
 import { useAuth } from '../../context/AuthContext';
 import AuthGate from '../../components/AuthGate';
+import BackLink from '../../components/BackLink';
+import { QuizBars, QuizChoice, QuizExit, QuizPrompt, QuizResult, QuizReview, QuizWait } from '../../components/QuizParts';
+import { Button } from '../../components/ui';
+import { TOPIC_BLOCK } from '../../lib/brand';
 import { testAnswer, testSubmit, testTake } from '../../lib/classes';
 import { capture } from '../../lib/productAnalytics';
 import { EVENTS } from '@cortex/events';
 import { useLexicaStore } from '../../store/lexicaStore';
-
-const TILE = ['bg-arena-1', 'bg-arena-2', 'bg-arena-3', 'bg-arena-4'];
 
 /**
  * A class test (docs/TEACH_PLAN.md, T3) taken in the student's own time: one
@@ -31,9 +32,7 @@ function ClassTestPage() {
     return (
         <div className="min-h-dvh bg-bg px-4 py-6">
             <div className="mx-auto flex min-h-[calc(100dvh-3rem)] max-w-xl flex-col">
-                <Link href="/class" className="text-sm text-muted hover:text-accent">
-                    ← Lớp học
-                </Link>
+                <BackLink fallback="/class" label="Lớp học" className="-m-2 self-start p-2 text-sm font-bold text-ink" />
                 {user ? <Take id={id} /> : <div className="mt-6"><AuthGate reason="Đăng nhập để làm bài kiểm tra của lớp." redirectPath={`/class/test?id=${encodeURIComponent(id)}`} /></div>}
             </div>
         </div>
@@ -80,45 +79,34 @@ function Take({ id }: { id: string }) {
         return () => clearTimeout(x);
     }, [handedIn, t, applyArena]);
 
-    if (!t) return <p className="mt-10 text-center text-muted">{error || 'Đang mở bài…'}</p>;
+    if (!t) return <QuizWait error={error} text="Đang mở bài…" />;
     const total = t.questions.length;
     const answered = t.questions.filter((q) => q.choice !== undefined).length;
 
     if (t.submitted || t.closed) {
         const correct = t.correct ?? t.questions.filter((q) => q.choice !== undefined && q.choice === q.answer).length;
         return (
-            <div className="mt-6 space-y-6">
-                <div className="text-center">
-                    <p className="text-sm text-muted">{t.class}</p>
-                    <p className="mt-1 text-xl font-bold text-ink">{t.title}</p>
-                    {t.submitted ? (
-                        <p className="mt-4 text-3xl font-bold text-ink">{testScoreLine(correct, total)}</p>
-                    ) : (
-                        <p className="mt-4 text-muted">Bài đã đóng, bạn chưa nộp. Đây là đáp án để bạn xem lại.</p>
-                    )}
-                    {review && review.again + review.queued > 0 && <p className="mt-2 text-sm text-ink-2">Đã thêm {review.again + review.queued} từ bạn sai vào bài ôn.</p>}
-                </div>
-                <ol className="space-y-2">
-                    {t.questions.map((q) => {
-                        const right = q.choice !== undefined && q.choice === q.answer;
-                        return (
-                            <li key={q.idx} className="lx-soft flex items-start gap-3 rounded-xl bg-surface p-3">
-                                {right ? <Check className="mt-0.5 h-5 w-5 shrink-0 text-accent" /> : <X className="mt-0.5 h-5 w-5 shrink-0 text-danger" />}
-                                <div className="min-w-0 text-sm">
-                                    <p className="font-semibold text-ink">{q.prompt}</p>
-                                    <p className="text-ink-2">
-                                        Đáp án: <b className="text-ink">{q.answer !== undefined ? q.options[q.answer] : '–'}</b>
-                                        {!right && q.choice !== undefined && <span className="text-muted"> · bạn chọn {q.options[q.choice]}</span>}
-                                        {q.choice === undefined && <span className="text-muted"> · bạn bỏ trống</span>}
-                                    </p>
-                                </div>
-                            </li>
-                        );
-                    })}
-                </ol>
-                <Link href="/class" className="lx-hard lx-press block h-11 rounded-xl bg-accent text-center font-extrabold leading-[2.75rem] text-on-accent">
-                    Về Lớp học
-                </Link>
+            <div className="mt-4 space-y-4">
+                <QuizResult
+                    color={!t.submitted ? TOPIC_BLOCK.life : correct * 2 >= total ? TOPIC_BLOCK.people : TOPIC_BLOCK.love}
+                    pose={!t.submitted ? 'nghi' : correct * 2 >= total ? 'dung' : 'sai'}
+                    title={t.title}
+                    score={t.submitted ? testScoreLine(correct, total) : undefined}
+                >
+                    {t.class}
+                    {!t.submitted && '. Bài đã đóng, bạn chưa nộp. Đây là đáp án để bạn xem lại.'}
+                    {review && review.again + review.queued > 0 && `. Đã thêm ${review.again + review.queued} từ bạn sai vào bài ôn.`}
+                </QuizResult>
+                <QuizReview
+                    rows={t.questions.map((q) => ({
+                        key: q.idx,
+                        right: q.choice !== undefined && q.choice === q.answer,
+                        prompt: q.prompt,
+                        answer: q.answer !== undefined ? q.options[q.answer] : '–',
+                        note: q.choice === undefined ? 'Bạn bỏ trống' : q.choice !== q.answer ? `Bạn chọn ${q.options[q.choice]}` : undefined,
+                    }))}
+                />
+                <QuizExit href="/class">Về Lớp học</QuizExit>
             </div>
         );
     }
@@ -139,45 +127,32 @@ function Take({ id }: { id: string }) {
 
     return (
         <div className="mt-4 flex flex-1 flex-col">
-            <p className="text-sm text-muted">{t.class}</p>
-            <p className="font-bold text-ink">{t.title}</p>
-            <div className="mt-3 flex gap-1" aria-label={`Đã trả lời ${answered}/${total} câu`}>
-                {t.questions.map((x, k) => (
-                    <button key={x.idx} onClick={() => setI(k)} aria-label={`Câu ${k + 1}`} className={`h-2 flex-1 rounded-full ${k === i ? 'bg-ink' : x.choice !== undefined ? 'bg-accent' : 'bg-surface-3'}`} />
-                ))}
+            <h1 className="text-[28px] font-extrabold leading-tight tracking-[-0.04em] text-ink" data-prose>{t.title}</h1>
+            <p className="mt-1 text-sm text-muted">{t.class}</p>
+            <div className="my-2">
+                <QuizBars total={total} at={i} done={(k) => t.questions[k].choice !== undefined} onPick={setI} label={`Đã trả lời ${answered}/${total} câu`} />
             </div>
-            <p className="mt-6 font-mono text-sm text-muted">
-                Câu {i + 1}/{total} · {q.kind === 'word' ? 'Từ nào có nghĩa này?' : 'Từ này nghĩa là gì?'}
-            </p>
-            <p lang={q.kind === 'word' ? 'vi' : 'en'} className="mt-2 text-3xl font-bold text-ink">
+            <QuizPrompt color={TOPIC_BLOCK.study} meta={`Câu ${i + 1}/${total} · ${q.kind === 'word' ? 'Từ nào có nghĩa này?' : 'Từ này nghĩa là gì?'}`} lang={q.kind === 'word' ? 'vi' : 'en'}>
                 {q.prompt}
-            </p>
-            <div className="mt-6 grid gap-3">
+            </QuizPrompt>
+            <div className="mt-4 grid gap-2.5">
                 {q.options.map((o, k) => (
-                    <button
-                        key={k}
-                        onClick={() => void choose(k)}
-                        aria-pressed={q.choice === k}
-                        className={`flex min-h-16 items-center gap-3 rounded-2xl px-4 py-3 text-left text-lg font-bold ${q.choice === k ? `${TILE[k]} text-on-arena` : 'border border-line bg-surface text-ink'}`}
-                    >
-                        <span aria-hidden className={q.choice === k ? '' : 'text-subtle'}>
-                            {ARENA_SHAPES[k]}
-                        </span>
-                        <span lang={q.kind === 'word' ? 'en' : 'vi'}>{o}</span>
-                    </button>
+                    <QuizChoice key={k} k={k} picked={q.choice === k} aria-pressed={q.choice === k} lang={q.kind === 'word' ? 'en' : 'vi'} onClick={() => void choose(k)}>
+                        {o}
+                    </QuizChoice>
                 ))}
             </div>
-            {error && <p className="mt-3 text-sm text-danger">{error}</p>}
+            {error && <p className="mt-3 font-medium text-danger">{error}</p>}
             <div className="mt-auto flex items-center justify-between gap-3 pt-8">
-                <button onClick={() => setI((n) => Math.max(0, n - 1))} disabled={i === 0} className="flex h-11 items-center gap-1 rounded-xl px-3 text-muted disabled:opacity-30">
-                    <ChevronLeft className="h-4 w-4" /> Trước
-                </button>
+                <Button tone="secondary" onClick={() => setI((n) => Math.max(0, n - 1))} disabled={i === 0}>
+                    <ChevronLeft className="h-5 w-5" /> Trước
+                </Button>
                 {i < total - 1 ? (
-                    <button onClick={() => setI((n) => n + 1)} className="flex h-11 items-center gap-1 rounded-xl px-3 text-ink">
-                        Tiếp <ChevronRight className="h-4 w-4" />
-                    </button>
+                    <Button tone="secondary" onClick={() => setI((n) => n + 1)}>
+                        Tiếp <ChevronRight className="h-5 w-5" />
+                    </Button>
                 ) : (
-                    <button
+                    <Button
                         disabled={busy}
                         onClick={async () => {
                             if (answered < total && !window.confirm(`Còn ${total - answered} câu bỏ trống. Nộp luôn?`)) return;
@@ -192,10 +167,9 @@ function Take({ id }: { id: string }) {
                                 setBusy(false);
                             }
                         }}
-                        className="lx-hard lx-press h-11 rounded-xl bg-accent px-6 font-extrabold text-on-accent disabled:opacity-40"
                     >
                         {busy ? 'Đang nộp…' : `Nộp bài (${answered}/${total})`}
-                    </button>
+                    </Button>
                 )}
             </div>
         </div>

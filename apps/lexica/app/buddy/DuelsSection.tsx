@@ -1,12 +1,14 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2, Swords } from 'lucide-react';
 import { getDeckCards, useContentVersion } from '../lib/content/repository';
 import { useLexicaStore } from '../store/lexicaStore';
 import { DUEL_MAX, DUEL_MIN, duelCreate, duelInbox, duelLine, duelGameQuestions, sortDuels, weekBoard, type DuelGame, type DuelListItem } from '../lib/duels';
+import { BlockSection } from '../components/ui/BlockSection';
+import { TOPIC_BLOCK } from '../lib/brand';
+import PlayRow from './PlayRow';
 import type { BuddyInfo } from '../lib/buddy';
 
 /** Words I learned, newest first (card ids). */
@@ -79,47 +81,31 @@ export default function DuelsSection({ reloadKey, startError }: { reloadKey: num
     // Nothing to play, nothing to show: the card appears when there is a duel
     if (list !== null && rows.length === 0 && !error && !startError) return null;
     return (
-        <section className="lx-soft rounded-[18px] bg-surface p-4">
-            <h2 className="flex items-center gap-2 font-semibold text-ink">
-                <Swords className="w-4 h-4 text-accent" /> Thách đấu
-            </h2>
+        <BlockSection color={TOPIC_BLOCK.food} title="Thách đấu" icon={<Swords />} bodyClassName="px-4 pb-3 pt-1">
             {list === null ? (
                 <div className="flex justify-center py-4">
-                    <Loader2 className="w-5 h-5 text-accent animate-spin" />
+                    <Loader2 className="w-5 h-5 text-ink animate-spin" />
                 </div>
             ) : rows.length === 0 ? (
-                <p className="mt-2 text-sm text-muted">Chưa có ván nào. Bấm “Thách đấu” ở thẻ một người bạn: {DUEL_MIN}–{DUEL_MAX} câu từ những từ bạn đã học, bạn ấy trả lời trong 48 giờ.</p>
+                <p className="py-3 text-[15px] leading-snug text-muted">Chưa có ván nào. Bấm “Thách đấu” ở thẻ một người bạn: {DUEL_MIN}–{DUEL_MAX} câu từ những từ bạn đã học, bạn ấy trả lời trong 48 giờ.</p>
             ) : (
-                <ul className="mt-2 divide-y divide-line">
-                    {rows.map((d) => {
-                        const line = duelLine(d, now);
-                        return (
-                            <li key={d.id} className="py-2.5">
-                                <Link href={`/buddy/duel?id=${encodeURIComponent(d.id)}`} className="flex items-center justify-between gap-3">
-                                    <span className="min-w-0">
-                                        <span className="block text-sm font-semibold text-ink truncate">{d.with_name ?? 'Bạn học'}</span>
-                                        <span className={`block text-xs ${line.tone === 'warn' ? 'text-warning' : line.tone === 'accent' ? 'text-accent' : 'text-muted'}`}>{line.text}</span>
-                                    </span>
-                                    <span className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold ${line.action === 'play' ? 'bg-accent text-on-accent' : 'border border-line text-ink-2'}`}>
-                                        {line.action === 'play' ? 'Chơi' : line.action === 'result' ? 'Kết quả' : line.action === 'wait' ? 'Xem' : 'Mở'}
-                                    </span>
-                                </Link>
-                            </li>
-                        );
-                    })}
+                <ul className="divide-y-[1.5px] divide-line">
+                    {rows.map((d) => (
+                        <PlayRow key={d.id} href={`/buddy/duel?id=${encodeURIComponent(d.id)}`} name={d.with_name ?? 'Bạn học'} line={duelLine(d, now)} />
+                    ))}
                 </ul>
             )}
             {board.length > 0 && (
-                <div data-testid="week-board" className="mt-3 border-t border-line pt-3">
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">Tuần này</p>
-                    <ul className="mt-1.5 space-y-1">
+                <div data-testid="week-board" className="mt-1 border-t-[1.5px] border-line pt-3">
+                    <p className="font-extrabold text-ink">Tuần này</p>
+                    <ul className="mt-1.5 space-y-1.5">
                         {board.map((r, k) => (
-                            <li key={r.id} className="flex items-center justify-between text-sm">
-                                <span className="text-ink">
-                                    <span className="font-mono text-xs text-subtle mr-2">{k + 1}</span>
+                            <li key={r.id} className="flex items-center justify-between gap-3 text-[15px]">
+                                <span className="min-w-0 truncate font-bold text-ink">
+                                    <span className="mr-2 font-extrabold tabular-nums text-muted">{k + 1}</span>
                                     {r.name}
                                 </span>
-                                <span className="font-mono text-xs text-ink-2">
+                                <span className="shrink-0 text-sm text-ink-2">
                                     thắng {r.wins} · thua {r.losses}
                                     {r.draws ? ` · hoà ${r.draws}` : ''}
                                 </span>
@@ -128,7 +114,7 @@ export default function DuelsSection({ reloadKey, startError }: { reloadKey: num
                     </ul>
                 </div>
             )}
-            {(error || startError) && <p className="mt-2 text-xs text-danger">{error || startError}</p>}
-        </section>
+            {(error || startError) && <p className="py-2 text-sm font-medium text-danger">{error || startError}</p>}
+        </BlockSection>
     );
 }

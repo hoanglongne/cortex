@@ -67,6 +67,15 @@ jobs:
           NEXT_PUBLIC_CORTEX_API_URL: "http://localhost:3001"
           NEXT_PUBLIC_CORTEX_HUB_URL: "http://localhost:3000"
 
+      # The API crashed at start in production while its build and tests were green (#340).
+      - name: Start the built API
+        run: |
+          if [ -f apps/cortex-core-api/dist/main.js ]; then
+            node apps/cortex-core-api/scripts/boot-check.mjs
+          else
+            echo "API not affected by this change"
+          fi
+
   # The SQL every app runs on Supabase, loaded twice into an empty Postgres, then
   # the access tests: each Teach function refuses the people it is not for, no
   # classroom table can be read directly, anon can call only listed functions

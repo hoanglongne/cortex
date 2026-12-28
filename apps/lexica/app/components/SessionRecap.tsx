@@ -63,11 +63,18 @@ export default function SessionRecap({
                 <p className="text-[34px] font-extrabold leading-none tracking-[-0.045em]">Xong phiên</p>
                 <IchXi pose={session.known * 2 >= session.count ? 'dung' : 'nghi'} className="pointer-events-none absolute right-4 top-1 h-20 w-20" />
 
-                <div className="relative mt-7 grid grid-cols-3 gap-2">
-                    <Stat label="Đã nhớ" value={`${session.known}/${session.count}`} />
-                    <Stat label="Từ mới" value={`+${session.newCards.length}`} />
-                    <Stat label="Combo" value={`×${session.maxCombo}`} icon={session.maxCombo >= 5 ? <Flame className="w-4 h-4" /> : null} />
-                </div>
+                {session.known > 0 ? (
+                    <div className="relative mt-7 grid grid-cols-3 gap-2">
+                        <Stat label="Đã nhớ" value={`${session.known}/${session.count}`} />
+                        <Stat label="Từ mới" value={`+${session.newCards.length}`} />
+                        <Stat label="Combo" value={`×${session.maxCombo}`} icon={session.maxCombo >= 5 ? <Flame className="w-4 h-4" /> : null} />
+                    </div>
+                ) : (
+                    // Nothing remembered yet: what was met, not a row of zeros
+                    <div className="relative mt-7 grid">
+                        <Stat label="Đã gặp" value={`${session.count} từ`} />
+                    </div>
+                )}
                 </div>
 
                 <div className="space-y-1.5 text-[15px] overflow-y-auto min-h-0 flex-1 px-5 pt-3">
@@ -110,7 +117,11 @@ export default function SessionRecap({
                                     <p className="mt-3 text-xs text-muted">Vài ngày nữa ôn đúng hai lần là chúng lên Nhớ.</p>
                                 </>
                             ) : (
-                                <p className="text-muted">Chưa có từ nào nhớ trong lượt này. Các từ &ldquo;Chưa nhớ&rdquo; sẽ quay lại sau.</p>
+                                <>
+                                    <p className="text-ink">Bạn vừa gặp:</p>
+                                    <p className="mt-1 text-ink-2 lowercase">{(session.missed ?? []).map((id) => getCard(id)?.word ?? id).join(' · ')}</p>
+                                    <p className="mt-3 text-sm text-muted">Ít ai nhớ ngay lần đầu. Các từ này sẽ quay lại, gặp thêm một lần là quen dần.</p>
+                                </>
                             )}
                         </div>
                     )}

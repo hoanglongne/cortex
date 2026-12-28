@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BellRing, Check } from 'lucide-react';
 import { capture } from '../lib/productAnalytics';
+import { Button } from '../components/ui';
+import { BlockSection, fieldClass } from '../components/ui/BlockSection';
+import { TOPIC_BLOCK } from '../lib/brand';
 import type { BuddyInfo } from '../lib/buddy';
 import { CUES, cueLabel, planClear, planGet, planMute, planNudge, planSentence, planSet, planWatch, validTime, type Cue, type PlanView, type Watched } from '../lib/plan';
 
@@ -68,53 +71,50 @@ export default function PlanCard({ buddies, reloadKey }: { buddies: BuddyInfo[];
         );
 
     return (
-        <section data-testid="plan-card" className="lx-soft rounded-[18px] bg-surface p-4">
-            <h2 className="flex items-center gap-2 font-semibold text-ink">
-                <BellRing className="h-4 w-4 text-accent" /> Kế hoạch học
-            </h2>
+        <BlockSection data-testid="plan-card" color={TOPIC_BLOCK.money} title="Kế hoạch học" icon={<BellRing />}>
 
             {view.nudge && (
-                <p data-testid="plan-nudge" className="mt-2 rounded-lg bg-surface-2 p-2.5 text-sm text-ink">
+                <p data-testid="plan-nudge" className="mb-3 rounded-2xl border-2 border-[var(--outline)] bg-[var(--topic-love)] p-3 font-bold leading-snug text-[var(--on-block)]">
                     {view.nudge.from_name ?? 'Bạn học'} nhắc bạn: hôm nay học một chút nhé.
                 </p>
             )}
 
             {!editing && (
-                <div className="mt-2 text-sm">
+                <div>
                     {plan ? (
                         <>
-                            <p className="text-ink">{planSentence(plan)}</p>
-                            <p className="mt-0.5 text-xs text-muted">{plan.watcher_name ? `${plan.watcher_name} theo dõi. Lỡ 2 ngày, bạn ấy được báo.` : 'Chưa có ai theo dõi.'}</p>
-                            <div className="mt-2 flex flex-wrap gap-2 text-xs">
-                                <button onClick={startEdit} className="h-8 rounded-lg border border-line px-3 text-ink-2">
+                            <p className="text-[17px] font-bold leading-snug text-ink">{planSentence(plan)}</p>
+                            <p className="mt-1 text-sm text-muted">{plan.watcher_name ? `${plan.watcher_name} theo dõi. Lỡ 2 ngày, bạn ấy được báo.` : 'Chưa có ai theo dõi.'}</p>
+                            <div className="mt-3 flex flex-wrap items-center gap-2">
+                                <Button tone="secondary" size="sm" onClick={startEdit}>
                                     Sửa
-                                </button>
+                                </Button>
                                 {plan.watcher && (
-                                    <button onClick={() => void run(() => planMute(!plan.muted))} disabled={busy} className="h-8 rounded-lg border border-line px-3 text-ink-2">
+                                    <Button tone="secondary" size="sm" onClick={() => void run(() => planMute(!plan.muted))} disabled={busy}>
                                         {plan.muted ? 'Bật lại nhắc' : 'Tắt nhắc'}
-                                    </button>
+                                    </Button>
                                 )}
-                                <button onClick={() => void run(planClear)} disabled={busy} className="h-8 px-2 text-subtle hover:text-danger">
+                                <button onClick={() => void run(planClear)} disabled={busy} className="h-9 px-2 text-sm font-bold text-danger">
                                     Xoá kế hoạch
                                 </button>
                             </div>
                         </>
                     ) : (
                         <>
-                            <p className="text-ink-2">Đặt trước khi nào bạn học, người ta giữ được thói quen tốt hơn. Có thể nhờ một bạn theo dõi.</p>
-                            <button onClick={startEdit} className="lx-hard lx-press mt-2 h-9 rounded-lg bg-accent px-4 text-sm font-extrabold text-on-accent">
+                            <p className="text-[15px] leading-snug text-ink-2">Đặt trước khi nào bạn học, người ta giữ được thói quen tốt hơn. Có thể nhờ một bạn theo dõi.</p>
+                            <Button tone="secondary" onClick={startEdit} className="mt-3">
                                 Đặt kế hoạch
-                            </button>
+                            </Button>
                         </>
                     )}
                 </div>
             )}
 
             {editing && (
-                <div className="mt-3 space-y-2 text-sm">
+                <div className="space-y-2.5 text-[15px]">
                     <label className="flex items-center gap-2">
-                        <span className="w-24 shrink-0 whitespace-nowrap text-muted">Nếu</span>
-                        <select value={cue} onChange={(e) => { const c = e.target.value as Cue; setCue(c); setTime(CUES.find((x) => x.id === c)?.time ?? time); }} className="lx-soft h-9 flex-1 rounded-lg bg-surface-2 px-2 text-ink">
+                        <span className="w-20 shrink-0 whitespace-nowrap font-bold text-ink">Nếu</span>
+                        <select value={cue} onChange={(e) => { const c = e.target.value as Cue; setCue(c); setTime(CUES.find((x) => x.id === c)?.time ?? time); }} className={`${fieldClass} h-11 min-w-0 flex-1`}>
                             {CUES.map((c) => (
                                 <option key={c.id} value={c.id}>
                                     {c.label}
@@ -123,12 +123,12 @@ export default function PlanCard({ buddies, reloadKey }: { buddies: BuddyInfo[];
                         </select>
                     </label>
                     <label className="flex items-center gap-2">
-                        <span className="w-24 shrink-0 whitespace-nowrap text-muted">Thì học lúc</span>
-                        <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="lx-soft h-9 flex-1 rounded-lg bg-surface-2 px-2 text-ink" />
+                        <span className="w-20 shrink-0 whitespace-nowrap font-bold text-ink">Thì học lúc</span>
+                        <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={`${fieldClass} h-11 min-w-0 flex-1`} />
                     </label>
                     <label className="flex items-center gap-2">
-                        <span className="w-24 shrink-0 whitespace-nowrap text-muted">Theo dõi</span>
-                        <select value={watcher} onChange={(e) => setWatcher(e.target.value)} className="lx-soft h-9 flex-1 rounded-lg bg-surface-2 px-2 text-ink">
+                        <span className="w-20 shrink-0 whitespace-nowrap font-bold text-ink">Theo dõi</span>
+                        <select value={watcher} onChange={(e) => setWatcher(e.target.value)} className={`${fieldClass} h-11 min-w-0 flex-1`}>
                             <option value="">Không ai</option>
                             {buddies.map((b) => (
                                 <option key={b.id} value={b.id}>
@@ -138,32 +138,34 @@ export default function PlanCard({ buddies, reloadKey }: { buddies: BuddyInfo[];
                         </select>
                     </label>
                     <div className="flex gap-2">
-                        <button onClick={() => void save()} disabled={busy || !validTime(time)} className="h-9 flex-1 rounded-lg bg-accent font-bold text-on-accent disabled:opacity-40">
+                        <Button onClick={() => void save()} disabled={busy || !validTime(time)} className="flex-1">
                             Lưu
-                        </button>
-                        <button onClick={() => setEditing(false)} className="h-9 rounded-lg border border-line px-3 text-ink-2">
+                        </Button>
+                        <Button tone="secondary" onClick={() => setEditing(false)}>
                             Thôi
-                        </button>
+                        </Button>
                     </div>
                 </div>
             )}
-            {error && <p className="mt-2 text-xs text-danger">{error}</p>}
+            {error && <p className="mt-2 text-sm font-medium text-danger">{error}</p>}
 
             {watched.length > 0 && (
-                <ul className="mt-3 divide-y divide-line border-t border-line">
+                <ul className="mt-4 divide-y-[1.5px] divide-line border-t-[1.5px] border-line">
                     {watched.map((w) => (
-                        <li key={w.user_id} data-testid="plan-watched" className="flex items-center gap-3 py-2.5 text-sm">
+                        <li key={w.user_id} data-testid="plan-watched" className="flex items-center gap-3 py-3 text-[15px] leading-snug">
                             <p className="min-w-0 flex-1 text-ink">
-                                <b>{w.name ?? 'Bạn học'}</b> đã lỡ {w.missed} ngày. <span className="text-xs text-muted">Kế hoạch: {cueLabel(w.cue).toLowerCase()}, {w.at_time}.</span>
+                                <b>{w.name ?? 'Bạn học'}</b> đã lỡ {w.missed} ngày. <span className="text-sm text-muted">Kế hoạch: {cueLabel(w.cue).toLowerCase()}, {w.at_time}.</span>
                             </p>
                             {w.muted ? (
-                                <span className="text-xs text-muted">Đã tắt nhắc</span>
+                                <span className="shrink-0 text-sm text-muted">Đã tắt nhắc</span>
                             ) : w.nudged_today || sent[w.user_id] ? (
-                                <span className="flex items-center gap-1 text-xs text-muted">
+                                <span className="flex shrink-0 items-center gap-1 text-sm text-muted">
                                     <Check className="h-3.5 w-3.5" /> Đã nhắc
                                 </span>
                             ) : (
-                                <button
+                                <Button
+                                    tone="secondary"
+                                    size="sm"
                                     onClick={() =>
                                         void run(() => planNudge(w.user_id), () => {
                                             setSent((s) => ({ ...s, [w.user_id]: true }));
@@ -171,15 +173,15 @@ export default function PlanCard({ buddies, reloadKey }: { buddies: BuddyInfo[];
                                         })
                                     }
                                     disabled={busy}
-                                    className="h-8 rounded-lg border border-line px-3 text-xs text-ink-2"
+                                    className="shrink-0"
                                 >
                                     Nhắc nhẹ
-                                </button>
+                                </Button>
                             )}
                         </li>
                     ))}
                 </ul>
             )}
-        </section>
+        </BlockSection>
     );
 }

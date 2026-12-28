@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { CERT_TOO_EASY } from '../../data/certTooEasy';
 import { TALK_CARDS, TALK_RETIRED } from '../../data/talkCards';
 import type { CardQuote, CardQuotes, CardVariants, ContentCard, ContentPack, VariantArchetype } from './pack';
 import { deckWordsIn, type Passage } from './passages';
@@ -39,6 +40,17 @@ let byWord = new Map<string, ContentCard>(CORE.map(c => [c.word.trim().toLowerCa
 let version = 0;
 const listeners = new Set<() => void>();
 
+/** Ids of IELTS cards too easy to teach, and of those whose word another IELTS card also has. */
+let certTooEasy = new Set<string>();
+let repeated = new Set<string>();
+
+function indexCert(cards: readonly ContentCard[]) {
+    certTooEasy = new Set(cards.filter(c => CERT_TOO_EASY.has(c.word.toLowerCase())).map(c => c.id));
+    const count = new Map<string, number>();
+    for (const c of cards) count.set(c.word.toLowerCase(), (count.get(c.word.toLowerCase()) ?? 0) + 1);
+    repeated = new Set(cards.filter(c => (count.get(c.word.toLowerCase()) ?? 0) > 1).map(c => c.id));
+}
+
 let CORE_IDS = new Set(CORE.map(c => c.id));
 let corePassages: readonly Passage[] = [];
 /** The deck file; the layout preloads the same address for a returning learner. */
@@ -58,6 +70,7 @@ let labsLoading: Promise<void> | null = null;
 export function setCoreDeck(cards: readonly ContentCard[], passages: readonly Passage[] = corePassages) {
     vocab = cards;
     corePassages = passages;
+    indexCert(cards);
     CORE = [...cards, ...TALK_CARDS];
     CORE_IDS = new Set(CORE.map(c => c.id));
     // A pack that arrived first may hold an id the core deck has: core wins, as in applyRemoteContent.
@@ -199,12 +212,27 @@ export function getCardByWord(word: string): ContentCard | undefined {
     return byWord.get(word.trim().toLowerCase());
 }
 
-/** A Giao tiếp phrase with nothing to teach (data/talkNotes.ts, #339): not dealt, reviewed, played or collected. */
-export const isTooEasy = (cardId: string): boolean => TALK_RETIRED.has(cardId);
+/** A bundled card with nothing to teach (data/talkNotes.ts, data/certTooEasy.ts): not dealt, reviewed, played or collected. */
+export const isTooEasy = (cardId: string): boolean => TALK_RETIRED.has(cardId) || certTooEasy.has(cardId);
 
-/** The cards the Album is made of: every card that can still be earned. */
-export function getAlbumCards(): ContentCard[] {
-    return all.filter(c => !isTooEasy(c.id));
+/**
+ * One card per word: the bundled IELTS deck holds some words two to five times under different ids.
+ * The one kept is the first the learner has started (`mine`), else the first in the deck.
+ */
+function onePerWord(cards: readonly ContentCard[], mine: Record<string, unknown> = {}): ContentCard[] {
+    const kept = new Map<string, ContentCard>();
+    for (const c of cards) {
+        if (!repeated.has(c.id)) continue;
+        const key = c.word.toLowerCase();
+        const have = kept.get(key);
+        if (!have || (!mine[have.id] && mine[c.id])) kept.set(key, c);
+    }
+    return cards.filter(c => !repeated.has(c.id) || kept.get(c.word.toLowerCase()) === c);
+}
+
+/** The cards the Album is made of: every card that can still be earned, each word once. */
+export function getAlbumCards(progress: Record<string, unknown> = {}): ContentCard[] {
+    return onePerWord(all.filter(c => !isTooEasy(c.id)), progress);
 }
 
 function isDealable(card: ContentCard, now: number): boolean {
@@ -215,9 +243,9 @@ function isDealable(card: ContentCard, now: number): boolean {
     return true;
 }
 
-/** Cards that may be dealt as new cards: not retired, trend not expired. */
+/** Cards that may be dealt as new cards: not retired, trend not expired, each word once. */
 export function getDeckCards(now = Date.now()): ContentCard[] {
-    return all.filter(c => isDealable(c, now));
+    return onePerWord(all.filter(c => isDealable(c, now)));
 }
 
 /** Cards of the drop that is currently live, if any. */
@@ -271,6 +299,9 @@ export function getQuotes(cardId: string): CardQuote[] {
     return quotes[cardId] ?? [];
 }
 
+/** A core reading teaches at least this many words. */
+const MIN_NEW_WORDS = 4;
+
 /**
  * Every "Đọc" passage: core ones first, then Studio's. Core passages get
  * their `words` (other deck words in the text) from the deck here.
@@ -301,6 +332,13 @@ export function getPassages(): readonly Passage[] {
                 words = deckWordsIn(p.text, p.kind === 'dialogue' ? talkDeck : deck).filter(id => !p.newWords.includes(id));
                 wordsCache.set(p.id, { text: p.text, words });
             }
+        }
+        // A core reading that lost easy words teaches the hardest deck words of its own text instead.
+        const short = p.kind === 'dialogue' ? 0 : Math.min(raw.newWords.length, MIN_NEW_WORDS) - p.newWords.length;
+        if (short > 0) {
+            const more = words.filter(id => !isTooEasy(id)).sort((a, b) => (byId.get(b)?.elo ?? 0) - (byId.get(a)?.elo ?? 0)).slice(0, short);
+            passageCache.push({ ...p, newWords: [...p.newWords, ...more], words: words.filter(id => !more.includes(id)) });
+            continue;
         }
         passageCache.push({ ...p, words });
     }

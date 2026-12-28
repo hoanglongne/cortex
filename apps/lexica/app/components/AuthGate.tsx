@@ -1,7 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Loader2, LogIn, Mail } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { IchXi } from './brand/IchXi';
+import { buttonClass } from './ui';
 import { signInWithEmail, signInWithPassword } from '../lib/auth';
 
 interface AuthGateProps {
@@ -50,41 +52,46 @@ export default function AuthGate({ reason, onSent, redirectPath = '/buddy' }: Au
         }
     };
 
-    const input = 'w-full px-4 py-3 bg-surface-2 border border-line-strong rounded-xl text-ink placeholder-muted text-sm focus:outline-none focus:border-accent transition-colors';
+    const input = 'h-12 w-full rounded-2xl border-2 border-[var(--outline)] bg-bg px-4 text-[15px] font-medium text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent';
     return (
         <form
-            className="flex flex-col gap-3"
+            className="lx-hard mx-auto w-full max-w-md overflow-hidden rounded-[28px] bg-surface"
             onSubmit={(e) => {
                 e.preventDefault();
                 void submit();
             }}
         >
-            <div className="flex flex-col items-center gap-2 text-center">
-                <LogIn className="w-8 h-8 text-accent" />
-                <h3 className="text-base font-bold text-ink">Đăng nhập</h3>
-                <p className="text-muted text-sm">{reason ?? 'Lưu tiến độ và kết nối với bạn bè.'} Chưa có tài khoản thì nhập email và mật khẩu mới, app tạo luôn.</p>
+            <div className="flex items-end justify-between gap-2 border-b-2 border-[var(--outline)] p-5 pb-4 text-[var(--on-block)]" style={{ background: 'var(--topic-social)' }}>
+                <div className="min-w-0">
+                    <h2 className="text-[32px] font-extrabold leading-none tracking-[-0.04em]">Đăng nhập</h2>
+                    <p className="mt-2 text-[15px] font-medium leading-snug">{reason ?? 'Lưu tiến độ và kết nối với bạn bè.'}</p>
+                </div>
+                <IchXi pose="chao" className="h-24 w-24 shrink-0" />
             </div>
-            <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@example.com" aria-label="Email" className={input} />
-            <input type="password" autoComplete={repeat === null ? 'current-password' : 'new-password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mật khẩu (ít nhất 6 ký tự)" aria-label="Mật khẩu" className={input} />
-            {repeat !== null && (
-                <>
-                    <p className="text-sm text-ink-2">Chưa có tài khoản với email và mật khẩu này. Tạo tài khoản mới thì nhập lại mật khẩu. Đã có tài khoản thì kiểm tra lại mật khẩu.</p>
-                    <input type="password" autoComplete="new-password" autoFocus value={repeat} onChange={(e) => setRepeat(e.target.value)} placeholder="Nhập lại mật khẩu" aria-label="Nhập lại mật khẩu" className={input} />
-                    <p className="text-xs text-muted">
-                        Tạo tài khoản là bạn đồng ý với{' '}
-                        <a href="/terms" target="_blank" className="underline">Điều khoản</a> và{' '}
-                        <a href="/privacy" target="_blank" className="underline">Chính sách riêng tư</a>.
-                    </p>
-                </>
-            )}
-            <button type="submit" disabled={busy || !email.includes('@') || password.length < 6 || (repeat !== null && repeat.length < 6)} className="lx-hard lx-press py-3 bg-accent hover:bg-accent-strong disabled:opacity-40 text-on-accent font-extrabold rounded-xl flex items-center justify-center gap-2">
-                {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null} {repeat === null ? 'Tiếp tục' : 'Tạo tài khoản'}
-            </button>
-            {error && <p className="text-danger text-xs text-center">{error}</p>}
-            {notice && <p className="text-accent text-xs text-center">{notice}</p>}
-            <button type="button" onClick={() => void sendLink()} className="text-muted text-xs hover:text-ink flex items-center justify-center gap-1.5">
-                <Mail className="w-3.5 h-3.5" /> Tài khoản cũ chưa có mật khẩu? Nhận link đăng nhập
-            </button>
+            <div className="flex flex-col gap-3 p-5">
+                <p className="text-sm text-muted">Chưa có tài khoản thì nhập email và mật khẩu mới, app tạo luôn.</p>
+                <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@example.com" aria-label="Email" className={input} />
+                <input type="password" autoComplete={repeat === null ? 'current-password' : 'new-password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mật khẩu (ít nhất 6 ký tự)" aria-label="Mật khẩu" className={input} />
+                {repeat !== null && (
+                    <>
+                        <p className="text-sm text-ink-2">Chưa có tài khoản với email và mật khẩu này. Tạo tài khoản mới thì nhập lại mật khẩu. Đã có tài khoản thì kiểm tra lại mật khẩu.</p>
+                        <input type="password" autoComplete="new-password" autoFocus value={repeat} onChange={(e) => setRepeat(e.target.value)} placeholder="Nhập lại mật khẩu" aria-label="Nhập lại mật khẩu" className={input} />
+                        <p className="text-xs text-muted">
+                            Tạo tài khoản là bạn đồng ý với{' '}
+                            <a href="/terms" target="_blank" className="underline">Điều khoản</a> và{' '}
+                            <a href="/privacy" target="_blank" className="underline">Chính sách riêng tư</a>.
+                        </p>
+                    </>
+                )}
+                <button type="submit" disabled={busy || !email.includes('@') || password.length < 6 || (repeat !== null && repeat.length < 6)} className={buttonClass('primary', 'lg', 'w-full')}>
+                    {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null} {repeat === null ? 'Tiếp tục' : 'Tạo tài khoản'}
+                </button>
+                {error && <p className="text-center text-sm font-medium text-danger">{error}</p>}
+                {notice && <p className="text-center text-sm font-medium text-ink">{notice}</p>}
+                <button type="button" onClick={() => void sendLink()} className="flex min-h-9 items-center justify-center text-center text-sm font-bold text-ink underline underline-offset-4">
+                    Quên mật khẩu? Nhận link đăng nhập
+                </button>
+            </div>
         </form>
     );
 }

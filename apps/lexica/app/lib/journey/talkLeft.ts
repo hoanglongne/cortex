@@ -1,13 +1,16 @@
 import { getDeckCards } from '../content/repository';
 import type { KnownWords } from './known';
-import type { LearningPath } from './path';
+import type { Branch, LearningPath } from './path';
 
-/** Giao tiếp phrases the learner has not started, nor said they know. The branch has no level wall (talkLevel.ts). */
-export function talkNewLeft(progress: Record<string, unknown>, known: KnownWords = {}): number {
-    return getDeckCards().filter(
-        (c) => c.branch === 'talk' && !progress[c.id] && known[c.id] === undefined,
-    ).length;
+/** Cards of a branch the learner has not started, nor said they know. Neither branch has a level wall (talkLevel.ts, certLevel.ts). */
+export function newCardsLeft(branch: Branch, progress: Record<string, unknown>, known: KnownWords = {}): number {
+    return getDeckCards().filter((c) => (c.branch ?? 'cert') === branch && !progress[c.id] && known[c.id] === undefined).length;
 }
+
+export const talkNewLeft = (progress: Record<string, unknown>, known: KnownWords = {}): number => newCardsLeft('talk', progress, known);
+
+/** All the words a branch holds: a path never promises more than this. */
+export const branchSize = (branch: Branch): number => newCardsLeft(branch, {});
 
 /** True when a Giao tiếp learner who has begun has run out of new phrases (issue #218). */
 export function talkRanOut(path: Pick<LearningPath, 'branch'> | null, progress: Record<string, unknown>, known: KnownWords = {}): boolean {

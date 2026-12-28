@@ -15,7 +15,7 @@ const KEY = 'lexica-generated-readings-v1';
 const KEEP = 30;
 
 /** Why a reading could not be written, for the message the learner sees and for analytics. */
-export type ReadingFailure = 'limit' | 'busy' | 'offline' | 'words' | 'unavailable';
+export type ReadingFailure = 'limit' | 'crowded' | 'busy' | 'slow' | 'offline' | 'unreachable' | 'words' | 'unavailable';
 export class ReadingError extends Error {
     constructor(
         readonly reason: ReadingFailure,
@@ -28,17 +28,26 @@ export const readingFailureText = (reason: ReadingFailure | undefined): string =
     switch (reason) {
         case 'limit':
             return 'Hôm nay bạn đã dùng hết lượt viết bài đọc riêng. Mai thử lại nhé (Plus có nhiều lượt hơn).';
+        case 'crowded':
+            return 'Hôm nay nhiều người dùng quá nên lượt viết miễn phí chung đã hết. Lượt của bạn chưa bị trừ, mai thử lại nhé.';
         case 'offline':
-            return 'Không kết nối được tới máy chủ để viết bài đọc. Kiểm tra mạng rồi thử lại nhé.';
+            return 'Máy bạn đang mất mạng nên chưa viết được bài đọc. Có mạng lại thì bấm thử lại nhé.';
+        case 'unreachable':
+            return 'Chưa gọi được máy chủ viết bài đọc, dù máy bạn có mạng. Bấm thử lại nhé.';
+        case 'slow':
+            return 'Bài đọc viết lâu hơn thường lệ. Bấm thử lại, có thể bài đã viết xong rồi.';
         case 'words':
-            return 'Lần này bài đọc viết ra chưa đúng ý (thiếu từ của bạn). Mai thử lại nhé.';
+            return 'Lần này bài đọc viết ra thiếu từ của bạn nên app không dùng. Mai thử lại nhé.';
         default:
             return 'Máy chủ viết bài đọc đang bận. Lượt của bạn chưa bị trừ, thử lại sau ít phút nhé.';
     }
 };
 
-/** Longest the learner waits for a written reading before the fallback. */
-export const READING_TIMEOUT_MS = 30_000;
+/** Trying again now can help (not a daily limit, and not a text that is already written). */
+export const canRetryReading = (reason: ReadingFailure | undefined): boolean => reason !== 'limit' && reason !== 'crowded' && reason !== 'words';
+
+/** Longest the learner waits for a written reading before the fallback: room for the API's second try. */
+export const READING_TIMEOUT_MS = 45_000;
 /** Share of the asked-for words a reading must contain to be called "written for you". */
 export const MIN_COVERAGE = 0.6;
 
@@ -94,19 +103,29 @@ export async function generatedReading(cardIds: readonly string[], level: Diffic
         .filter((c): c is NonNullable<typeof c> => Boolean(c))
         .map((c) => ({ id: c.id, word: c.word.toLowerCase(), meaning: c.translationHint }));
     const auth = await getCortexAuth().catch(() => null);
+    // Not AbortSignal.timeout: older phones do not have it, and the call would fail at once
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), READING_TIMEOUT_MS);
     let res: Response;
     try {
         res = await fetch(`${CORTEX_API_URL}/v1/lexica/reading`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', ...(auth ? authHeaders(auth) : {}) },
             body: JSON.stringify({ level, kind, words }),
-            signal: AbortSignal.timeout(READING_TIMEOUT_MS),
+            signal: stop.signal,
         });
     } catch {
-        throw new ReadingError('offline');
+        clearTimeout(timer);
+        throw new ReadingError(stop.signal.aborted ? 'slow' : navigator.onLine === false ? 'offline' : 'unreachable');
     }
-    if (res.status === 429) capture('limit_reached', { kind: 'reading' });
-    if (!res.ok) throw new ReadingError(res.status === 429 ? 'limit' : res.status >= 500 ? 'busy' : 'unavailable', res.status);
+    clearTimeout(timer);
+    if (res.status === 429) {
+        const { limit } = (await res.json().catch(() => ({}))) as { limit?: string };
+        const shared = limit === 'shared';
+        capture('limit_reached', { kind: 'reading', shared });
+        throw new ReadingError(shared ? 'crowded' : 'limit', 429);
+    }
+    if (!res.ok) throw new ReadingError(res.status >= 500 ? 'busy' : 'unavailable', res.status);
     const body = (await res.json()) as { id?: string; title?: string; text?: string; translation?: string; questions?: unknown[] };
     const passage = parsePassage({
         id: body.id ?? `r_${Date.now().toString(36)}`,

@@ -1,8 +1,11 @@
 /**
- * supabase/placement_bank.sql: the deck as the server's question bank for
- * verified scores (supabase/migration_placement.sql). Generated from the
- * same cards the app uses; this test fails when they drift apart.
- * Rewrite it with: WRITE_BANK=1 npx vitest run __tests__/unit/placementBank.test.ts
+ * The deck as the server's question bank for verified scores
+ * (supabase/migration_placement.sql), generated from the same cards the app uses; this
+ * test fails when they drift apart. The first bank (supabase/placement_bank.sql) is part
+ * of the frozen SQL baseline, so a change is a new migration, and the newest one counts:
+ * add an empty <repo>/supabase/migrations/NNNN_placement_bank.sql, then
+ * WRITE_BANK=1 npx vitest run __tests__/unit/placementBank.test.ts
+ * Never rewrite one that has already run on Supabase.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,7 +14,8 @@ import { getAllCards } from '../../app/lib/content/repository';
 import { blankPhrase } from '../../app/lib/placement/engine';
 import { voiceFileName } from '../../app/lib/audio/voiceKey';
 
-const FILE = path.join(__dirname, '../../supabase/placement_bank.sql');
+const MIGRATIONS = path.join(__dirname, '../../../../supabase/migrations');
+const FILE = path.join(MIGRATIONS, fs.readdirSync(MIGRATIONS).filter((f) => /^\d{4}_placement_bank\.sql$/.test(f)).sort().at(-1)!);
 const q = (s: string | null) => (s === null ? 'null' : `'${s.replace(/'/g, "''")}'`);
 
 function build(): string {
@@ -33,7 +37,7 @@ function build(): string {
     ].join('\n');
 }
 
-it('placement_bank.sql matches the deck', () => {
+it('the newest placement bank migration matches the deck', () => {
     const sql = build();
     if (process.env.WRITE_BANK) fs.writeFileSync(FILE, sql);
     expect(fs.readFileSync(FILE, 'utf8')).toBe(sql);

@@ -6,7 +6,7 @@ import { trackCardEvent } from '../lib/content/events';
 import { AudioService } from '../lib/audio/AudioService';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DUR, EASE, SPRING } from '../lib/motion';
-import { PartyPopper, Check, X, Flame, Sparkles } from 'lucide-react';
+import { ArrowRight, PartyPopper, Check, X, Flame, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import VocabCard from './VocabCard';
 import { useLexicaStore } from '../store/lexicaStore';
@@ -32,7 +32,7 @@ import {
     type SessionState,
 } from '../lib/engagement/session';
 import SessionRecap from './SessionRecap';
-import { buildCheck, RETEST_AFTER, type RecallCheck } from '../lib/engagement/recall';
+import { buildCheck, retestAfter, type RecallCheck } from '../lib/engagement/recall';
 import type { Quality } from '../lib/srs';
 
 export default function SwipeDeck({
@@ -76,7 +76,7 @@ export default function SwipeDeck({
     const sets = useMemo(() => {
         void contentVersion;
         const drop = getCurrentDrop();
-        return buildSets(getAlbumCards(), drop ? { [drop.id]: drop.title } : {});
+        return buildSets(getAlbumCards(useLexicaStore.getState().cardProgress), drop ? { [drop.id]: drop.title } : {});
     }, [contentVersion]);
 
     // Ask which of the upcoming cards are lucky (signed-in users only).
@@ -188,7 +188,28 @@ export default function SwipeDeck({
         }
     }, [swipeCard, cards, swipeRight, swipeLeft, session.combo, comboTick, sparkle, soundEnabled, luckyIds, claimLucky]);
 
-    /** A swipe or button press. "Đã nhớ" asks first; "Chưa nhớ" counts right away. */
+    /** Puts a card whose meaning was seen a few cards back; it returns with the word hidden. */
+    const askLater = useCallback((card: (typeof cards)[number]) => {
+        const progress = useLexicaStore.getState().cardProgress[card.id];
+        const check = buildCheck({ card, progress, pool: getAllCards(), peeked: true });
+        const wait = Math.min(retestAfter((session.size ?? SESSION_SIZE) - session.count), cards.length - 1);
+        setRetests(prev => ({ ...prev, [card.id]: check }));
+        setRevealedForCardId(null);
+        if (wait > 0) deferCard(card.id, wait);
+        buttonPress();
+        setNotice(wait === 0
+            ? 'Giờ thử nhớ lại nhé'
+            : takeRetestExplainer()
+                ? 'Đã xem nghĩa thì chưa tính là nhớ. Mình sẽ hỏi lại sau vài thẻ.'
+                : 'Hỏi lại sau vài thẻ');
+        setTimeout(() => setNotice(null), 2400);
+        capture('recall_deferred', { is_new: !progress });
+    }, [cards, session.size, session.count, deferCard, buttonPress]);
+
+    /**
+     * A swipe or button press. "Đã nhớ" asks first. "Chưa nhớ" counts right away for a word learned
+     * before; for a new word it is where learning starts: show the meaning, then ask a few cards later.
+     */
     const handleSwipe = useCallback((
         direction: 'left' | 'right',
         cardId: string,
@@ -196,34 +217,31 @@ export default function SwipeDeck({
     ) => {
         if (activeCheck) return; // answer the check first
 
+        const card = cards.find(c => c.id === cardId);
+        if (!card) return;
+        const progress = useLexicaStore.getState().cardProgress[cardId];
+        const peeked = cardId === topCardId && topCardRevealed;
+
+        if (direction === 'left' && source === 'manual' && !progress) {
+            if (peeked) askLater(card);
+            else setTopCardRevealed(true);
+            return;
+        }
+
         // Saying the word three times is effort enough; so is admitting you forgot.
         if (direction === 'left' || source === 'voice') {
             commit(direction, cardId, source);
             return;
         }
 
-        const card = cards.find(c => c.id === cardId);
-        if (!card) return;
-        const progress = useLexicaStore.getState().cardProgress[cardId];
-        const peeked = cardId === topCardId && topCardRevealed;
-
-        if (peeked && cards.length > 1) {
-            // Seen the meaning: ask again a few cards later, with the word hidden.
-            const check = buildCheck({ card, progress, pool: getAllCards(), peeked: true });
-            setRetests(prev => ({ ...prev, [cardId]: check }));
-            setRevealedForCardId(null);
-            deferCard(cardId, RETEST_AFTER);
-            buttonPress();
-            setNotice(takeRetestExplainer()
-                ? 'Đã xem nghĩa thì chưa tính là nhớ. Mình sẽ hỏi lại sau vài thẻ.'
-                : 'Hỏi lại sau vài thẻ');
-            setTimeout(() => setNotice(null), 2400);
-            capture('recall_deferred', { is_new: !progress });
+        // Seen the meaning: ask again a few cards later, with the word hidden.
+        if (peeked) {
+            askLater(card);
             return;
         }
 
         setAsked(buildCheck({ card, progress, pool: getAllCards(), peeked: false }));
-    }, [activeCheck, commit, cards, topCardId, topCardRevealed, deferCard, buttonPress]);
+    }, [activeCheck, commit, cards, topCardId, topCardRevealed, setTopCardRevealed, askLater]);
 
     const answerCheck = useCallback((correct: boolean) => {
         const check = activeCheck;
@@ -294,7 +312,8 @@ export default function SwipeDeck({
     if (cards.length === 0 && onFinish) {
         return (
             <div className="flex flex-col items-center justify-center h-[460px] px-8 text-center gap-4">
-                <p className="text-ink font-semibold">Hết từ mới ở level này.</p>
+                <p className="text-ink font-semibold">Bạn đã gặp hết từ mới của nhánh này.</p>
+                <p className="-mt-2 text-sm text-muted">Từ đã học vẫn được ôn đúng hạn. Muốn thêm từ mới, đổi nhánh trong Cài đặt.</p>
                 <button onClick={() => onFinish(session)} className="lx-hard lx-press h-12 px-6 rounded-xl bg-accent text-on-accent font-extrabold">
                     {finishLabel}
                 </button>
@@ -478,20 +497,34 @@ export default function SwipeDeck({
             {/* Explicit actions: same as swiping left / right */}
             {topCardId && !done && !activeCheck && (
                 <div className="absolute top-[calc(50%+242px)] left-0 right-0 mx-2 sm:mx-4 grid grid-cols-2 gap-2.5">
-                    <button
-                        onClick={() => handleSwipe('left', topCardId)}
-                        className="lx-soft h-14 rounded-xl bg-surface text-ink font-medium flex items-center justify-center gap-2 hover:bg-surface-2 active:scale-[0.98] transition"
-                    >
-                        <X className="w-4 h-4" />
-                        Chưa nhớ
-                    </button>
-                    <button
-                        onClick={() => handleSwipe('right', topCardId)}
-                        className="lx-hard lx-press h-14 rounded-xl bg-accent text-on-accent font-extrabold flex items-center justify-center gap-2 hover:bg-accent-strong active:scale-[0.98] transition disabled:opacity-40 disabled:cursor-not-allowed"
-                    >
-                        Đã nhớ
-                        <Check className="w-4 h-4" />
-                    </button>
+                    {topCardRevealed && !cardProgress[topCardId] ? (
+                        // A new word, meaning seen: one way on, the question comes a few cards later.
+                        <button
+                            data-testid="seen-next"
+                            onClick={() => handleSwipe('left', topCardId)}
+                            className="lx-hard lx-press col-span-2 h-14 rounded-xl bg-accent text-on-accent font-extrabold flex items-center justify-center gap-2 hover:bg-accent-strong active:scale-[0.98] transition"
+                        >
+                            Đã xem, lát hỏi lại mình
+                            <ArrowRight className="w-4 h-4" />
+                        </button>
+                    ) : (
+                        <>
+                            <button
+                                onClick={() => handleSwipe('left', topCardId)}
+                                className="lx-soft h-14 rounded-xl bg-surface text-ink font-medium flex items-center justify-center gap-2 hover:bg-surface-2 active:scale-[0.98] transition"
+                            >
+                                <X className="w-4 h-4" />
+                                Chưa nhớ
+                            </button>
+                            <button
+                                onClick={() => handleSwipe('right', topCardId)}
+                                className="lx-hard lx-press h-14 rounded-xl bg-accent text-on-accent font-extrabold flex items-center justify-center gap-2 hover:bg-accent-strong active:scale-[0.98] transition disabled:opacity-40 disabled:cursor-not-allowed"
+                            >
+                                Đã nhớ
+                                <Check className="w-4 h-4" />
+                            </button>
+                        </>
+                    )}
                     {/* First meeting only: a word already known never comes back (unlike "Đã nhớ", which keeps it in review) */}
                     {!cardProgress[topCardId] && (
                         <div className="col-span-2 text-center">

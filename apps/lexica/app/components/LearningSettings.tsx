@@ -1,29 +1,71 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Settings } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { ARCHETYPE_OPTIONS } from '../lib/content/persona';
 import { BRANCH_LABEL } from '../lib/journey/path';
+import { newCardsLeft } from '../lib/journey/talkLeft';
 import { BRANCH_PROMISE } from '../lib/journey/branchInfo';
 import BranchCompare from './BranchCompare';
 import PaceChooser from './PaceChooser';
-import DeviceVoiceCard from './DeviceVoiceCard';
+import { Toggle } from './ui/Toggle';
+import { buttonClass } from './ui';
+import { LEVEL_COLOR, LevelSteps } from './brand/LevelArt';
+import { levelDef } from '../lib/levels';
 import { saveThemePref } from './ThemeSync';
 import { parseThemePref, THEME_KEY, THEME_LABEL, THEME_PREFS, type ThemePref } from '../lib/theme';
 import { useEffect, useState } from 'react';
 
-const chip = (on: boolean) => `h-9 px-3 whitespace-nowrap rounded-lg border text-xs font-medium ${on ? 'bg-ink border-ink text-bg font-bold' : 'bg-surface-2 border-line-strong/50 text-ink-2'}`;
+const pick = (on: boolean) => `lx-press min-h-11 rounded-xl border-2 border-[var(--outline)] px-2 text-sm font-extrabold ${on ? 'bg-ink text-bg' : 'bg-surface text-ink'}`;
+
+/** One group of settings: a white block with a big title. */
+export function SettingsCard({ title, children, ...rest }: { title: string; children: React.ReactNode; 'data-testid'?: string }) {
+    return (
+        <section className="lx-hard space-y-4 rounded-[24px] bg-surface p-4" {...rest}>
+            <h2 className="text-xl font-extrabold tracking-[-0.02em] text-ink">{title}</h2>
+            {children}
+        </section>
+    );
+}
+
+/** A setting that is on or off. */
+export function ToggleRow({ title, hint, on, onChange }: { title: string; hint: string; on: boolean; onChange: () => void }) {
+    return (
+        <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
+                <p className="font-bold leading-tight text-ink">{title}</p>
+                <p className="mt-0.5 text-sm leading-snug text-muted">{hint}</p>
+            </div>
+            <Toggle on={on} label={title} onChange={onChange} />
+        </div>
+    );
+}
+
+/** What each theme looks like, small: paper, dark, half and half. */
+function ThemeSwatch({ pref }: { pref: ThemePref }) {
+    const half = (dark: boolean) => <span className="flex-1" style={{ background: dark ? '#16150F' : '#FBF6E9' }} />;
+    return (
+        <span aria-hidden className="relative flex h-14 w-full overflow-hidden rounded-xl border-2 border-[var(--outline)]">
+            {pref !== 'dark' && half(false)}
+            {pref !== 'light' && half(true)}
+            <span className="absolute left-1/2 top-1/2 h-6 w-9 -translate-x-1/2 -translate-y-1/2 rounded-md border-2 border-black" style={{ background: 'var(--topic-love)' }} />
+        </span>
+    );
+}
 
 /** Learning settings: branch, pace, example style, level, device voice. Moved from "Tôi" to /settings (issue #146). */
 export default function LearningSettings() {
     const router = useRouter();
     const path = useLexicaStore((s) => s.path);
+    const cardProgress = useLexicaStore((s) => s.cardProgress);
+    const knownWords = useLexicaStore((s) => s.knownWords);
     const setPath = useLexicaStore((s) => s.setPath);
     const userArchetype = useLexicaStore((s) => s.userArchetype);
     const setUserArchetype = useLexicaStore((s) => s.setUserArchetype);
     const mySentenceOff = useLexicaStore((s) => s.mySentencePrompt.off);
     const setMySentenceOff = useLexicaStore((s) => s.setMySentenceOff);
+
+    const level = useLexicaStore((s) => s.selectedLevel);
 
     const [theme, setTheme] = useState<ThemePref>('light');
     useEffect(() => {
@@ -42,69 +84,64 @@ export default function LearningSettings() {
     };
 
     return (
-        <div className="space-y-5 mb-8">
-            <section className="lx-soft rounded-[18px] bg-surface p-4 space-y-2" data-testid="theme-setting">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">Giao diện</p>
-                <div className="grid grid-cols-3 gap-1.5">
+        <>
+            <SettingsCard title="Giao diện" data-testid="theme-setting">
+                <div className="grid grid-cols-3 gap-2.5">
                     {THEME_PREFS.map((p) => (
-                        <button key={p} onClick={() => { setTheme(p); saveThemePref(p); }} aria-pressed={theme === p} className={`h-10 ${chip(theme === p)}`}>
-                            {THEME_LABEL[p]}
+                        <button key={p} type="button" onClick={() => { setTheme(p); saveThemePref(p); }} aria-pressed={theme === p} className="lx-press text-center">
+                            <ThemeSwatch pref={p} />
+                            <span className={`mt-2 inline-block whitespace-nowrap rounded-full border-2 px-2.5 py-0.5 text-sm font-extrabold ${theme === p ? 'border-ink bg-ink text-bg' : 'border-transparent text-ink'}`}>{THEME_LABEL[p]}</span>
                         </button>
                     ))}
                 </div>
-                <p className="text-xs text-muted">Sáng là nền giấy kem, dùng sẵn cho người mới.</p>
-            </section>
-                <DeviceVoiceCard />
+            </SettingsCard>
 
-                {path && (
-                    <section className="lx-soft rounded-[18px] bg-surface p-4 space-y-3">
-                        <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">Lộ trình của bạn</p>
-                        <div className="flex items-center justify-between gap-2">
-                            <span className="text-muted text-sm">Nhánh</span>
-                            <div className="flex gap-1.5">
-                                {(['cert', 'talk'] as const).map((b) => (
-                                    <button key={b} onClick={() => setPath({ ...path, branch: b })} aria-pressed={path.branch === b} className={chip(path.branch === b)}>
-                                        {BRANCH_LABEL[b]}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                        <p className="text-xs text-muted">{BRANCH_PROMISE[path.branch]}</p>
-                        <BranchCompare />
-                        <div className="space-y-2">
-                            <span className="text-muted text-sm">Nhịp học</span>
-                            <PaceChooser value={path.pace || 10} onChange={(n) => setPath({ ...path, pace: n })} compareTo={path.pace} />
-                        </div>
-                    </section>
-                )}
-
-                <section className="lx-soft rounded-[18px] bg-surface p-4 space-y-4">
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">Cài đặt học</p>
-                    <div className="space-y-2">
-                        <span className="text-muted text-sm">Câu ví dụ theo kiểu</span>
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                            {ARCHETYPE_OPTIONS.map((opt) => (
-                                <button key={opt.id} onClick={() => setUserArchetype(opt.id)} aria-pressed={(userArchetype ?? 'casual') === opt.id} className={`h-10 ${chip((userArchetype ?? 'casual') === opt.id)}`}>
-                                    {opt.label}
+            {path && (
+                <SettingsCard title="Lộ trình">
+                    <div>
+                        <div className="grid grid-cols-2 gap-2">
+                            {(['talk', 'cert'] as const).map((b) => (
+                                <button key={b} type="button" onClick={() => setPath({ ...path, branch: b })} aria-pressed={path.branch === b} className={pick(path.branch === b)}>
+                                    {BRANCH_LABEL[b]}
                                 </button>
                             ))}
                         </div>
-                        <p className="text-xs text-muted">Câu ví dụ trên thẻ sẽ theo đời sống của bạn, với những thẻ đã có câu riêng.</p>
+                        <p className="mt-2 text-sm text-muted">{BRANCH_PROMISE[path.branch]}</p>
                     </div>
-                    <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                            <span className="text-muted text-sm">Gợi ý gắn từ với đời bạn</span>
-                            <button onClick={() => setMySentenceOff(!mySentenceOff)} aria-pressed={!mySentenceOff} className={chip(!mySentenceOff)}>
-                                {mySentenceOff ? 'Đang tắt' : 'Đang bật'}
-                            </button>
-                        </div>
-                        <p className="text-xs text-muted">Cuối phiên, thỉnh thoảng app gợi ý bạn chọn hoặc viết một câu của riêng mình cho một từ vừa nhớ. Không bắt buộc.</p>
-                    </div>
-                    <button onClick={changeLevel} className="w-full h-11 lx-soft rounded-xl bg-surface-2 text-ink text-sm font-medium flex items-center justify-center gap-2 hover:border-line-strong">
-                        <Settings className="w-4 h-4" /> Đổi trình độ
-                    </button>
-                </section>
+                    <BranchCompare />
+                    <PaceChooser value={path.pace || 10} onChange={(n) => setPath({ ...path, pace: n })} compareTo={path.pace} available={newCardsLeft(path.branch, cardProgress, knownWords)} />
+                </SettingsCard>
+            )}
 
-        </div>
+            <SettingsCard title="Từ và câu">
+                <div className="flex items-center gap-3">
+                    {level && level !== 'all' && (
+                        <span className="flex h-11 w-14 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--outline)]" style={{ background: LEVEL_COLOR[level] }}>
+                            <LevelSteps level={level} className="h-7 w-10" />
+                        </span>
+                    )}
+                    <p className="min-w-0 flex-1 font-bold leading-tight text-ink">
+                        Độ khó
+                        <span className="block text-sm font-medium text-muted">{level && level !== 'all' ? levelDef(level).label : 'Mọi trình độ'}</span>
+                    </p>
+                    <button type="button" onClick={changeLevel} className={buttonClass('secondary', 'sm')}>Đổi</button>
+                </div>
+                <div>
+                    <p className="font-bold text-ink">Câu ví dụ theo kiểu</p>
+                    <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                        {ARCHETYPE_OPTIONS.map((opt) => {
+                            const on = (userArchetype ?? 'casual') === opt.id;
+                            return (
+                                <button key={opt.id} type="button" onClick={() => setUserArchetype(opt.id)} aria-pressed={on} className={pick(on)}>
+                                    {opt.label}
+                                </button>
+                            );
+                        })}
+                    </div>
+                    <p className="mt-2 text-sm text-muted">Áp dụng cho những thẻ có câu riêng cho từng kiểu.</p>
+                </div>
+                <ToggleRow title="Gợi ý viết câu của bạn" hint="Cuối phiên, thỉnh thoảng gợi ý một câu gắn từ với đời bạn." on={!mySentenceOff} onChange={() => setMySentenceOff(!mySentenceOff)} />
+            </SettingsCard>
+        </>
     );
 }

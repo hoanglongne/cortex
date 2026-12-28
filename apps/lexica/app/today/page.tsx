@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '../components/ui';
 import { BlockTile, TileText } from '../components/ui/BlockTile';
 import { TOPIC_BLOCK } from '../lib/brand';
 import Link from 'next/link';
@@ -16,7 +17,7 @@ import { countSteps } from '../lib/journey/steps';
 import { BRANCH_LABEL, currentDay, dueCheckpoint, PATH_DAYS } from '../lib/journey/path';
 import { localDate } from '../lib/engagement/ghost';
 import { getAlbumCards, getCard, getCurrentDrop, getPassage, useContentVersion } from '../lib/content/repository';
-import { generatedReading, readingFailureText, ReadingError, wordsIn, type ReadingFailure } from '../lib/content/generated';
+import { canRetryReading, generatedReading, readingFailureText, ReadingError, wordsIn, type ReadingFailure } from '../lib/content/generated';
 import type { Passage } from '../lib/content/passages';
 import { buildSets } from '../lib/engagement/collection';
 import { nearestSet, type LuckyReward } from '../lib/engagement/session';
@@ -26,6 +27,8 @@ import ReviewSession from '../components/ReviewSession';
 import SwipeDeck from '../components/SwipeDeck';
 import PassageReader from '../components/PassageReader';
 import QuoteMeet from '../components/QuoteMeet';
+import { ListenStage } from '../play/scenes/Scene';
+import type { SceneKind } from '../lib/games/scenes';
 import SpeakDrill from '../components/SpeakDrill';
 import StepNumbers from '../components/StepNumbers';
 import InstallCard from '../components/InstallCard';
@@ -40,11 +43,12 @@ import { classWordsToQueue } from '../lib/classes';
 type Frozen =
     | { stage: 'review'; ids: string[] }
     | { stage: 'learn'; size: number }
+    | { stage: 'listen'; scene: SceneKind }
     | { stage: 'read'; passageId: string | null; generate: string[] | null; fallbackId: string | null; quoteWord: string | null }
     | { stage: 'speak'; ids: string[] };
 
 /**
- * "Hôm nay" (docs/LEXICA_DIRECTION.md): Ôn → Học → Đọc → Nói in one run,
+ * "Hôm nay" (docs/LEXICA_DIRECTION.md): Ôn → Học → Nghe → Đọc → Nói in one run,
  * each stage moving words one step, then a recap with the four numbers and
  * the rewards. Leaving midway keeps what is done; the Home card resumes it.
  */
@@ -71,7 +75,7 @@ export default function TodayPage() {
     useEffect(() => {
         if (!started.current) {
             started.current = true;
-            // "Học thêm" (?more=1) after the day's session: another round of the four stages.
+            // "Học thêm" (?more=1) after the day's session: another round of the stages.
             const more = new URLSearchParams(window.location.search).get('more') === '1';
             if (more && plan.complete) startExtraRound();
             else startToday();
@@ -93,7 +97,9 @@ export default function TodayPage() {
                     ? { stage, ids: picks.reviewIds }
                     : stage === 'learn'
                       ? { stage, size: picks.newLeft }
-                      : stage === 'read'
+                      : stage === 'listen'
+                        ? { stage, scene: picks.scene }
+                        : stage === 'read'
                         ? { stage, passageId: picks.passage?.id ?? null, generate: picks.generate, fallbackId: picks.fallback?.id ?? null, quoteWord: picks.quoteWord }
                         : { stage, ids: picks.speakIds.length > 0 ? picks.speakIds : picks.learnedToday.slice(0, 3) },
             );
@@ -156,6 +162,7 @@ export default function TodayPage() {
                             />
                         </div>
                     )}
+                    {frozen?.stage === 'listen' && <ListenStage kind={frozen.scene} onDone={() => done('listen')} />}
                     {frozen?.stage === 'read' && <ReadStage frozen={frozen} onDone={(source) => done('read', source)} />}
                     {frozen?.stage === 'speak' &&
                         (frozen.ids.length > 0 ? (
@@ -172,7 +179,7 @@ export default function TodayPage() {
 
 function StageBar({ plan, active }: { plan: ReturnType<typeof useTodayPlan>['plan']; active: Stage | null }) {
     return (
-        <ol data-testid="stage-bar" className="grid grid-cols-4 gap-2" aria-label="Các chặng hôm nay">
+        <ol data-testid="stage-bar" className="grid grid-cols-5 gap-2" aria-label="Các chặng hôm nay">
             {STAGES.map((stage) => {
                 const s = plan.stages.find((x) => x.stage === stage)!;
                 const on = active === stage;
@@ -206,6 +213,11 @@ function WrittenForYou({ ids, fallbackId, quoteWord, onDone }: { ids: string[]; 
     const level = useLexicaStore((s) => (s.selectedLevel && s.selectedLevel !== 'all' ? s.selectedLevel : 'beginner'));
     const branch = useLexicaStore((s) => s.path?.branch ?? 'cert');
     const [state, setState] = useState<{ passage: Passage } | { failed: true; reason?: ReadingFailure } | null>(null);
+    const [attempt, setAttempt] = useState(0);
+    const retry = () => {
+        setState(null);
+        setAttempt((n) => n + 1);
+    };
     useEffect(() => {
         let live = true;
         generatedReading(ids, level, branch === 'talk' ? 'dialogue' : 'text')
@@ -218,7 +230,7 @@ function WrittenForYou({ ids, fallbackId, quoteWord, onDone }: { ids: string[]; 
         return () => {
             live = false;
         };
-    }, [ids, level, branch]);
+    }, [ids, level, branch, attempt]);
     if (!state) {
         return (
             <div data-testid="reading-writing" className="lx-soft rounded-[18px] bg-surface p-6 text-center">
@@ -234,6 +246,7 @@ function WrittenForYou({ ids, fallbackId, quoteWord, onDone }: { ids: string[]; 
         );
     }
     if ('passage' in state) return <PassageReader passage={state.passage} onDone={() => onDone('ai')} />;
+    const onRetry = canRetryReading(state.reason) ? retry : undefined;
     const asked = ids.map((id) => getCard(id)).filter((c): c is NonNullable<ReturnType<typeof getCard>> => Boolean(c));
     const fallback = fallbackId ? getPassage(fallbackId) : undefined;
     // A ready text is offered only when it really holds some of today's words, and it says what it is
@@ -242,24 +255,32 @@ function WrittenForYou({ ids, fallbackId, quoteWord, onDone }: { ids: string[]; 
         const names = held.map((id) => getCard(id)?.word.toLowerCase()).filter(Boolean).join(', ');
         return (
             <div className="space-y-3">
-                <p data-testid="reading-fallback" className="lx-soft rounded-xl bg-surface-2 px-4 py-3 text-sm text-ink-2">
-                    Chưa viết được đoạn riêng cho bạn, nên đây là một đoạn có sẵn có {names}.
-                </p>
+                <div data-testid="reading-fallback" className="lx-soft rounded-xl bg-surface-2 px-4 py-3 text-sm text-ink-2">
+                    <p>Chưa viết được đoạn riêng cho bạn, nên đây là một đoạn có sẵn có {names}.</p>
+                    {onRetry && (
+                        <button onClick={onRetry} className="mt-2 font-bold text-ink underline underline-offset-4">
+                            Thử viết lại
+                        </button>
+                    )}
+                </div>
                 <PassageReader passage={fallback} onDone={() => onDone('ready')} />
             </div>
         );
     }
     if (quoteWord) return <QuoteMeet cardId={quoteWord} onDone={() => onDone('quote')} />;
-    return <Skip text={readingFailureText('reason' in state ? state.reason : undefined)} onDone={() => onDone('none')} />;
+    return <Skip text={readingFailureText(state.reason)} onRetry={onRetry} onDone={() => onDone('none')} />;
 }
 
-function Skip({ text, onDone }: { text: string; onDone: () => void }) {
+function Skip({ text, onRetry, onDone }: { text: string; onRetry?: () => void; onDone: () => void }) {
     return (
         <div className="lx-soft rounded-[18px] bg-surface p-5 text-center">
             <p className="text-ink">{text}</p>
-            <button data-testid="stage-next" onClick={onDone} className="lx-hard lx-press mt-4 h-11 px-5 rounded-xl bg-accent text-on-accent font-extrabold">
-                Tiếp tục →
-            </button>
+            <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+                {onRetry && <Button onClick={onRetry}>Thử lại</Button>}
+                <Button data-testid="stage-next" tone={onRetry ? 'secondary' : 'primary'} onClick={onDone}>
+                    Tiếp tục →
+                </Button>
+            </div>
         </div>
     );
 }
@@ -274,10 +295,13 @@ function Recap({ lucky, firstDay }: { lucky: LuckyReward[]; firstDay: boolean })
     const cardProgress = useLexicaStore((s) => s.cardProgress);
     const readyToMint = useEconomy((s) => s.state?.ready.length ?? 0);
     const now = countSteps(journeys);
+    const anyStep = now.hieu + now.nho + now.gap + now.dung > 0;
+    const [dayStart] = useState(() => new Date().setHours(0, 0, 0, 0));
+    const metToday = Object.values(cardProgress).filter((p) => p.lastReviewedAt >= dayStart).length;
     const delta = log ? stepDelta(now, log.start) : undefined;
     const checkpoint = path ? dueCheckpoint(path, daysDone) : null;
     const drop = getCurrentDrop();
-    const nearest = nearestSet(buildSets(getAlbumCards(), drop ? { [drop.id]: drop.title } : {}), cardProgress);
+    const nearest = nearestSet(buildSets(getAlbumCards(cardProgress), drop ? { [drop.id]: drop.title } : {}), cardProgress);
     const dust = lucky.filter((l) => l.item === 'dust').reduce((n, l) => n + l.amount, 0);
     const boxes = lucky.filter((l) => l.item === 'box').reduce((n, l) => n + l.amount, 0);
     // F0 (lib/tiers.ts): the numbers and one invitation (back up the progress). The pledge,
@@ -288,11 +312,13 @@ function Recap({ lucky, firstDay }: { lucky: LuckyReward[]; firstDay: boolean })
         <motion.div data-testid="today-recap" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
             <div className="rounded-[32px] border-[2.5px] border-[var(--outline)] p-5 text-[var(--on-block)] shadow-[5px_5px_0_var(--outline)]" style={{ background: TOPIC_BLOCK.people }}>
                 <p className="mb-3 text-center text-[34px] font-extrabold leading-none tracking-[-0.045em]">Xong hôm nay</p>
-                <RecapHero words={delta ? delta.hieu + delta.nho + delta.gap + delta.dung : 0} headline={headline(delta)} />
-                <div className="mt-4">
-                    <StepNumbers counts={now} delta={delta} />
-                </div>
-                {path && <p className="mt-3 text-[13px] font-medium">Nhánh {BRANCH_LABEL[path.branch]} · số trên là từ đã tới mỗi bước, từ đầu tới giờ.</p>}
+                <RecapHero words={delta ? delta.hieu + delta.nho + delta.gap + delta.dung : 0} headline={headline(delta, metToday)} />
+                {anyStep && (
+                    <div className="mt-4">
+                        <StepNumbers counts={now} delta={delta} />
+                    </div>
+                )}
+                {path && anyStep && <p className="mt-3 text-[13px] font-medium">Nhánh {BRANCH_LABEL[path.branch]} · số trên là từ đã tới mỗi bước, từ đầu tới giờ.</p>}
             </div>
 
             {tier >= 1 && <PledgeCard offer />}
@@ -356,8 +382,8 @@ function Recap({ lucky, firstDay }: { lucky: LuckyReward[]; firstDay: boolean })
     );
 }
 
-function headline(delta: ReturnType<typeof stepDelta> | undefined): string {
+function headline(delta: ReturnType<typeof stepDelta> | undefined, met: number): string {
     if (!delta) return 'Bạn đã xong phiên hôm nay.';
     const parts = [delta.hieu > 0 && `${delta.hieu} từ mới Hiểu`, delta.nho > 0 && `${delta.nho} từ lên Nhớ`, delta.gap > 0 && `${delta.gap} từ Gặp`, delta.dung > 0 && `${delta.dung} từ Dùng`].filter(Boolean);
-    return parts.length > 0 ? `Hôm nay: ${parts.join(', ')}.` : 'Bạn đã giữ nhịp hôm nay.';
+    return parts.length > 0 ? `Hôm nay: ${parts.join(', ')}.` : met > 0 ? `Hôm nay bạn đã gặp ${met} từ. Mai gặp lại sẽ thấy quen hơn.` : 'Bạn đã giữ nhịp hôm nay.';
 }
