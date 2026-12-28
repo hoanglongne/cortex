@@ -711,7 +711,8 @@ export const useLexicaStore = create<LexicaStore>()(
                 const { userStats, cardProgress, selectedLevel, queuedCardIds } = get();
 
                 // Words added from a passage ("Thêm vào phiên học") come first, as new cards.
-                const forcedCardIds = queuedCardIds.filter(id => !cardProgress[id]);
+                // One the learner has answered or marked known since (here, or on another device) leaves the queue.
+                const forcedCardIds = queuedCardIds.filter(id => !cardProgress[id] && (get().knownWords ?? {})[id] === undefined && getCard(id));
 
                 // Only inject review cards if:
                 // 1. Auto-review is enabled
@@ -721,12 +722,12 @@ export const useLexicaStore = create<LexicaStore>()(
                 const newDeck = withoutKnown(generateInitialDeck(userStats, cardProgress, selectedLevel, forcedCardIds, shouldInjectReview, get().path?.branch ?? 'cert', get().knownWords ?? {}, get().levelSince), get().knownWords ?? {});
 
                 // Mark that we've injected review cards (so it won't happen again on next loadNewDeck)
-                const dealt = new Set(newDeck.map(c => c.id));
-                const queued = forcedCardIds.filter(id => !dealt.has(id));
+                // The deck is not saved, so a queued word stays in the queue until it is answered (it then has
+                // progress and is filtered out above). Dropping it once dealt lost it on a page reload.
                 if (shouldInjectReview) {
-                    set({ currentDeck: newDeck, queuedCardIds: queued, reviewCardsInjectedThisSession: true });
+                    set({ currentDeck: newDeck, queuedCardIds: forcedCardIds, reviewCardsInjectedThisSession: true });
                 } else {
-                    set({ currentDeck: newDeck, queuedCardIds: queued });
+                    set({ currentDeck: newDeck, queuedCardIds: forcedCardIds });
                 }
             },
 
@@ -1089,7 +1090,7 @@ export const useLexicaStore = create<LexicaStore>()(
                     // Said "I know this": a graded right answer at the recognition step.
                     get().recordEvidence({ cardId, facet: 'recog', source: 'dial', outcome: 'right', weight: 1, at: Date.now() });
                 } else delete next[cardId];
-                set({ dialKnown: next });
+                set({ dialKnown: next, ...(known ? { queuedCardIds: get().queuedCardIds.filter((id) => id !== cardId) } : {}) });
             },
 
             rateDialRule: (key, vote) => {

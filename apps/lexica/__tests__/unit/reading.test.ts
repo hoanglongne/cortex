@@ -100,7 +100,7 @@ describe('reading counts as a light review', () => {
 });
 
 describe('adding words to the session', () => {
-    beforeEach(() => useLexicaStore.setState({ cardProgress: {}, queuedCardIds: [], currentDeck: [], selectedLevel: 'expert' }));
+    beforeEach(() => useLexicaStore.setState({ cardProgress: {}, knownWords: {}, queuedCardIds: [], currentDeck: [], selectedLevel: 'expert' }));
 
     it('queues new words once and deals them first in the next deck', () => {
         const { queueCards } = useLexicaStore.getState();
@@ -109,6 +109,32 @@ describe('adding words to the session', () => {
         useLexicaStore.getState().loadNewDeck();
         const deck = useLexicaStore.getState().currentDeck;
         expect(deck[0]).toMatchObject({ id: 'v004', state: 'seed' }); // a beginner card, dealt despite the expert level
+    });
+
+    it('keeps a dealt word queued until it is answered, so a reload deals it again', () => {
+        useLexicaStore.getState().queueCards(['v004']);
+        useLexicaStore.getState().loadNewDeck();
+        // A reload: the queue is saved, the deck is not.
+        useLexicaStore.setState({ currentDeck: [] });
+        useLexicaStore.getState().loadNewDeck();
+        expect(useLexicaStore.getState().currentDeck[0].id).toBe('v004');
+
+        useLexicaStore.getState().swipeCard('v004', 'right');
+        useLexicaStore.getState().loadNewDeck();
+        expect(useLexicaStore.getState().queuedCardIds).toEqual([]);
+        expect(useLexicaStore.getState().currentDeck.map((c) => c.id)).not.toContain('v004');
+    });
+
+    it('lets go of queued words the learner turned out to know, so they do not crowd out the deck', () => {
+        const ids = Array.from({ length: 10 }, (_, i) => `v${String(i + 1).padStart(3, '0')}`);
+        useLexicaStore.setState({ queuedCardIds: ids, knownWords: Object.fromEntries(ids.map((id) => [id, 1])) });
+        useLexicaStore.getState().loadNewDeck();
+        expect(useLexicaStore.getState().currentDeck.length).toBeGreaterThan(0);
+        expect(useLexicaStore.getState().queuedCardIds).toEqual([]);
+
+        // "Đã thuộc" in Blend, on a word tapped earlier
+        useLexicaStore.setState({ queuedCardIds: ['v020'], knownWords: {} });
+        useLexicaStore.getState().markDialKnown('v020', true);
         expect(useLexicaStore.getState().queuedCardIds).toEqual([]);
     });
 

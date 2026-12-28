@@ -1,5 +1,5 @@
 // Content script body (bundled after the matcher, prefs, rules and card data by build.mjs).
-// Uses from lib/dial/prefs.ts: INTENSITY, hitText, ruleKey, isBlocked, onSite, pageLanguage, defaultMode, intensityFromLevel.
+// Uses from lib/dial/prefs.ts: INTENSITY, hitText, ruleKey, shownAfterNewText, isBlocked, onSite, pageLanguage, defaultMode, intensityFromLevel.
 (() => {
     if (window.__lexicaNumVan) return;
     window.__lexicaNumVan = true;
@@ -20,7 +20,8 @@
     const DAY = 86400000;
 
     // The learner's words (synced from Lexica) go first; other words follow the
-    // intensity, spread evenly; never more than the intensity's cap per page.
+    // intensity, spread evenly; never more than the intensity's cap per page, and
+    // text added later (endless feeds) earns more room (shownAfterNewText).
     function shouldShow(h) {
         if (known[h.cardId] || hiddenRules.has(ruleKey(h.cardId, h.vi))) return false;
         if (shownCount >= INTENSITY[settings.intensity].cap) return false;
@@ -29,10 +30,13 @@
     }
     function isDue(id) { return due[id] !== undefined && due[id] <= Date.now() + DAY; }
 
-    function processNode(node) {
+    function processNode(node, added = false) {
         const text = node.nodeValue;
         if (!text || text.length < 4) return;
         if (lang === 'vi' && !/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(text)) return;
+        // The same text earns room once: pages add a box, then what goes in it, and feeds move posts around.
+        if (added && counted.get(node) !== text) shownCount = shownAfterNewText(shownCount, text.length, settings.intensity);
+        counted.set(node, text);
         const hits = findHits(text, index).filter((h) => { const ok = shouldShow(h); if (ok) shownCount++; return ok; });
         if (!hits.length) return;
         // The page's own text node stays where it is (emptied), and our pieces go in a wrapper after it:
@@ -60,6 +64,8 @@
 
     // Text nodes we have swapped: node -> { orig: its text, wrap: the span holding our pieces }.
     const entries = new Map();
+    // Text already counted against (or towards) the cap: node -> its text.
+    const counted = new WeakMap();
     function restore(node) {
         const e = entries.get(node);
         if (!e) return;
@@ -73,7 +79,7 @@
         for (const n of [...entries.keys()]) if (!n.isConnected) entries.delete(n);
     }
 
-    function walk(root) {
+    function walk(root, added = false) {
         const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
             acceptNode(n) {
                 const p = n.parentElement;
@@ -83,7 +89,7 @@
         });
         const nodes = []; let n;
         while ((n = w.nextNode())) nodes.push(n);
-        nodes.forEach(processNode);
+        nodes.forEach((x) => processNode(x, added));
     }
 
     function undo() {
@@ -201,8 +207,8 @@
                 const batch = queue.splice(0);
                 batch.forEach((m) => m.addedNodes.forEach((n) => {
                     if (!n.isConnected) return;
-                    if (n.nodeType === 1 && !n.closest('.lx-tip') && !n.classList.contains('lx-wrap')) walk(n);
-                    else if (n.nodeType === 3 && n.parentElement && !n.parentElement.closest(SKIP + ',.lx-wrap,.lx-dial')) processNode(n);
+                    if (n.nodeType === 1 && !n.closest('.lx-tip') && !n.classList.contains('lx-wrap')) walk(n, true);
+                    else if (n.nodeType === 3 && n.parentElement && !n.parentElement.closest(SKIP + ',.lx-wrap,.lx-dial')) processNode(n, true);
                 }));
             }, 400);
         });
