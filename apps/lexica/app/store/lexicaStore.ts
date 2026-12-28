@@ -711,7 +711,8 @@ export const useLexicaStore = create<LexicaStore>()(
                 const { userStats, cardProgress, selectedLevel, queuedCardIds } = get();
 
                 // Words added from a passage ("Thêm vào phiên học") come first, as new cards.
-                const forcedCardIds = queuedCardIds.filter(id => !cardProgress[id]);
+                // One the learner has answered or marked known since (here, or on another device) leaves the queue.
+                const forcedCardIds = queuedCardIds.filter(id => !cardProgress[id] && (get().knownWords ?? {})[id] === undefined && getCard(id));
 
                 // Only inject review cards if:
                 // 1. Auto-review is enabled
@@ -1089,7 +1090,7 @@ export const useLexicaStore = create<LexicaStore>()(
                     // Said "I know this": a graded right answer at the recognition step.
                     get().recordEvidence({ cardId, facet: 'recog', source: 'dial', outcome: 'right', weight: 1, at: Date.now() });
                 } else delete next[cardId];
-                set({ dialKnown: next });
+                set({ dialKnown: next, ...(known ? { queuedCardIds: get().queuedCardIds.filter((id) => id !== cardId) } : {}) });
             },
 
             rateDialRule: (key, vote) => {

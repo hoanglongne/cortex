@@ -34,7 +34,9 @@
         const text = node.nodeValue;
         if (!text || text.length < 4) return;
         if (lang === 'vi' && !/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(text)) return;
-        if (added) shownCount = shownAfterNewText(shownCount, text.length, settings.intensity);
+        // The same text earns room once: pages add a box, then what goes in it, and feeds move posts around.
+        if (added && counted.get(node) !== text) shownCount = shownAfterNewText(shownCount, text.length, settings.intensity);
+        counted.set(node, text);
         const hits = findHits(text, index).filter((h) => { const ok = shouldShow(h); if (ok) shownCount++; return ok; });
         if (!hits.length) return;
         // The page's own text node stays where it is (emptied), and our pieces go in a wrapper after it:
@@ -62,6 +64,8 @@
 
     // Text nodes we have swapped: node -> { orig: its text, wrap: the span holding our pieces }.
     const entries = new Map();
+    // Text already counted against (or towards) the cap: node -> its text.
+    const counted = new WeakMap();
     function restore(node) {
         const e = entries.get(node);
         if (!e) return;
