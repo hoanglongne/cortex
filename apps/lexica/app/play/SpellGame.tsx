@@ -5,6 +5,8 @@ import type { GameAnswer, GameCard } from '../lib/games/rounds';
 import { spellOk, spellRounds } from '../lib/games/rounds';
 import { Bar, Over } from './Shell';
 import { edge, GAME_COLOR, tint } from './theme';
+import { fromTelex } from '../lib/telex';
+import { useAnswerSound } from './useGameSound';
 
 const ROUNDS = 8;
 
@@ -17,6 +19,7 @@ export default function SpellGame({ cards, onAgain }: { cards: GameCard[]; onAga
     const [reveal, setReveal] = useState(false);
     const [score, setScore] = useState(0);
     const [answers, setAnswers] = useState<GameAnswer[]>([]);
+    useAnswerSound(answers);
     const q = rounds[i];
 
     if (!q) return (
@@ -62,7 +65,7 @@ export default function SpellGame({ cards, onAgain }: { cards: GameCard[]; onAga
             <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="flex gap-2">
                 <input
                     value={typed}
-                    onChange={(e) => setTyped(e.target.value)}
+                    onChange={(e) => setTyped(fromTelex(e.target.value))}
                     autoFocus
                     autoCapitalize="off"
                     autoCorrect="off"

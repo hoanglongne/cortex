@@ -174,7 +174,14 @@ export function splitByWords(text: string, targets: readonly { id: string; word:
     }
     // Phrases also in other forms and split ("came up with", "push the show back").
     const toks = tokens(text);
-    for (const t of list) if (t.word.trim().includes(' ')) for (const h of phraseHits(toks, t.word.trim().toLowerCase())) hits.push({ ...h, cardId: t.id });
+    // Only phrases whose later words all occur in the text can match (the first word may be in any form), so skip the rest.
+    const have = new Set(toks.map((k) => k.word));
+    for (const t of list) {
+        const phrase = t.word.trim().toLowerCase();
+        if (!phrase.includes(' ')) continue;
+        if (!phrase.split(/\s+/).slice(1).every((part) => have.has(part))) continue;
+        for (const h of phraseHits(toks, phrase)) hits.push({ ...h, cardId: t.id });
+    }
     hits.sort((x, y) => x.start - y.start || y.end - x.end);
     const out: Segment[] = [];
     let last = 0;

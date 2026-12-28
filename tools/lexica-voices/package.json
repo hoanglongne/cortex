@@ -3,7 +3,8 @@
     "private": true,
     "description": "Makes Lexica's model voices in advance with Kokoro (see pregen-tts.ts). Outside the pnpm workspace on purpose: Kokoro pulls in ~600 MB that no app should install.",
     "scripts": {
-        "make": "tsx pregen-tts.ts"
+        "make": "tsx pregen-tts.ts",
+        "scenes": "tsx make-scenes.ts"
     },
     "dependencies": {
         "@supabase/supabase-js": "2.90.1",

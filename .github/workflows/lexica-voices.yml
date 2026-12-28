@@ -18,7 +18,7 @@ on:
 jobs:
   voices:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
 
@@ -32,6 +32,10 @@ jobs:
           cache: "pnpm"
 
       - run: pnpm install --frozen-lockfile --filter @cortex/lexica...
+
+      # The IELTS deck (public/deck/core.json) is built from the card files; the voices are made for it too.
+      - run: node scripts/build-deck.mjs
+        working-directory: apps/lexica
 
       # Kokoro lives outside the workspace so no app installs it.
       - run: npm ci --no-audit --no-fund

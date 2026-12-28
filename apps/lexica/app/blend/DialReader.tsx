@@ -13,6 +13,8 @@ import DialCheck from '../components/DialCheck';
 import { useDialPrefs } from '../lib/dial/level';
 import { capture } from '../lib/productAnalytics';
 import { markBlendTried } from '../lib/dial/seen';
+import { TOPIC_BLOCK } from '../lib/brand';
+import { SectionHero } from '../components/ui/SectionHero';
 import { allowedUrl, firstUrl, DIAL_SITES } from '../lib/dial/extract';
 
 const SAMPLE = `Sau nhiều tháng chuẩn bị, công ty quyết định triển khai phương án mới vì nó khả thi và tiết kiệm chi phí. Ban giám đốc thừa nhận kế hoạch cũ thiếu minh bạch và không mang lại lợi ích như mong đợi.
@@ -95,37 +97,42 @@ export default function DialReader() {
 
     return (
         <main className="min-h-dvh bg-bg text-ink px-4 py-5 max-w-2xl mx-auto pb-40">
-            <div className="flex items-center gap-3 mb-4">
-                <Link href="/" aria-label="Về trang chủ" className="p-2 -ml-2 text-muted hover:text-ink"><ArrowLeft className="w-5 h-5" /></Link>
-                <h1 className="text-lg font-semibold">Blend</h1>
-                <span className="text-[11px] font-mono uppercase tracking-wider text-accent border border-line-strong rounded px-1.5 py-0.5">Thử nghiệm</span>
-            </div>
-
-            {!article && (
-                <Link href="/browse" className="block rounded-xl border border-line-strong p-3 mb-3 text-sm font-semibold">
-                    Lướt Facebook, Threads với Blend (trong app) →
-                </Link>
+            {article && (
+                <div className="flex items-center gap-3 mb-4">
+                    <Link href="/" aria-label="Về trang chủ" className="p-2 -ml-2 text-muted hover:text-ink"><ArrowLeft className="w-5 h-5" /></Link>
+                    <h1 className="text-lg font-semibold">Blend</h1>
+                </div>
             )}
-            {!article && <DialMission />}
-            {!article && <DialCheck />}
             {!article ? (
-                <section className="space-y-3">
-                    <p className="text-sm text-muted">Dán link bài báo hoặc một đoạn tiếng Việt. Lexica đổi các từ bạn đang học sang tiếng Anh ngay trong câu.</p>
+                <section className="space-y-4">
+                    <SectionHero
+                        color={TOPIC_BLOCK.social}
+                        title="Blend"
+                        fallback="/"
+                        hint={<>Đọc tiếng Việt, gặp từ bạn đang học ngay trong câu: đặt <mark className="rounded-[7px] border-2 border-[var(--on-block)] bg-accent px-1 font-bold text-on-accent">deposit</mark> tiền nhà. Đang thử nghiệm.</>}
+                    >
                     <textarea
+                        aria-label="Link bài báo hoặc đoạn tiếng Việt"
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
                         placeholder="https://vnexpress.net/… hoặc dán đoạn văn"
-                        className="w-full h-48 rounded-xl bg-surface border border-line p-3 text-[15px] leading-relaxed focus:outline-none focus:border-accent/50"
+                        className="mt-4 h-36 w-full rounded-2xl border-2 border-[var(--on-block)] bg-white p-3 text-base leading-relaxed text-[var(--on-block)] placeholder:text-[#6A665B] focus:outline-none focus:ring-2 focus:ring-[var(--on-block)]"
                     />
-                    {error && <p className="text-sm text-danger">{error}</p>}
-                    <div className="flex gap-2">
-                        <button onClick={() => void open(input)} disabled={!input.trim() || loading} className="lx-hard lx-press flex-1 rounded-xl bg-accent text-on-accent font-extrabold py-3 disabled:opacity-40 flex items-center justify-center gap-2">
+                    {error && <p role="alert" className="mt-2 rounded-xl border-2 border-[var(--on-block)] bg-white px-3 py-2 text-sm font-bold">{error}</p>}
+                    <div className="mt-2 flex gap-2">
+                        <button onClick={() => void open(input)} disabled={!input.trim() || loading} className="lx-hard lx-press flex-1 rounded-xl bg-accent text-on-accent font-extrabold py-3 disabled:bg-white disabled:opacity-60 flex items-center justify-center gap-2">
                             {loading && <Loader2 className="w-4 h-4 animate-spin" />} Đọc
                         </button>
-                        <button onClick={() => setInput(SAMPLE)} className="lx-soft rounded-xl px-4 text-sm text-ink-2">Đoạn mẫu</button>
+                        <button onClick={() => setInput(SAMPLE)} className="lx-press rounded-xl border-2 border-[var(--on-block)] bg-white px-4 text-sm font-bold">Đoạn mẫu</button>
                     </div>
+                    </SectionHero>
+                    <DialMission />
+                    <DialCheck />
                     <DialDemo text={SAMPLE} prefs={prefs} onChange={(p) => { setPrefs(p); tried('demo'); }} />
-                    <details className="text-xs text-muted">
+                    <Link href="/browse" className="lx-soft flex items-center justify-between gap-3 rounded-[18px] bg-surface p-4 font-bold">
+                        Lướt Facebook, Threads với Blend (trong app) <span aria-hidden>→</span>
+                    </Link>
+                    <details className="text-sm text-muted">
                         <summary className="cursor-pointer">Link từ những trang nào?</summary>
                         <p className="mt-1">{DIAL_SITES.join(', ')}. Trên Android, bấm Chia sẻ trong trình duyệt hoặc app báo rồi chọn Lexica.</p>
                     </details>

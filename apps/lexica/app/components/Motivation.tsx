@@ -7,7 +7,7 @@ import { useLexicaStore } from '../store/lexicaStore';
 import { useEconomy } from '../lib/engagement/economy';
 import { getRival } from '../lib/engagement/ghost';
 import { buildSets, setProgress } from '../lib/engagement/collection';
-import { getAllCards, getCurrentDrop, useContentVersion } from '../lib/content/repository';
+import { getAlbumCards, getCurrentDrop, useContentVersion } from '../lib/content/repository';
 
 /**
  * The game layer on Home (docs/LEXICA_DIRECTION.md, "Bố cục"): streak,
@@ -23,7 +23,7 @@ export default function Motivation({ variant }: { variant: 'strip' | 'column' })
         void version;
         const drop = getCurrentDrop();
         let best: { label: string; owned: number; total: number } | null = null;
-        for (const set of buildSets(getAllCards(), drop ? { [drop.id]: drop.title } : {})) {
+        for (const set of buildSets(getAlbumCards(useLexicaStore.getState().cardProgress), drop ? { [drop.id]: drop.title } : {})) {
             const p = setProgress(set, cardProgress);
             if (p.complete) continue;
             if (!best || p.total - p.owned < best.total - best.owned) best = { label: set.label, owned: p.owned, total: p.total };
@@ -40,7 +40,7 @@ export default function Motivation({ variant }: { variant: 'strip' | 'column' })
                     </span>
                 )}
                 {nextSet && (
-                    <Link href="/album" className="flex items-center gap-1 shrink-0 hover:text-ink">
+                    <Link href="/learned?view=album" className="flex items-center gap-1 shrink-0 hover:text-ink">
                         <LayoutGrid className="w-3.5 h-3.5" /> Album {nextSet.owned}/{nextSet.total}
                     </Link>
                 )}
@@ -50,7 +50,7 @@ export default function Motivation({ variant }: { variant: 'strip' | 'column' })
                     </span>
                 )}
                 <Link href="/buddy" className="flex items-center gap-1 shrink-0 hover:text-ink">
-                    <Users className="w-3.5 h-3.5" /> Buddy
+                    <Users className="w-3.5 h-3.5" /> Bạn học
                 </Link>
             </section>
         );
@@ -59,7 +59,7 @@ export default function Motivation({ variant }: { variant: 'strip' | 'column' })
     // One quiet row: where the collection and the study friends are. Bụi, Hộp and the rival live on the Album page.
     return (
         <aside data-testid="motivation-column" aria-label="Sưu tầm và bạn học" className="lx-soft hidden lg:flex items-center justify-between gap-3 rounded-[18px] bg-surface-2 px-4 py-3 text-sm text-muted w-full">
-            <Link href="/album" className="flex min-w-0 items-center gap-2 hover:text-ink">
+            <Link href="/learned?view=album" className="flex min-w-0 items-center gap-2 hover:text-ink">
                 <LayoutGrid className="w-4 h-4 shrink-0" />
                 <span className="truncate">{nextSet ? `Album ${nextSet.owned}/${nextSet.total}` : 'Album'}</span>
             </Link>

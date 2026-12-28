@@ -9,7 +9,7 @@ describe('Blend meaning card', () => {
     it('keeps only what the card shows', () => {
         const f = tipFacts(abundant, topic);
         expect(f.w).toBe('abundant');
-        expect(f.lv).toBe('Cơ bản');
+        expect(f.lv).toBe('Trung cấp');
         expect(f.col).toEqual(['abundant supply', 'an abundant harvest']);
         expect(f.pt.map(([t]) => t)).toEqual(['ab-', 'und-', '-ant']);
         expect(f.ex).toContain('ABUNDANT');
@@ -22,7 +22,7 @@ describe('Blend meaning card', () => {
 
     it('builds the card with every section, and leaves out the ones a card does not have', () => {
         const full = tipHtml({ en: 'abundant', vi: 'dồi dào', card: tipFacts(abundant, topic), note: 'Lexica sẽ thêm từ này vào bộ thẻ học.' });
-        for (const part of ['Ăn uống', 'Cơ bản', 'Trong bài', 'Cụm hay gặp', 'Ví dụ', 'Cấu tạo từ', 'Đã thuộc']) expect(full).toContain(part);
+        for (const part of ['Ăn uống', 'Trung cấp', 'Trong bài', 'Cụm hay gặp', 'Ví dụ', 'Cấu tạo từ', 'Đã thuộc']) expect(full).toContain(part);
         const bare = tipHtml({ en: 'x', vi: 'y', card: { hint: 'nghĩa' }, note: '' });
         for (const part of ['Cụm hay gặp', 'Ví dụ', 'Cấu tạo từ']) expect(bare).not.toContain(part);
     });

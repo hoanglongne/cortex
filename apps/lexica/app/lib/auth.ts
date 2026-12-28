@@ -53,7 +53,7 @@ export async function signInWithPassword(email: string, password: string, repeat
     if (signUp.error) return { ok: false, error: signUp.error.message.includes('Password') ? 'Mật khẩu cần ít nhất 6 ký tự.' : signUp.error.message };
     // An existing email comes back with no identities: the password was wrong (or never set).
     if (signUp.data.user && signUp.data.user.identities?.length === 0) {
-        return { ok: false, error: 'Sai mật khẩu. Tài khoản cũ chưa có mật khẩu thì dùng "Nhận link đăng nhập".' };
+        return { ok: false, error: 'Sai mật khẩu. Quên thì bấm "Nhận link đăng nhập".' };
     }
     capture('sign_up', { method: 'password', confirm: !signUp.data.session });
     return signUp.data.session ? { ok: true } : { ok: false, confirm: true };

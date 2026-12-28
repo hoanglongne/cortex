@@ -1,98 +1,89 @@
 'use client';
 
-import { clampPace, PACE_MAX, PACE_MIN, PACE_PRESETS, projection, sessionMinutes } from '../lib/journey/pace';
+import { clampPace, PACE_MAX, PACE_PRESETS, projection, sessionMinutes } from '../lib/journey/pace';
 
 const W = 320;
-const H = 130;
-const PAD = { l: 34, r: 12, t: 10, b: 18 };
+const H = 112;
+const PAD = { l: 6, r: 10, t: 22, b: 24 };
 /** The vertical axis never moves, so 5 words a day looks low and 40 looks high. */
 const AXIS_MAX = PACE_MAX * 30;
-const TICKS = [0, 300, 600, 900, 1200];
+const INK = '#16150F';
 const MILESTONES = [7, 14, 30];
 
 const x = (day: number) => PAD.l + ((day - 1) / 29) * (W - PAD.l - PAD.r);
 const y = (words: number) => H - PAD.b - (words / AXIS_MAX) * (H - PAD.t - PAD.b);
-const line = (pace: number) => projection(pace).map((v, i) => `${i ? 'L' : 'M'}${x(i + 1)},${y(v)}`).join(' ');
+const line = (pace: number, max: number) => projection(pace).map((v, i) => `${i ? 'L' : 'M'}${x(i + 1)},${y(Math.min(max, v))}`).join(' ');
 
 /**
  * Pick any number of new words per day and see the next 30 days: the line is
  * the words learned so far, the dashed one is where the current pace would be.
+ * `available`: new words the branch still has; the promise never goes past it.
  */
-export default function PaceChooser({ value, onChange, compareTo }: { value: number; onChange: (n: number) => void; compareTo?: number }) {
-    const total = value * 30;
+export default function PaceChooser({ value, onChange, compareTo, available = Infinity }: { value: number; onChange: (n: number) => void; compareTo?: number; available?: number }) {
+    const total = Math.min(value * 30, available);
+    const lastDay = Math.max(1, Math.ceil(available / value));
 
     return (
         <div className="space-y-3" data-testid="pace-chooser">
-            <div className="flex items-end justify-between gap-3">
-                <div className="flex items-center gap-2">
-                    <button type="button" aria-label="Bớt một từ" onClick={() => onChange(clampPace(value - 1))} className="lx-soft w-10 h-10 rounded-xl bg-surface text-ink text-lg">
-                        −
-                    </button>
-                    <span data-testid="pace-value" className="min-w-[3.5ch] text-center text-3xl font-bold text-ink">
+            <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-1.5">
+                    <Step label="Bớt một từ" onClick={() => onChange(clampPace(value - 1))}>−</Step>
+                    <span data-testid="pace-value" className="min-w-[2.2ch] text-center text-[44px] font-extrabold leading-none tracking-[-0.05em] text-ink tabular-nums">
                         {value}
                     </span>
-                    <button type="button" aria-label="Thêm một từ" onClick={() => onChange(clampPace(value + 1))} className="lx-soft w-10 h-10 rounded-xl bg-surface text-ink text-lg">
-                        +
-                    </button>
+                    <Step label="Thêm một từ" onClick={() => onChange(clampPace(value + 1))}>+</Step>
                 </div>
-                <p className="text-sm text-muted text-right">từ mới/ngày · ~{sessionMinutes(value)} phút</p>
+                <p className="text-right text-sm font-bold leading-snug text-ink">
+                    <span className="block whitespace-nowrap">từ mới mỗi ngày</span>
+                    <span className="block whitespace-nowrap font-medium text-muted">khoảng {sessionMinutes(value)} phút</span>
+                </p>
             </div>
-            <input
-                type="range"
-                min={PACE_MIN}
-                max={PACE_MAX}
-                value={value}
-                onChange={(e) => onChange(clampPace(Number(e.target.value)))}
-                aria-label="Số từ mới mỗi ngày"
-                className="w-full accent-[var(--color-accent,currentColor)]"
-            />
-            <div className="flex flex-wrap gap-1.5">
+            <div className="grid grid-cols-5 gap-1.5">
                 {PACE_PRESETS.map((n) => (
-                    <button
-                        key={n}
-                        type="button"
-                        onClick={() => onChange(n)}
-                        aria-pressed={value === n}
-                        className={`h-8 px-3 rounded-lg border text-xs font-medium ${value === n ? 'bg-ink border-ink text-bg font-bold' : 'bg-surface-2 border-line-strong/50 text-ink-2'}`}
-                    >
+                    <button key={n} type="button" onClick={() => onChange(n)} aria-pressed={value === n} className={`lx-press h-11 rounded-xl border-2 border-[var(--outline)] font-extrabold ${value === n ? 'bg-ink text-bg' : 'bg-surface text-ink'}`}>
                         {n}
                     </button>
                 ))}
             </div>
-            <div className="lx-soft rounded-xl bg-surface-2 p-3">
-                <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`Sau 30 ngày khoảng ${total} từ`}>
-                    {TICKS.map((t) => (
-                        <g key={t}>
-                            <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke="currentColor" className="text-line" strokeWidth="1" />
-                            <text x={PAD.l - 4} y={y(t) + 3} textAnchor="end" className="fill-subtle" fontSize="8">
-                                {t}
-                            </text>
-                        </g>
-                    ))}
+            <div className="lx-hard rounded-[22px] p-4 text-[var(--on-block)]" style={{ background: 'var(--topic-life)' }}>
+                <p data-testid="path-promise" className="flex items-baseline gap-2">
+                    <span className="text-sm font-bold">Sau 30 ngày</span>
+                    <span className="ml-auto whitespace-nowrap text-[30px] font-extrabold leading-none tracking-[-0.04em]">{total} từ</span>
+                </p>
+                <svg viewBox={`0 0 ${W} ${H}`} className="mt-1 w-full overflow-visible" role="img" aria-label={`Sau 30 ngày khoảng ${total} từ`}>
+                    <line x1={PAD.l} x2={W - PAD.r} y1={y(0)} y2={y(0)} stroke={INK} strokeWidth="2" strokeLinecap="round" />
                     {/* The other common choices, faint, to see where this one stands */}
                     {PACE_PRESETS.filter((n) => n !== value).map((n) => (
-                        <path key={n} d={line(n)} fill="none" stroke="currentColor" strokeWidth="1" className="text-subtle" opacity="0.35" />
+                        <path key={n} d={line(n, available)} fill="none" stroke={INK} strokeWidth="1.5" opacity="0.18" />
                     ))}
-                    {compareTo !== undefined && compareTo !== value && <path d={line(compareTo)} fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 3" className="text-warning" />}
-                    <path d={line(value)} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="text-accent" />
+                    {compareTo !== undefined && compareTo !== value && <path d={line(compareTo, available)} fill="none" stroke={INK} strokeWidth="2" strokeDasharray="4 4" />}
+                    <path d={line(value, available)} fill="none" stroke={INK} strokeWidth="4.5" strokeLinecap="round" />
                     {MILESTONES.map((d) => (
                         <g key={d}>
-                            <circle cx={x(d)} cy={y(value * d)} r="3.5" className="fill-accent" />
-                            <text x={d === 30 ? x(d) - 4 : x(d)} y={y(value * d) - 7} textAnchor={d === 30 ? 'end' : 'middle'} fontSize="9" fontWeight="bold" className="fill-ink">
-                                {value * d}
-                            </text>
-                            <text x={x(d)} y={H - 5} textAnchor="middle" fontSize="8" className="fill-subtle">
+                            <circle cx={x(d)} cy={y(Math.min(available, value * d))} r="6" fill="#FFFFFF" stroke={INK} strokeWidth="3" />
+                            {d !== 30 && (
+                                <text x={x(d)} y={y(Math.min(available, value * d)) - 12} textAnchor="middle" fontSize="13" fontWeight="800" fill={INK}>
+                                    {Math.min(available, value * d)}
+                                </text>
+                            )}
+                            <text x={d === 30 ? W - 2 : x(d)} y={H - 3} textAnchor={d === 30 ? 'end' : 'middle'} fontSize="12" fontWeight="600" fill={INK}>
                                 ngày {d}
                             </text>
                         </g>
                     ))}
                 </svg>
-                <p data-testid="path-promise" className="mt-1 text-sm text-ink-2">
-                    Sau 30 ngày: khoảng <span className="font-semibold text-ink">{total} từ</span> mới ({value} từ × 30 ngày), mỗi ngày chừng {sessionMinutes(value)} phút.
-                </p>
-                {value >= 25 && <p className="mt-1 text-xs text-warning">Nhịp cao: nếu hay không học hết, app sẽ gợi ý hạ xuống.</p>}
-                {value <= 7 && <p className="mt-1 text-xs text-muted">Nhịp nhẹ: dễ giữ đều, từ nhớ chắc nhưng cần hơn một tháng để đủ vốn từ.</p>}
+                {total > 0 && lastDay < 28 && <p data-testid="pace-short" className="mt-2 text-sm font-medium">Nhánh này còn {available} từ mới, đủ khoảng {lastDay} ngày ở nhịp này. Sau đó bạn ôn tiếp hoặc đổi nhánh.</p>}
+                {value >= 25 && <p className="mt-2 text-sm font-medium">Nhịp cao: nếu hay không học hết, app sẽ gợi ý hạ xuống.</p>}
+                {value <= 7 && <p className="mt-2 text-sm font-medium">Nhịp nhẹ: dễ giữ đều, nhưng cần hơn một tháng để đủ vốn từ.</p>}
             </div>
         </div>
+    );
+}
+
+function Step({ label, onClick, children }: { label: string; onClick: () => void; children: string }) {
+    return (
+        <button type="button" aria-label={label} onClick={onClick} className="lx-hard lx-press h-11 w-11 rounded-xl bg-surface text-xl font-extrabold text-ink">
+            {children}
+        </button>
     );
 }

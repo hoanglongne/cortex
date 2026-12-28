@@ -6,16 +6,21 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Check, Languages, Pause, Plus, SlidersHorizontal, Volume2, X } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { getCard } from '../lib/content/repository';
-import { splitByWords, type Passage, type PassageQuestion } from '../lib/content/passages';
+import { splitByWords, wordCount, type Passage, type PassageQuestion } from '../lib/content/passages';
 import { finishLine, finishPassage } from '../lib/engagement/reading';
-import { isOwned } from '../lib/engagement/collection';
+import { isOwned, topicOf } from '../lib/engagement/collection';
 import { localDate } from '../lib/engagement/ghost';
 import { AudioService } from '../lib/audio/AudioService';
 import { speechChunks } from '../lib/audio/speechChunks';
 import { levelDef } from '../lib/levels';
 import { parseTurns } from '../lib/content/dialogue';
 import { usesWord } from '../lib/journey/outside';
-import DialogueScene from './DialogueScene';
+import DialogueScene, { bubbleClass, SpeakerName } from './DialogueScene';
+import BackLink from './BackLink';
+import { IchXi } from './brand/IchXi';
+import { Button, buttonClass, Chip, Option } from './ui';
+import { TOPIC_BLOCK } from '../lib/brand';
+import { passageColor } from '../lib/content/passageColor';
 import { DialParagraph, DialSheet, DialSlider, useDialParagraphs, useDialRank, useDialSeen, useDialSheet } from './DialText';
 import { useDialLevel } from '../lib/dial/level';
 
@@ -128,24 +133,36 @@ export default function PassageReader({ passage, onDone }: { passage: Passage; o
         setSpeaking(true);
     };
 
-    const renderLine = (para: string) =>
-        splitByWords(para, targets).map((seg, j) =>
+    // The mark after a word (a comma, a full stop) stays on its line: a button lets the text break right after it.
+    const renderLine = (para: string) => {
+        const segs = splitByWords(para, targets);
+        const markOf = (k: number) => (segs[k]?.cardId ? '' : (/^[^\s\p{L}\p{N}]+/u.exec(segs[k]?.text ?? '')?.[0] ?? ''));
+        return segs.map((seg, j) =>
             seg.cardId ? (
-                <button
-                    key={j}
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        setSelected(seg.cardId!);
-                    }}
-                    data-word={seg.cardId}
-                    className={isOwned(progress[seg.cardId]) ? 'underline decoration-ink/30 underline-offset-4 hover:decoration-ink' : 'rounded px-0.5 bg-surface-2 text-accent font-semibold hover:bg-accent/25'}
-                >
-                    {seg.text}
-                </button>
+                <span key={j} className="whitespace-nowrap">
+                    <button
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            setSelected(seg.cardId!);
+                        }}
+                        data-word={seg.cardId}
+                        className={isOwned(progress[seg.cardId]) ? 'underline decoration-ink/40 decoration-2 underline-offset-4 hover:decoration-ink' : 'rounded-md border-[1.5px] border-[var(--on-block)] px-1 font-bold leading-snug text-[var(--on-block)]'}
+                        style={isOwned(progress[seg.cardId]) ? undefined : { background: color }}
+                    >
+                        {seg.text}
+                    </button>
+                    {markOf(j + 1)}
+                </span>
             ) : (
-                <span key={j}>{seg.text}</span>
+                <span key={j}>{j > 0 && segs[j - 1].cardId ? seg.text.slice(markOf(j).length) : seg.text}</span>
             ),
         );
+    };
+
+    const color = passageColor(passage.topic);
+    const minutes = Math.max(1, Math.round(wordCount(passage.text) / 120));
+
+    const articleClass = `mt-3 ${dialogue ? 'space-y-3' : 'lx-soft space-y-5 rounded-[24px] bg-surface p-5'}`;
 
     const add = (cardId: string) => {
         if (queueCards([cardId]) > 0) setAdded((a) => [...a, cardId]);
@@ -154,26 +171,16 @@ export default function PassageReader({ passage, onDone }: { passage: Passage; o
     return (
         <div className={onDone ? '' : 'min-h-screen bg-bg px-4 py-8'}>
             <div className="max-w-2xl mx-auto">
-                {onDone ? (
-                    <p className="mb-2 font-mono text-[11px] text-muted">
-                        {levelDef(passage.level).label} · {passage.topic}
+                <header className="lx-hard rounded-[28px] p-5 text-[var(--on-block)]" style={{ background: color }}>
+                    {!onDone && <BackLink fallback="/read" label="Đọc" className="-m-2 mb-2 p-2 text-sm font-bold" />}
+                    <h1 className="text-[30px] font-extrabold leading-[1.05] tracking-[-0.04em]" data-prose>{passage.title}</h1>
+                    <p className="mt-2.5 text-[15px] font-medium">
+                        {levelDef(passage.level).label} · {dialogue ? 'Hội thoại' : passage.topic} · {minutes} phút
                     </p>
-                ) : (
-                    <div className="flex items-center justify-between mb-6">
-                        <Link href="/read" className="text-muted hover:text-accent text-sm">
-                            ← Đọc
-                        </Link>
-                        <p className="font-mono text-[11px] text-muted">
-                            {levelDef(passage.level).label} · {passage.topic}
-                        </p>
-                        <div className="w-12" />
-                    </div>
-                )}
-
-                <h1 className="text-2xl font-semibold text-ink">{passage.title}</h1>
+                </header>
 
                 {dialogue && (
-                    <div className="mt-4 grid grid-cols-3 gap-1 rounded-xl bg-surface-2 p-1" role="tablist" aria-label="Cách đọc hội thoại">
+                    <div className="lx-soft mt-4 grid grid-cols-3 gap-1 rounded-2xl bg-surface p-1" role="tablist" aria-label="Cách đọc hội thoại">
                         {(
                             [
                                 ['scene', 'Từng lượt'],
@@ -189,7 +196,7 @@ export default function PassageReader({ passage, onDone }: { passage: Passage; o
                                     AudioService.stop();
                                     setView(id);
                                 }}
-                                className={`h-9 rounded-lg text-sm ${view === id ? 'bg-surface text-ink font-semibold shadow-sm' : 'text-muted hover:text-ink'}`}
+                                className={`h-10 whitespace-nowrap rounded-xl text-[15px] font-bold ${view === id ? 'bg-ink text-bg' : 'text-ink-2'}`}
                             >
                                 {label}
                             </button>
@@ -198,50 +205,48 @@ export default function PassageReader({ passage, onDone }: { passage: Passage; o
                 )}
 
                 {whole && (
-                <div className="mt-4 flex flex-wrap items-center gap-2">
-                    <button onClick={listen} className="lx-soft h-9 px-3 rounded-lg bg-surface text-sm text-ink flex items-center gap-2 hover:border-line-strong">
-                        {speaking ? <Pause className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-                        {speaking ? 'Dừng' : 'Nghe cả đoạn'}
-                    </button>
-                    <div className="flex lx-soft rounded-lg overflow-hidden text-xs" role="radiogroup" aria-label="Tốc độ đọc">
-                        {(['slow', 'normal'] as const).map((r) => (
-                            <button key={r} role="radio" aria-checked={rate === r} onClick={() => setRate(r)} className={`h-9 px-3 ${rate === r ? 'bg-surface-2 text-ink' : 'text-muted'}`}>
-                                {r === 'slow' ? 'Chậm' : 'Bình thường'}
-                            </button>
-                        ))}
+                    <div className="mt-4 space-y-2.5">
+                        <div className="flex gap-2">
+                            <Button tone="secondary" onClick={listen} className="min-w-0 flex-1">
+                                {speaking ? <Pause className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+                                {speaking ? 'Dừng' : 'Nghe cả đoạn'}
+                            </Button>
+                            <div className="lx-soft flex shrink-0 gap-0.5 rounded-2xl bg-surface p-1" role="radiogroup" aria-label="Tốc độ đọc">
+                                {(['slow', 'normal'] as const).map((r) => (
+                                    <button key={r} role="radio" aria-checked={rate === r} onClick={() => setRate(r)} className={`h-full whitespace-nowrap rounded-xl px-3 text-sm font-bold ${rate === r ? 'bg-ink text-bg' : 'text-ink-2'}`}>
+                                        {r === 'slow' ? 'Chậm' : 'Vừa'}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="flex gap-2">
+                            <Chip on={showTranslation} onClick={() => setShowTranslation(!showTranslation)} className="flex h-10 items-center gap-1.5">
+                                <Languages className="h-4 w-4" /> Nghĩa tiếng Việt
+                            </Chip>
+                            <Chip on={dialOn} onClick={() => { setDialOn(!dialOn); dialSheet.close(); }} className="flex h-10 items-center gap-1.5">
+                                <SlidersHorizontal className="h-4 w-4" /> Blend
+                            </Chip>
+                        </div>
                     </div>
-                    <button
-                        onClick={() => setShowTranslation(!showTranslation)}
-                        aria-pressed={showTranslation}
-                        className={`h-9 px-3 rounded-lg border text-sm flex items-center gap-2 ${showTranslation ? '!border-ink bg-ink text-bg' : 'border-line text-ink hover:border-line-strong'}`}
-                    >
-                        <Languages className="w-4 h-4" /> Xem nghĩa tiếng Việt
-                    </button>
-                    <button
-                        onClick={() => { setDialOn(!dialOn); dialSheet.close(); }}
-                        aria-pressed={dialOn}
-                        className={`h-9 px-3 rounded-lg border text-sm flex items-center gap-2 ${dialOn ? '!border-ink bg-ink text-bg' : 'border-line text-ink hover:border-line-strong'}`}
-                    >
-                        <SlidersHorizontal className="w-4 h-4" /> Blend
-                    </button>
-                </div>
                 )}
 
-                <p className="mt-4 font-mono text-[11px] text-subtle">
-                    <span className="text-accent">Từ mới</span> · <span className="underline decoration-ink/30 underline-offset-4">từ đã học</span> · bấm vào từ để xem nghĩa
+                <p className="mt-4 px-1 text-sm text-muted">
+                    <span className="rounded-md border-[1.5px] border-[var(--on-block)] px-1 font-bold text-[var(--on-block)]" style={{ background: color }}>Từ mới</span>
+                    {' · '}
+                    <span className="underline decoration-ink/40 decoration-2 underline-offset-4">từ đã học</span> · bấm vào từ để xem nghĩa
                 </p>
 
                 {whole && dialOn ? (
                 <section className="mt-4">
-                    <div className="lx-soft rounded-xl bg-surface px-3 py-2.5">
+                    <div className="lx-soft rounded-[20px] bg-surface px-4 py-3">
                         <DialSlider level={dialLevel} onChange={setDialLevel} total={dialLevel < 100 ? dial.total : undefined} />
                         <p className="mt-1 text-xs text-subtle">0% là tiếng Việt, 100% là nguyên bản tiếng Anh.</p>
                     </div>
-                    <article ref={dialRef} data-testid="passage-dial" className={`mt-4 ${dialogue ? 'space-y-3' : 'space-y-4'}`}>
+                    <article ref={dialRef} data-testid="passage-dial" className={articleClass}>
                         {paragraphs.map((para, i) => (
-                            <div key={i} className={dialogue ? `rounded-2xl border px-4 py-3 ${turns[i].speaker === turns[0].speaker ? 'border-line bg-surface mr-8' : 'border-line-strong bg-surface-2 ml-8'}` : ''}>
-                                {dialogue && turns[i].speaker && <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">{turns[i].speaker}</p>}
-                                <p className="text-lg leading-relaxed text-ink-2">
+                            <div key={i} className={dialogue ? bubbleClass(turns[i].speaker === turns[0].speaker) : ''}>
+                                {dialogue && turns[i].speaker && <SpeakerName name={turns[i].speaker!} color={turns[i].speaker === turns[0].speaker ? color : undefined} />}
+                                <p className="text-[19px] leading-[1.7] text-ink">
                                     {dialLevel === 100 || !translation[i]
                                         ? renderLine(para)
                                         : <DialParagraph text={translation[i]} hits={dial.hits[i] ?? []} shown={dial.shown[i] ?? []} onOpen={dialSheet.setOpen} />}
@@ -252,12 +257,12 @@ export default function PassageReader({ passage, onDone }: { passage: Passage; o
                     <DialSheet hit={dialSheet.open} onClose={dialSheet.close} effect={dialSheet.effect} onKnown={dialSheet.onKnown} onVote={dialSheet.onVote} />
                 </section>
                 ) : whole ? (
-                <article data-testid="passage-text" className={`mt-4 ${dialogue ? 'space-y-3' : 'space-y-4'}`}>
+                <article data-testid="passage-text" className={articleClass}>
                     {paragraphs.map((para, i) => (
-                        <div key={i} className={dialogue ? `rounded-2xl border px-4 py-3 ${turns[i].speaker === turns[0].speaker ? 'border-line bg-surface mr-8' : 'border-line-strong bg-surface-2 ml-8'}` : ''}>
-                            {dialogue && turns[i].speaker && <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">{turns[i].speaker}</p>}
-                            <p className="text-lg leading-relaxed text-ink-2">{renderLine(para)}</p>
-                            {showTranslation && translation[i] && <p className="mt-1.5 text-sm leading-relaxed text-muted">{translation[i]}</p>}
+                        <div key={i} className={dialogue ? bubbleClass(turns[i].speaker === turns[0].speaker) : ''}>
+                            {dialogue && turns[i].speaker && <SpeakerName name={turns[i].speaker!} color={turns[i].speaker === turns[0].speaker ? color : undefined} />}
+                            <p className="text-[19px] leading-[1.7] text-ink">{renderLine(para)}</p>
+                            {showTranslation && translation[i] && <p className="mt-2 border-l-[3px] border-line-strong pl-3 text-[15px] leading-relaxed text-muted">{translation[i]}</p>}
                         </div>
                     ))}
                 </article>
@@ -266,6 +271,7 @@ export default function PassageReader({ passage, onDone }: { passage: Passage; o
                         <DialogueScene
                             key={view}
                             turns={scenes}
+                            color={color}
                             mode={view}
                             renderLine={renderLine}
                             onComplete={() => setSceneDone(true)}
@@ -280,9 +286,9 @@ export default function PassageReader({ passage, onDone }: { passage: Passage; o
                 <div ref={endRef} className="h-px" />
 
                 {!result && !whole && !sceneDone ? null : !result ? (
-                    <button onClick={finish} className="lx-hard lx-press mt-8 w-full h-12 rounded-xl bg-accent hover:bg-accent-strong text-on-accent font-extrabold flex items-center justify-center gap-2">
-                        <Check className="w-4 h-4" /> Đọc xong
-                    </button>
+                    <Button size="lg" onClick={finish} className="mt-6 w-full">
+                        <Check className="h-5 w-5" /> Đọc xong
+                    </Button>
                 ) : (
                     <FinishCard reviewed={result.reviewed} added={added.length} questions={passage.questions ?? []} onDone={onDone} />
                 )}
@@ -317,32 +323,36 @@ function WordSheet({ cardId, known, queued, onAdd, onClose }: { cardId: string; 
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: 40, opacity: 0 }}
                 onClick={(e) => e.stopPropagation()}
-                className="lx-soft relative w-full max-w-md rounded-[18px] bg-surface p-5"
+                className="lx-hard relative w-full max-w-md overflow-hidden rounded-[28px] bg-surface"
             >
-                <button onClick={onClose} className="absolute top-4 right-4 text-muted hover:text-ink" aria-label="Đóng">
-                    <X className="w-5 h-5" />
-                </button>
-                <div className="flex items-center gap-3">
-                    <span className="text-2xl font-bold text-ink lowercase">{card.word}</span>
-                    <button onClick={() => void AudioService.play(card.id, 'word')} className="lx-soft w-10 h-10 rounded-xl bg-surface-2 flex items-center justify-center text-ink" aria-label={`Nghe ${card.word}`}>
-                        <Volume2 className="w-4 h-4" />
+                <div className="flex items-end justify-between gap-3 border-b-2 border-[var(--outline)] p-5 text-[var(--on-block)]" style={{ background: TOPIC_BLOCK[topicOf(card)] }}>
+                    <div className="min-w-0">
+                        <p className="break-words text-[34px] font-extrabold lowercase leading-none tracking-[-0.04em]" lang="en">{card.word}</p>
+                        {card.ipa && <p className="mt-2 text-[15px] font-medium">/{card.ipa}/</p>}
+                    </div>
+                    <button onClick={() => void AudioService.play(card.id, 'word')} className="lx-hard lx-press flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white" aria-label={`Nghe ${card.word}`}>
+                        <Volume2 className="h-5 w-5" />
                     </button>
                 </div>
-                {card.ipa && <p className="font-mono text-sm text-muted">/{card.ipa}/</p>}
-                <p className="mt-2 text-ink">{card.translationHint}</p>
-                {card.collocations && card.collocations.length > 0 && <p className="mt-1 text-sm text-ink-2">Hay đi với: {card.collocations.join(' · ')}</p>}
+                <button onClick={onClose} className="absolute right-3 top-3 p-1 text-[var(--on-block)]" aria-label="Đóng">
+                    <X className="h-5 w-5 stroke-[2.6]" />
+                </button>
+                <div className="p-5">
+                <p className="text-lg font-bold leading-snug text-ink">{card.translationHint}</p>
+                {card.collocations && card.collocations.length > 0 && <p className="mt-1.5 text-[15px] text-ink-2">Hay đi với: {card.collocations.join(' · ')}</p>}
                 <div className="mt-4">
                     {known ? (
                         <p className="text-sm text-muted">Bạn đã học từ này. Đọc xong đoạn này sẽ tính một lượt ôn.</p>
                     ) : queued ? (
-                        <p className="flex items-center gap-2 text-sm text-accent">
-                            <Check className="w-4 h-4" /> Đã thêm vào phiên học tới
+                        <p className="flex items-center gap-2 font-bold text-ink">
+                            <Check className="h-5 w-5" /> Đã thêm vào phiên học tới
                         </p>
                     ) : (
-                        <button onClick={onAdd} className="lx-hard lx-press w-full h-11 rounded-xl bg-accent hover:bg-accent-strong text-on-accent font-extrabold flex items-center justify-center gap-2">
-                            <Plus className="w-4 h-4" /> Thêm vào phiên học
-                        </button>
+                        <Button onClick={onAdd} className="w-full">
+                            <Plus className="h-5 w-5" /> Thêm vào phiên học
+                        </Button>
                     )}
+                </div>
                 </div>
             </motion.div>
         </div>
@@ -351,30 +361,31 @@ function WordSheet({ cardId, known, queued, onAdd, onClose }: { cardId: string; 
 
 function FinishCard({ reviewed, added, questions, onDone }: { reviewed: number; added: number; questions: PassageQuestion[]; onDone?: () => void }) {
     return (
-        <motion.div data-testid="read-finish" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="lx-soft mt-8 rounded-[18px] bg-surface p-5">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">Đọc xong</p>
-            <p className="mt-2 text-ink font-semibold">{finishLine(reviewed, added)}</p>
+        <motion.div data-testid="read-finish" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-6 space-y-4">
+            <div className="lx-hard flex items-center justify-between gap-3 rounded-[28px] p-5 text-[var(--on-block)]" style={{ background: TOPIC_BLOCK.people }}>
+                <div className="min-w-0">
+                    <p className="text-[30px] font-extrabold leading-none tracking-[-0.04em]">Xong một bài!</p>
+                    <p className="mt-2 text-[15px] font-medium leading-snug" data-prose>{finishLine(reviewed, added)}</p>
+                </div>
+                <IchXi pose="dung" className="h-24 w-24 shrink-0" />
+            </div>
             {questions.length > 0 && (
-                <div className="mt-4 space-y-4 border-t border-line pt-4">
-                    <p className="text-xs text-muted">Hai câu hỏi nhanh, không bắt buộc:</p>
+                <div className="lx-soft space-y-5 rounded-[24px] bg-surface p-5">
+                    <p className="text-sm text-muted">Hai câu hỏi nhanh, không bắt buộc:</p>
                     {questions.map((q) => (
                         <Question key={q.question} q={q} />
                     ))}
                 </div>
             )}
             {onDone ? (
-                <button data-testid="stage-next" onClick={onDone} className="lx-hard lx-press mt-5 w-full h-12 rounded-xl bg-accent hover:bg-accent-strong text-on-accent font-extrabold">
+                <Button size="lg" data-testid="stage-next" onClick={onDone} className="w-full">
                     Tiếp tục →
-                </button>
+                </Button>
             ) : (
-            <div className="mt-5 grid grid-cols-2 gap-2">
-                <Link href="/read" className="h-11 lx-soft rounded-xl text-ink text-sm font-medium flex items-center justify-center hover:border-line-strong">
-                    Đọc đoạn khác
-                </Link>
-                <Link href="/" className="h-11 lx-soft rounded-xl text-ink text-sm font-medium flex items-center justify-center hover:border-line-strong">
-                    Học tiếp
-                </Link>
-            </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                    <Link href="/read" className={buttonClass('primary')}>Đọc đoạn khác</Link>
+                    <Link href="/" className={buttonClass('secondary')}>Học tiếp</Link>
+                </div>
             )}
         </motion.div>
     );
@@ -384,17 +395,13 @@ function Question({ q }: { q: PassageQuestion }) {
     const [picked, setPicked] = useState<number | null>(null);
     return (
         <div>
-            <p className="text-sm text-ink">{q.question}</p>
-            <div className="mt-2 space-y-1.5">
-                {q.options.map((o, i) => {
-                    const done = picked !== null;
-                    const cls = done && i === q.answer ? '!border-ink bg-ink text-bg' : done && i === picked ? 'border-danger/60 text-muted' : 'border-line text-ink-2 hover:border-line-strong';
-                    return (
-                        <button key={o} disabled={done} onClick={() => setPicked(i)} className={`w-full text-left text-sm rounded-xl border px-3 py-2 ${cls}`}>
-                            {o}
-                        </button>
-                    );
-                })}
+            <p className="font-extrabold leading-snug text-ink">{q.question}</p>
+            <div className="mt-2.5 space-y-2">
+                {q.options.map((o, i) => (
+                    <Option key={o} disabled={picked !== null} onClick={() => setPicked(i)} state={picked === null ? 'idle' : i === q.answer ? 'right' : i === picked ? 'wrong' : 'faded'}>
+                        {o}
+                    </Option>
+                ))}
             </div>
         </div>
     );

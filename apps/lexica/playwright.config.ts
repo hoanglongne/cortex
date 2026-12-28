@@ -39,7 +39,7 @@ export default defineConfig({
 
   /* Start Next.js dev server automatically before running E2E tests */
   webServer: {
-    command: 'pnpm dev -- --port 3001',
+    command: 'pnpm dev --port 3001',
     url: 'http://localhost:3001',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

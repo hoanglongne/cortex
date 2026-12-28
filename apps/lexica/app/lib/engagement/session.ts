@@ -44,6 +44,8 @@ export interface SessionState {
     hardBeaten: string[];
     /** Words seen before and remembered in this session (offered for "Câu của bạn"). */
     remembered: string[];
+    /** Words met but not remembered in this session, for a recap that is not just zeros. */
+    missed?: string[];
     startedAt: number;
     /** Cards in this session; SESSION_SIZE when not set (the Today session sets the day's pace). */
     size?: number;
@@ -78,6 +80,7 @@ export function recordSwipe(
         combo,
         maxCombo: Math.max(s.maxCombo, combo),
     };
+    if (!input.known) next.missed = [...(s.missed ?? []), input.cardId];
     if (input.known && isHard(input.before)) next.hardBeaten = [...s.hardBeaten, input.cardId];
     if (input.known && !input.before) next.newCards = [...s.newCards, input.cardId];
     if (input.known && input.before) next.remembered = [...(s.remembered ?? []), input.cardId];

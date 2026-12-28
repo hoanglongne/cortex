@@ -8,6 +8,7 @@ import { AudioService } from '../lib/audio/AudioService';
 import { detectivePoints, ruledOut, type Choice, type GameAnswer } from '../lib/games/rounds';
 import { Bar, Over } from './Shell';
 import { ANSWER_LETTER, ANSWER_TILE, edge, GAME_COLOR, tint } from './theme';
+import { useAnswerSound } from './useGameSound';
 
 export type McqMode = 'blitz' | 'detective' | 'liar' | 'listen' | 'cloze' | 'upgrade';
 
@@ -26,6 +27,7 @@ export default function McqGame({ mode, rounds, onAgain }: { mode: McqMode; roun
     const [score, setScore] = useState(0);
     const [streak, setStreak] = useState(0);
     const [answers, setAnswers] = useState<GameAnswer[]>([]);
+    useAnswerSound(answers);
     const [left, setLeft] = useState(BLITZ_SECONDS);
     const timeUp = mode === 'blitz' && left <= 0;
     const over = timeUp || i >= rounds.length;

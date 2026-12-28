@@ -1,16 +1,17 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Share2, Swords, Trophy, X } from 'lucide-react';
-import { ARENA_SHAPES } from '@cortex/classroom';
+import { Share2 } from 'lucide-react';
 import { QueryPage, useQueryParam } from '../../lib/useQueryParam';
 import { useAuth } from '../../context/AuthContext';
 import AuthGate from '../../components/AuthGate';
+import BackLink from '../../components/BackLink';
+import { QuizBars, QuizChoice, QuizExit, QuizPrompt, QuizResult, QuizReview, QuizWait } from '../../components/QuizParts';
+import { Button } from '../../components/ui';
+import { TOPIC_BLOCK } from '../../lib/brand';
 import { useLexicaStore } from '../../store/lexicaStore';
 import { duelAnswer, duelFinish, duelKindLabel, duelInviteText, duelResult, duelReview, duelTake, type DuelResult, type DuelTake } from '../../lib/duels';
 
-const TILE = ['bg-arena-1', 'bg-arena-2', 'bg-arena-3', 'bg-arena-4'];
 const SECONDS = 20;
 
 /**
@@ -30,15 +31,7 @@ function DuelPage() {
     return (
         <div className="min-h-dvh bg-bg px-4 py-6">
             <div className="mx-auto flex min-h-[calc(100dvh-3rem)] max-w-xl flex-col">
-                <div className="flex items-center justify-between">
-                    <Link href="/buddy" className="text-sm text-muted hover:text-accent">
-                        ← Buddy
-                    </Link>
-                    <p className="flex items-center gap-1.5 font-bold text-ink">
-                        <Swords className="h-4 w-4 text-accent" /> Thách đấu
-                    </p>
-                    <span className="w-12" />
-                </div>
+                <BackLink fallback="/buddy" label="Bạn học" className="-m-2 self-start p-2 text-sm font-bold text-ink" />
                 {user ? <Duel id={id} /> : <div className="mt-6"><AuthGate reason="Đăng nhập để chơi thách đấu." redirectPath={`/buddy/duel?id=${encodeURIComponent(id)}`} /></div>}
             </div>
         </div>
@@ -132,29 +125,25 @@ function Duel({ id }: { id: string }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [resultId]);
 
-    if (!take) return <p className="mt-10 text-center text-muted">{error || 'Đang mở…'}</p>;
+    if (!take) return <QuizWait error={error} />;
 
     if (result) {
         const them = result.theirs;
         const won = result.winner === 'me';
         return (
-            <div className="mt-8 flex flex-1 flex-col items-center text-center">
-                {them ? <Trophy className={`h-12 w-12 ${won ? 'text-warning' : 'text-subtle'}`} /> : <Swords className="h-12 w-12 text-accent" />}
-                <p className="mt-4 text-2xl font-bold text-ink">{!them ? 'Bạn xong rồi' : result.winner === 'tie' ? 'Hoà!' : won ? 'Bạn thắng!' : `${result.with_name ?? 'Bạn học'} thắng`}</p>
-                <p className="mt-2 font-mono text-3xl text-ink">
-                    {result.mine.correct}
-                    <span className="text-muted">/{result.total}</span>
-                    {them && (
-                        <>
-                            <span className="mx-3 text-muted">–</span>
-                            {them.correct}
-                            <span className="text-muted">/{result.total}</span>
-                        </>
-                    )}
-                </p>
-                {!them && <p className="mt-2 text-sm text-muted">Đang chờ {result.with_name ?? 'bạn học'}. Điểm của bạn ấy hiện khi bạn ấy xong.</p>}
+            <div className="mt-4 space-y-4">
+                <QuizResult
+                    color={!them ? TOPIC_BLOCK.people : result.winner === 'tie' ? TOPIC_BLOCK.life : won ? TOPIC_BLOCK.money : TOPIC_BLOCK.love}
+                    pose={!them || won ? 'dung' : result.winner === 'tie' ? 'chao' : 'sai'}
+                    title={!them ? 'Bạn xong rồi' : result.winner === 'tie' ? 'Hoà!' : won ? 'Bạn thắng!' : `${result.with_name ?? 'Bạn học'} thắng`}
+                    score={them ? `${result.mine.correct}–${them.correct}` : `${result.mine.correct}/${result.total}`}
+                >
+                    {them ? `Bạn và ${result.with_name ?? 'bạn học'}, trên ${result.total} câu.` : `Đang chờ ${result.with_name ?? 'bạn học'}. Điểm của bạn ấy hiện khi bạn ấy xong.`}
+                </QuizResult>
                 {!them && (
-                    <button
+                    <Button
+                        tone="secondary"
+                        className="w-full"
                         onClick={async () => {
                             const text = duelInviteText(result.with_name ?? 'Bạn', window.location.origin);
                             try {
@@ -165,73 +154,45 @@ function Duel({ id }: { id: string }) {
                                 setShared('');
                             }
                         }}
-                        className="mt-4 h-11 lx-soft rounded-xl px-4 text-sm text-ink flex items-center gap-2"
                     >
-                        <Share2 className="h-4 w-4" /> {shared || 'Nhắn bạn vào chơi'}
-                    </button>
+                        <Share2 className="h-5 w-5" /> {shared || 'Nhắn bạn vào chơi'}
+                    </Button>
                 )}
-                <ol className="mt-8 w-full space-y-2 text-left">
-                    {result.questions.map((x) => {
-                        const right = x.mine === x.answer;
-                        const theirRight = x.theirs !== undefined && x.theirs === x.answer;
-                        return (
-                            <li key={x.idx} className="lx-soft flex items-start gap-3 rounded-xl bg-surface p-3 text-sm">
-                                {right ? <Check className="mt-0.5 h-5 w-5 shrink-0 text-accent" /> : <X className="mt-0.5 h-5 w-5 shrink-0 text-danger" />}
-                                <div className="min-w-0 flex-1">
-                                    <p className="font-semibold text-ink">{x.prompt}</p>
-                                    <p className="text-ink-2">
-                                        Đáp án: <b className="text-ink">{x.options[x.answer]}</b>
-                                    </p>
-                                </div>
-                                {them && <span className={`shrink-0 text-xs ${theirRight ? 'text-accent' : 'text-muted'}`}>{theirRight ? 'bạn ấy đúng' : 'bạn ấy sai'}</span>}
-                            </li>
-                        );
-                    })}
-                </ol>
-                <p className="mt-4 text-xs text-muted">Từ bạn sai đã được thêm vào bài ôn của bạn.</p>
-                <Link href="/buddy" className="lx-hard lx-press mt-6 h-11 rounded-xl bg-accent px-6 font-extrabold leading-[2.75rem] text-on-accent">
-                    Về Buddy
-                </Link>
+                <QuizReview
+                    rows={result.questions.map((x) => ({
+                        key: x.idx,
+                        right: x.mine === x.answer,
+                        prompt: x.prompt,
+                        answer: x.options[x.answer],
+                        note: them ? (x.theirs !== undefined && x.theirs === x.answer ? 'Bạn ấy đúng' : 'Bạn ấy sai') : undefined,
+                    }))}
+                />
+                <p className="px-1 text-sm text-muted">Từ bạn sai đã được thêm vào bài ôn của bạn.</p>
+                <QuizExit href="/buddy">Về Bạn học</QuizExit>
             </div>
         );
     }
 
-    if (take.state === 'expired') return <p className="mt-10 text-center text-muted">Thách đấu này đã hết hạn.</p>;
-    if (!q) return <p className="mt-10 text-center text-muted">{error || 'Đang tải câu hỏi…'}</p>;
+    if (take.state === 'expired') return <QuizWait error="Thách đấu này đã hết hạn." />;
+    if (!q) return <QuizWait error={error} text="Đang tải câu hỏi…" />;
 
     return (
         <div className="mt-4 flex flex-1 flex-col">
-            <p className="text-sm text-muted">{take.mine ? `Bạn thách ${take.with_name ?? 'bạn học'}` : `${take.with_name ?? 'Bạn học'} thách bạn`} · {take.questions.length} câu</p>
-            <div className="mt-3 flex gap-1" aria-label="Tiến độ">
-                {take.questions.map((x, k) => (
-                    <span key={x.idx} className={`h-1.5 flex-1 rounded-full ${k < i ? 'bg-accent' : k === i ? 'bg-ink' : 'bg-surface-3'}`} />
-                ))}
+            <h1 className="text-[28px] font-extrabold leading-tight tracking-[-0.04em] text-ink" data-prose>{take.mine ? `Bạn thách ${take.with_name ?? 'bạn học'}` : `${take.with_name ?? 'Bạn học'} thách bạn`}</h1>
+            <div className="my-4">
+                <QuizBars total={take.questions.length} at={i} done={(k) => k < i} label="Tiến độ" />
             </div>
-            <div className="mt-5 flex items-center justify-between font-mono text-sm text-muted">
-                <span>
-                    Câu {i + 1}/{take.questions.length} · {duelKindLabel(q.kind)}
-                </span>
-                <span className={left <= 5 ? 'text-warning' : 'text-ink'}>{left}s</span>
-            </div>
-            <p lang="en" className={`mt-3 whitespace-pre-line font-bold text-ink ${q.kind === 'clue' ? 'text-xl' : 'text-3xl'}`}>
+            <QuizPrompt color={TOPIC_BLOCK.food} meta={`Câu ${i + 1}/${take.questions.length} · ${duelKindLabel(q.kind)}`} left={left} small={q.kind === 'clue'}>
                 {q.prompt}
-            </p>
-            <div className="mt-6 grid gap-3">
+            </QuizPrompt>
+            <div className="mt-4 grid gap-2.5">
                 {q.options.map((o, k) => (
-                    <button
-                        key={k}
-                        disabled={picked !== null || busy}
-                        onClick={() => void choose(k)}
-                        className={`flex min-h-16 items-center gap-3 rounded-2xl px-4 py-3 text-left text-lg font-bold ${picked === k ? `${TILE[k % 4]} text-on-arena` : 'border border-line bg-surface text-ink'} disabled:opacity-80`}
-                    >
-                        <span aria-hidden className={picked === k ? '' : 'text-subtle'}>
-                            {ARENA_SHAPES[k % 4]}
-                        </span>
+                    <QuizChoice key={k} k={k} picked={picked === k} disabled={picked !== null || busy} onClick={() => void choose(k)}>
                         {o}
-                    </button>
+                    </QuizChoice>
                 ))}
             </div>
-            {error && <p className="mt-3 text-sm text-danger">{error}</p>}
+            {error && <p className="mt-3 font-medium text-danger">{error}</p>}
         </div>
     );
 }

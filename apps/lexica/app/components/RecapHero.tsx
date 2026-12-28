@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { animate, motion, useReducedMotion } from 'framer-motion';
-import { Check } from 'lucide-react';
+import { TOPIC_BLOCK } from '../lib/brand';
+import { IchXi } from './brand/IchXi';
 import { ringArcs } from '../lib/journey/ring';
 import { HAPTIC, vibrate } from '../lib/engagement/haptics';
 import { useLexicaStore } from '../store/lexicaStore';
@@ -23,7 +24,7 @@ function CountUp({ to, still }: { to: number; still: boolean }) {
 
 /**
  * The end of today's session (issue #146): the four arcs close one by one,
- * a check pops in with a small burst, and today's word steps (Hiểu, Nhớ, Gặp, Dùng) count up.
+ * Ích Xì jumps in with a small burst, and today's word steps (Hiểu, Nhớ, Gặp, Dùng) count up.
  * A short buzz marks the moment. Reduced motion: everything shown at once.
  */
 export default function RecapHero({ words, headline }: { words: number; headline: string }) {
@@ -36,17 +37,17 @@ export default function RecapHero({ words, headline }: { words: number; headline
 
     return (
         <div data-testid="recap-hero" className="flex flex-col items-center text-center">
-            <div className="relative h-36 w-36">
+            <div className="relative h-40 w-40">
                 <svg viewBox="0 0 120 120" className="absolute inset-0 h-full w-full" aria-hidden>
                     {ARCS.map((d, i) => (
                         <g key={i}>
-                            <path d={d} fill="none" strokeWidth="9" strokeLinecap="round" className="stroke-surface-3" />
+                            <path d={d} fill="none" strokeWidth="9" strokeLinecap="round" stroke="var(--on-block)" strokeOpacity="0.18" />
                             <motion.path
                                 d={d}
                                 fill="none"
                                 strokeWidth="9"
                                 strokeLinecap="round"
-                                className="stroke-accent"
+                                stroke="var(--on-block)"
                                 initial={still ? false : { pathLength: 0 }}
                                 animate={{ pathLength: 1 }}
                                 transition={{ duration: 0.25, delay: i * 0.18, ease: 'easeOut' }}
@@ -60,7 +61,7 @@ export default function RecapHero({ words, headline }: { words: number; headline
                             key={deg}
                             aria-hidden
                             className="absolute left-1/2 top-1/2 h-1.5 w-1.5 rounded-full"
-                            style={{ background: i % 2 ? 'var(--color-warning)' : 'var(--color-accent)' }}
+                            style={{ background: i % 2 ? '#FFFFFF' : 'var(--on-block)' }}
                             initial={{ x: 0, y: 0, opacity: 0, scale: 0.5 }}
                             animate={{
                                 x: Math.cos((deg * Math.PI) / 180) * 78,
@@ -72,26 +73,27 @@ export default function RecapHero({ words, headline }: { words: number; headline
                         />
                     ))}
                 <motion.span
-                    className="absolute inset-[26%] flex items-center justify-center rounded-full bg-accent text-on-accent"
+                    className="absolute inset-[13%] flex items-center justify-center rounded-full border-2 border-[var(--on-block)]"
+                    style={{ background: TOPIC_BLOCK.love }}
                     initial={still ? false : { scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ type: 'spring', stiffness: 380, damping: 14, delay: 0.75 }}
                 >
-                    <Check className="h-9 w-9" strokeWidth={3} />
+                    <IchXi pose="dung" className="h-[104px] w-[104px]" />
                 </motion.span>
             </div>
             {words > 0 && (
             <motion.p
-                className="mt-3 text-4xl font-bold text-ink"
+                className="mt-3 text-4xl font-extrabold tracking-[-0.04em]"
                 initial={still ? false : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.7 }}
             >
                 +<CountUp to={words} still={still} />
-                <span className="ml-1.5 text-base font-medium text-muted">bước tiến hôm nay</span>
+                <span className="ml-1.5 text-lg font-bold tracking-normal">bước tiến hôm nay</span>
             </motion.p>
             )}
-            <h1 className="mt-3 text-base font-semibold text-ink-2">{headline}</h1>
+            <h1 className="mt-3 text-lg font-bold leading-snug">{headline}</h1>
         </div>
     );
 }

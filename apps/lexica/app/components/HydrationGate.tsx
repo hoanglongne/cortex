@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import { loadCoreDeck, loadLabs, loadStarterDeck, useDeckReady, useLabsReady, useStarterReady } from '../lib/content/repository';
 import { useLexicaStore } from '../store/lexicaStore';
+import { PageSkeleton } from './ui/Skeleton';
 
 const noopSubscribe = () => () => {};
 
@@ -11,7 +12,7 @@ const noopSubscribe = () => () => {};
 const STARTER_PAGES = new Set(['/', '/onboarding', '/dang-nhap']);
 
 /** Pages that read the cards' lab modules (labs.json): they wait for them too. */
-const LAB_PAGES = ['/write', '/play', '/learned', '/album'];
+const LAB_PAGES = ['/write', '/play', '/learned'];
 const needsLabs = (path: string) => LAB_PAGES.some((p) => path === p || path.startsWith(`${p}/`));
 
 /** Whether this browser has a learner past onboarding (read before the store is set up). */
@@ -92,6 +93,7 @@ export default function HydrationGate({ children }: { children: React.ReactNode 
             </div>
         );
     }
-    if (!isClient || !ready) return <div className="min-h-dvh bg-bg" aria-busy="true" />;
+    if (!isClient || !ready) return <PageSkeleton />;
     return <>{children}</>;
 }
+

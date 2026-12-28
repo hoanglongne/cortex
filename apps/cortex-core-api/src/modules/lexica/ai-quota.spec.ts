@@ -22,6 +22,7 @@ const auth = {
 const plusUsers = new Set(['plus-1']);
 const plus = {
   isPlus: (u: string) => Promise.resolve(plusUsers.has(u)),
+  isPaid: (u: string) => Promise.resolve(plusUsers.has(u)),
 } as unknown as PlusService;
 
 function quota(env: Record<string, string> = {}, redis = noRedis) {
@@ -109,6 +110,21 @@ describe('AI quota', () => {
     expect(APP_PER_DAY.sentence).toBeGreaterThan(3);
   });
 
+  it('says whose limit it was, and a shared one costs the learner nothing', async () => {
+    const q = quota({ LEXICA_AI_DAY_CAP: 'reading=1' });
+    const who = { ip: '7.1.1.1', token: '' };
+    const hit = (asker = who) => q.limitHit('reading', asker, day);
+    expect(await hit({ ip: '7.2.2.2', token: '' })).toBeNull();
+    // More refusals than the learner has tries: still the app's limit, not theirs
+    for (let i = 0; i < FREE_PER_DAY.reading + 2; i++)
+      expect(await hit()).toBe('shared');
+
+    const q2 = quota();
+    for (let i = 0; i < FREE_PER_DAY.reading; i++)
+      expect(await q2.limitHit('reading', who, day)).toBeNull();
+    expect(await q2.limitHit('reading', who, day)).toBe('learner');
+  });
+
   it('turns a kind off with 0', async () => {
     const q = quota({ LEXICA_AI_FREE: 'reading=0' });
     expect(await q.take('reading', { ip: '4.4.4.4', token: '' }, day)).toBe(
@@ -122,8 +138,8 @@ describe('AI quota', () => {
     const ok = {
       isConfigured: () => true,
       getClient: () => ({
-        incr: (k: string) => {
-          store.set(k, (store.get(k) ?? 0) + 1);
+        incrby: (k: string, by: number) => {
+          store.set(k, (store.get(k) ?? 0) + by);
           return Promise.resolve(store.get(k));
         },
         expire,
@@ -137,11 +153,27 @@ describe('AI quota', () => {
 
     const broken = {
       isConfigured: () => true,
-      getClient: () => ({ incr: () => Promise.reject(new Error('down')) }),
+      getClient: () => ({ incrby: () => Promise.reject(new Error('down')) }),
     } as unknown as RedisService;
     const q2 = quota({}, broken);
     const run = await takeN(q2, FREE_PER_DAY.sentence + 1);
     expect(run.filter(Boolean)).toHaveLength(FREE_PER_DAY.sentence);
+  });
+
+  it('gives a result back when the AI failed after it was counted', async () => {
+    const q = quota({ LEXICA_AI_FREE: 'reading=2' });
+    const who = { ip: '8.8.8.8', token: '' };
+    expect(await q.take('reading', who, day)).toBe(true);
+    await q.refund('reading', who, day);
+    expect(await q.take('reading', who, day)).toBe(true);
+    expect(await q.take('reading', who, day)).toBe(true);
+    expect(await q.take('reading', who, day)).toBe(false);
+    // Giving back never goes below none used
+    const fresh = { ip: '9.9.9.9', token: '' };
+    await q.refund('reading', fresh, day);
+    expect(await q.take('reading', fresh, day)).toBe(true);
+    expect(await q.take('reading', fresh, day)).toBe(true);
+    expect(await q.take('reading', fresh, day)).toBe(false);
   });
 
   it('gives Plus more a day, per account, past the IP and app limits', async () => {

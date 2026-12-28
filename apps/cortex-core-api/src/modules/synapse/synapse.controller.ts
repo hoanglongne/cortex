@@ -13,31 +13,70 @@ import { SynapseService } from './synapse.service';
 import { ActionLog, SynapseScenario, StoryArc } from '@cortex/types';
 import { authoredMissions, buildStaticArc } from './static-arc';
 import { WORLD_BIBLES } from './world-bibles';
+import { RedisService } from '../redis/redis.service';
+import { vnDay } from '../lexica/ai-quota';
 
 /** AI calls allowed in total (all callers share it: the games reach us through their own servers). */
 const AI_PER_MINUTE = 30;
-const AI_PER_DAY = 3000;
+/** Per day, counted in Redis so a restart or a second instance does not reset it. SYNAPSE_AI_PER_DAY overrides. */
+const AI_PER_DAY = 500;
+/** Redis gets this long to answer before the day is counted in this process instead. */
+const REDIS_MS = 400;
 
 @Controller('synapse')
 export class SynapseController {
   private readonly logger = new Logger(SynapseController.name);
   private minute = { at: 0, n: 0 };
-  private day = { at: 0, n: 0 };
 
-  /** These routes are public and call a paid model: cap them so nobody can run up the bill. */
-  private spendAi(now = Date.now()) {
-    if (now - this.minute.at >= 60_000) this.minute = { at: now, n: 0 };
-    if (now - this.day.at >= 86_400_000) this.day = { at: now, n: 0 };
-    if (this.minute.n >= AI_PER_MINUTE || this.day.n >= AI_PER_DAY)
-      throw new HttpException(
-        'Too many requests',
-        HttpStatus.TOO_MANY_REQUESTS,
-      );
-    this.minute.n++;
-    this.day.n++;
+  private memoryDay = { day: '', n: 0 };
+
+  /** How many AI calls today, counting this one: Redis when it answers, else this process. */
+  private async countToday(now: number): Promise<number> {
+    const day = vnDay(new Date(now));
+    if (this.redis?.isConfigured()) {
+      const key = `synapse:ai:${day}`;
+      try {
+        const client = this.redis.getClient();
+        const n = await Promise.race([
+          client.incr(key),
+          new Promise<never>((_, reject) =>
+            setTimeout(() => reject(new Error('timeout')), REDIS_MS).unref(),
+          ),
+        ]);
+        if (n === 1) void client.expire(key, 2 * 86400).catch(() => undefined);
+        return n;
+      } catch (e) {
+        this.logger.warn(
+          `Redis count failed, counting in memory: ${String(e)}`,
+        );
+      }
+    }
+    if (this.memoryDay.day !== day) this.memoryDay = { day, n: 0 };
+    return ++this.memoryDay.n;
   }
 
-  constructor(private readonly synapseService: SynapseService) {}
+  /** These routes are public and call a paid model: cap them so nobody can run up the bill. */
+  private async spendAi(now = Date.now()) {
+    const tooMany = () =>
+      new HttpException('Too many requests', HttpStatus.TOO_MANY_REQUESTS);
+    if (now - this.minute.at >= 60_000) this.minute = { at: now, n: 0 };
+    if (this.minute.n >= AI_PER_MINUTE) throw tooMany();
+    this.minute.n++;
+    if ((await this.countToday(now)) > this.perDay) throw tooMany();
+  }
+
+  private readonly perDay: number;
+
+  constructor(
+    private readonly synapseService: SynapseService,
+    private readonly redis?: RedisService,
+  ) {
+    const n = Number(process.env.SYNAPSE_AI_PER_DAY);
+    this.perDay =
+      Number.isInteger(n) && n >= 0 && process.env.SYNAPSE_AI_PER_DAY
+        ? n
+        : AI_PER_DAY;
+  }
 
   @Post('scenario')
   async generateScenario(
@@ -56,7 +95,7 @@ export class SynapseController {
         HttpStatus.BAD_REQUEST,
       );
     }
-    this.spendAi();
+    await this.spendAi();
 
     try {
       const scenario = await this.synapseService.generateScenario(
@@ -87,7 +126,7 @@ export class SynapseController {
       mode?: string;
     },
   ): Promise<StoryArc> {
-    if (body.mode === 'ai') this.spendAi();
+    if (body.mode === 'ai') await this.spendAi();
     try {
       return await this.synapseService.generateStoryArc(
         body.loreId || 'cyberpunk-01',

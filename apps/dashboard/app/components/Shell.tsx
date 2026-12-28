@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { Session } from '@supabase/supabase-js';
-import { CalendarCheck, Compass, FileText, Gavel, Layers, LayoutDashboard, LogOut, Map as MapIcon, PanelLeftClose, PanelLeftOpen, Users } from 'lucide-react';
+import { BadgeDollarSign, CalendarCheck, Compass, FileText, Gavel, Layers, LayoutDashboard, LogOut, Map as MapIcon, PanelLeftClose, PanelLeftOpen, Users } from 'lucide-react';
 import { getSupabase } from '../lib/supabase';
 import { DEFAULT_PRODUCT, PRODUCTS, productById } from '../lib/products';
 import { ProductContext } from '../lib/product-context';
@@ -16,6 +16,7 @@ const NAV = [
     { href: '/tuan', label: 'Tuần', icon: CalendarCheck },
     { href: '/nguoi', label: 'Người', icon: Users },
     { href: '/noi-dung', label: 'Nội dung', icon: FileText },
+    { href: '/plus', label: 'Plus', icon: BadgeDollarSign },
     { href: '/quyet-dinh', label: 'Quyết định', icon: Gavel },
     { href: '/dinh-vi', label: 'Định vị', icon: Compass },
 ];

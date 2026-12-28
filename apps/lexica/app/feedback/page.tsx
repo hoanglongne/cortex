@@ -3,16 +3,19 @@
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Bug, Check, Lightbulb, Loader2, MessageCircle } from 'lucide-react';
+import { Bug, Lightbulb, Loader2, MessageCircle } from 'lucide-react';
 import { sendFeedback, type FeedbackKind } from '../lib/feedback';
+import { IchXi } from '../components/brand/IchXi';
+import { Button, buttonClass } from '../components/ui';
+import { fieldClass } from '../components/ui/BlockSection';
+import { SectionHero } from '../components/ui/SectionHero';
+import { TOPIC_BLOCK } from '../lib/brand';
 
-const KINDS: { id: FeedbackKind; label: string; icon: React.ReactNode; placeholder: string }[] = [
-    { id: 'bug', label: 'Báo lỗi', icon: <Bug className="w-4 h-4" />, placeholder: 'Bạn đang làm gì thì gặp lỗi? Máy hiện gì? (ví dụ: bấm Xong ở Luyện nói thì nút không đổi)' },
-    { id: 'idea', label: 'Góp ý', icon: <Lightbulb className="w-4 h-4" />, placeholder: 'Bạn muốn Lexica có thêm gì, hoặc sửa chỗ nào cho dễ dùng hơn?' },
-    { id: 'other', label: 'Khác', icon: <MessageCircle className="w-4 h-4" />, placeholder: 'Bạn muốn nói gì với nhóm làm Lexica?' },
+const KINDS: { id: FeedbackKind; label: string; icon: React.ReactNode; color: string; placeholder: string }[] = [
+    { id: 'bug', label: 'Báo lỗi', color: TOPIC_BLOCK.love, icon: <Bug className="h-6 w-6" />, placeholder: 'Bạn đang làm gì thì gặp lỗi? Máy hiện gì? (ví dụ: bấm Xong ở Luyện nói thì nút không đổi)' },
+    { id: 'idea', label: 'Góp ý', color: TOPIC_BLOCK.money, icon: <Lightbulb className="h-6 w-6" />, placeholder: 'Bạn muốn Lexica có thêm gì, hoặc sửa chỗ nào cho dễ dùng hơn?' },
+    { id: 'other', label: 'Khác', color: TOPIC_BLOCK.life, icon: <MessageCircle className="h-6 w-6" />, placeholder: 'Bạn muốn nói gì với nhóm làm Lexica?' },
 ];
-
-const chip = (on: boolean) => `h-10 rounded-xl border text-sm font-medium flex items-center justify-center gap-1.5 ${on ? 'bg-ink border-ink text-bg font-bold' : 'bg-surface-2 border-line-strong/50 text-ink-2'}`;
 
 /** "Góp ý": bug reports and ideas go to the team (Supabase lexica_feedback). */
 export default function FeedbackPage() {
@@ -45,33 +48,21 @@ function FeedbackForm() {
 
     return (
         <div className="min-h-screen bg-bg px-4 py-6">
-            <div className="max-w-xl mx-auto space-y-5">
-                <div>
-                    <h1 className="text-xl font-semibold text-ink">Góp ý và báo lỗi</h1>
-                    <p className="mt-1 text-sm text-muted">Lexica đang thử nghiệm. Mỗi lời góp ý đều được đọc, và giúp app tốt lên nhanh hơn.</p>
-                </div>
-
+            <div className="mx-auto max-w-xl space-y-5">
                 {sent ? (
-                    <section className="lx-soft rounded-[18px] bg-surface p-5 space-y-3 text-center">
-                        <div className="mx-auto w-10 h-10 rounded-full bg-surface-2 text-accent flex items-center justify-center">
-                            <Check className="w-5 h-5" />
+                    <SectionHero color={TOPIC_BLOCK.people} title="Đã nhận!" hint="Cảm ơn bạn. Mỗi lời góp ý đều được đọc." back="Tôi" fallback="/me" art={<IchXi pose="dung" className="h-28 w-28" />}>
+                        <div className="mt-5 grid grid-cols-2 gap-2.5">
+                            <Link href="/me" className={buttonClass('primary')}>Về trang Tôi</Link>
+                            <Button tone="secondary" onClick={() => { setSent(false); setMessage(''); }}>Gửi thêm</Button>
                         </div>
-                        <p className="font-medium text-ink">Cảm ơn bạn, nhóm đã nhận được.</p>
-                        <div className="flex gap-2 justify-center">
-                            <button onClick={() => { setSent(false); setMessage(''); }} className="h-10 px-4 lx-soft rounded-xl text-sm text-ink-2">
-                                Gửi thêm
-                            </button>
-                            <Link href="/me" className="h-10 px-4 rounded-xl bg-accent text-on-accent text-sm font-medium flex items-center">
-                                Về trang Tôi
-                            </Link>
-                        </div>
-                    </section>
+                    </SectionHero>
                 ) : (
-                    <form onSubmit={submit} className="lx-soft rounded-[18px] bg-surface p-4 space-y-4">
-                        <div className="grid grid-cols-3 gap-1.5">
+                    <form onSubmit={submit} className="space-y-4">
+                        <SectionHero color={current.color} title="Góp ý" hint="Lexica đang thử nghiệm. Ích Xì đang nghe đây." back="Tôi" fallback="/me" art={<IchXi pose="nghe" className="h-28 w-28" />} />
+                        <div className="grid grid-cols-3 gap-2.5">
                             {KINDS.map((k) => (
-                                <button key={k.id} type="button" onClick={() => setKind(k.id)} aria-pressed={kind === k.id} className={chip(kind === k.id)}>
-                                    {k.icon} {k.label}
+                                <button key={k.id} type="button" onClick={() => setKind(k.id)} aria-pressed={kind === k.id} className={`lx-press flex h-20 flex-col items-center justify-center gap-1 rounded-[20px] font-extrabold ${kind === k.id ? 'lx-hard text-[var(--on-block)]' : 'lx-soft bg-surface text-ink'}`} style={kind === k.id ? { background: k.color } : undefined}>
+                                    {k.icon} <span>{k.label}</span>
                                 </button>
                             ))}
                         </div>
@@ -82,21 +73,17 @@ function FeedbackForm() {
                             rows={6}
                             placeholder={current.placeholder}
                             aria-label="Nội dung"
-                            className="w-full lx-soft rounded-xl bg-surface-2 p-3 text-sm text-ink placeholder:text-subtle focus:outline-none focus:border-accent/60"
+                            className={`${fieldClass} block w-full !bg-surface py-3 text-base`}
                         />
-                        <input
-                            value={contact}
-                            onChange={(e) => setContact(e.target.value)}
-                            maxLength={200}
-                            placeholder="Email hoặc Zalo, nếu bạn muốn được trả lời (không bắt buộc)"
-                            aria-label="Liên hệ"
-                            className="w-full h-11 lx-soft rounded-xl bg-surface-2 px-3 text-sm text-ink placeholder:text-subtle focus:outline-none focus:border-accent/60"
-                        />
-                        {error && <p className="text-sm text-danger">{error}</p>}
-                        <button type="submit" disabled={busy || message.trim().length === 0} className="lx-hard lx-press w-full h-11 rounded-xl bg-accent hover:bg-accent-strong disabled:opacity-40 text-on-accent font-extrabold flex items-center justify-center gap-2">
-                            {busy && <Loader2 className="w-4 h-4 animate-spin" />} Gửi
-                        </button>
-                        <p className="text-xs text-muted">
+                        <div>
+                            <input value={contact} onChange={(e) => setContact(e.target.value)} maxLength={200} placeholder="Email hoặc Zalo" aria-label="Liên hệ" className={`${fieldClass} h-12 w-full !bg-surface text-base`} />
+                            <p className="mt-1.5 px-1 text-sm text-muted">Nếu bạn muốn được trả lời. Không bắt buộc.</p>
+                        </div>
+                        {error && <p className="font-medium text-danger">{error}</p>}
+                        <Button type="submit" size="lg" disabled={busy || message.trim().length === 0} className="w-full">
+                            {busy && <Loader2 className="h-5 w-5 animate-spin" />} Gửi
+                        </Button>
+                        <p className="px-1 text-sm text-muted">
                             Kèm theo: loại máy và trình duyệt, trang bạn vừa ở, để dễ tìm lỗi. Xem <Link href="/privacy" className="underline">Chính sách riêng tư</Link>.
                         </p>
                     </form>

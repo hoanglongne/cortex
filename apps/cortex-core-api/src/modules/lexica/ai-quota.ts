@@ -89,16 +89,19 @@ export function bearer(header: string | string[] | undefined): string {
 export class MemoryCounts {
   private day = '';
   private counts = new Map<string, number>();
-  add(day: string, key: string): number {
+  add(day: string, key: string, by = 1): number {
     if (day !== this.day) {
       this.day = day;
       this.counts.clear();
     }
-    const n = (this.counts.get(key) ?? 0) + 1;
+    const n = Math.max(0, (this.counts.get(key) ?? 0) + by);
     this.counts.set(key, n);
     return n;
   }
 }
+
+/** Whose limit stopped a request: the learner's own, or one shared with others (the IP, the app, or AI switched off). */
+export type LimitHit = 'learner' | 'shared';
 
 export interface Asker {
   ip: string;
@@ -128,37 +131,77 @@ export class AiQuota {
     );
   }
 
+  /** Whether this asker paid for Lexica Plus (class Plus does not make new Gemini voices). */
+  async isPaidAsker(asker: Asker): Promise<boolean> {
+    if (!asker.token) return false;
+    const user = await this.auth.userOf(asker.token);
+    return Boolean(user && (await this.plusStatus.isPaid(user)));
+  }
+
   /** True when one more AI result of this kind is allowed today; counts it. */
   async take(kind: AiKind, asker: Asker, now = new Date()): Promise<boolean> {
+    return (await this.limitHit(kind, asker, now)) === null;
+  }
+
+  /** Counts one more AI result of this kind; null when it is allowed, else whose limit stopped it. */
+  async limitHit(
+    kind: AiKind,
+    asker: Asker,
+    now = new Date(),
+  ): Promise<LimitHit | null> {
     const free = this.free[kind];
-    if (free === 0 || this.app[kind] === 0) return false;
+    if (free === 0 || this.app[kind] === 0) return 'shared';
     const day = vnDay(now);
     const user = asker.token ? await this.auth.userOf(asker.token) : null;
     if (user && (await this.plusStatus.isPlus(user)))
-      return (await this.add(day, `${kind}:u:${user}`)) <= this.plus[kind];
+      return (await this.add(day, `${kind}:u:${user}`)) <= this.plus[kind]
+        ? null
+        : 'learner';
     const checks: [string, number][] = [
       [user ? `u:${user}` : `ip1:${asker.ip}`, free],
       [`ip:${asker.ip}`, free * PEOPLE_PER_IP],
       // Last: a learner already over their own limit does not use up the app's
       ['app', this.app[kind]],
     ];
-    for (const [who, max] of checks)
-      if ((await this.add(day, `${kind}:${who}`)) > max) return false;
-    return true;
+    for (const [i, [who, max]] of checks.entries()) {
+      if ((await this.add(day, `${kind}:${who}`)) <= max) continue;
+      if (i === 0) return 'learner';
+      // Refused for a shared limit: the learner got nothing, so give back what was just counted
+      for (const [counted] of checks.slice(0, i + 1))
+        await this.add(day, `${kind}:${counted}`, -1);
+      this.log.warn(`${kind}: shared limit reached (${who.split(':')[0]})`);
+      return 'shared';
+    }
+    return null;
   }
 
-  private async add(day: string, key: string): Promise<number> {
+  /** Gives one result back when the AI failed after it was counted (the learner got nothing for it). */
+  async refund(kind: AiKind, asker: Asker, now = new Date()): Promise<void> {
+    const day = vnDay(now);
+    const user = asker.token ? await this.auth.userOf(asker.token) : null;
+    const keys =
+      user && (await this.plusStatus.isPlus(user))
+        ? [`${kind}:u:${user}`]
+        : [
+            `${kind}:${user ? `u:${user}` : `ip1:${asker.ip}`}`,
+            `${kind}:ip:${asker.ip}`,
+            `${kind}:app`,
+          ];
+    for (const key of keys) await this.add(day, key, -1);
+  }
+
+  private async add(day: string, key: string, by = 1): Promise<number> {
     if (this.redis.isConfigured()) {
       const k = `lexica:ai:${day}:${key}`;
       try {
         const client = this.redis.getClient();
         const n = await Promise.race([
-          client.incr(k),
+          client.incrby(k, by),
           new Promise<never>((_, reject) =>
             setTimeout(() => reject(new Error('timeout')), REDIS_MS).unref(),
           ),
         ]);
-        if (n === 1) void client.expire(k, 2 * 86400).catch(() => undefined);
+        if (n === by) void client.expire(k, 2 * 86400).catch(() => undefined);
         return n;
       } catch (e) {
         if (Date.now() - this.warnedAt > 60_000) {
@@ -167,6 +210,6 @@ export class AiQuota {
         }
       }
     }
-    return this.memory.add(day, key);
+    return this.memory.add(day, key, by);
   }
 }

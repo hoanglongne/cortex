@@ -43,8 +43,8 @@ export default function WordSounds({ word, ipa, startPhone }: { word: string; ip
                         }}
                         className={`min-w-9 rounded-lg border px-2 py-1 text-center ${i === at ? '!border-ink bg-ink text-bg' : 'border-line hover:border-line-strong'}`}
                     >
-                        <span className="block font-semibold text-lg leading-tight text-ink">{x.letters || '·'}</span>
-                        <span className="block font-mono text-[11px] text-muted">/{x.ipa}/</span>
+                        <span className={`block font-semibold text-lg leading-tight ${i === at ? 'text-bg' : 'text-ink'}`}>{x.letters || '·'}</span>
+                        <span className={`block font-mono text-[11px] ${i === at ? 'text-bg/75' : 'text-muted'}`}>/{x.ipa}/</span>
                     </button>
                 ))}
                 <button type="button" onClick={() => void sayModel(word, 'slow')} className="ml-1 h-9 w-9 lx-soft rounded-lg grid place-items-center text-ink-2" aria-label={`Nghe ${word} chậm`}>

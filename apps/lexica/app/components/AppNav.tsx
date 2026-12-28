@@ -26,7 +26,7 @@ export function tabOf(path: string): TabId | null {
     if (path === '/') return 'home';
     if (['/practice', '/play', '/read', '/journal', '/spot', '/speak'].includes(path)) return 'practice';
     if (path === '/learned') return 'words';
-    if (['/me', '/album', '/stats', '/settings', '/path', '/class', '/buddy', '/guide', '/feedback', '/privacy', '/terms', '/score'].includes(path)) return 'me';
+    if (['/me', '/stats', '/settings', '/path', '/class', '/buddy', '/guide', '/feedback', '/privacy', '/terms', '/score'].includes(path)) return 'me';
     return null;
 }
 
@@ -108,7 +108,7 @@ export default function AppNav() {
                             style={active === t.id ? { color: navTabColor(t.id) } : undefined}
                         >
                             <NavIcon tab={t.id} active={active === t.id} />
-                            <span className={`text-[11px] whitespace-nowrap ${active === t.id ? 'font-bold' : 'font-medium'}`}>{t.label}</span>
+                            <span className={`text-[11px] whitespace-nowrap ${active === t.id ? 'font-bold text-ink' : 'font-medium'}`}>{t.label}</span>
                         </Link>
                     ))}
                 </div>

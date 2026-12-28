@@ -28,7 +28,7 @@ Giá và chi phí là ước tính, chưa kiểm bằng người trả tiền th
 | Bài đọc viết riêng cho từ của bạn | 2/ngày | 5/ngày |
 | AI chữa câu của bạn | 5/ngày | 30/ngày |
 | Nhận dạng giọng trên máy chủ (khi trình duyệt không nghe được) | 10/ngày | 50/ngày |
-| Giọng đọc tự nhiên cho câu mới (câu chưa có trong cache) | 20/ngày | 50/ngày |
+| Giọng tự nhiên cho câu mới (câu chưa có trong kho giọng) | Không (nghe giọng làm sẵn và giọng máy; `LEXICA_TTS_FREE=on` mở lại) | 50/ngày |
 | Báo cáo âm hay sai theo tuần | – | Có, **khi làm xong** (mục 6, giai đoạn 3) |
 | Oratio | Miễn phí, có giới hạn | Thêm buổi gửi đi chấm, **khi làm xong** |
 
@@ -172,7 +172,7 @@ Webhook có thể đến 2 lần, nên phải idempotent: đơn đã `paid` thì
 | 0 | Thuế, PayOS, chốt giá, điều khoản hoàn tiền | Bạn | 1 tuần (chờ giấy tờ) |
 | 1 ✅ | Migration 0019 + test SQL; module `plus` API (checkout, webhook, me); `AiQuota` đọc Plus; trang `/plus`, ô ở trang Tôi, nút ở chỗ hết lượt; sự kiện | Dev | **Đã làm** (mục 9) |
 | 1b | Thử thật với số tiền nhỏ (gói thử 2.000đ chỉ bật bằng biến môi trường), rồi tắt | Bạn + dev | 1 buổi |
-| 2 | Thẻ mốc ngày 14; nhắc sắp hết hạn; Plus cho học viên trong lớp; trang giá trên `landing` | Dev | 1 PR |
+| 2 ✅ | Thẻ mốc ngày 14, thẻ sắp hết hạn, push nhắc hết hạn (cần `LEXICA_PUSH_CRON=on`), Plus cho học viên trong lớp (migration `0020_plus_for_classes.sql`), trang giá `/lexica-plus` trên `landing` | Dev | **Đã làm** |
 | 3 | Báo cáo âm theo tuần (giá trị Plus mới); thêm buổi Oratio cho Plus; thử 79/129k với nhóm khác | Dev, sau khi có số liệu | sau |
 
 ## 7. Khi nào mở bán
@@ -210,7 +210,7 @@ Giai đoạn 1 của kế hoạch kết thúc 15/01/2027.
   - `lexica_order_paid`: đánh dấu đơn đã trả và cộng ngày; gọi lại lần hai thì không cộng nữa;
   - `lexica_founders_sold`: đã bán bao nhiêu suất sáng lập.
 - Hàm cho app: `lexica_plus_status` (Plus của chính mình).
-- Plus cho học viên trong lớp **chưa làm**, để giai đoạn 2.
+- Plus cho học viên trong lớp: migration `0020_plus_for_classes.sql` (lớp chưa lưu trữ và có Lexica thì học viên có Plus, rời lớp thì mất; không có ngày hết hạn). Thêm cột `lexica_plus.expiry_pushed_for` để push nhắc hết hạn chỉ gửi một lần cho mỗi ngày hết hạn.
 
 **API:** module `apps/cortex-core-api/src/modules/plus`.
 - `GET /v1/plus/offer`: các gói đang bán; `open: false` khi chưa đặt khoá PayOS.

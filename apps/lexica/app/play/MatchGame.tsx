@@ -8,6 +8,7 @@ import type { GameAnswer, GameCard } from '../lib/games/rounds';
 import { matchBoard } from '../lib/games/rounds';
 import { Bar, Over } from './Shell';
 import { GAME_COLOR } from './theme';
+import { useTallySound } from './useGameSound';
 
 /** All cards face up for this long at the start of "Lật nhớ": look, then remember where they are. */
 export const PEEK_MS = 3000;
@@ -70,6 +71,7 @@ function MatchSetup({ max, onStart }: { max: number; onStart: (mode: MatchMode, 
 function MatchBoardGame({ cards, mode, pairs, onAgain }: { cards: GameCard[]; mode: MatchMode; pairs: number; onAgain: () => void }) {
     const flip = mode === 'flip';
     const [m, setM] = useState<Memory>(() => newMemory(matchBoard(cards, pairs)));
+    useTallySound(m.found.length, m.slipped.length);
     const [seconds, setSeconds] = useState(0);
     const [peek, setPeek] = useState(flip);
     const [peekLeft, setPeekLeft] = useState(Math.ceil(PEEK_MS / 1000));

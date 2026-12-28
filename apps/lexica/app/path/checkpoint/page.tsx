@@ -4,13 +4,20 @@ import Link from 'next/link';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Check, Share2, X } from 'lucide-react';
+import { Share2 } from 'lucide-react';
 import { useLexicaStore } from '../../store/lexicaStore';
-import StepNumbers from '../../components/StepNumbers';
+import BackLink from '../../components/BackLink';
+import StepList from '../../components/StepList';
+import { IchXi } from '../../components/brand/IchXi';
+import { buttonClass, Option } from '../../components/ui';
+import { SectionHero } from '../../components/ui/SectionHero';
+import { TOPIC_BLOCK as C } from '../../lib/brand';
 import { BRANCH_LABEL, expectedBy, finalTestWords, finishLine, mostMissed, pathDays, PATH_DAYS } from '../../lib/journey/path';
+import { branchSize } from '../../lib/journey/talkLeft';
 import { countSteps } from '../../lib/journey/steps';
 import { getAllCards, getCard } from '../../lib/content/repository';
 import { sharePathImage } from '../../lib/engagement/shareCard';
+import { Day14PlusCard } from '../../components/PlusCard';
 
 /**
  * Path checkpoints (docs/LEXICA_DIRECTION.md): days 7, 14, 21 show how far
@@ -31,9 +38,9 @@ function CheckpointContent() {
     if (!path || !reached) {
         return (
             <Shell>
-                <p className="text-ink">Chưa tới mốc này.</p>
-                <Link href="/path" className="text-accent underline">
-                    Về lộ trình
+                <SectionHero color={C.money} title="Chưa tới" hint={`Bạn cần học xong ${day} ngày để mở mốc này.`} back="Lộ trình" fallback="/path" art={<IchXi pose="nghi" className="h-24 w-24" />} />
+                <Link href="/" className={buttonClass('primary', 'lg', 'w-full')}>
+                    Học tiếp
                 </Link>
             </Shell>
         );
@@ -43,13 +50,8 @@ function CheckpointContent() {
 
 function Shell({ children }: { children: React.ReactNode }) {
     return (
-        <div className="min-h-screen bg-bg px-4 py-8">
-            <div className="max-w-2xl mx-auto space-y-5">
-                <Link href="/path" className="text-muted hover:text-accent text-sm">
-                    ← Lộ trình
-                </Link>
-                {children}
-            </div>
+        <div className="min-h-screen bg-bg px-4 py-6">
+            <div className="mx-auto max-w-xl space-y-5">{children}</div>
         </div>
     );
 }
@@ -61,34 +63,47 @@ function Weekly({ day }: { day: number }) {
     const startMs = Date.parse(`${path.startDate}T00:00:00`);
     const inPath = useMemo(() => new Set(Object.keys(journeys).filter((id) => journeys[id].understoodAt >= startMs)), [journeys, startMs]);
     const counts = countSteps(journeys, inPath);
-    const expected = expectedBy(path.pace, day);
+    const expected = expectedBy(path.pace, day, branchSize(path.branch));
     const pct = expected.nho > 0 ? Math.round((counts.nho / expected.nho) * 100) : 100;
     const missed = mostMissed(cardProgress).filter((id) => getCard(id));
 
     return (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} data-testid="checkpoint" className="space-y-5">
-            <div>
-                <p className="font-mono text-[11px] uppercase tracking-wider text-accent">Mốc ngày {day}</p>
-                <h1 className="mt-2 text-2xl font-semibold text-ink">
-                    {counts.nho} từ Nhớ sau {day} ngày
-                </h1>
-                <p className="mt-1 text-sm text-muted">
-                    Mục tiêu tới mốc này là {expected.nho} từ ({pct}%). {pct >= 90 ? 'Bạn đang đi đúng nhịp.' : 'Nhớ cần hai lần ôn cách nhau vài ngày, nên con số này sẽ đuổi kịp nếu bạn giữ nhịp.'}
+            <SectionHero
+                color={C.money}
+                title={`${counts.nho} từ`}
+                hint={`đã Nhớ sau ${day} ngày`}
+                back="Lộ trình"
+                fallback="/path"
+                art={<IchXi pose={pct >= 90 ? 'dung' : 'nghi'} className="h-28 w-28" />}
+            >
+                <div className="mt-4 h-5 overflow-hidden rounded-full border-2 border-[var(--on-block)] bg-white" role="progressbar" aria-valuenow={Math.min(100, pct)} aria-valuemin={0} aria-valuemax={100} aria-label="So với mục tiêu tới mốc này">
+                    <div className="h-full bg-[var(--on-block)]" style={{ width: `${Math.min(100, pct)}%` }} />
+                </div>
+                <p className="mt-2 text-sm font-medium">
+                    Mục tiêu tới mốc này là <b>{expected.nho} từ</b>. {pct >= 90 ? 'Bạn đang đi đúng nhịp.' : 'Một từ cần hai lần ôn cách nhau vài ngày mới tính là Nhớ, nên cứ giữ nhịp là đuổi kịp.'}
                 </p>
-            </div>
-            <StepNumbers counts={counts} href={null} />
-            <p className="text-xs text-muted">Chỉ tính từ học trong lộ trình này ({BRANCH_LABEL[path.branch]}).</p>
+            </SectionHero>
             {missed.length > 0 && (
-                <section className="lx-soft rounded-[18px] bg-surface p-4">
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">5 từ hay sai nhất</p>
-                    <p className="mt-2 text-ink lowercase">{missed.map((id) => getCard(id)?.word).join(' · ')}</p>
-                    <Link href={`/review?ids=${missed.join(',')}`} className="lx-hard lx-press mt-3 inline-flex h-10 px-4 rounded-xl bg-accent text-on-accent font-extrabold items-center">
-                        Ôn 5 từ này
+                <section className="lx-hard rounded-[24px] p-4 text-[var(--on-block)]" style={{ background: C.food }}>
+                    <h2 className="text-xl font-extrabold tracking-[-0.02em]">{missed.length} từ hay sai nhất</h2>
+                    <ul className="mt-3 flex flex-wrap gap-1.5">
+                        {missed.map((id) => (
+                            <li key={id} className="rounded-lg border-2 border-[var(--on-block)] bg-white px-2 py-0.5 text-sm font-bold lowercase">{getCard(id)?.word}</li>
+                        ))}
+                    </ul>
+                    <Link href={`/review?ids=${missed.join(',')}`} className={buttonClass('primary', 'lg', 'mt-4 w-full')}>
+                        Ôn {missed.length} từ này
                     </Link>
                 </section>
             )}
-            <Link href="/" className="block text-center h-12 leading-[3rem] lx-soft rounded-xl text-ink">
-                Tiếp tục học
+            <div>
+                <StepList counts={counts} />
+                <p className="mt-2 px-1 text-xs text-muted">Chỉ tính từ học trong lộ trình này ({BRANCH_LABEL[path.branch]}).</p>
+            </div>
+            {day === 14 && <Day14PlusCard remembered={counts.nho} />}
+            <Link href="/" className={buttonClass(missed.length > 0 ? 'secondary' : 'primary', 'lg', 'w-full')}>
+                Học tiếp
             </Link>
         </motion.div>
     );
@@ -120,7 +135,7 @@ function FinalTest() {
 
     if (path.finished) return <FinalResult />;
     if (questions.length < 5) {
-        return <p className="text-ink">Bạn chưa học đủ từ trong lộ trình này để làm bài kiểm tra.</p>;
+        return <SectionHero color={C.love} title="Chưa đủ từ" hint="Học thêm vài từ trong lộ trình này rồi quay lại làm bài kiểm tra nhé." back="Lộ trình" fallback="/path" />;
     }
     const q = questions[index];
     const answer = (o: string) => {
@@ -140,29 +155,25 @@ function FinalTest() {
 
     return (
         <div data-testid="final-test" className="space-y-4">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-accent">Ngày 30 · kiểm tra về đích</p>
-            <div className="flex items-center gap-3">
-                <div className="flex-1 h-1 rounded-full bg-surface-3 overflow-hidden">
-                    <div className="h-full bg-accent" style={{ width: `${(index / questions.length) * 100}%` }} />
+            <BackLink label="Lộ trình" fallback="/path" className="-mx-2 -mt-2 block p-2 text-sm font-bold text-ink" />
+            <div className="flex items-center gap-3 text-sm font-extrabold text-ink">
+                <div className="h-4 flex-1 overflow-hidden rounded-full border-2 border-[var(--outline)] bg-surface">
+                    <div className="h-full bg-ink transition-[width]" style={{ width: `${(index / questions.length) * 100}%` }} />
                 </div>
-                <span className="font-mono text-xs text-muted">
+                <span className="tabular-nums">
                     {index + 1}/{questions.length}
                 </span>
             </div>
-            <p className="text-3xl font-bold text-ink tracking-wide">{q.word}</p>
-            <div className="space-y-2">
-                {q.options.map((o) => {
-                    const cls = picked ? (o === q.answer ? '!border-ink bg-accent text-on-accent' : o === picked ? 'border-danger/60 text-muted' : 'border-line text-subtle') : 'border-line hover:border-line-strong';
-                    return (
-                        <button key={o} disabled={!!picked} onClick={() => answer(o)} className={`w-full text-left rounded-xl border px-4 py-3 text-ink ${cls}`}>
-                            <span className="flex items-center gap-2">
-                                {picked && o === q.answer && <Check className="w-4 h-4 text-accent" />}
-                                {picked && o === picked && o !== q.answer && <X className="w-4 h-4" />}
-                                {o}
-                            </span>
-                        </button>
-                    );
-                })}
+            <section className="lx-hard flex min-h-44 flex-col justify-between gap-4 rounded-[28px] p-5 text-[var(--on-block)]" style={{ background: C.love }}>
+                <p className="text-sm font-bold">Kiểm tra về đích: từ này nghĩa là gì?</p>
+                <h1 className="font-extrabold lowercase leading-none tracking-[-0.04em] [overflow-wrap:anywhere]" style={{ fontSize: q.word.length > 12 ? 34 : 46 }}>{q.word}</h1>
+            </section>
+            <div className="space-y-2.5">
+                {q.options.map((o) => (
+                    <Option key={o} disabled={!!picked} onClick={() => answer(o)} state={!picked ? 'idle' : o === q.answer ? 'right' : o === picked ? 'wrong' : 'faded'}>
+                        {o}
+                    </Option>
+                ))}
             </div>
         </div>
     );
@@ -173,24 +184,17 @@ function FinalResult() {
     const f = path.finished!;
     return (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} data-testid="final-result" className="space-y-5">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-accent">Về đích</p>
-            <h1 className="text-2xl font-semibold text-ink">{finishLine(f.counts)}</h1>
-            <p className="text-muted">
-                Kiểm tra cuối: {f.score}/{f.total} từ đúng.
-            </p>
-            <StepNumbers counts={f.counts} href={null} />
-            <button
-                onClick={() => void sharePathImage({ counts: f.counts, branch: BRANCH_LABEL[path.branch], score: f.score, total: f.total })}
-                className="lx-soft w-full h-12 rounded-xl bg-surface text-ink font-medium flex items-center justify-center gap-2"
-            >
-                <Share2 className="w-4 h-4" /> Chia sẻ kết quả
-            </button>
-            <div className="grid grid-cols-2 gap-2">
-                <Link href="/path/setup?next=1" className="lx-hard lx-press h-12 rounded-xl bg-accent text-on-accent font-extrabold flex items-center justify-center">
-                    Lộ trình mới
-                </Link>
-                <Link href="/path" className="h-12 lx-soft rounded-xl text-ink flex items-center justify-center">
-                    Chế độ duy trì
+            <SectionHero color={C.love} title={`${f.score}/${f.total}`} hint={finishLine(f.counts)} back="Lộ trình" fallback="/path" art={<IchXi pose="dung" className="h-32 w-32" />} />
+            <StepList counts={f.counts} />
+            <Link href="/path/setup?next=1" className={buttonClass('primary', 'lg', 'w-full')}>
+                Lộ trình mới
+            </Link>
+            <div className="grid grid-cols-2 gap-2.5">
+                <button onClick={() => void sharePathImage({ counts: f.counts, branch: BRANCH_LABEL[path.branch], score: f.score, total: f.total })} className={buttonClass('secondary')}>
+                    <Share2 className="h-4 w-4" /> Chia sẻ
+                </button>
+                <Link href="/path" className={buttonClass('secondary')}>
+                    Xem lộ trình
                 </Link>
             </div>
         </motion.div>

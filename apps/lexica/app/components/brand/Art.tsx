@@ -275,26 +275,6 @@ export function BuddyEmpty({ className = 'h-28 w-44', label }: ArtProps) {
     );
 }
 
-/** Everything reviewed: a stamp with a check over a stack of cards. */
-export function ReviewDone({ className = 'h-28 w-44', label }: ArtProps) {
-    return (
-        <svg {...svgProps(label, '0 0 200 130', className)}>
-            <g transform="rotate(-12 100 120)">
-                <Card x={70} y={20} w={56} h={80} color={C.teal} shadow={false} />
-            </g>
-            <g transform="rotate(10 100 120)">
-                <Card x={74} y={20} w={56} h={80} color={C.pink} shadow={false} />
-            </g>
-            <circle cx="104" cy="69" r="38" fill="#000" />
-            <circle cx="100" cy="64" r="38" fill={C.lime} stroke={INK} strokeWidth="5" />
-            <circle cx="100" cy="64" r="29" fill="none" stroke={INK} strokeWidth="3" strokeDasharray="5 5" />
-            <path d="M84 64 L96 76 L118 52" fill="none" stroke={INK} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-            <Spark x={30} y={18} s={18} color={C.yellow} />
-            <Spark x={156} y={92} s={14} color={C.violet} />
-        </svg>
-    );
-}
-
 /** Nothing found: a magnifier over a dashed card. */
 export function NotFound({ className = 'h-28 w-44', label }: ArtProps) {
     return (

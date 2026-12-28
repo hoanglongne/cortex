@@ -1,9 +1,10 @@
 /**
  * Web push in Lexica (docs/LEXICA_PUSH_SPEC.md): the device agrees, and its
  * subscription is saved on the account (supabase/migration_push.sql). The
- * Cortex API sends; worker/index.js shows it. iPhone only supports it for an
+ * Cortex API sends; public/push-sw.js shows it. iPhone only supports it for an
  * app added to the home screen (iOS 16.4 or later).
  */
+import { readyServiceWorker } from './serviceWorker';
 import { getSupabaseClient } from './supabase';
 
 export const VAPID_PUBLIC: string | null = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim() || null;
@@ -43,7 +44,8 @@ export async function enablePush(): Promise<'ok' | 'denied' | 'unsupported' | 'e
     const permission = await Notification.requestPermission();
     if (permission !== 'granted') return 'denied';
     try {
-        const reg = await navigator.serviceWorker.ready;
+        const reg = await readyServiceWorker();
+        if (!reg) return 'error';
         const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC) }));
         const json = sub.toJSON();
         const supabase = getSupabaseClient();

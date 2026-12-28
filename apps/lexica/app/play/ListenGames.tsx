@@ -9,6 +9,8 @@ import type { GameAnswer } from '../lib/games/rounds';
 import { Bar, Over } from './Shell';
 import { useSpeaker, type SpeakState } from './useSpeaker';
 import { ANSWER_LETTER, ANSWER_TILE, edge, GAME_COLOR, tint, type GameId } from './theme';
+import { fromTelex } from '../lib/telex';
+import { useAnswerSound } from './useGameSound';
 
 /** The honest line under every listening game. */
 function Limit() {
@@ -61,6 +63,7 @@ export function DictateGame({ rounds, onAgain }: { rounds: DictationRound[]; onA
     const [score, setScore] = useState(0);
     const [gain, setGain] = useState(0);
     const [answers, setAnswers] = useState<GameAnswer[]>([]);
+    useAnswerSound(answers);
     const input = useRef<HTMLTextAreaElement>(null);
     const { state: speak, say } = useSpeaker();
     const q = rounds[i];
@@ -135,7 +138,7 @@ export function DictateGame({ rounds, onAgain }: { rounds: DictationRound[]; onA
             <textarea
                 ref={input}
                 value={typed}
-                onChange={(e) => setTyped(e.target.value)}
+                onChange={(e) => setTyped(fromTelex(e.target.value))}
                 disabled={Boolean(checked)}
                 lang="en"
                 rows={3}
@@ -149,7 +152,7 @@ export function DictateGame({ rounds, onAgain }: { rounds: DictationRound[]; onA
             {checked ? (
                 <div className="space-y-2">
                     <p className="text-sm text-ink-2">
-                        Đúng {Math.round(checked.accuracy * 100)}% · <span className="font-semibold" style={{ color: c }}>+{gain} điểm</span>
+                        Đúng {Math.round(checked.accuracy * 100)}% · <span className="font-bold text-ink">+{gain} điểm</span>
                         {checked.extra.length > 0 && <span className="text-muted"> · bạn gõ thừa: {checked.extra.slice(0, 4).join(', ')}</span>}
                     </p>
                     <button onClick={() => void say(q.sentence, paceRate(1))} className="flex items-center gap-1.5 text-xs text-muted hover:text-ink">
@@ -181,6 +184,7 @@ export function FillGame({ rounds, onAgain }: { rounds: FillRound[]; onAgain: ()
     const [done, setDone] = useState(false);
     const [score, setScore] = useState(0);
     const [answers, setAnswers] = useState<GameAnswer[]>([]);
+    useAnswerSound(answers);
     const { state: speak, say } = useSpeaker();
     const q = rounds[i];
     useStopOnLeave();
@@ -237,7 +241,7 @@ export function FillGame({ rounds, onAgain }: { rounds: FillRound[]; onAgain: ()
                         <span key={k} className="whitespace-nowrap">
                             <input
                                 value={vals[p.blank] ?? ''}
-                                onChange={(e) => setVals((v) => Object.assign([...v], { [p.blank]: e.target.value }))}
+                                onChange={(e) => setVals((v) => Object.assign([...v], { [p.blank]: fromTelex(e.target.value) }))}
                                 disabled={done}
                                 aria-label={`Chỗ trống ${p.blank + 1}`}
                                 autoCapitalize="off"

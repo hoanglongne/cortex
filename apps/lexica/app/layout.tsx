@@ -1,6 +1,7 @@
 import MotionPrefs from "./components/MotionPrefs";
 import ThemeSync from './components/ThemeSync';
 import { THEME_BOOT } from './lib/theme';
+import { CHUNK_BOOT } from './lib/chunkError';
 
 /**
  * Preloads what the first screen needs (see HydrationGate): the whole deck for a learner past
@@ -19,6 +20,7 @@ import HydrationGate from "./components/HydrationGate";
 import AppNav, { DesktopNav } from "./components/AppNav";
 import ErrorReporter from "./components/ErrorReporter";
 import NativeShell from "./components/NativeShell";
+import ServiceWorkerBoot from "./components/ServiceWorkerBoot";
 import PersistStorage from "./components/PersistStorage";
 import BuddySync from "./components/BuddySync";
 import StudyDateBanner from "./components/StudyDateBanner";
@@ -73,7 +75,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: "#101012",
+  themeColor: "#FBF6EA",
 };
 
 export default function RootLayout({
@@ -85,11 +87,12 @@ export default function RootLayout({
     <html
       lang="vi"
       className="h-full antialiased"
-      data-theme="dark"
+      data-theme="light"
       suppressHydrationWarning
     >
       <head>
-        {/* Light theme and branch accent before first paint (lib/theme.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: CHUNK_BOOT }} />
+        {/* Theme and branch accent before first paint (lib/theme.ts). */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
         {/* The cards (lib/content/repository.ts): start downloading them with the page, not after the app's code (#178).
             A new learner needs only the starter cards first; a returning one, the whole deck. */}
@@ -99,6 +102,7 @@ export default function RootLayout({
         <AuthProvider>
           <ErrorReporter />
           <NativeShell />
+          <ServiceWorkerBoot />
           <PersistStorage />
           <ContentLoader />
           <ThemeSync />

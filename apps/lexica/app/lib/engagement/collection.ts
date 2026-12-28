@@ -9,16 +9,41 @@ import type { UserCardProgress } from '../eloAlgorithm';
 
 export type TopicId = 'money' | 'work' | 'love' | 'study' | 'social' | 'food' | 'people' | 'life';
 
+/**
+ * Words and phrases that put a sentence in a topic. Matched as whole words
+ * (see topicOf), so "giá" never matches inside "giáo viên". First topic wins.
+ */
+const TOPIC_WORDS: Record<Exclude<TopicId, 'life'>, string> = {
+    money: 'lương|tiền|bill|giá|mua|sale|ví|nợ|tiêu|ngân hàng|shopee|đầu tư|tiết kiệm|crypto|chứng khoán|giàu|nghèo|trả góp|voucher',
+    work: 'sếp|deadline|họp|công ty|đồng nghiệp|kpi|công việc|văn phòng|dự án|khách hàng|phỏng vấn|tăng ca|ot|nghỉ việc|startup|thực tập',
+    love: 'crush|người yêu|hẹn hò|ny|tình|yêu|chia tay|tỏ tình|thả thính|ghen|độc thân|vợ|chồng|cưới',
+    study: 'thi|học|ielts|tiếng anh|trường|bài|giáo viên|thầy|cô giáo|điểm|đại học|sinh viên|luận|môn|lớp',
+    social: 'story|posts?|likes?|follow|tiktok|facebook|mạng|insta|instagram|trends?|viral|comments?|livestream|idol|youtube|reels|threads|group',
+    food: 'ăn|uống|trà sữa|quán|cơm|cafe|cà phê|bún|phở|nhậu|bia|đồ ăn|nấu',
+    people: 'bạn thân|mẹ|bố|ba (?:mẹ|má|tôi|mình|em)|(?:chú|cô|bác|nhà) ba|gia đình|anh|chị|em|hàng xóm|đứa bạn|tụi bạn|họ hàng',
+};
+
+/** Phrases that contain a topic word but mean something else ("yêu cầu" is not about love). Taken out before matching. */
+const NOT_A_TOPIC =
+    'đánh giá|băng giá|giá trị|mục tiêu|tiêu (?:chí|đề|cực|chuẩn)|ví dụ|yêu cầu|cố tình|tình (?:trạng|huống|tiết|nguyện|hình|cờ)|(?:thị|môi|công|quảng|hội) trường|(?:cao|thời|quan|ưu|nhược|địa|đặc) điểm|(?:kết|bình) luận|tính mạng|nước anh|trẻ em';
+
+/** A whole-word matcher that knows Vietnamese letters (\b knows only ASCII). No lookbehind: older Safari cannot parse it. */
+const whole = (words: string, flags: string) => new RegExp(`(^|[^\\p{L}])(?:${words})(?!\\p{L})`, flags);
+
+const topic = (id: Exclude<TopicId, 'life'>, label: string) => ({ id, label, pattern: whole(TOPIC_WORDS[id], 'iu') });
+
 export const TOPICS: { id: TopicId; label: string; pattern: RegExp | null }[] = [
-    { id: 'money', label: 'Tiền bạc', pattern: /lương|tiền|bill|giá|mua|sale|ví |nợ|tiêu|ngân hàng|shopee|đầu tư|tiết kiệm|crypto|chứng khoán|giàu|nghèo|trả góp|voucher/i },
-    { id: 'work', label: 'Công sở', pattern: /sếp|deadline|họp|công ty|đồng nghiệp|kpi|công việc|văn phòng|dự án|khách hàng|phỏng vấn|tăng ca|\bOT\b|nghỉ việc|startup|thực tập/i },
-    { id: 'love', label: 'Hẹn hò', pattern: /crush|người yêu|hẹn hò|\bny\b|tình|yêu|chia tay|tỏ tình|thả thính|ghen|độc thân|vợ|chồng|cưới/i },
-    { id: 'study', label: 'Học hành', pattern: /thi |học|ielts|trường|bài |giáo viên|thầy|cô giáo|điểm|đại học|sinh viên|luận|môn|lớp/i },
-    { id: 'social', label: 'Mạng xã hội', pattern: /story|post|like|follow|tiktok|facebook|mạng|insta|trend|viral|comment|livestream|idol|youtube|reels|threads|group/i },
-    { id: 'food', label: 'Ăn uống', pattern: /ăn|uống|trà sữa|quán|cơm|cafe|cà phê|bún|phở|nhậu|bia|đồ ăn|nấu/i },
-    { id: 'people', label: 'Bạn bè & nhà', pattern: /bạn thân|mẹ|bố|ba |gia đình|anh |chị |em |hàng xóm|đứa bạn|tụi bạn|họ hàng/i },
+    topic('money', 'Tiền bạc'),
+    topic('work', 'Công sở'),
+    topic('love', 'Hẹn hò'),
+    topic('study', 'Học hành'),
+    topic('social', 'Mạng xã hội'),
+    topic('food', 'Ăn uống'),
+    topic('people', 'Bạn bè & nhà'),
     { id: 'life', label: 'Đời sống', pattern: null },
 ];
+
+const MISLEADING = whole(NOT_A_TOPIC, 'giu');
 
 /** Largest set size; bigger topics are split into parts by difficulty. */
 export const MAX_SET_SIZE = 36;
@@ -33,7 +58,7 @@ export interface CollectionSet {
 }
 
 export function topicOf(card: Pick<ContentCard, 'scenario'>): TopicId {
-    const text = card.scenario ?? '';
+    const text = (card.scenario ?? '').normalize('NFC').replace(MISLEADING, '$1 ');
     return TOPICS.find((t) => t.pattern?.test(text))?.id ?? 'life';
 }
 

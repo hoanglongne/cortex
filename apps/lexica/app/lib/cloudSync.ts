@@ -465,12 +465,16 @@ export function startCloudSync(): () => void {
     lastFingerprint = progressFingerprint(read(STORE_KEY));
     const unsubscribe = useLexicaStore.subscribe(() => {
         if (applyingRemote) return;
-        // persist middleware has already written the new state synchronously
-        const fingerprint = progressFingerprint(read(STORE_KEY));
-        if (fingerprint === lastFingerprint) return;
-        lastFingerprint = fingerprint;
-        writeMeta({ ...readMeta(), localModifiedAt: new Date().toISOString() });
-        scheduleUpload();
+        // zustand persist notifies listeners before it writes localStorage; wait a microtask so the
+        // fingerprint sees this change, not the previous one (else a single last change never uploads)
+        queueMicrotask(() => {
+            if (applyingRemote) return;
+            const fingerprint = progressFingerprint(read(STORE_KEY));
+            if (fingerprint === lastFingerprint) return;
+            lastFingerprint = fingerprint;
+            writeMeta({ ...readMeta(), localModifiedAt: new Date().toISOString() });
+            scheduleUpload();
+        });
     });
 
     const onVisibility = () => {

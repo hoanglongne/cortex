@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { Check, PenLine, Shuffle } from 'lucide-react';
+import { Check, Shuffle } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { getCard, useContentVersion } from '../lib/content/repository';
 import { wordsAt } from '../lib/journey/steps';
@@ -11,6 +11,11 @@ import { localDate } from '../lib/engagement/ghost';
 import { DEPTH_LABEL, pickPrompt, type Depth } from '../lib/journey/prompts';
 import { JOURNAL_PROMPTS } from '../data/journalPrompts';
 import SentenceBox from '../components/SentenceBox';
+import { IchXi } from '../components/brand/IchXi';
+import { PenArt } from '../components/brand/PracticeArt';
+import { buttonClass, Chip, SectionTitle } from '../components/ui';
+import { SectionHero } from '../components/ui/SectionHero';
+import { TOPIC_BLOCK } from '../lib/brand';
 
 /** A stable number in [0, 1) for a text: the day's question for a word, same on every render. */
 const seedOf = (text: string) => (text.split('').reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % 1000) / 1000;
@@ -59,50 +64,39 @@ export default function JournalPage() {
 
     return (
         <div className="min-h-screen bg-bg px-4 py-6">
-            <div className="max-w-2xl mx-auto space-y-5">
-                <header className="flex items-center justify-between">
-                    <Link href="/practice" className="text-muted hover:text-accent text-sm">
-                        ← Luyện
-                    </Link>
-                    <h1 className="text-ink font-bold">Một câu hôm nay</h1>
-                    <span className="w-12 text-right text-xs text-muted">{saved.length > 0 ? `${saved.length} câu` : ''}</span>
-                </header>
-
+            <div className="mx-auto max-w-2xl space-y-5">
                 {words.length === 0 ? (
-                    <section className="rounded-3xl border border-dashed border-line-strong p-8 text-center">
-                        <PenLine className="mx-auto w-8 h-8 text-accent" />
-                        <p className="mt-3 font-semibold text-ink">Học vài từ trước đã</p>
-                        <p className="mt-1 text-sm text-muted">Rồi quay lại viết về ngày của bạn bằng chúng.</p>
-                    </section>
+                    <SectionHero color={TOPIC_BLOCK.love} title="Một câu hôm nay" wide back="Luyện" hint="Học vài từ trước đã, rồi quay lại viết về ngày của bạn bằng chúng." art={<IchXi pose="nghi" className="h-28 w-28" />}>
+                        <Link href="/" className={buttonClass('primary', 'lg', 'mt-4 w-full')}>Học vài từ</Link>
+                    </SectionHero>
                 ) : (
                     <>
+                        <SectionHero color={TOPIC_BLOCK.love} title="Một câu hôm nay" wide back="Luyện" hint={saved.length > 0 ? `Bạn vừa viết ${saved.length} câu` : 'Viết về ngày của bạn bằng một từ đang học'} art={<PenArt />} />
+
                         {/* 1. The word: one row, scrolls sideways on a phone */}
                         <div>
-                            <p className="px-1 mb-2 font-mono text-[11px] uppercase tracking-wider text-subtle">Viết với từ</p>
-                            <div className="-mx-4 px-4 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]" role="list" aria-label="Chọn từ">
+                            <SectionTitle className="px-1">Viết với từ</SectionTitle>
+                            <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" role="group" aria-label="Chọn từ">
                                 {words.map((id) => (
-                                    <button
-                                        key={id}
-                                        onClick={() => setPicked(id)}
-                                        aria-pressed={id === current}
-                                        className={`h-9 px-3.5 shrink-0 rounded-full border text-sm lowercase flex items-center gap-1 ${id === current ? '!border-ink bg-ink text-bg font-semibold' : 'border-line bg-surface text-ink-2 hover:border-line-strong'}`}
-                                    >
-                                        {saved.includes(id) && <Check className="w-3.5 h-3.5" />}
+                                    <Chip key={id} onClick={() => setPicked(id)} on={id === current} className="flex h-11 shrink-0 items-center gap-1.5 !rounded-2xl !text-base lowercase">
+                                        {saved.includes(id) && <Check className="h-4 w-4 stroke-[3]" />}
                                         {getCard(id)?.word}
-                                    </button>
+                                    </Chip>
                                 ))}
                             </div>
                         </div>
 
                         {card && (
-                            <section key={card.id} className="lx-soft rounded-[22px] bg-surface overflow-hidden">
+                            <section key={card.id} className="lx-hard overflow-hidden rounded-[28px] bg-surface">
                                 {/* 2. The question, large; its settings quiet underneath */}
                                 {prompt && (
-                                    <div data-testid="journal-prompt" className="border-b border-line bg-surface-2 p-5 pb-4">
-                                        <p className="font-mono text-[11px] uppercase tracking-wider text-accent">Câu hỏi cho bạn</p>
-                                        <p className="mt-2 text-xl font-semibold text-ink leading-snug">{prompt.text}</p>
-                                        <div className="mt-4 flex items-center gap-2">
-                                            <div className="flex rounded-full bg-bg/60 border border-line p-0.5" role="group" aria-label="Độ sâu câu hỏi">
+                                    <div data-testid="journal-prompt" className="border-b-2 border-[var(--outline)] p-5 pb-4 text-[var(--on-block)]" style={{ background: TOPIC_BLOCK[topic] }}>
+                                        <div className="flex items-start gap-3">
+                                            <p className="min-w-0 flex-1 text-[24px] font-extrabold leading-[1.15] tracking-[-0.03em]" data-prose>{prompt.text}</p>
+                                            <IchXi pose="nghi" className="-mr-2 -mt-1 h-20 w-20 shrink-0" />
+                                        </div>
+                                        <div className="mt-4 flex flex-wrap items-center gap-2">
+                                            <div className="flex h-10 gap-0.5 rounded-2xl border-2 border-[var(--on-block)] bg-white p-0.5" role="group" aria-label="Độ sâu câu hỏi">
                                                 {([1, 2, 3] as const).map((d) => (
                                                     <button
                                                         key={d}
@@ -111,7 +105,7 @@ export default function JournalPage() {
                                                             setDepth(d);
                                                             setRoll(null);
                                                         }}
-                                                        className={`h-7 px-3 rounded-full text-xs ${depth === d ? 'bg-surface text-ink font-semibold shadow-sm' : 'text-muted hover:text-ink'}`}
+                                                        className={`h-full whitespace-nowrap rounded-xl px-3 text-sm font-bold ${depth === d ? 'bg-[var(--on-block)] text-white' : ''}`}
                                                     >
                                                         {DEPTH_LABEL[d]}
                                                     </button>
@@ -124,7 +118,7 @@ export default function JournalPage() {
                                                     setRoll(null);
                                                 }}
                                                 aria-label="Chủ đề câu hỏi"
-                                                className="h-8 min-w-0 max-w-[9rem] rounded-full border border-line bg-bg/60 px-2.5 text-xs text-ink-2 truncate"
+                                                className="order-last h-10 min-w-0 basis-full truncate rounded-2xl sm:order-none sm:basis-0 sm:grow border-2 border-[var(--on-block)] bg-white px-2.5 text-sm font-bold text-[var(--on-block)] [color-scheme:light]"
                                             >
                                                 <option value="">Chủ đề của từ</option>
                                                 {TOPICS.map((t) => (
@@ -133,19 +127,19 @@ export default function JournalPage() {
                                                     </option>
                                                 ))}
                                             </select>
-                                            <button onClick={another} aria-label="Đổi câu hỏi" title="Đổi câu hỏi" className="ml-auto w-9 h-9 shrink-0 rounded-full border border-line bg-bg/60 flex items-center justify-center text-accent hover:border-ink">
-                                                <Shuffle className="w-4 h-4" />
+                                            <button onClick={another} aria-label="Đổi câu hỏi" title="Đổi câu hỏi" className="lx-press ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-[var(--on-block)] bg-white shadow-[2px_2px_0_var(--on-block)]">
+                                                <Shuffle className="h-5 w-5" />
                                             </button>
                                         </div>
                                     </div>
                                 )}
 
                                 {/* 3. The answer */}
-                                <div className="p-5 pt-3 space-y-3 border-t border-line">
-                                    <p className="text-sm text-ink-2">
-                                        Dùng <b className="text-accent lowercase">{card.word}</b> <span className="text-muted">· {card.translationHint}</span>
+                                <div className="space-y-3 p-5 pt-4">
+                                    <p className="text-[15px] text-ink-2">
+                                        Dùng <b className="text-lg font-extrabold lowercase text-ink">{card.word}</b> <span className="text-muted">· {card.translationHint}</span>
                                     </p>
-                                    {mySentences[card.id] && <p className="rounded-lg bg-bg px-3 py-2 text-xs text-muted">Câu cũ: “{mySentences[card.id].text}”. Lưu câu mới sẽ thay nó.</p>}
+                                    {mySentences[card.id] && <p className="border-l-[3px] border-line-strong pl-3 text-sm text-muted">Câu cũ: “{mySentences[card.id].text}”. Lưu câu mới sẽ thay nó.</p>}
                                     <SentenceBox
                                         word={card.word.toLowerCase()}
                                         meaning={card.translationHint}
@@ -163,13 +157,13 @@ export default function JournalPage() {
 
                         {/* What was written this visit, as the learner will meet it again on the cards */}
                         {saved.length > 0 && (
-                            <section className="space-y-2">
-                                <p className="px-1 font-mono text-[11px] uppercase tracking-wider text-subtle">Câu bạn vừa viết · sẽ hiện khi ôn</p>
+                            <section className="space-y-2.5">
+                                <SectionTitle className="px-1">Câu bạn vừa viết</SectionTitle>
                                 {saved.map((id) =>
                                     mySentences[id] ? (
-                                        <figure key={id} className="rounded-2xl px-4 py-3 lx-soft bg-surface-2">
-                                            <blockquote className="text-ink">“{mySentences[id].text}”</blockquote>
-                                            <figcaption className="mt-1 text-xs text-muted lowercase">{getCard(id)?.word}</figcaption>
+                                        <figure key={id} className="lx-soft rounded-[20px] bg-surface px-4 py-3.5">
+                                            <blockquote lang="en" className="text-lg font-bold leading-snug text-ink">“{mySentences[id].text}”</blockquote>
+                                            <figcaption className="mt-1 text-sm text-muted">Sẽ hiện khi ôn từ <span lang="en" className="lowercase">{getCard(id)?.word}</span></figcaption>
                                         </figure>
                                     ) : null,
                                 )}

@@ -9,7 +9,7 @@
  *     - "Xem danh sách từ vựng" → /learned
  *  3. Cả 2 nút đều clickable và điều hướng đúng
  *
- * Chiến lược: inject cardProgress cho mọi thẻ của level, chưa đến hạn
+ * Chiến lược: inject cardProgress cho mọi thẻ, chưa đến hạn
  * → bộ thẻ không còn gì để chia → dead-end.
  *
  * Lưu ý: energy = 0 không tự động tạo dead-end view trong SwipeDeck hiện tại.
@@ -21,13 +21,13 @@ import { injectLexicaState, makeBypassState } from './helpers';
 import { VOCAB_DATABASE } from '../../app/data/vocabCards';
 
 /**
- * Every card of the level already learned and not due: the deck has nothing
+ * Every Chứng chỉ card already learned (a finished level goes on to the next) and not due: the deck has nothing
  * new to deal, which is the real dead end (a 10-card session alone ends in
  * a recap and the deck refills).
  */
 function exhaustedState() {
   const later = Date.now() + 30 * 86_400_000;
-  const ids = VOCAB_DATABASE.filter((c) => c.level === 'intermediate').map((c) => c.id);
+  const ids = VOCAB_DATABASE.map((c) => c.id);
   const cardProgress = Object.fromEntries(
     ids.map((id) => [id, { cardId: id, state: 'gold', lastReviewedAt: Date.now(), nextReviewAt: later, reviewCount: 3, wrongCount: 0 }]),
   );

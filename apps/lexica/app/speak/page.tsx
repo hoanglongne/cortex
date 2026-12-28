@@ -8,6 +8,9 @@ import { getCard, useContentVersion } from '../lib/content/repository';
 import { hardToSay, pickDrillWords } from '../lib/pronunciation/drill';
 import { recognitionCtor } from '../lib/pronunciation/speech';
 import { CORTEX_API_URL } from '../lib/cortexConfig';
+import { TOPIC_BLOCK } from '../lib/brand';
+import { IchXi } from '../components/brand/IchXi';
+import { SectionHero } from '../components/ui/SectionHero';
 import SpeakDrill from '../components/SpeakDrill';
 import { PackOffer } from '../components/pron/SoundTips';
 import SoundBook from '../components/pron/SoundBook';
@@ -112,11 +115,13 @@ export default function SpeakPage() {
         <div className="min-h-screen bg-bg px-4 py-8">
             {/* Wide on desktop while practising: the result sits beside the panel (Panel's two-column mode needs 768px) */}
             <div className={`mx-auto max-w-2xl ${words || practice ? 'lg:max-w-5xl' : ''}`}>
-                <div className="flex items-center justify-between mb-6">
-                    <BackLink fallback="/practice" />
-                    <p className="text-ink font-bold">Luyện nói</p>
-                    <div className="w-12" />
-                </div>
+                {(words || practice) && (
+                    <div className="flex items-center justify-between mb-6">
+                        <BackLink fallback="/practice" />
+                        <p className="text-ink font-bold">Luyện nói</p>
+                        <div className="w-12" />
+                    </div>
+                )}
 
                 {practice ? (
                     <SoundPractice key={practice} kind={practice} onDone={() => setPractice(null)} />
@@ -140,32 +145,31 @@ function Intro({ suggested, hard, onStart }: { suggested: string[]; hard: { card
     const supported = typeof window !== 'undefined' && (!!recognitionCtor() || Boolean(CORTEX_API_URL));
     return (
         <div className="space-y-4">
-            <SpeakingLadder />
-            <div className="lx-soft rounded-[18px] bg-surface p-5">
-                <h1 className="text-xl font-semibold text-ink">Luyện nói 2 phút</h1>
-                <p className="mt-2 text-sm text-muted">
-                    5 từ bạn đã học, mỗi lần một nhóm khác: từ chưa nói rõ và lâu chưa luyện trước. Mỗi từ 3 bước ngắn: nghe phân biệt âm gần giống, nghe mẫu rồi nói và xem máy nghe được gì, rồi một mẹo và nói trong cụm.
-                </p>
+            <SectionHero color={TOPIC_BLOCK.food} title="Luyện nói" hint={suggested.length > 0 ? '5 từ, khoảng 2 phút' : undefined} art={<IchXi pose="nghe" className="-mb-2 -mr-2 h-28 w-28 sm:h-32 sm:w-32" />}>
                 {suggested.length > 0 ? (
                     <>
-                        <p className="mt-4 text-sm text-ink-2">
-                            {suggested.map((id) => getCard(id)?.word.toLowerCase()).join(' · ')}
-                        </p>
-                        <button onClick={() => onStart(suggested)} className="lx-hard lx-press mt-4 h-12 px-6 rounded-xl bg-accent hover:bg-accent-strong text-on-accent font-extrabold">
+                        <ul aria-label="Từ sẽ luyện" className="mt-4 flex flex-wrap gap-2">
+                            {suggested.map((id) => (
+                                <li key={id} className="rounded-[10px] border-2 border-[var(--on-block)] bg-white px-2.5 py-1 font-extrabold lowercase">{getCard(id)?.word}</li>
+                            ))}
+                        </ul>
+                        <button onClick={() => onStart(suggested)} className="lx-hard lx-press mt-4 h-[52px] w-full rounded-2xl bg-accent text-lg font-extrabold text-on-accent hover:bg-accent-strong">
                             Bắt đầu
                         </button>
                     </>
                 ) : (
-                    <p className="mt-4 text-sm text-ink-2">
+                    <p className="mt-4 font-medium">
                         Học vài từ trước đã.{' '}
-                        <Link href="/" className="text-accent underline">
+                        <Link href="/" className="font-extrabold underline underline-offset-4">
                             Về học từ mới
                         </Link>
                     </p>
                 )}
-                {!supported && <p className="mt-3 text-xs text-warning">Trình duyệt này không nhận giọng nói. Bạn vẫn luyện nghe và nghe mẫu được; phần chấm cần Chrome hoặc Edge, hoặc kết nối mạng.</p>}
-                <p className="mt-3 text-xs text-subtle">Giọng nói được gửi đi để nhận dạng (máy chủ Google trên Chrome, hoặc máy chủ Lexica); Lexica không lưu bản ghi.</p>
-            </div>
+            </SectionHero>
+            <p className="px-1 text-sm text-muted">
+                Mỗi từ ba bước ngắn: nghe phân biệt âm gần giống, nói theo mẫu, rồi nói trong cụm. Giọng nói được gửi đi để nhận dạng (máy chủ Google trên Chrome, hoặc máy chủ Lexica); Lexica không lưu bản ghi.
+            </p>
+            {!supported && <p className="px-1 text-sm text-ink">Trình duyệt này không nhận giọng nói. Bạn vẫn luyện nghe và nghe mẫu được; phần chấm cần Chrome hoặc Edge, hoặc kết nối mạng.</p>}
             {hard.length > 0 && (
                 <div data-testid="hard-to-say" className="lx-soft rounded-[18px] bg-surface p-5">
                     <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">Từ khó nói</p>
@@ -181,6 +185,7 @@ function Intro({ suggested, hard, onStart }: { suggested: string[]; hard: { card
                     </button>
                 </div>
             )}
+            <SpeakingLadder />
         </div>
     );
 }

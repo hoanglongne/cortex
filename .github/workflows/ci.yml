@@ -67,6 +67,15 @@ jobs:
           NEXT_PUBLIC_CORTEX_API_URL: "http://localhost:3001"
           NEXT_PUBLIC_CORTEX_HUB_URL: "http://localhost:3000"
 
+      # The API crashed at start in production while its build and tests were green (#340).
+      - name: Start the built API
+        run: |
+          if [ -f apps/cortex-core-api/dist/main.js ]; then
+            node apps/cortex-core-api/scripts/boot-check.mjs
+          else
+            echo "API not affected by this change"
+          fi
+
   # The SQL every app runs on Supabase, loaded twice into an empty Postgres, then
   # the access tests: each Teach function refuses the people it is not for, no
   # classroom table can be read directly, anon can call only listed functions
@@ -127,6 +136,46 @@ jobs:
           npm ci --no-audit --no-fund
           npx tsc --noEmit
           node --test $(ls test/*.test.* | grep -v '^test/render\.')
+
+  # Lexica's browser tests (apps/lexica/__tests__/e2e): the first-run, Hôm nay, tiers and dead-end flows
+  # in Chromium. Only when Lexica or a package it uses changed (every push to main runs them).
+  lexica-e2e:
+    name: Lexica browser tests
+    # Playwright has no Chromium build for the newest Ubuntu that ubuntu-latest points to
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Did Lexica change?
+        id: changed
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then echo "run=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if git diff --name-only "${{ github.event.pull_request.base.sha }}" HEAD | grep -qE '^(apps/lexica/|packages/|pnpm-lock.yaml|package.json|turbo.json)'; then echo "run=yes" >> "$GITHUB_OUTPUT"; else echo "run=no" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.changed.outputs.run == 'yes'
+        uses: pnpm/action-setup@v3
+        with:
+          version: 9
+      - if: steps.changed.outputs.run == 'yes'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "pnpm"
+      - if: steps.changed.outputs.run == 'yes'
+        run: pnpm install --frozen-lockfile --filter @cortex/lexica...
+      - if: steps.changed.outputs.run == 'yes'
+        name: Install Chromium
+        working-directory: apps/lexica
+        run: npx playwright install --with-deps chromium
+      - if: steps.changed.outputs.run == 'yes'
+        name: Browser tests
+        working-directory: apps/lexica
+        run: npx playwright test --trace off
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: "https://placeholder.supabase.co"
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: "placeholder-key"
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "placeholder-key"
 
   # Deploys to Vercel only from here: one finished build per changed app, after
   # everything above passed. Vercel's own Git builds are switched off (docs/DEPLOY.md),

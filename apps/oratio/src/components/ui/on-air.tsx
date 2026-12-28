@@ -52,10 +52,13 @@ export function LiveWaveform({
     const styles = getComputedStyle(canvas);
     const idle = styles.getPropertyValue("--c-line-strong").trim() || "#E2E2EA";
     let raf = 0;
+    let last = 0;
 
-    const draw = () => {
+    const draw = (now = 0) => {
       raf = requestAnimationFrame(draw);
-      if (!g) return;
+      // ~24 fps is plenty for a level meter and spares weak phones; a hidden tab draws nothing
+      if (!g || now - last < 41 || document.hidden) return;
+      last = now;
       const { width, height: h } = canvas;
       analyser.getByteTimeDomainData(data);
       g.clearRect(0, 0, width, h);

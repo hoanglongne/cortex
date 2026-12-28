@@ -4,13 +4,18 @@ import { NotFound } from '../components/brand/Art';
 import Link from 'next/link';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Check, ChevronDown, ClipboardPaste, Eye, ScanSearch } from 'lucide-react';
+import { BookMarked, Check, ChevronDown, ClipboardPaste, ScanSearch } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { getAllCards, getCard, getPassages, getQuotes, sameWordIds, useContentVersion } from '../lib/content/repository';
 import { localDate } from '../lib/engagement/ghost';
 import { spotWords } from '../lib/journey/outside';
 import { collection, huntCaught, pickHunt, placeLabel, placeMap, PLACES, snippetAround, weekOf, type PlaceId } from '../lib/journey/sightings';
-import { EmptyState } from '../components/ui';
+import { Button, buttonClass, Chip, EmptyState } from '../components/ui';
+import { BlockSection, fieldClass } from '../components/ui/BlockSection';
+import { SectionHero } from '../components/ui/SectionHero';
+import { IchXi } from '../components/brand/IchXi';
+import { topicOf } from '../lib/engagement/collection';
+import { BRAND, TOPIC_BLOCK } from '../lib/brand';
 
 /**
  * "Bắt gặp" (lib/journey/sightings.ts): learned words met outside the app.
@@ -33,9 +38,6 @@ export default function SpotPage() {
 const wordId = (id: string) => sameWordIds(id)[0] ?? id;
 const wordOf = (id: string) => getCard(id)?.word.toLowerCase();
 
-const label = 'font-mono text-[11px] uppercase tracking-wider text-subtle';
-const chip = (on: boolean) => `h-8 px-3 shrink-0 rounded-full border text-xs ${on ? 'bg-ink border-ink text-bg font-bold' : 'border-line text-ink-2 hover:border-line-strong'}`;
-
 function Spot() {
     const params = useSearchParams();
     const shared = [params.get('title'), params.get('text'), params.get('url')].filter(Boolean).join('\n');
@@ -48,14 +50,7 @@ function Spot() {
 
     return (
         <div className="min-h-screen bg-bg px-4 py-6">
-            <div className="max-w-xl mx-auto space-y-6">
-                <div>
-                    <Link href="/practice" className="text-muted hover:text-accent text-sm">
-                        ← Luyện
-                    </Link>
-                    <h1 className="mt-3 text-xl font-semibold text-ink">Bắt gặp</h1>
-                    <p className="mt-1 text-sm text-muted">Gặp lại từ đã học ở ngoài app: trong tin nhắn, video, bài đọc. Mỗi lần gặp, từ lên bước Gặp.</p>
-                </div>
+            <div className="mx-auto max-w-xl space-y-5">
                 {hasWords ? (
                     <>
                         <HuntSection />
@@ -63,7 +58,9 @@ function Spot() {
                         <CollectionSection />
                     </>
                 ) : (
-                    <p className="lx-soft rounded-[18px] bg-surface p-4 text-sm text-muted">Học vài từ trước đã, rồi quay lại để ý chúng ngoài đời.</p>
+                    <SectionHero color={TOPIC_BLOCK.social} title="Bắt gặp" hint="Học vài từ trước đã, rồi quay lại để ý chúng ngoài đời." back="Luyện" art={<IchXi pose="nghi" className="h-28 w-28" />}>
+                        <Link href="/" className={buttonClass('primary', 'lg', 'mt-4 w-full')}>Học vài từ</Link>
+                    </SectionHero>
                 )}
             </div>
         </div>
@@ -72,11 +69,11 @@ function Spot() {
 
 function PlaceChips({ onPick, value = null }: { onPick: (p: PlaceId) => void; value?: PlaceId | null }) {
     return (
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Bạn gặp ở đâu">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Bạn gặp ở đâu">
             {PLACES.map((p) => (
-                <button key={p.id} type="button" aria-pressed={value === p.id} onClick={() => onPick(p.id)} className={chip(value === p.id)}>
+                <Chip key={p.id} type="button" on={value === p.id} onClick={() => onPick(p.id)}>
                     {p.label}
-                </button>
+                </Chip>
             ))}
         </div>
     );
@@ -102,64 +99,62 @@ function HuntSection() {
         if (cardIds.length) setHunt({ week, cardIds });
     }, [hunt?.week, week, journeys, sightings, setHunt]);
 
-    if (!hunt || hunt.week !== week) return <div className="h-60 rounded-2xl bg-surface animate-pulse" />;
+    if (!hunt || hunt.week !== week) return <div className="h-60 animate-pulse rounded-[28px] bg-surface" />;
 
     const caught = huntCaught(hunt, sightings, wordId);
     const since = new Date(`${hunt.week}T00:00:00`).getTime();
     const placeOf = (id: string) => sightings.find((s) => wordId(s.cardId) === wordId(id) && s.at >= since)?.place;
     const [y, m, d] = today.split('-').map(Number);
+    const full = caught.size === hunt.cardIds.length;
     const daysLeft = 7 - ((new Date(y, m - 1, d).getDay() + 6) % 7);
 
     return (
-        <section id="spot-hunt" data-testid="hunt" className="scroll-mt-4">
-            <div className="mb-2 flex items-baseline justify-between gap-2 px-1">
-                <p className={label}>Để ý tuần này</p>
-                <p className="text-xs text-muted">còn {daysLeft} ngày</p>
-            </div>
-            <div className="lx-soft rounded-[18px] bg-surface overflow-hidden">
-                <div className="px-4 pt-4 pb-3 flex items-center gap-3">
-                    <span className="w-9 h-9 rounded-xl bg-surface-2 text-accent flex items-center justify-center shrink-0">
-                        <Eye className="w-4 h-4" />
+        <div id="spot-hunt" data-testid="hunt" className="scroll-mt-4 space-y-4">
+            <SectionHero
+                color={TOPIC_BLOCK.social}
+                title="Bắt gặp"
+                back="Luyện"
+                hint="Để ý 5 từ này ngoài app tuần này: tin nhắn, video, bài đọc."
+                art={<IchXi pose={full ? 'dung' : 'nghe'} className="-mr-1 h-24 w-24 sm:h-28 sm:w-28" />}
+            >
+                <div className="mt-4 flex items-center gap-3">
+                    <span className="flex flex-1 gap-1.5" aria-hidden>
+                        {hunt.cardIds.map((id, i) => (
+                            <span key={id} className={`h-4 flex-1 rounded-full border-2 border-[var(--on-block)] ${i < caught.size ? 'bg-[var(--on-block)]' : 'bg-white/60'}`} />
+                        ))}
                     </span>
-                    <div className="flex-1 min-w-0">
-                        <p className="text-sm text-ink">
-                            Đã gặp <b className="text-accent">{caught.size}</b> trên {hunt.cardIds.length} từ
-                        </p>
-                        <div className="mt-1.5 h-1.5 rounded-full bg-surface-3 overflow-hidden">
-                            <div className="h-full rounded-full bg-accent transition-all duration-500" style={{ width: `${(caught.size / hunt.cardIds.length) * 100}%` }} />
-                        </div>
-                    </div>
+                    <span className="shrink-0 font-extrabold tabular-nums">
+                        {caught.size}/{hunt.cardIds.length}
+                    </span>
                 </div>
-                <ul className="divide-y divide-line border-t border-line">
-                    {hunt.cardIds.map((id) => {
-                        const card = getCard(id);
-                        if (!card) return null;
-                        const got = caught.has(id);
-                        const where = got ? placeOf(id) : undefined;
-                        return (
-                            <li key={id} className="px-4 py-3">
+                <p className="mt-2 text-sm font-medium" data-prose>{full ? 'Đủ cả tuần này. Thứ Hai có 5 từ mới.' : `Còn ${daysLeft} ngày. Mỗi lần gặp, từ lên bước Gặp.`}</p>
+            </SectionHero>
+            <ul className="lx-hard divide-y-2 divide-[var(--outline)] overflow-hidden rounded-[24px] bg-surface">
+                {hunt.cardIds.map((id, i) => {
+                    const card = getCard(id);
+                    if (!card) return null;
+                    const got = caught.has(id);
+                    const where = got ? placeOf(id) : undefined;
+                    return (
+                        <li key={id} className="flex items-stretch">
+                            <span className="flex w-14 shrink-0 items-center justify-center border-r-2 border-[var(--outline)] text-2xl font-extrabold text-[var(--on-block)]" style={{ background: got ? BRAND.lime : TOPIC_BLOCK[topicOf(card)] }}>
+                                {got ? <Check className="h-7 w-7 stroke-[3]" /> : i + 1}
+                            </span>
+                            <div className="min-w-0 flex-1 px-3.5 py-3">
                                 <div className="flex items-center gap-3">
-                                    <span className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${got ? 'bg-accent text-on-accent' : 'border border-line-strong'}`}>
-                                        {got && <Check className="w-3.5 h-3.5" />}
-                                    </span>
                                     <div className="min-w-0 flex-1">
-                                        <p className={`text-sm font-medium lowercase ${got ? 'text-ink-2' : 'text-ink'}`}>{card.word}</p>
-                                        <p className="text-xs text-muted truncate">{got ? `Đã gặp${where ? ` · ${placeLabel(where)}` : ''}` : card.translationHint}</p>
+                                        <p lang="en" className="break-words text-xl font-extrabold lowercase leading-tight tracking-[-0.03em] text-ink">{card.word}</p>
+                                        <p className="mt-0.5 text-sm leading-snug text-muted" data-prose>{got ? `Đã gặp${where ? ` · ${placeLabel(where)}` : ''}` : card.translationHint}</p>
                                     </div>
                                     {!got && (
-                                        <button
-                                            type="button"
-                                            onClick={() => setOpen(open === id ? null : id)}
-                                            aria-expanded={open === id}
-                                            className={`h-8 px-3 shrink-0 rounded-lg border text-xs font-medium ${open === id ? '!border-ink bg-ink text-bg' : 'border-line-strong text-accent hover:bg-accent/10'}`}
-                                        >
+                                        <button type="button" onClick={() => setOpen(open === id ? null : id)} aria-expanded={open === id} className={buttonClass('secondary', 'sm', `shrink-0 ${open === id ? '!border-ink !bg-ink !text-bg' : ''}`)}>
                                             Gặp rồi
                                         </button>
                                     )}
                                 </div>
                                 {open === id && !got && (
-                                    <div className="mt-3 ml-9 space-y-2">
-                                        <p className="text-xs text-muted">Ở đâu?</p>
+                                    <div className="mt-3 space-y-2">
+                                        <p className="text-sm font-bold text-ink">Ở đâu?</p>
                                         <PlaceChips
                                             onPick={(place) => {
                                                 recordSightings([{ cardId: id, at: Date.now(), place }]);
@@ -168,13 +163,12 @@ function HuntSection() {
                                         />
                                     </div>
                                 )}
-                            </li>
-                        );
-                    })}
-                </ul>
-            </div>
-            {caught.size === hunt.cardIds.length && <p className="mt-2 px-1 text-xs text-accent">Đủ cả tuần này. Thứ Hai có 5 từ mới.</p>}
-        </section>
+                            </div>
+                        </li>
+                    );
+                })}
+            </ul>
+        </div>
     );
 }
 
@@ -252,20 +246,15 @@ function ScanSection({ initial }: { initial: string }) {
         );
         setSaved(ids.length);
     };
-    const link = 'text-xs text-muted hover:text-ink';
-    const action = 'h-8 px-3 lx-soft rounded-lg text-xs font-medium text-accent hover:bg-accent/10 flex items-center gap-1.5';
+    const link = 'text-sm font-bold text-ink underline underline-offset-4';
 
     return (
-        <section id="spot-scan" className="scroll-mt-4">
-            <p className={`mb-2 px-1 ${label}`}>Quét một đoạn</p>
-            <div className="lx-soft rounded-[18px] bg-surface p-4 space-y-3">
+        <BlockSection id="spot-scan" color={TOPIC_BLOCK.money} title="Quét một đoạn" icon={<ScanSearch />} className="scroll-mt-4" bodyClassName="space-y-3 p-4">
                 {!text.trim() && (
-                    <p className="flex items-start gap-2 text-sm text-ink-2">
-                        <ScanSearch className="w-4 h-4 mt-0.5 text-accent shrink-0" /> Đọc được gì bằng tiếng Anh? Dán vào đây, app tìm từ bạn đã học, kể cả khi đổi dạng.
-                    </p>
+                    <p className="text-[15px] leading-snug text-ink-2">Đọc được gì bằng tiếng Anh? Dán vào đây, app tìm từ bạn đã học, kể cả khi đổi dạng.</p>
                 )}
                 {showText ? (
-                    <div data-testid="spot-result" className="max-h-72 overflow-y-auto whitespace-pre-wrap text-sm leading-relaxed text-ink-2">
+                    <div data-testid="spot-result" className="max-h-72 overflow-y-auto whitespace-pre-wrap text-[17px] leading-relaxed text-ink">
                         <Highlighted text={text} spans={spotted} />
                     </div>
                 ) : (
@@ -281,17 +270,17 @@ function ScanSection({ initial }: { initial: string }) {
                         maxLength={5000}
                         placeholder="Email, caption, lời bài hát…"
                         aria-label="Đoạn văn"
-                        className="w-full lx-soft rounded-xl bg-bg px-3 py-2 text-sm text-ink placeholder:text-subtle outline-none focus:border-accent"
+                        className={`${fieldClass} w-full py-3 text-base`}
                     />
                 )}
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                     {!text.trim() && (
-                        <button type="button" onClick={() => void paste()} className={action}>
-                            <ClipboardPaste className="w-3.5 h-3.5" /> Dán
-                        </button>
+                        <Button type="button" tone="secondary" onClick={() => void paste()}>
+                            <ClipboardPaste className="h-5 w-5" /> Dán
+                        </Button>
                     )}
                     {sample && !text.trim() && (
-                        <button type="button" onClick={() => edit(sample, true)} className="text-xs text-muted hover:text-ink underline underline-offset-2">
+                        <button type="button" onClick={() => edit(sample, true)} className={link}>
                             Xem thử với đoạn mẫu
                         </button>
                     )}
@@ -308,34 +297,33 @@ function ScanSection({ initial }: { initial: string }) {
                 </div>
 
                 {text.trim() && (
-                    <div className="border-t border-line pt-3">
+                    <div className="-mx-4 border-t-2 border-[var(--outline)] px-4 pt-3 text-[15px]">
                         {spotted.length === 0 ? (
-                            <p data-testid={showText ? undefined : 'spot-result'} className="text-sm text-muted">
+                            <p data-testid={showText ? undefined : 'spot-result'} className="text-muted">
                                 Chưa thấy từ nào bạn đã học trong đoạn này.
                             </p>
                         ) : sampleUsed ? (
-                            <p className="text-sm text-muted">
-                                Đoạn mẫu có {ids.length} từ của bạn: <span className="text-ink">{words.join(', ')}</span>. Đoạn bạn tự gặp mới được lưu lại.
+                            <p className="text-muted">
+                                Đoạn mẫu có {ids.length} từ của bạn: <span className="font-bold text-ink">{words.join(', ')}</span>. Đoạn bạn tự gặp mới được lưu lại.
                             </p>
                         ) : saved === null ? (
                             <div className="space-y-3">
-                                <p className="text-sm text-ink-2">
-                                    Tìm được {ids.length} từ: <span className="text-ink">{words.join(', ')}</span>. Bạn gặp đoạn này ở đâu?
+                                <p className="text-ink-2">
+                                    Tìm được {ids.length} từ: <span className="font-bold text-ink">{words.join(', ')}</span>. Bạn gặp đoạn này ở đâu?
                                 </p>
                                 <PlaceChips value={place} onPick={setPlace} />
-                                <button onClick={save} className="lx-hard lx-press h-10 px-4 rounded-xl bg-accent hover:bg-accent-strong text-on-accent text-sm font-extrabold">
+                                <Button onClick={save} className="w-full">
                                     Lưu {ids.length} từ đã gặp
-                                </button>
+                                </Button>
                             </div>
                         ) : (
-                            <p className="flex items-center gap-1.5 text-sm text-muted">
-                                <Check className="w-4 h-4 text-accent" /> Đã lưu {saved} từ.
+                            <p className="flex items-center gap-1.5 font-bold text-ink">
+                                <Check className="h-5 w-5" /> Đã lưu {saved} từ.
                             </p>
                         )}
                     </div>
                 )}
-            </div>
-        </section>
+        </BlockSection>
     );
 }
 
@@ -352,58 +340,52 @@ function CollectionSection() {
     const shown = all ? items : items.slice(0, SHOWN);
 
     return (
-        <section id="spot-collection" className="scroll-mt-4">
-            <div className="mb-2 flex items-baseline justify-between gap-2 px-1">
-                <p className={label}>Đã gặp</p>
-                {total > 0 && <p className="text-xs text-muted">{total} từ</p>}
-            </div>
+        <BlockSection id="spot-collection" color={TOPIC_BLOCK.study} title="Đã gặp" icon={<BookMarked />} aside={total > 0 ? `${total} từ` : undefined} className="scroll-mt-4" bodyClassName="">
             {sightings.length === 0 ? (
-                <EmptyState art={<NotFound />} title="Chưa có từ nào" text="Từ bạn gặp ngoài đời sẽ nằm ở đây, kèm câu và nơi bạn gặp." />
+                <EmptyState className="!border-0 !shadow-none" art={<NotFound />} title="Chưa có từ nào" text="Từ bạn gặp ngoài đời sẽ nằm ở đây, kèm câu và nơi bạn gặp." />
             ) : (
                 <>
                     {map.length > 1 && (
-                        <div data-testid="place-map" className="-mx-4 px-4 mb-2 flex gap-1.5 overflow-x-auto [scrollbar-width:none]" role="group" aria-label="Lọc theo nơi gặp">
-                            <button type="button" onClick={() => setPlace(null)} aria-pressed={place === null} className={chip(place === null)}>
+                        <div data-testid="place-map" className="flex gap-2 overflow-x-auto px-4 pb-1 pt-4 [scrollbar-width:none]" role="group" aria-label="Lọc theo nơi gặp">
+                            <Chip type="button" className="shrink-0" onClick={() => setPlace(null)} on={place === null}>
                                 Tất cả
-                            </button>
+                            </Chip>
                             {map.map((m) => (
-                                <button key={m.place} type="button" onClick={() => setPlace(place === m.place ? null : m.place)} aria-pressed={place === m.place} className={chip(place === m.place)}>
+                                <Chip key={m.place} type="button" className="shrink-0" onClick={() => setPlace(place === m.place ? null : m.place)} on={place === m.place}>
                                     {placeLabel(m.place)} · {m.words}
-                                </button>
+                                </Chip>
                             ))}
                         </div>
                     )}
-                    <ul data-testid="collection" className="lx-soft rounded-[18px] bg-surface divide-y divide-line">
+                    <ul data-testid="collection" className="divide-y-[1.5px] divide-line px-4">
                         {shown.map((c) => {
                             const card = getCard(c.cardId);
                             if (!card) return null;
                             return (
-                                <li key={c.cardId} className="px-4 py-3">
-                                    <div className="flex items-baseline justify-between gap-3">
-                                        <p className="text-sm font-semibold text-accent lowercase">{card.word}</p>
-                                        <p className="text-xs text-subtle shrink-0">
-                                            {c.places.map(placeLabel).join(', ')}
-                                            {c.count > 1 ? ` · ${c.count} lần` : ''}
-                                        </p>
-                                    </div>
+                                <li key={c.cardId} className="py-3.5">
+                                    <p lang="en" className="text-lg font-extrabold lowercase leading-tight tracking-[-0.02em] text-ink">{card.word}</p>
+                                    <p className="text-sm text-muted" data-prose>
+                                        {c.places.map(placeLabel).join(', ')}
+                                        {c.count > 1 ? ` · ${c.count} lần` : ''}
+                                    </p>
                                     {c.snippets.slice(0, 1).map((s) => (
-                                        <p key={s} className="mt-1.5 border-l-2 border-line-strong pl-2.5 text-xs italic text-ink-2 line-clamp-2">
+                                        <p key={s} lang="en" className="mt-1.5 line-clamp-2 border-l-[3px] border-ink pl-3 text-[15px] leading-snug text-ink-2">
                                             “{s}”
                                         </p>
                                     ))}
-                                    {c.snippets.length === 0 && <p className="text-xs text-muted truncate">{card.translationHint}</p>}
+                                    {c.snippets.length === 0 && <p className="mt-0.5 text-[15px] text-ink-2">{card.translationHint}</p>}
                                 </li>
                             );
                         })}
                     </ul>
                     {items.length > SHOWN && (
-                        <button type="button" onClick={() => setAll(!all)} className="mt-2 w-full flex items-center justify-center gap-1 text-xs text-muted hover:text-ink">
-                            {all ? 'Thu gọn' : `Xem cả ${items.length} từ`} <ChevronDown className={`w-3.5 h-3.5 transition-transform ${all ? 'rotate-180' : ''}`} />
+                        <button type="button" onClick={() => setAll(!all)} className="flex h-12 w-full items-center justify-center gap-1 border-t-2 border-[var(--outline)] text-sm font-bold text-ink">
+                            {all ? 'Thu gọn' : `Xem cả ${items.length} từ`} <ChevronDown className={`h-4 w-4 transition-transform ${all ? 'rotate-180' : ''}`} />
                         </button>
                     )}
                 </>
             )}
-        </section>
+        </BlockSection>
     );
 }
 
@@ -414,7 +396,7 @@ function Highlighted({ text, spans }: { text: string; spans: { start: number; en
         if (s.start < at) continue;
         parts.push(text.slice(at, s.start));
         parts.push(
-            <mark key={s.start} className="rounded bg-surface-2 px-0.5 text-ink font-medium">
+            <mark key={s.start} className="rounded-md border-[1.5px] border-[var(--on-block)] bg-[var(--topic-money)] px-1 font-bold text-[var(--on-block)]">
                 {text.slice(s.start, s.end)}
             </mark>,
         );

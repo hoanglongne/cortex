@@ -1,17 +1,23 @@
 'use client';
 
+import { Button } from '../components/ui';
+import { BlockTile, TileText } from '../components/ui/BlockTile';
+import { TOPIC_BLOCK } from '../lib/brand';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check, Flame, Hammer, LayoutGrid, Sparkles } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
+import { useSoundEffects } from '../hooks/useSoundEffects';
+import { HAPTIC, vibrate } from '../lib/engagement/haptics';
+import { DUR, EASE } from '../lib/motion';
 import { useTodayPlan } from '../hooks/useTodayPlan';
 import { STAGE_LABEL, STAGES, stepDelta, type Stage } from '../lib/journey/today';
 import { countSteps } from '../lib/journey/steps';
 import { BRANCH_LABEL, currentDay, dueCheckpoint, PATH_DAYS } from '../lib/journey/path';
 import { localDate } from '../lib/engagement/ghost';
-import { getAllCards, getCard, getCurrentDrop, getPassage, useContentVersion } from '../lib/content/repository';
-import { generatedReading, wordsIn } from '../lib/content/generated';
+import { getAlbumCards, getCard, getCurrentDrop, getPassage, useContentVersion } from '../lib/content/repository';
+import { canRetryReading, generatedReading, readingFailureText, ReadingError, wordsIn, type ReadingFailure } from '../lib/content/generated';
 import type { Passage } from '../lib/content/passages';
 import { buildSets } from '../lib/engagement/collection';
 import { nearestSet, type LuckyReward } from '../lib/engagement/session';
@@ -21,10 +27,13 @@ import ReviewSession from '../components/ReviewSession';
 import SwipeDeck from '../components/SwipeDeck';
 import PassageReader from '../components/PassageReader';
 import QuoteMeet from '../components/QuoteMeet';
+import { ListenStage } from '../play/scenes/Scene';
+import type { SceneKind } from '../lib/games/scenes';
 import SpeakDrill from '../components/SpeakDrill';
 import StepNumbers from '../components/StepNumbers';
 import InstallCard from '../components/InstallCard';
 import SaveProgressCard from '../components/SaveProgressCard';
+import { ExpiryPlusCard } from '../components/PlusCard';
 import PledgeCard from '../components/PledgeCard';
 import { useFeatureTier } from '../hooks/useFeatureTier';
 import RecapHero from '../components/RecapHero';
@@ -34,11 +43,12 @@ import { classWordsToQueue } from '../lib/classes';
 type Frozen =
     | { stage: 'review'; ids: string[] }
     | { stage: 'learn'; size: number }
+    | { stage: 'listen'; scene: SceneKind }
     | { stage: 'read'; passageId: string | null; generate: string[] | null; fallbackId: string | null; quoteWord: string | null }
     | { stage: 'speak'; ids: string[] };
 
 /**
- * "Hôm nay" (docs/LEXICA_DIRECTION.md): Ôn → Học → Đọc → Nói in one run,
+ * "Hôm nay" (docs/LEXICA_DIRECTION.md): Ôn → Học → Nghe → Đọc → Nói in one run,
  * each stage moving words one step, then a recap with the four numbers and
  * the rewards. Leaving midway keeps what is done; the Home card resumes it.
  */
@@ -53,6 +63,10 @@ export default function TodayPage() {
     const path = useLexicaStore((s) => s.path);
     const daysDone = useLexicaStore((s) => s.daysDone);
     const [frozen, setFrozen] = useState<Frozen | null>(null);
+    const { levelUp } = useSoundEffects();
+    // The first stage paints at once (it is what LCP measures); later ones fade in.
+    const [stageShown, setStageShown] = useState(false);
+    const soundOn = useLexicaStore((s) => s.soundEnabled);
     const [lucky, setLucky] = useState<LuckyReward[]>([]);
     const [firstDay] = useState(() => useLexicaStore.getState().daysDone.length === 0);
     const started = useRef(false);
@@ -61,7 +75,7 @@ export default function TodayPage() {
     useEffect(() => {
         if (!started.current) {
             started.current = true;
-            // "Học thêm" (?more=1) after the day's session: another round of the four stages.
+            // "Học thêm" (?more=1) after the day's session: another round of the stages.
             const more = new URLSearchParams(window.location.search).get('more') === '1';
             if (more && plan.complete) startExtraRound();
             else startToday();
@@ -83,7 +97,9 @@ export default function TodayPage() {
                     ? { stage, ids: picks.reviewIds }
                     : stage === 'learn'
                       ? { stage, size: picks.newLeft }
-                      : stage === 'read'
+                      : stage === 'listen'
+                        ? { stage, scene: picks.scene }
+                        : stage === 'read'
                         ? { stage, passageId: picks.passage?.id ?? null, generate: picks.generate, fallbackId: picks.fallback?.id ?? null, quoteWord: picks.quoteWord }
                         : { stage, ids: picks.speakIds.length > 0 ? picks.speakIds : picks.learnedToday.slice(0, 3) },
             );
@@ -96,13 +112,19 @@ export default function TodayPage() {
     useEffect(() => {
         if (plan.complete && !frozen) {
             completeToday();
-            if (!wasComplete.current) capture('today_complete', { first_day: firstDay, days_done: daysDone.length });
+            if (!wasComplete.current) {
+                capture('today_complete', { first_day: firstDay, days_done: daysDone.length });
+                // The day is done: a short rising tune and a buzz (both follow the sound setting).
+                levelUp();
+                vibrate(HAPTIC.milestone, soundOn);
+            }
             wasComplete.current = true;
         }
-    }, [plan.complete, frozen, completeToday, firstDay, daysDone.length]);
+    }, [plan.complete, frozen, completeToday, firstDay, daysDone.length, levelUp, soundOn]);
 
     const done = (stage: Stage, source?: ReadSource) => {
         finishStage(stage);
+        setStageShown(true);
         capture('today_stage', source ? { stage, source } : { stage });
         setFrozen(null);
         window.scrollTo({ top: 0 });
@@ -123,7 +145,8 @@ export default function TodayPage() {
 
                 <StageBar plan={plan} active={frozen?.stage ?? null} />
 
-                <div className="mt-5">
+                {/* Opacity only: a transform would break the fixed bars inside the stages. */}
+                <motion.div key={frozen?.stage ?? 'between'} className="mt-5" initial={stageShown ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: DUR.quick, ease: EASE.out }}>
                     {frozen?.stage === 'review' && (
                         <ReviewSession dueCardIds={frozen.ids} subtitle={`${frozen.ids.length} từ đến hạn`} onDone={() => done('review')} />
                     )}
@@ -139,6 +162,7 @@ export default function TodayPage() {
                             />
                         </div>
                     )}
+                    {frozen?.stage === 'listen' && <ListenStage kind={frozen.scene} onDone={() => done('listen')} />}
                     {frozen?.stage === 'read' && <ReadStage frozen={frozen} onDone={(source) => done('read', source)} />}
                     {frozen?.stage === 'speak' &&
                         (frozen.ids.length > 0 ? (
@@ -147,7 +171,7 @@ export default function TodayPage() {
                             <Skip text="Chưa có từ nào để nói." onDone={() => done('speak')} />
                         ))}
                     {plan.complete && !frozen && <Recap lucky={lucky} firstDay={firstDay} />}
-                </div>
+                </motion.div>
             </div>
         </div>
     );
@@ -155,7 +179,7 @@ export default function TodayPage() {
 
 function StageBar({ plan, active }: { plan: ReturnType<typeof useTodayPlan>['plan']; active: Stage | null }) {
     return (
-        <ol data-testid="stage-bar" className="grid grid-cols-4 gap-2" aria-label="Các chặng hôm nay">
+        <ol data-testid="stage-bar" className="grid grid-cols-5 gap-2" aria-label="Các chặng hôm nay">
             {STAGES.map((stage) => {
                 const s = plan.stages.find((x) => x.stage === stage)!;
                 const on = active === stage;
@@ -188,26 +212,41 @@ function ReadStage({ frozen, onDone }: { frozen: Extract<Frozen, { stage: 'read'
 function WrittenForYou({ ids, fallbackId, quoteWord, onDone }: { ids: string[]; fallbackId: string | null; quoteWord: string | null; onDone: (source: ReadSource) => void }) {
     const level = useLexicaStore((s) => (s.selectedLevel && s.selectedLevel !== 'all' ? s.selectedLevel : 'beginner'));
     const branch = useLexicaStore((s) => s.path?.branch ?? 'cert');
-    const [state, setState] = useState<{ passage: Passage } | { failed: true } | null>(null);
+    const [state, setState] = useState<{ passage: Passage } | { failed: true; reason?: ReadingFailure } | null>(null);
+    const [attempt, setAttempt] = useState(0);
+    const retry = () => {
+        setState(null);
+        setAttempt((n) => n + 1);
+    };
     useEffect(() => {
         let live = true;
         generatedReading(ids, level, branch === 'talk' ? 'dialogue' : 'text')
             .then((passage) => live && setState({ passage }))
-            .catch(() => live && setState({ failed: true }));
+            .catch((e) => {
+                const reason = e instanceof ReadingError ? e.reason : undefined;
+                capture('reading_failed', { reason: reason ?? 'unknown', status: e instanceof ReadingError ? e.status : undefined });
+                if (live) setState({ failed: true, reason });
+            });
         return () => {
             live = false;
         };
-    }, [ids, level, branch]);
+    }, [ids, level, branch, attempt]);
     if (!state) {
         return (
             <div data-testid="reading-writing" className="lx-soft rounded-[18px] bg-surface p-6 text-center">
                 <div className="mx-auto w-7 h-7 rounded-full border-2 border-line border-t-accent animate-spin" />
                 <p className="mt-3 text-ink">Đang viết một đoạn đọc với các từ bạn vừa học…</p>
                 <p className="mt-1 text-sm text-muted lowercase">{ids.map((id) => getCard(id)?.word).filter(Boolean).join(' · ')}</p>
+                <div aria-hidden className="mt-4 space-y-2 text-left">
+                    <div className="h-3 w-full animate-pulse rounded bg-surface-2" />
+                    <div className="h-3 w-11/12 animate-pulse rounded bg-surface-2" />
+                    <div className="h-3 w-4/5 animate-pulse rounded bg-surface-2" />
+                </div>
             </div>
         );
     }
     if ('passage' in state) return <PassageReader passage={state.passage} onDone={() => onDone('ai')} />;
+    const onRetry = canRetryReading(state.reason) ? retry : undefined;
     const asked = ids.map((id) => getCard(id)).filter((c): c is NonNullable<ReturnType<typeof getCard>> => Boolean(c));
     const fallback = fallbackId ? getPassage(fallbackId) : undefined;
     // A ready text is offered only when it really holds some of today's words, and it says what it is
@@ -216,24 +255,32 @@ function WrittenForYou({ ids, fallbackId, quoteWord, onDone }: { ids: string[]; 
         const names = held.map((id) => getCard(id)?.word.toLowerCase()).filter(Boolean).join(', ');
         return (
             <div className="space-y-3">
-                <p data-testid="reading-fallback" className="lx-soft rounded-xl bg-surface-2 px-4 py-3 text-sm text-ink-2">
-                    Chưa viết được đoạn riêng cho bạn, nên đây là một đoạn có sẵn có {names}.
-                </p>
+                <div data-testid="reading-fallback" className="lx-soft rounded-xl bg-surface-2 px-4 py-3 text-sm text-ink-2">
+                    <p>Chưa viết được đoạn riêng cho bạn, nên đây là một đoạn có sẵn có {names}.</p>
+                    {onRetry && (
+                        <button onClick={onRetry} className="mt-2 font-bold text-ink underline underline-offset-4">
+                            Thử viết lại
+                        </button>
+                    )}
+                </div>
                 <PassageReader passage={fallback} onDone={() => onDone('ready')} />
             </div>
         );
     }
     if (quoteWord) return <QuoteMeet cardId={quoteWord} onDone={() => onDone('quote')} />;
-    return <Skip text="Chưa viết được đoạn đọc cho từ của bạn (mất kết nối hoặc đang quá tải). Mai thử lại nhé." onDone={() => onDone('none')} />;
+    return <Skip text={readingFailureText(state.reason)} onRetry={onRetry} onDone={() => onDone('none')} />;
 }
 
-function Skip({ text, onDone }: { text: string; onDone: () => void }) {
+function Skip({ text, onRetry, onDone }: { text: string; onRetry?: () => void; onDone: () => void }) {
     return (
         <div className="lx-soft rounded-[18px] bg-surface p-5 text-center">
             <p className="text-ink">{text}</p>
-            <button data-testid="stage-next" onClick={onDone} className="lx-hard lx-press mt-4 h-11 px-5 rounded-xl bg-accent text-on-accent font-extrabold">
-                Tiếp tục →
-            </button>
+            <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+                {onRetry && <Button onClick={onRetry}>Thử lại</Button>}
+                <Button data-testid="stage-next" tone={onRetry ? 'secondary' : 'primary'} onClick={onDone}>
+                    Tiếp tục →
+                </Button>
+            </div>
         </div>
     );
 }
@@ -248,10 +295,13 @@ function Recap({ lucky, firstDay }: { lucky: LuckyReward[]; firstDay: boolean })
     const cardProgress = useLexicaStore((s) => s.cardProgress);
     const readyToMint = useEconomy((s) => s.state?.ready.length ?? 0);
     const now = countSteps(journeys);
+    const anyStep = now.hieu + now.nho + now.gap + now.dung > 0;
+    const [dayStart] = useState(() => new Date().setHours(0, 0, 0, 0));
+    const metToday = Object.values(cardProgress).filter((p) => p.lastReviewedAt >= dayStart).length;
     const delta = log ? stepDelta(now, log.start) : undefined;
     const checkpoint = path ? dueCheckpoint(path, daysDone) : null;
     const drop = getCurrentDrop();
-    const nearest = nearestSet(buildSets(getAllCards(), drop ? { [drop.id]: drop.title } : {}), cardProgress);
+    const nearest = nearestSet(buildSets(getAlbumCards(cardProgress), drop ? { [drop.id]: drop.title } : {}), cardProgress);
     const dust = lucky.filter((l) => l.item === 'dust').reduce((n, l) => n + l.amount, 0);
     const boxes = lucky.filter((l) => l.item === 'box').reduce((n, l) => n + l.amount, 0);
     // F0 (lib/tiers.ts): the numbers and one invitation (back up the progress). The pledge,
@@ -260,13 +310,15 @@ function Recap({ lucky, firstDay }: { lucky: LuckyReward[]; firstDay: boolean })
 
     return (
         <motion.div data-testid="today-recap" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-            <div className="lx-soft rounded-[18px] bg-surface p-5">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-accent">Xong hôm nay</p>
-                <RecapHero words={delta ? delta.hieu + delta.nho + delta.gap + delta.dung : 0} headline={headline(delta)} />
-                <div className="mt-4">
-                    <StepNumbers counts={now} delta={delta} />
-                </div>
-                {path && <p className="mt-3 text-xs text-muted">Nhánh {BRANCH_LABEL[path.branch]} · số trên là từ đã tới mỗi bước, từ đầu tới giờ.</p>}
+            <div className="rounded-[32px] border-[2.5px] border-[var(--outline)] p-5 text-[var(--on-block)] shadow-[5px_5px_0_var(--outline)]" style={{ background: TOPIC_BLOCK.people }}>
+                <p className="mb-3 text-center text-[34px] font-extrabold leading-none tracking-[-0.045em]">Xong hôm nay</p>
+                <RecapHero words={delta ? delta.hieu + delta.nho + delta.gap + delta.dung : 0} headline={headline(delta, metToday)} />
+                {anyStep && (
+                    <div className="mt-4">
+                        <StepNumbers counts={now} delta={delta} />
+                    </div>
+                )}
+                {path && anyStep && <p className="mt-3 text-[13px] font-medium">Nhánh {BRANCH_LABEL[path.branch]} · số trên là từ đã tới mỗi bước, từ đầu tới giờ.</p>}
             </div>
 
             {tier >= 1 && <PledgeCard offer />}
@@ -280,6 +332,8 @@ function Recap({ lucky, firstDay }: { lucky: LuckyReward[]; firstDay: boolean })
 
             <SaveProgressCard />
 
+            <ExpiryPlusCard />
+
             {/* Asked once the learner has a habit (tier 1), not after the first session; it remembers a dismissal */}
             {tier >= 1 && <InstallCard />}
 
@@ -290,25 +344,29 @@ function Recap({ lucky, firstDay }: { lucky: LuckyReward[]; firstDay: boolean })
                 </Link>
             )}
 
-            <div className="lx-soft rounded-[18px] bg-surface p-4 space-y-2 text-sm">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">Phần thưởng</p>
-                <p className="flex items-center gap-2 text-ink">
-                    <Flame className={`w-4 h-4 ${streak > 0 ? 'text-warning' : 'text-subtle'}`} /> Chuỗi {streak} ngày
-                </p>
+            <div className="grid grid-cols-2 gap-3 [&>:last-child:nth-child(odd)]:col-span-2">
+                <div className="lx-hard relative flex h-[116px] flex-col justify-between overflow-hidden rounded-[24px] p-4 text-[var(--on-block)]" style={{ background: TOPIC_BLOCK.food }}>
+                    <Flame className="pointer-events-none absolute -bottom-3 -right-2 h-20 w-20" strokeWidth={1.75} />
+                    <span className="font-bold">Chuỗi</span>
+                    <span className="text-[34px] font-extrabold leading-none tracking-[-0.05em]">{streak} ngày</span>
+                </div>
                 {tier >= 2 && (dust > 0 || boxes > 0) && (
-                    <p className="flex items-center gap-2 text-accent">
-                        <Sparkles className="w-4 h-4" /> Thẻ may mắn: {[dust > 0 && `+${dust} Bụi`, boxes > 0 && `+${boxes} Hộp`].filter(Boolean).join(' · ')}
-                    </p>
+                    <div className="lx-hard flex h-[116px] flex-col justify-between rounded-[24px] p-4 text-[var(--on-block)]" style={{ background: TOPIC_BLOCK.money }}>
+                        <span className="flex items-center gap-1.5 font-bold"><Sparkles className="h-4 w-4" /> Thẻ may mắn</span>
+                        <span className="text-xl font-extrabold leading-tight tracking-[-0.03em]">{[dust > 0 && `+${dust} Bụi`, boxes > 0 && `+${boxes} Hộp`].filter(Boolean).join(' · ')}</span>
+                    </div>
                 )}
                 {tier >= 2 && readyToMint > 0 && (
-                    <Link href="/album" className="flex items-center gap-2 text-ink hover:text-accent">
-                        <Hammer className="w-4 h-4 text-accent" /> {readyToMint} thẻ sẵn sàng đúc
-                    </Link>
+                    <BlockTile href="/learned?view=album" color={TOPIC_BLOCK.study} className="h-[116px] flex-col justify-between p-4">
+                        <Hammer className="h-6 w-6" />
+                        <TileText small title={`${readyToMint} thẻ sẵn sàng đúc`} />
+                    </BlockTile>
                 )}
                 {tier >= 2 && nearest && (
-                    <Link href="/album" className="flex items-center gap-2 text-ink-2 hover:text-ink">
-                        <LayoutGrid className="w-4 h-4 text-muted" /> Còn {nearest.missing} từ là đủ bộ {nearest.label}
-                    </Link>
+                    <BlockTile href="/learned?view=album" color={TOPIC_BLOCK.work} className="h-[116px] flex-col justify-between p-4">
+                        <LayoutGrid className="h-6 w-6" />
+                        <TileText small title={`Còn ${nearest.missing} từ là đủ bộ`} hint={nearest.label} />
+                    </BlockTile>
                 )}
             </div>
 
@@ -324,8 +382,8 @@ function Recap({ lucky, firstDay }: { lucky: LuckyReward[]; firstDay: boolean })
     );
 }
 
-function headline(delta: ReturnType<typeof stepDelta> | undefined): string {
+function headline(delta: ReturnType<typeof stepDelta> | undefined, met: number): string {
     if (!delta) return 'Bạn đã xong phiên hôm nay.';
     const parts = [delta.hieu > 0 && `${delta.hieu} từ mới Hiểu`, delta.nho > 0 && `${delta.nho} từ lên Nhớ`, delta.gap > 0 && `${delta.gap} từ Gặp`, delta.dung > 0 && `${delta.dung} từ Dùng`].filter(Boolean);
-    return parts.length > 0 ? `Hôm nay: ${parts.join(', ')}.` : 'Bạn đã giữ nhịp hôm nay.';
+    return parts.length > 0 ? `Hôm nay: ${parts.join(', ')}.` : met > 0 ? `Hôm nay bạn đã gặp ${met} từ. Mai gặp lại sẽ thấy quen hơn.` : 'Bạn đã giữ nhịp hôm nay.';
 }

@@ -2,53 +2,44 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Layers, X } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
-import { blendTried, showBlendIntro } from '../lib/dial/seen';
-import { localDate } from '../lib/engagement/ghost';
-import { weekOf } from '../lib/journey/sightings';
+import { BLEND_MIN_WORDS, blendTried } from '../lib/dial/seen';
 import { capture } from '../lib/productAnalytics';
 
 /**
- * Home: introduces Blend (issue #221). Shows the idea in one sentence, with a
- * Vietnamese line where one word is already English, and a button to try it.
- * Hidden once Blend was tried; × puts it away for the week.
+ * Home: the way into Blend, the thing only Lexica does. Always there once the learner
+ * has enough words for Blend to find some in a text (issue #221 showed it only until tried,
+ * so people lost the way back).
  */
 export default function BlendCard() {
     const words = useLexicaStore((s) => s.learnedWords.size);
-    const dismissed = useLexicaStore((s) => s.tipsDismissed);
-    const dismissTip = useLexicaStore((s) => s.dismissTip);
-    const [tried, setTried] = useState<boolean | null>(null);
-    const id = `blend-${weekOf(localDate())}`;
-    const show = tried === false && showBlendIntro({ words, tried, dismissed: Boolean(dismissed[id]) });
+    const [ready, setReady] = useState(false);
+    const show = ready && words >= BLEND_MIN_WORDS;
 
     useEffect(() => {
-        const t = setTimeout(() => setTried(blendTried()), 0);
+        const t = setTimeout(() => setReady(true), 0);
         return () => clearTimeout(t);
     }, []);
     useEffect(() => {
-        if (show) capture('blend_card_view', { from: 'home' });
+        // Counts how many see it before their first try, not every visit to Home.
+        if (show && !blendTried()) capture('blend_card_view', { from: 'home' });
     }, [show]);
 
     if (!show) return null;
     return (
-        <section data-testid="blend-card" className="lx-soft w-full rounded-[18px] bg-surface p-4 flex items-start gap-3">
-            <span className="w-9 h-9 rounded-xl bg-surface-2 text-accent flex items-center justify-center shrink-0">
-                <Layers className="w-4 h-4" />
+        <Link
+            href="/blend?from=home"
+            data-testid="blend-card"
+            onClick={() => capture('blend_card_click', { from: 'home' })}
+            className="lx-hard lx-press block w-full rounded-[24px] bg-surface px-[18px] py-4 text-ink"
+        >
+            <span className="flex items-center justify-between gap-2 text-sm font-extrabold">
+                Đọc tiếng Việt, gặp từ của bạn <ArrowRight className="h-5 w-5 shrink-0" />
             </span>
-            <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-ink">Đọc tiếng Việt, gặp từ của bạn</p>
-                <p className="mt-1 text-xs text-muted">Dán một bài báo hoặc đoạn văn tiếng Việt. Blend đổi vài từ bạn đang học thành tiếng Anh ngay trong câu.</p>
-                <p className="mt-2 rounded-lg bg-surface-2 px-3 py-2 text-[13px] leading-relaxed text-ink-2">
-                    Ban giám đốc chọn phương án này vì nó <b lang="en" className="text-accent">feasible</b> và tiết kiệm chi phí.
-                </p>
-                <Link href="/blend?from=home" onClick={() => capture('blend_card_click', { from: 'home' })} className="lx-hard lx-press mt-3 inline-flex h-9 items-center rounded-lg bg-accent px-4 text-sm font-extrabold text-on-accent">
-                    Thử Blend
-                </Link>
-            </div>
-            <button onClick={() => dismissTip(id)} aria-label="Ẩn tuần này" className="p-1 text-subtle hover:text-ink">
-                <X className="w-4 h-4" />
-            </button>
-        </section>
+            <span data-prose className="mt-2 block text-[17px] font-medium leading-normal">
+                Dán bài bất kỳ, Lexica <mark lang="en" className="rounded-[7px] bg-accent px-1.5 font-extrabold text-on-accent">blend</mark> những từ bạn đang học vào giữa câu.
+            </span>
+        </Link>
     );
 }

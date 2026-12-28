@@ -1,19 +1,19 @@
 /* eslint-disable @next/next/no-img-element -- plain static images, the page is small */
 import type { Metadata } from "next";
+import { BetaBar } from "@/components/BetaBar";
+import { BetaBlendDemo } from "@/components/BetaBlendDemo";
+import { BetaChunks } from "@/components/BetaChunks";
 import { BetaForm } from "@/components/BetaForm";
 import { BetaMotion } from "@/components/BetaMotion";
+import { BetaPlay } from "@/components/BetaPlay";
 import { BetaSteps } from "@/components/BetaSteps";
 import { BetaTheme } from "@/components/BetaTheme";
-import { BetaTryCard } from "@/components/BetaTryCard";
 import { BETA_DEADLINE, BETA_SLOTS, BLEND_URL, LEXICA_URL } from "@/lib/links";
 
 export const metadata: Metadata = {
   title: "Lexica: đăng ký dùng thử",
   description: "Học những cụm tiếng Anh dùng hằng ngày qua câu tiếng Việt quen thuộc, cho tới khi bạn nói được. Đăng ký để được dùng thử Lexica sớm và miễn phí.",
 };
-
-/** Real chunks from apps/lexica/app/data/talkCards.ts, for the moving strip. */
-const CHUNKS = ["touch base", "heads up", "follow up", "take your time", "on the same page", "get back to", "how do I get to", "I'm running late", "sort out", "come up with", "keep in mind", "run out of", "show up", "I'm full", "a window seat", "fill out"];
 
 const GIVES: [string, string][] = [
   ["Dùng sớm, miễn phí", "Dùng từ ngày đầu mở thử, không mất đồng nào."],
@@ -26,8 +26,6 @@ const ASKS: [string, string][] = [
   ["Nói thật lòng", "Kể cả những điều bạn chưa thích."],
 ];
 const PLAY: [string, string, string, string][] = [
-  ["/shots/lexica-hanhtrinh.png", "Hành trình", "Leo 7 tầng, chọn vào phòng đánh hay mở kho báu. Trả lời sai là mất tim.", "Trò Hành trình trong Lexica: tầng 3/7, ba trái tim, một câu hỏi bốn đáp án và quyền trợ giúp 50/50"],
-  ["/shots/lexica-goctu.png", "Học từ gốc", "Tách một từ khó thành tiền tố, gốc, hậu tố, rồi gặp thêm các từ cùng gốc.", "Màn hình Mổ xẻ từ trong Lexica: từ ABUNDANT tách thành ab-, und-, -ant, gốc und- nghĩa là sóng, kèm các từ cùng gốc"],
   ["/shots/lexica-banhoc.png", "Bạn học", "Học cùng tối đa 5 người bạn, giữ chuỗi ngày học chung và thách đấu nhau.", "Màn hình Bạn học trong Lexica: tuần học của từng bạn, chuỗi đôi và nút Thách đấu"],
   ["/shots/lexica-cau.png", "Một câu hôm nay", "Viết một câu về chính ngày của bạn, dùng từ vừa học.", "Màn hình Một câu hôm nay trong Lexica: câu hỏi và ô viết câu với on the same page"],
 ];
@@ -51,6 +49,7 @@ export default function Beta() {
   return (
     <main>
       <BetaMotion />
+      <BetaBar />
       <div className="b-wrap">
         <header className="b-top">
           <span>
@@ -68,29 +67,16 @@ export default function Beta() {
             <h1 className="b-h b-h1">Biết nghĩa rồi mà tới lúc nói vẫn bí?</h1>
             <p className="b-lead">Lexica dạy bạn những cụm tiếng Anh người ta nói hằng ngày, ngay trong câu tiếng Việt quen thuộc, cho tới khi bạn nói được.</p>
             <div className="b-ctas">
-              <a className="b-btn" href="#thu">Thử một thẻ, chỉ 30 giây</a>
-              <a className="b-btn is-ghost" href="#dang-ky">Đăng ký dùng thử</a>
+              <a className="b-btn" href="#dang-ky">Đăng ký dùng thử</a>
+              <a className="b-btn is-ghost" href="#video">Xem video 90 giây</a>
             </div>
             <p className="b-sm">{facts}</p>
           </div>
-          <div className="b-visual">
-            <figure className="b-shot">
-              <img src="/shots/lexica-cham.png" alt="Một thẻ trong Lexica: câu tiếng Việt có cụm how do I get to, bên dưới là nghĩa" />
-            </figure>
-            <div className="b-gloss" aria-hidden="true"><b>Từ mới nằm trong câu</b>bạn vẫn nói mỗi ngày</div>
-          </div>
+          <BetaBlendDemo />
         </section>
       </div>
 
-      <div className="b-marq" aria-hidden="true">
-        <div className="b-marq-in">
-          {[0, 1].map(k => (
-            <span key={k}>
-              {CHUNKS.map(c => <span key={c} className="b-chunk">{c}</span>)}
-            </span>
-          ))}
-        </div>
-      </div>
+      <BetaChunks />
 
       <div className="b-wrap">
         <section className="b-sec b-rv" id="video">
@@ -101,60 +87,13 @@ export default function Beta() {
           </div>
         </section>
 
-        <section className="b-sec b-try b-rv" id="thu">
-          <div>
-            <h2 className="b-h b-h2">Thử ngay <span className="b-hl">một thẻ</span></h2>
-            <p className="b-lead">Đoán nghĩa từ câu, rồi tự dùng nó. Không cần đăng ký.</p>
-          </div>
-          <BetaTryCard />
-        </section>
-
         <section className="b-sec b-rv" id="cach-hoc">
           <h2 className="b-h b-h2">4 bước để một từ thành <span className="b-hl">của bạn</span></h2>
           <p className="b-lead b-narrow">Lexica chỉ tính là bạn biết một từ khi bạn nói được nó.</p>
           <BetaSteps />
         </section>
 
-        <section className="b-sec b-rv" id="choi">
-          <h2 className="b-h b-h2">Học mà như <span className="b-hl">chơi</span></h2>
-          <p className="b-lead">Ngoài bài học mỗi ngày còn có 17 trò chơi, phần học từ gốc và bạn học cùng. Từ nào bạn chơi sai sẽ quay lại phần ôn.</p>
-          <div className="g-row">
-            {PLAY.map(([src, t, d, alt]) => (
-              <figure className="g-item" key={t}>
-                <div className="b-shot g-shot"><img src={src} alt={alt} loading="lazy" /></div>
-                <figcaption><b>{t}</b><span>{d}</span></figcaption>
-              </figure>
-            ))}
-          </div>
-          <p className="b-sm g-hint">Vuốt sang để xem thêm →</p>
-        </section>
-
-        <section className="b-sec b-rv" id="blend">
-          <div className="bl">
-            <div>
-              <p className="bl-k">Lexica Blend · tiện ích cho Chrome</p>
-              <h2 className="b-h b-h2">Đọc báo tiếng Việt, gặp lại <span className="b-hl">từ của bạn</span></h2>
-              <p className="b-lead">Bật Blend trên trang bạn hay đọc, như VnExpress hay Tuổi Trẻ. Những từ bạn đang học sẽ hiện bằng tiếng Anh ngay trong câu, chạm vào là thấy nghĩa và nghe phát âm.</p>
-              <ul className="bl-list">
-                <li>Tự chọn đổi ít hay nhiều từ trên mỗi trang.</li>
-                <li>Từ bạn chạm vào sẽ quay lại trong lượt ôn tiếp theo của Lexica.</li>
-                <li>Chạy ngay trên máy bạn, không gửi nội dung trang đi đâu.</li>
-              </ul>
-              {BLEND_URL ? (
-                <a className="b-btn" href={BLEND_URL} target="_blank" rel="noopener">Cài Lexica Blend cho Chrome</a>
-              ) : (
-                <a className="b-btn" href={`${LEXICA_URL}/blend?from=beta`} target="_blank" rel="noopener">Thử Blend ngay trên web</a>
-              )}
-              <p className="b-sm">{BLEND_URL ? "Miễn phí, cài trên Chrome ở máy tính." : "Bản cài cho Chrome sắp có trên Chrome Web Store. Trong lúc chờ, bạn dán một đoạn văn tiếng Việt vào bản web để thử."}</p>
-            </div>
-            <figure className="bl-win">
-              <div className="bl-bar" aria-hidden="true"><i /><i /><i /></div>
-              <img src="/shots/lexica-blend.png" alt="Lexica Blend trên một bài viết tiếng Việt: các từ anxious, feasible, maintain hiện bằng tiếng Anh trong câu, thẻ nghĩa của feasible đang mở" loading="lazy" width={1280} height={800} />
-            </figure>
-          </div>
-        </section>
-
-        <section className="b-sec b-daily b-rv">
+        <section className="b-sec b-daily b-cont b-rv">
           <figure className="b-shot">
             <img src="/shots/lexica-homnay.png" alt="Màn hình Hôm nay của Lexica: 10 thẻ mới đang chờ mở, 9 từ cần ôn, nút Mở phiên hôm nay và bốn phần Ôn, Học, Đọc, Nói" />
           </figure>
@@ -171,6 +110,47 @@ export default function Beta() {
               <div><b>30</b><span>ngày lộ trình</span></div>
               <div><b>0đ</b><span>khi dùng thử</span></div>
             </div>
+          </div>
+        </section>
+
+        <section className="b-sec b-rv" id="thu">
+          <h2 className="b-h b-h2">Thử ngay, <span className="b-hl">không cần đăng ký</span></h2>
+          <p className="b-lead">Bốn thứ bạn sẽ gặp trong app. Chọn một và chơi thử.</p>
+          <BetaPlay />
+        </section>
+
+        <section className="b-sec b-rv" id="them">
+          <h2 className="b-h b-h2">Ngoài bài học <span className="b-hl">mỗi ngày</span></h2>
+          <p className="b-lead">Còn 17 trò chơi để ôn từ, học cùng bạn bè, và Lexica Blend để gặp lại từ của bạn khi đọc báo.</p>
+          <div className="bl">
+            <div>
+              <p className="bl-k">Lexica Blend · tiện ích cho Chrome</p>
+              <h3 className="b-h bl-h">Đọc báo tiếng Việt, gặp lại <span className="b-hl">từ của bạn</span></h3>
+              <p className="b-lead">Bật Blend trên trang bạn hay đọc, như VnExpress hay Tuổi Trẻ. Những từ bạn đang học sẽ hiện bằng tiếng Anh ngay trong câu, chạm vào là thấy nghĩa và nghe phát âm.</p>
+              <ul className="bl-list">
+                <li>Tự chọn đổi ít hay nhiều từ trên mỗi trang.</li>
+                <li>Từ bạn chạm vào sẽ quay lại trong lượt ôn tiếp theo của Lexica.</li>
+                <li>Chạy ngay trên máy bạn, không gửi nội dung trang đi đâu.</li>
+              </ul>
+              <div className="b-ctas">
+                <a className="b-btn" href={BLEND_URL} target="_blank" rel="noopener">Cài Lexica Blend cho Chrome</a>
+                <a className="b-btn is-ghost" href={`${LEXICA_URL}/blend?from=beta`} target="_blank" rel="noopener">Dùng thử trên web</a>
+              </div>
+              <p className="b-sm">Miễn phí trên Chrome Web Store. Ở điện thoại, bạn dán một đoạn tiếng Việt vào bản web để đọc kiểu Blend.</p>
+            </div>
+            <figure className="bl-win">
+              <div className="bl-bar" aria-hidden="true"><i /><i /><i /></div>
+              <img src="/shots/lexica-blend.png" alt="Lexica Blend trên một bài viết tiếng Việt: các từ anxious, feasible, maintain hiện bằng tiếng Anh trong câu, thẻ nghĩa của feasible đang mở" loading="lazy" width={1280} height={800} />
+            </figure>
+          </div>
+          <h3 className="b-h g-sub">Trong app còn có</h3>
+          <div className="g-row g-two">
+            {PLAY.map(([src, t, d, alt]) => (
+              <figure className="g-item" key={t}>
+                <div className="b-shot g-shot"><img src={src} alt={alt} loading="lazy" /></div>
+                <figcaption><b>{t}</b><span>{d}</span></figcaption>
+              </figure>
+            ))}
           </div>
         </section>
 

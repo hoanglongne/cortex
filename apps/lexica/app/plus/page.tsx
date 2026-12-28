@@ -3,7 +3,10 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ArrowLeft, Check, Sparkles } from 'lucide-react';
+import { IchXi } from '../components/brand/IchXi';
+import { buttonClass } from '../components/ui';
+import { SectionHero } from '../components/ui/SectionHero';
+import { TOPIC_BLOCK as C } from '../lib/brand';
 import { useAuth } from '../context/AuthContext';
 import { capture } from '../lib/productAnalytics';
 import {
@@ -91,85 +94,81 @@ function PlusPage() {
     };
 
     const open = Boolean(offer?.open);
+    const plans = offer?.plans ?? [];
     // Back from paying on a device that is not signed in: Plus is on the account
     const shown = paid && !loading && !user ? 'signin' : confirm;
-    const hasPlus = Boolean(status?.plus && status.until);
+    const hasPlus = Boolean(status?.plus && (status.until || status.via_class));
 
     return (
         <div className="min-h-screen bg-bg px-4 py-6">
-            <div className="max-w-xl mx-auto space-y-5">
-                <Link href="/me" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
-                    <ArrowLeft className="h-4 w-4" /> Tôi
-                </Link>
-
-                <header className="space-y-2">
-                    <h1 className="flex items-center gap-2 text-xl font-semibold text-ink">
-                        <Sparkles className="h-5 w-5 text-accent" /> Lexica Plus
-                    </h1>
-                    <p className="text-sm text-ink-2">
-                        Phần học luôn miễn phí: học từ, ôn, luyện nói, sao lưu. Plus cho bạn dùng AI nhiều hơn mỗi ngày.
-                    </p>
-                </header>
+            <div className="mx-auto max-w-xl space-y-5">
+                <SectionHero color={C.study} title="Plus" hint="Dùng AI nhiều hơn mỗi ngày. Phần học vẫn luôn miễn phí: học từ, ôn, luyện nói, sao lưu." back="Tôi" fallback="/me" art={<IchXi pose="dung" className="h-28 w-28" />} />
 
                 {shown === 'signin' && (
-                    <p className="rounded-2xl bg-surface-2 p-4 text-sm text-ink-2">
-                        <Link href={`/dang-nhap?next=${encodeURIComponent(`/plus?paid=${paid}`)}`} className="text-accent underline">Đăng nhập</Link> bằng tài khoản đã mua để xem Plus của bạn.
+                    <p className="lx-soft rounded-2xl bg-surface p-4 text-[15px] text-ink">
+                        <Link href={`/dang-nhap?next=${encodeURIComponent(`/plus?paid=${paid}`)}`} className="font-bold text-ink underline underline-offset-4">Đăng nhập</Link> bằng tài khoản đã mua để xem Plus của bạn.
                     </p>
                 )}
                 {shown === 'waiting' && (
-                    <p data-testid="plus-confirming" className="rounded-2xl bg-surface-2 p-4 text-sm text-ink-2">
+                    <p data-testid="plus-confirming" className="lx-soft rounded-2xl bg-surface p-4 text-[15px] text-ink">
                         Đang xác nhận thanh toán của bạn…
                     </p>
                 )}
                 {shown === 'done' && status?.until && (
-                    <p data-testid="plus-thanks" className="rounded-2xl bg-surface-2 p-4 text-sm text-ink">
+                    <p data-testid="plus-thanks" className="lx-hard rounded-2xl p-4 text-[15px] font-bold text-[var(--on-block)]" style={{ background: C.people }}>
                         Cảm ơn bạn! Plus đã bật, dùng đến ngày {formatDate(status.until)}.
                     </p>
                 )}
                 {shown === 'late' && (
-                    <p data-testid="plus-late" className="rounded-2xl bg-surface-2 p-4 text-sm text-ink-2">
+                    <p data-testid="plus-late" className="lx-soft rounded-2xl bg-surface p-4 text-[15px] text-ink">
                         Chưa thấy thanh toán về. Nếu bạn đã chuyển khoản, Plus sẽ bật trong vài phút. Lâu hơn thì gửi góp ý kèm mã đơn LX{paid} để nhóm kiểm tra giúp.
                     </p>
                 )}
                 {cancelled && !paid && (
-                    <p className="rounded-2xl bg-surface-2 p-4 text-sm text-ink-2">Bạn đã huỷ thanh toán. Không có khoản nào bị trừ.</p>
+                    <p className="lx-soft rounded-2xl bg-surface p-4 text-[15px] text-ink">Bạn đã huỷ thanh toán. Không có khoản nào bị trừ.</p>
                 )}
 
                 {hasPlus && confirm !== 'done' && (
-                    <section data-testid="plus-active" className="lx-soft rounded-[18px] bg-surface p-4 text-sm text-ink">
-                        Bạn đang có Plus đến ngày <b>{formatDate(status!.until!)}</b>
-                        {status!.founder ? ', là thành viên sáng lập' : ''}. Mua thêm thì thời gian được cộng tiếp.
+                    <section data-testid="plus-active" className="lx-hard rounded-[24px] p-4 text-[15px] font-medium text-[var(--on-block)]" style={{ background: C.people }}>
+                        {status!.until ? (
+                            <>
+                                Bạn đang có Plus đến ngày <b>{formatDate(status!.until)}</b>
+                                {status!.founder ? ', là thành viên sáng lập' : ''}. Mua thêm thì thời gian được cộng tiếp.
+                            </>
+                        ) : (
+                            <>Bạn có Plus nhờ đang học trong lớp (không gồm giọng tự nhiên mới). Rời lớp thì Plus này hết; mua riêng thì giữ được và có đủ giọng.</>
+                        )}
                     </section>
                 )}
 
-                <section className="lx-soft overflow-hidden rounded-[18px] bg-surface">
-                    <div className="grid grid-cols-[1fr_auto_auto] gap-x-4 border-b border-line px-4 py-2 text-xs text-muted">
-                        <span>Mỗi ngày</span>
-                        <span className="w-14 text-right">Miễn phí</span>
-                        <span className="w-14 text-right font-semibold text-accent">Plus</span>
+                <section className="lx-hard overflow-hidden rounded-[24px] bg-surface">
+                    <div className="grid grid-cols-[1fr_4.5rem_4.5rem] border-b-2 border-[var(--outline)] text-sm font-extrabold text-ink">
+                        <span className="px-4 py-2.5">Mỗi ngày</span>
+                        <span className="whitespace-nowrap py-2.5 text-center">Thường</span>
+                        <span className="border-l-2 border-[var(--outline)] py-2.5 text-center text-[var(--on-block)]" style={{ background: C.study }}>Plus</span>
                     </div>
                     {AI_LIMITS.map((l) => (
-                        <div key={l.label} className="grid grid-cols-[1fr_auto_auto] gap-x-4 border-b border-line px-4 py-2.5 text-sm last:border-b-0">
-                            <span className="text-ink">{l.label}</span>
-                            <span className="w-14 text-right text-muted">{l.free}</span>
-                            <span className="w-14 text-right font-semibold text-ink">{l.plus}</span>
+                        <div key={l.label} className="grid grid-cols-[1fr_4.5rem_4.5rem] items-stretch border-b-2 border-line last:border-b-0">
+                            <span className="px-4 py-3 text-[15px] font-medium leading-snug text-ink" data-prose>{l.label}</span>
+                            <span className="flex items-center justify-center text-xl font-extrabold text-muted tabular-nums">{l.free}</span>
+                            <span className="flex items-center justify-center border-l-2 border-[var(--outline)] text-2xl font-extrabold text-[var(--on-block)] tabular-nums" style={{ background: C.study }}>{l.plus}</span>
                         </div>
                     ))}
-                    <p className="px-4 py-3 text-xs text-muted">
-                        Học từ, ôn, chấm phát âm trên máy, trò chơi và sao lưu: không giới hạn ở cả hai gói. Bài đọc và giọng đọc đã có sẵn không tính lượt.
-                    </p>
                 </section>
+                <p className="px-1 text-sm text-muted">
+                    Học từ, ôn, chấm phát âm trên máy, trò chơi và sao lưu không giới hạn ở cả hai gói. Bài đọc và giọng đọc có sẵn không tính lượt.
+                </p>
 
                 <section className="space-y-3">
-                    {(offer?.plans ?? []).map((p) => {
+                    {plans.map((p) => {
                         const month = perMonth(p);
                         return (
-                            <div key={p.id} data-testid={`plus-plan-${p.id}`} className={`lx-soft rounded-[18px] bg-surface p-4 ${p.id === 'founder' ? 'border-accent' : ''}`}>
+                            <div key={p.id} data-testid={`plus-plan-${p.id}`} className={`lx-hard rounded-[24px] p-4 ${p.id === 'founder' ? 'text-[var(--on-block)] [&_p]:text-[var(--on-block)]' : 'bg-surface'}`} style={p.id === 'founder' ? { background: C.money } : undefined}>
                                 <div className="flex items-baseline justify-between gap-3">
-                                    <p className="font-semibold text-ink">{p.name}</p>
-                                    <p className="text-lg font-extrabold text-ink">{formatVnd(p.amount)}</p>
+                                    <p className="text-lg font-extrabold leading-tight text-ink">{p.name}</p>
+                                    <p className="whitespace-nowrap text-[28px] font-extrabold leading-none tracking-[-0.04em] text-ink">{formatVnd(p.amount)}</p>
                                 </div>
-                                {month && <p className="text-right text-xs text-muted">khoảng {formatVnd(month)} mỗi tháng</p>}
+                                {month && <p className="mt-1 text-right text-sm text-muted">khoảng {formatVnd(month)} mỗi tháng</p>}
                                 {p.id === 'founder' && (
                                     <p className="mt-2 text-sm text-ink-2">
                                         Dành cho 100 người đầu tiên, còn {p.left} suất. Gia hạn năm sau vẫn giữ giá này.
@@ -180,14 +179,14 @@ function PlusPage() {
                                         data-testid={`plus-buy-${p.id}`}
                                         disabled={busy !== null}
                                         onClick={() => void buy(p)}
-                                        className="lx-hard lx-press mt-3 h-11 w-full rounded-xl bg-accent font-extrabold text-on-accent disabled:opacity-60"
+                                        className={buttonClass(p.id === plans[0].id ? 'primary' : 'secondary', 'lg', 'mt-3 w-full')}
                                     >
                                         {busy === p.id ? 'Đang mở trang thanh toán…' : 'Mua'}
                                     </button>
                                 ) : open ? (
                                     <Link
                                         href="/dang-nhap?next=/plus"
-                                        className="lx-soft mt-3 flex h-11 w-full items-center justify-center rounded-xl bg-surface-2 text-sm font-medium text-ink"
+                                        className={buttonClass('secondary', 'md', 'mt-3 w-full')}
                                     >
                                         Đăng nhập để mua
                                     </Link>
@@ -196,21 +195,34 @@ function PlusPage() {
                         );
                     })}
                     {offer && !open && (
-                        <p data-testid="plus-closed" className="rounded-2xl bg-surface-2 p-4 text-sm text-ink-2">
+                        <p data-testid="plus-closed" className="lx-soft rounded-2xl bg-surface p-4 text-[15px] text-ink">
                             Plus sắp mở bán. Hiện tại bạn vẫn dùng được AI miễn phí mỗi ngày như bảng trên.
                         </p>
                     )}
                     {error && <p className="text-sm text-warning">{ERRORS[error]}</p>}
                 </section>
 
-                <section className="space-y-2 text-sm text-ink-2">
-                    <p className="font-semibold text-ink">Câu hỏi thường gặp</p>
-                    <p className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" /> Trả một lần cho cả gói, không tự gia hạn, không tự trừ tiền.</p>
-                    <p className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" /> Hết hạn thì bạn quay về gói miễn phí. Mọi thứ đã học vẫn giữ nguyên.</p>
-                    <p className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" /> Thanh toán qua PayOS: quét mã VietQR bằng app ngân hàng của bạn.</p>
-                    <p className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" /> <span>Có vấn đề với thanh toán? Gửi <Link href="/feedback?from=/plus" className="text-accent underline">góp ý</Link> kèm mã đơn (LX…).</span></p>
+                <section>
+                    <h2 className="mb-2 text-xl font-extrabold tracking-[-0.02em] text-ink">Hay được hỏi</h2>
+                    <dl className="space-y-3 text-[15px]">
+                        <Faq q="Có tự trừ tiền hằng tháng không?">Không. Trả một lần cho cả gói, không tự gia hạn.</Faq>
+                        <Faq q="Hết hạn thì sao?">Bạn quay về gói miễn phí. Mọi thứ đã học vẫn giữ nguyên.</Faq>
+                        <Faq q="Trả bằng gì?">Quét mã VietQR bằng app ngân hàng của bạn, qua PayOS.</Faq>
+                        <Faq q="Thanh toán bị lỗi?">
+                            Gửi <Link href="/feedback?from=/plus" className="font-bold text-ink underline underline-offset-4">góp ý</Link> kèm mã đơn (LX…).
+                        </Faq>
+                    </dl>
                 </section>
             </div>
+        </div>
+    );
+}
+
+function Faq({ q, children }: { q: string; children: React.ReactNode }) {
+    return (
+        <div>
+            <dt className="font-extrabold text-ink" data-prose>{q}</dt>
+            <dd className="text-muted" data-prose>{children}</dd>
         </div>
     );
 }

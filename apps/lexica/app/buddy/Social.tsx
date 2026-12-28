@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Bell, BellOff, CalendarClock, Eye, EyeOff, Gift, Loader2, MessageCircleQuestion, Shield, Swords, Plus } from 'lucide-react';
+import { Bell, BellOff, BookOpen, CalendarClock, Eye, EyeOff, Gift, Loader2, MessageCircleQuestion, Shield, Swords, Target } from 'lucide-react';
 import { getCard, getDeckCards } from '../lib/content/repository';
 import { useLexicaStore } from '../store/lexicaStore';
 import { capture } from '../lib/productAnalytics';
@@ -49,6 +49,9 @@ import {
     type StudyDate,
     type WordsFeed,
 } from '../lib/buddySocial';
+import { Button, buttonClass, Chip } from '../components/ui';
+import { BlockSection, fieldClass } from '../components/ui/BlockSection';
+import { BRAND, TOPIC_BLOCK } from '../lib/brand';
 import { useKnownWords } from './DuelsSection';
 import { ORATIO_URL } from '../lib/cortexConfig';
 import { EVENTS } from '@cortex/events';
@@ -82,52 +85,48 @@ export function TodayWordsCard({ reloadKey }: { reloadKey: number }) {
         }
     };
     const hideSwitch = (
-        <button onClick={() => void toggle()} className="flex items-center gap-1 text-xs text-muted hover:text-ink" aria-pressed={feed.hidden}>
-            {feed.hidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />} {feed.hidden ? 'Đang ẩn từ của bạn' : 'Bạn bè thấy từ của bạn'}
+        <button onClick={() => void toggle()} className="flex items-center gap-1.5 py-1 text-sm font-bold text-ink" aria-pressed={feed.hidden}>
+            {feed.hidden ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />} {feed.hidden ? 'Đang ẩn từ của bạn' : 'Bạn bè thấy từ của bạn'}
         </button>
     );
     // No buddy learned anything yet: just the switch, no empty card
     if (items.length === 0) return <div className="flex justify-end px-1">{hideSwitch}</div>;
-    return (        <section className="lx-soft rounded-[18px] bg-surface p-4">
-            <div className="flex items-center justify-between gap-2">
-                <h2 className="font-semibold text-ink">Hôm nay bạn học gì</h2>
-                {hideSwitch}
-            </div>
-            {items.length === 0 ? (
-                <p className="mt-2 text-sm text-muted">Chưa bạn nào học từ mới hôm nay. Khi họ học, các từ hiện ở đây và bạn học theo được.</p>
-            ) : (
-                <ul className="mt-2 space-y-3">
+    return (
+        <BlockSection color={TOPIC_BLOCK.people} title="Hôm nay bạn học gì" icon={<BookOpen />}>
+                <ul className="divide-y-[1.5px] divide-line">
                     {items.map((it) => {
                         const words = it.words.map((id) => ({ id, w: wordOf(id) })).filter((x): x is { id: string; w: string } => Boolean(x.w));
                         return (
-                            <li key={it.user_id}>
-                                <p className="text-sm text-ink">
-                                    <span className="font-semibold">{it.name ?? 'Bạn học'}</span> <span className="text-muted">học {words.length} từ</span>
+                            <li key={it.user_id} className="py-3.5 first:pt-0">
+                                <p className="text-ink">
+                                    <span className="font-extrabold">{it.name ?? 'Bạn học'}</span> <span className="text-muted">học {words.length} từ</span>
                                 </p>
-                                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                                <div className="mt-2 flex flex-wrap gap-1.5">
                                     {words.slice(0, 12).map((x) => (
-                                        <span key={x.id} lang="en" className="lx-soft rounded-lg bg-surface-2 px-2 py-0.5 text-sm text-ink-2">
+                                        <span key={x.id} lang="en" className="rounded-lg border-[1.5px] border-[var(--outline)] bg-surface-2 px-2 py-0.5 text-[15px] font-bold text-ink">
                                             {x.w}
                                         </span>
                                     ))}
                                 </div>
-                                <button
+                                <Button
+                                    tone="secondary"
+                                    size="sm"
                                     onClick={() => {
                                         const n = queueCards(words.map((x) => x.id));
                                         capture('buddy_learn_too', { words: words.length, queued: n });
                                         setMsg(n > 0 ? `Đã thêm ${n} từ vào hàng học của bạn.` : 'Bạn đã có hoặc đã biết các từ này rồi.');
                                     }}
-                                    className="mt-2 h-8 lx-soft rounded-lg px-3 text-xs font-semibold text-accent hover:border-ink"
+                                    className="mt-2.5"
                                 >
                                     Mình cũng học
-                                </button>
+                                </Button>
                             </li>
                         );
                     })}
                 </ul>
-            )}
-            {msg && <p className="mt-2 text-xs text-accent">{msg}</p>}
-        </section>
+            {msg && <p className="mb-2 text-sm font-bold text-ink">{msg}</p>}
+            <div className="border-t-[1.5px] border-line pt-2">{hideSwitch}</div>
+        </BlockSection>
     );
 }
 
@@ -155,24 +154,21 @@ export function GiftsCard({ reloadKey }: { reloadKey: number }) {
         }
     };
     return (
-        <section className="lx-soft rounded-[18px] bg-surface p-4">
-            <h2 className="flex items-center gap-2 font-semibold text-ink">
-                <Gift className="w-4 h-4 text-accent" /> Quà từ vựng
-            </h2>
-            <ul className="mt-2 divide-y divide-line">
+        <BlockSection color={TOPIC_BLOCK.love} title="Quà từ vựng" icon={<Gift />} bodyClassName="px-4 pb-3 pt-1">
+            <ul className="divide-y-[1.5px] divide-line">
                 {box.received.slice(0, 6).map((g) => (
-                    <li key={g.id} className="py-2.5">
+                    <li key={g.id} className="py-3">
                         <div className="flex items-center justify-between gap-3">
-                            <p className="min-w-0 text-sm text-ink">
-                                <span className="font-semibold">{g.from_name ?? 'Bạn học'}</span> tặng bạn từ <span lang="en" className="font-semibold text-accent">{wordOf(g.card_id) ?? '...'}</span>
+                            <p className="min-w-0 leading-snug text-ink">
+                                <span className="font-extrabold">{g.from_name ?? 'Bạn học'}</span> tặng bạn từ <span lang="en" className="font-extrabold text-ink underline decoration-2 underline-offset-4">{wordOf(g.card_id) ?? '...'}</span>
                             </p>
-                            <button onClick={() => void open(g.id, g.card_id, g.from_name)} className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold ${g.opened ? 'border border-line text-ink-2' : 'bg-accent text-on-accent'}`}>
+                            <button onClick={() => void open(g.id, g.card_id, g.from_name)} className={buttonClass(g.opened ? 'secondary' : 'primary', 'sm', 'shrink-0')}>
                                 {g.opened ? 'Thêm lại' : 'Nhận'}
                             </button>
                         </div>
-                        {g.note && <p className="mt-1 text-xs text-muted">“{g.note}”</p>}
+                        {g.note && <p className="mt-1.5 text-[15px] text-ink-2">“{g.note}”</p>}
                         {g.note && (
-                            <button onClick={() => void giftReport(g.id).then(load)} className="mt-1 text-[11px] text-subtle hover:text-danger">
+                            <button onClick={() => void giftReport(g.id).then(load)} className="mt-1 text-[13px] font-medium text-muted hover:text-danger">
                                 Báo cáo lời nhắn
                             </button>
                         )}
@@ -180,12 +176,12 @@ export function GiftsCard({ reloadKey }: { reloadKey: number }) {
                 ))}
             </ul>
             {box.sent.length > 0 && (
-                <p className="mt-2 text-xs text-muted">
+                <p className="mt-1 text-sm text-muted">
                     Bạn đã tặng {box.sent.length} từ gần đây, {box.sent.filter((s) => s.opened).length} từ đã được nhận.
                 </p>
             )}
-            {msg && <p className="mt-1 text-xs text-accent">{msg}</p>}
-        </section>
+            {msg && <p className="mt-1 text-sm font-bold text-ink">{msg}</p>}
+        </BlockSection>
     );
 }
 
@@ -251,31 +247,37 @@ export function GivePanel({ buddy, onDone, modes = ['gift', 'ask', 'quiz'] }: { 
     const ready = mode === 'gift' || mode === 'ask' ? picked.length === 1 && !problem : picked.length >= DUEL_MIN;
     return (
         <div className="mt-2">
-            <div className="flex gap-2">
-                {modes.includes('gift') && <button onClick={() => start('gift')} aria-pressed={mode === 'gift'} className={`h-9 whitespace-nowrap rounded-lg border px-2.5 text-sm flex items-center gap-1.5 ${mode === 'gift' ? 'bg-ink border-ink text-bg font-bold' : 'border-line text-ink-2'}`}>
-                    <Gift className="w-4 h-4" /> Tặng từ
-                </button>}
-                {modes.includes('ask') && <button onClick={() => start('ask')} aria-pressed={mode === 'ask'} className={`h-9 whitespace-nowrap rounded-lg border px-2.5 text-sm flex items-center gap-1.5 ${mode === 'ask' ? 'bg-ink border-ink text-bg font-bold' : 'border-line text-ink-2'}`}>
-                    <MessageCircleQuestion className="w-4 h-4" /> Nhờ đặt câu
-                </button>}
-                {modes.includes('quiz') && <button onClick={() => start('quiz')} aria-pressed={mode === 'quiz'} className={`h-9 whitespace-nowrap rounded-lg border px-2.5 text-sm flex items-center gap-1.5 ${mode === 'quiz' ? 'bg-ink border-ink text-bg font-bold' : 'border-line text-ink-2'}`}>
-                    <Swords className="w-4 h-4" /> Đố bạn
-                </button>}
+            <div className="flex flex-wrap gap-2">
+                {modes.includes('gift') && (
+                    <Chip on={mode === 'gift'} onClick={() => start('gift')} className="flex h-10 items-center gap-1.5">
+                        <Gift className="h-4 w-4" /> Tặng từ
+                    </Chip>
+                )}
+                {modes.includes('ask') && (
+                    <Chip on={mode === 'ask'} onClick={() => start('ask')} className="flex h-10 items-center gap-1.5">
+                        <MessageCircleQuestion className="h-4 w-4" /> Nhờ đặt câu
+                    </Chip>
+                )}
+                {modes.includes('quiz') && (
+                    <Chip on={mode === 'quiz'} onClick={() => start('quiz')} className="flex h-10 items-center gap-1.5">
+                        <Swords className="h-4 w-4" /> Đố bạn
+                    </Chip>
+                )}
             </div>
             {mode && (
-                <div className="lx-soft mt-2 rounded-xl bg-surface-2 p-3 space-y-2">
-                    <p className="text-xs text-muted">{mode === 'gift' ? 'Chọn một từ bạn đã học để tặng.' : mode === 'ask' ? `Chọn một từ bạn muốn thấy ${buddy.nickname} đặt câu.` : `Chọn ${DUEL_MIN} đến ${DUEL_MAX - 2} từ để ra đề cho ${buddy.nickname}.`}</p>
+                <div className="mt-3 space-y-3 rounded-[20px] border-2 border-[var(--outline)] bg-surface-2 p-3.5">
+                    <p className="text-[15px] leading-snug text-ink-2">{mode === 'gift' ? 'Chọn một từ bạn đã học để tặng.' : mode === 'ask' ? `Chọn một từ bạn muốn thấy ${buddy.nickname} đặt câu.` : `Chọn ${DUEL_MIN} đến ${DUEL_MAX - 2} từ để ra đề cho ${buddy.nickname}.`}</p>
                     {mode === 'quiz' && due && due.length > 0 && (
-                        <button onClick={() => setPicked(due)} data-testid="quiz-due" className="lx-soft h-9 w-full rounded-lg bg-surface px-3 text-left text-sm text-ink">
+                        <button onClick={() => setPicked(due)} data-testid="quiz-due" className="lx-soft lx-press min-h-11 w-full rounded-2xl bg-surface px-3.5 py-2 text-left text-[15px] text-ink">
                             <span className="font-semibold">Từ sắp quên của {buddy.nickname}</span> <span className="text-muted">({due.length}). Chạm để chọn</span>
                         </button>
                     )}
                     {shown.length === 0 ? (
-                        <p className="text-xs text-warning">Bạn chưa học từ nào. Học vài từ rồi quay lại nhé.</p>
+                        <p className="text-sm font-medium text-danger">Bạn chưa học từ nào. Học vài từ rồi quay lại nhé.</p>
                     ) : (
                         <div className="flex flex-wrap gap-1.5">
                             {shown.map((id) => (
-                                <button key={id} onClick={() => pick(id)} aria-pressed={picked.includes(id)} lang="en" className={`rounded-lg border px-2 py-1 text-sm ${picked.includes(id) ? '!border-ink bg-ink text-bg' : 'border-line text-ink-2'}`}>
+                                <button key={id} onClick={() => pick(id)} aria-pressed={picked.includes(id)} lang="en" className={`rounded-xl border-[1.5px] px-2.5 py-1.5 text-[15px] font-bold ${picked.includes(id) ? 'border-ink bg-ink text-bg' : 'border-[var(--outline)] bg-surface text-ink'}`}>
                                     {wordOf(id)}
                                 </button>
                             ))}
@@ -284,17 +286,17 @@ export function GivePanel({ buddy, onDone, modes = ['gift', 'ask', 'quiz'] }: { 
                     {mode === 'gift' && (
                         <label className="block">
                             <span className="sr-only">Lời nhắn</span>
-                            <input value={note} onChange={(e) => setNote(e.target.value.slice(0, GIFT_NOTE_MAX))} placeholder="Một dòng nhắn (không bắt buộc)" maxLength={GIFT_NOTE_MAX} className="lx-soft h-9 w-full rounded-lg bg-surface px-3 text-sm text-ink" />
-                            <span className="text-[11px] text-subtle">{note.length}/{GIFT_NOTE_MAX}. Không gửi đường dẫn hay email.</span>
+                            <input value={note} onChange={(e) => setNote(e.target.value.slice(0, GIFT_NOTE_MAX))} placeholder="Một dòng nhắn (không bắt buộc)" maxLength={GIFT_NOTE_MAX} className={`${fieldClass} h-11 w-full !bg-surface text-base`} />
+                            <span className="mt-1 block text-[13px] text-muted">{note.length}/{GIFT_NOTE_MAX}. Không gửi đường dẫn hay email.</span>
                         </label>
                     )}
-                    <button onClick={() => void send()} disabled={!ready || busy} className="lx-hard lx-press h-9 w-full rounded-lg bg-accent text-sm font-extrabold text-on-accent disabled:opacity-40 flex items-center justify-center gap-1.5">
+                    <Button onClick={() => void send()} disabled={!ready || busy} className="w-full">
                         {busy && <Loader2 className="w-4 h-4 animate-spin" />} {mode === 'gift' ? 'Tặng' : mode === 'ask' ? 'Nhờ bạn ấy' : `Ra đề (${picked.length})`}
-                    </button>
-                    {problem && <p className="text-xs text-danger">{problem}</p>}
+                    </Button>
+                    {problem && <p className="text-sm font-medium text-danger">{problem}</p>}
                 </div>
             )}
-            {msg && <p className={`mt-1.5 text-xs ${mode ? 'text-danger' : 'text-accent'}`}>{msg}</p>}
+            {msg && <p className={`mt-2 text-sm font-bold ${mode ? 'text-danger' : 'text-ink'}`}>{msg}</p>}
         </div>
     );
 }
@@ -327,38 +329,34 @@ export function QuestCard({ quest, last, meId, today, days, onShield }: { quest:
         }
     };
     return (
-        <section className={`rounded-2xl border p-4 ${quest.state === 'won' ? 'lx-soft bg-surface-2' : 'border-line bg-surface'}`}>
-            <div className="flex items-center justify-between gap-2">
-                <h2 className="font-semibold text-ink">Mục tiêu cả nhóm tuần này</h2>
-                <span className="font-mono text-xs text-muted">{Math.min(quest.damage, quest.hp)}/{quest.hp} điểm</span>
+        <BlockSection color={quest.state === 'won' ? BRAND.lime : TOPIC_BLOCK.food} title="Mục tiêu cả nhóm" icon={<Target />} aside={`${Math.min(quest.damage, quest.hp)}/${quest.hp} điểm`}>
+            <div className="h-7 overflow-hidden rounded-full border-2 border-[var(--outline)] bg-surface-2" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Tiến độ của nhóm">
+                <div className={`h-full bg-accent transition-all ${pct > 0 && pct < 100 ? 'border-r-2 border-[var(--outline)]' : ''}`} style={{ width: `${pct}%` }} />
             </div>
-            <div className="mt-2 h-3 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Tiến độ của nhóm">
-                <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${pct}%` }} />
-            </div>
-            <p className="mt-2 text-sm text-ink-2">{questLine(quest)}</p>
-            {last?.state === 'won' && <p className="mt-1 text-xs text-accent">Tuần trước cả nhóm đã đạt mục tiêu.</p>}
-            <ul className="mt-3 space-y-1.5">
+            <p className="mt-2.5 text-[17px] font-bold leading-snug text-ink" data-prose>{questLine(quest)}</p>
+            {last?.state === 'won' && <p className="mt-1 text-sm text-muted">Tuần trước cả nhóm đã đạt mục tiêu.</p>}
+            <ul className="mt-3 divide-y-[1.5px] divide-line border-t-[1.5px] border-line">
                 {quest.members.map((m) => (
-                    <li key={m.id} className="flex items-center gap-3 text-sm">
-                        <span className="flex-1 truncate text-ink">{m.id === meId ? `${m.name} (bạn)` : m.name}</span>
-                        <span className="font-mono text-xs text-muted">{m.damage} điểm{m.shielded.length ? ` · được đỡ ${m.shielded.length} ngày` : ''}</span>
+                    <li key={m.id} className="flex min-h-14 items-center gap-3 py-2">
+                        <span className="min-w-0 flex-1 truncate font-bold text-ink">{m.id === meId ? `${m.name} (bạn)` : m.name}</span>
+                        <span className="shrink-0 text-sm text-muted">{m.damage} điểm{m.shielded.length ? ` · được đỡ ${m.shielded.length} ngày` : ''}</span>
                         {m.id !== meId && quest.state === 'fighting' && (
-                            <button onClick={() => void shield(m.id)} aria-label={`Đỡ một ngày cho ${m.name}`} title="Mỗi tuần bạn đỡ được một ngày cho một bạn" className="h-7 w-7 lx-soft rounded-lg text-ink-2 hover:border-ink flex items-center justify-center">
-                                <Shield className="w-3.5 h-3.5" />
+                            <button onClick={() => void shield(m.id)} aria-label={`Đỡ một ngày cho ${m.name}`} title="Mỗi tuần bạn đỡ được một ngày cho một bạn" className="lx-soft lx-press flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface text-ink">
+                                <Shield className="h-5 w-5" />
                             </button>
                         )}
                     </li>
                 ))}
             </ul>
             {ms && total !== null && (
-                <p className="mt-2 text-xs text-ink-2">
-                    Cùng nhau đã học <span className="font-semibold text-accent">{total}</span> từ{ms.passed ? ` (qua mốc ${ms.passed})` : ''}
+                <p className="mt-2 text-[15px] leading-snug text-ink-2">
+                    Cùng nhau đã học <span className="font-extrabold text-ink">{total}</span> từ{ms.passed ? ` (qua mốc ${ms.passed})` : ''}
                     {ms.next ? `. Còn ${ms.next - total} từ nữa tới mốc ${ms.next}.` : '.'}
                 </p>
             )}
-            {quest.members.length > 1 && <p className="mt-2 text-[11px] text-subtle">Mỗi ngày: tối đa 10 điểm cho từ mới, 15 điểm khi đạt mục tiêu ngày. Mỗi tuần bạn đỡ được một ngày cho một bạn (tính như ngày đó đã đạt).</p>}
-            {msg && <p className="mt-1 text-xs text-accent">{msg}</p>}
-        </section>
+            {quest.members.length > 1 && <p className="mt-2 text-[13px] leading-snug text-muted">Mỗi ngày: tối đa 10 điểm cho từ mới, 15 điểm khi đạt mục tiêu ngày. Mỗi tuần bạn đỡ được một ngày cho một bạn (tính như ngày đó đã đạt).</p>}
+            {msg && <p className="mt-1 text-sm font-bold text-ink">{msg}</p>}
+        </BlockSection>
     );
 }
 
@@ -404,29 +402,18 @@ export function DatesCard({ buddies, reloadKey }: { buddies: BuddyInfo[]; reload
         URL.revokeObjectURL(url);
     };
     return (
-        <section className="lx-soft rounded-[18px] bg-surface p-4">
-            <div className="flex items-center justify-between">
-                <h2 className="flex items-center gap-2 font-semibold text-ink">
-                    <CalendarClock className="w-4 h-4 text-accent" /> Giờ học chung
-                </h2>
-                {buddies.length > 0 && (
-                    <span className="flex items-center gap-3 text-sm">
-                        <button onClick={() => setAdding((v) => (v === 'study' ? null : 'study'))} className="flex items-center gap-1 text-accent">
-                            <Plus className="w-4 h-4" /> Hẹn giờ
-                        </button>
-                        {ORATIO_URL && (
-                            <button onClick={() => setAdding((v) => (v === 'speaking' ? null : 'speaking'))} className="flex items-center gap-1 text-accent">
-                                <Plus className="w-4 h-4" /> Thi thử Speaking
-                            </button>
-                        )}
-                    </span>
-                )}
-            </div>
+        <BlockSection color={TOPIC_BLOCK.social} title="Giờ học chung" icon={<CalendarClock />}>
+            {buddies.length > 0 && (
+                <div className="mb-1 flex flex-wrap gap-2">
+                    <Chip on={adding === 'study'} onClick={() => setAdding((v) => (v === 'study' ? null : 'study'))}>Hẹn giờ</Chip>
+                    {ORATIO_URL && <Chip on={adding === 'speaking'} onClick={() => setAdding((v) => (v === 'speaking' ? null : 'speaking'))}>Thi thử Speaking</Chip>}
+                </div>
+            )}
             {adding && (
-                <div className="lx-soft mt-2 space-y-2 rounded-xl bg-surface-2 p-3">
-                    {adding === 'speaking' && <p className="text-xs text-muted">Cả hai vào Giờ thi của Oratio đúng giờ này, nói với người thật, rồi chấm cho nhau.</p>}
+                <div className="mt-3 space-y-2.5 rounded-[20px] border-2 border-[var(--outline)] bg-surface-2 p-3.5">
+                    {adding === 'speaking' && <p className="text-[15px] leading-snug text-ink-2">Cả hai vào Giờ thi của Oratio đúng giờ này, nói với người thật, rồi chấm cho nhau.</p>}
                     {buddies.length > 1 && (
-                        <select value={who || buddies[0].id} onChange={(e) => setWho(e.target.value)} aria-label="Hẹn với" className="lx-soft h-9 w-full rounded-lg bg-surface px-2 text-sm text-ink">
+                        <select value={who || buddies[0].id} onChange={(e) => setWho(e.target.value)} aria-label="Hẹn với" className={`${fieldClass} h-11 w-full !bg-surface`}>
                             {buddies.map((b) => (
                                 <option key={b.id} value={b.id}>
                                     {b.nickname}
@@ -434,28 +421,28 @@ export function DatesCard({ buddies, reloadKey }: { buddies: BuddyInfo[]; reload
                             ))}
                         </select>
                     )}
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="flex flex-wrap gap-2">
                         {slots.map((s) => (
-                            <button key={s.label} onClick={() => void book(s.at)} className="h-8 lx-soft rounded-lg px-2.5 text-xs text-ink-2 hover:border-ink">
+                            <Chip key={s.label} onClick={() => void book(s.at)}>
                                 {s.label}
-                            </button>
+                            </Chip>
                         ))}
                     </div>
                 </div>
             )}
             {shown.length === 0 ? (
-                <p className="mt-2 text-sm text-muted">{buddies.length === 0 ? 'Kết bạn rồi hẹn nhau học cùng một giờ.' : 'Chưa có hẹn. Hẹn một giờ, đến giờ cả hai vào học thì tính là học cùng nhau.'}</p>
+                <p className="mt-2 text-[15px] leading-snug text-muted">{buddies.length === 0 ? 'Kết bạn rồi hẹn nhau học cùng một giờ.' : 'Chưa có hẹn. Hẹn một giờ, đến giờ cả hai vào học thì tính là học cùng nhau.'}</p>
             ) : (
-                <ul className="mt-2 divide-y divide-line">
+                <ul className="divide-y-[1.5px] divide-line">
                     {shown.map((d) => {
                         const st = dateStatus(d, now);
                         const when = new Date(d.at);
                         return (
-                            <li key={d.id} className="py-2.5">
+                            <li key={d.id} className="py-3">
                                 <div className="flex items-center justify-between gap-3">
-                                    <p className="min-w-0 text-sm text-ink">
-                                        <span className="font-semibold">{d.with_name ?? 'Bạn học'}</span>
-                                        <span className="block text-xs text-muted">
+                                    <p className="min-w-0 text-ink">
+                                        <span className="font-extrabold">{d.with_name ?? 'Bạn học'}</span>
+                                        <span className="block text-sm leading-snug text-muted">
                                             {d.kind === 'speaking' ? 'Thi thử Speaking · ' : ''}{when.toLocaleDateString('vi-VN', { weekday: 'short', day: 'numeric', month: 'numeric' })} {when.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} ·{' '}
                                             {st === 'together' ? 'Đã học cùng nhau' : st === 'missed' ? 'Không kịp học cùng' : st === 'open' ? (d.their_in ? `${d.with_name ?? 'Bạn ấy'} đang học` : 'Đến giờ rồi') : 'Sắp tới'}
                                         </span>
@@ -475,17 +462,17 @@ export function DatesCard({ buddies, reloadKey }: { buddies: BuddyInfo[]; reload
                                                     setMsg(errText(e));
                                                 }
                                             }}
-                                            className="shrink-0 rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-on-accent"
+                                            className={buttonClass('primary', 'sm', 'shrink-0')}
                                         >
                                             {d.kind === 'speaking' ? 'Vào thi' : 'Vào học'}
                                         </button>
                                     )}
                                     {st === 'soon' && (
-                                        <span className="flex shrink-0 gap-3 text-xs">
-                                            <button onClick={() => download(d)} className="text-accent">
+                                        <span className="flex shrink-0 flex-col items-end gap-1 text-sm font-bold">
+                                            <button onClick={() => download(d)} className="text-ink underline underline-offset-4">
                                                 Thêm vào lịch
                                             </button>
-                                            <button onClick={() => void dateCancel(d.id).then(load)} className="text-subtle hover:text-danger">
+                                            <button onClick={() => void dateCancel(d.id).then(load)} className="text-muted hover:text-danger">
                                                 Huỷ
                                             </button>
                                         </span>
@@ -496,8 +483,8 @@ export function DatesCard({ buddies, reloadKey }: { buddies: BuddyInfo[]; reload
                     })}
                 </ul>
             )}
-            {msg && <p className="mt-1 text-xs text-danger">{msg}</p>}
-        </section>
+            {msg && <p className="mt-1 text-sm font-medium text-danger">{msg}</p>}
+        </BlockSection>
     );
 }
 
@@ -540,57 +527,54 @@ export function AsksCard({ reloadKey }: { reloadKey: number }) {
         }
     };
     return (
-        <section className="lx-soft rounded-[18px] bg-surface p-4">
-            <h2 className="flex items-center gap-2 font-semibold text-ink">
-                <MessageCircleQuestion className="w-4 h-4 text-accent" /> Đặt câu cho nhau
-            </h2>
-            <ul className="mt-2 divide-y divide-line">
+        <BlockSection color={TOPIC_BLOCK.study} title="Đặt câu cho nhau" icon={<MessageCircleQuestion />} bodyClassName="px-4 pb-3 pt-1">
+            <ul className="divide-y-[1.5px] divide-line">
                 {box.to_answer.map((a) => (
-                    <li key={a.id} className="py-2.5 space-y-1.5">
-                        <p className="text-sm text-ink">
-                            <span className="font-semibold">{a.from_name ?? 'Bạn học'}</span> nhờ bạn đặt một câu với từ <span lang="en" className="font-semibold text-accent">{wordOf(a.card_id) ?? '...'}</span>
+                    <li key={a.id} className="space-y-2.5 py-3.5">
+                        <p className="leading-snug text-ink">
+                            <span className="font-extrabold">{a.from_name ?? 'Bạn học'}</span> nhờ bạn đặt một câu với từ <span lang="en" className="font-extrabold text-ink underline decoration-2 underline-offset-4">{wordOf(a.card_id) ?? '...'}</span>
                         </p>
                         <div className="flex gap-2">
-                            <input value={text[a.id] ?? ''} onChange={(e) => setText({ ...text, [a.id]: e.target.value.slice(0, ASK_MAX) })} placeholder="Câu của bạn" maxLength={ASK_MAX} lang="en" aria-label="Câu của bạn" className="lx-soft h-9 min-w-0 flex-1 rounded-lg bg-surface px-3 text-sm text-ink" />
-                            <button onClick={() => void answer(a.id)} disabled={(text[a.id] ?? '').trim().length < 3} className="lx-hard lx-press h-9 rounded-lg bg-accent px-3 text-xs font-extrabold text-on-accent disabled:opacity-40">
+                            <input value={text[a.id] ?? ''} onChange={(e) => setText({ ...text, [a.id]: e.target.value.slice(0, ASK_MAX) })} placeholder="Câu của bạn" maxLength={ASK_MAX} lang="en" aria-label="Câu của bạn" className={`${fieldClass} h-11 min-w-0 flex-1 text-base`} />
+                            <Button onClick={() => void answer(a.id)} disabled={(text[a.id] ?? '').trim().length < 3}>
                                 Gửi
-                            </button>
+                            </Button>
                         </div>
                     </li>
                 ))}
                 {box.answers.slice(0, 5).map((a) => (
-                    <li key={a.id} className="py-2.5">
-                        <p className="text-xs text-muted">
+                    <li key={a.id} className="py-3">
+                        <p className="text-sm text-muted">
                             {a.from_name ?? 'Bạn học'} đặt câu với <span lang="en">{wordOf(a.card_id) ?? '...'}</span>:
                         </p>
-                        <p lang="en" className="mt-0.5 text-sm text-ink">“{a.answer}”</p>
-                        <div role="group" aria-label="Chấm câu này" className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                        <p lang="en" className="mt-1 text-[17px] font-bold leading-snug text-ink">“{a.answer}”</p>
+                        <div role="group" aria-label="Chấm câu này" className="mt-2.5 flex flex-wrap items-center gap-2">
                             {ASK_FLAGS.map((f) => {
                                 const on = (rating[a.id] ?? a.rating ?? []).includes(f.id);
                                 return (
-                                    <button key={f.id} aria-pressed={on} onClick={() => void rate(a.id, f.id, a.rating)} className={`h-7 rounded-md border px-2.5 text-xs ${on ? (f.good ? 'border-accent text-accent' : 'border-danger text-danger') : 'border-line text-ink-2'}`}>
+                                    <button key={f.id} aria-pressed={on} onClick={() => void rate(a.id, f.id, a.rating)} className={`h-9 whitespace-nowrap rounded-xl border-[1.5px] border-[var(--outline)] px-3 text-sm font-bold ${on ? 'text-[var(--on-block)]' : 'bg-surface text-ink-2'}`} style={on ? { background: f.good ? BRAND.lime : BRAND.pink } : undefined}>
                                         {f.label}
                                     </button>
                                 );
                             })}
-                            <button onClick={() => void askReport(a.id).then(load)} className="h-7 px-1.5 text-[11px] text-subtle hover:text-danger">
+                            <button onClick={() => void askReport(a.id).then(load)} className="h-9 px-1.5 text-sm font-medium text-muted hover:text-danger">
                                 Báo cáo
                             </button>
                         </div>
                     </li>
                 ))}
                 {(box.rated ?? []).slice(0, 3).map((r) => (
-                    <li key={'r' + r.id} data-testid="ask-verdict" className="py-2.5 text-sm">
-                        <p className="text-xs text-muted">
+                    <li key={'r' + r.id} data-testid="ask-verdict" className="py-3">
+                        <p className="text-sm text-muted">
                             {r.from_name ?? 'Bạn học'} chấm câu của bạn với <span lang="en">{wordOf(r.card_id) ?? '...'}</span>:
                         </p>
-                        <p className="mt-0.5 text-ink">{askVerdict(r.rating)}</p>
+                        <p className="mt-1 font-bold text-ink">{askVerdict(r.rating)}</p>
                     </li>
                 ))}
             </ul>
-            {box.waiting > 0 && <p className="text-xs text-muted">Đang chờ {box.waiting} câu trả lời từ bạn bè.</p>}
-            {msg && <p className="mt-1 text-xs text-accent">{msg}</p>}
-        </section>
+            {box.waiting > 0 && <p className="text-sm text-muted">Đang chờ {box.waiting} câu trả lời từ bạn bè.</p>}
+            {msg && <p className="mt-1 text-sm font-bold text-ink">{msg}</p>}
+        </BlockSection>
     );
 }
 
@@ -608,16 +592,16 @@ export function PushCard() {
     }, []);
     if (support === 'unsupported' || on === null) return null;
     if (support === 'ios-install') {
-        return <p className="lx-soft rounded-[18px] bg-surface p-4 text-xs text-muted">Muốn nhận nhắc trên iPhone: bấm Chia sẻ, chọn “Thêm vào Màn hình chính”, rồi mở Lexica từ biểu tượng đó (iOS 16.4 trở lên).</p>;
+        return <p className="lx-soft rounded-[20px] bg-surface p-4 text-sm leading-snug text-muted">Muốn nhận nhắc trên iPhone: bấm Chia sẻ, chọn “Thêm vào Màn hình chính”, rồi mở Lexica từ biểu tượng đó (iOS 16.4 trở lên).</p>;
     }
     return (
-        <section className="lx-soft rounded-[18px] bg-surface p-4 flex items-center justify-between gap-3">
+        <section className="lx-soft flex items-center justify-between gap-3 rounded-[20px] bg-surface p-4">
             <p className="min-w-0 text-sm text-ink-2">
-                <span className="flex items-center gap-1.5 font-semibold text-ink">
-                    {on ? <Bell className="w-4 h-4 text-accent" /> : <BellOff className="w-4 h-4 text-muted" />} {on ? 'Đang bật nhắc' : 'Nhắc mình'}
+                <span className="flex items-center gap-1.5 text-base font-extrabold text-ink">
+                    {on ? <Bell className="h-5 w-5" /> : <BellOff className="h-5 w-5 text-muted" />} {on ? 'Đang bật nhắc' : 'Nhắc mình'}
                 </span>
-                <span className="block text-xs text-muted">{on ? 'Có quà, câu hỏi từ bạn, hay sắp đến giờ học chung là máy báo.' : 'Báo khi bạn tặng từ, nhờ đặt câu, hoặc sắp đến giờ học chung. Tối đa vài lần mỗi ngày, im lặng từ 22 giờ đến 8 giờ.'}</span>
-                {msg && <span className="mt-1 block text-xs text-warning">{msg}</span>}
+                <span className="mt-0.5 block text-sm leading-snug text-muted">{on ? 'Có quà, câu hỏi từ bạn, hay sắp đến giờ học chung là máy báo.' : 'Báo khi bạn tặng từ, nhờ đặt câu, hoặc sắp đến giờ học chung. Tối đa vài lần mỗi ngày, im lặng từ 22 giờ đến 8 giờ.'}</span>
+                {msg && <span className="mt-1 block text-sm font-medium text-danger">{msg}</span>}
             </p>
             <button
                 onClick={async () => {
@@ -633,7 +617,7 @@ export function PushCard() {
                         setOn(true);
                     } else setMsg(r === 'denied' ? 'Bạn đã từ chối. Bật lại trong cài đặt thông báo của trình duyệt.' : 'Chưa bật được, thử lại sau.');
                 }}
-                className={`shrink-0 h-9 rounded-lg px-3 text-sm font-semibold ${on ? 'border border-line text-ink-2' : 'bg-accent text-on-accent'}`}
+                className={buttonClass('secondary', 'sm', 'shrink-0')}
             >
                 {on ? 'Tắt' : 'Bật nhắc'}
             </button>

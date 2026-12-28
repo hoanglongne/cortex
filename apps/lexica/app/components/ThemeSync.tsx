@@ -10,7 +10,7 @@ export const THEME_EVENT = 'lexica-theme';
 /** Keeps data-theme (and data-branch, for styles that need the branch) on <html> in step with the saved choice, the system setting and the learner's branch. */
 export default function ThemeSync() {
     const branch = useLexicaStore((s) => s.path?.branch ?? null);
-    const [pref, setPref] = useState<ThemePref>('dark');
+    const [pref, setPref] = useState<ThemePref>('light');
     useEffect(() => {
         const read = () => {
             try { setPref(parseThemePref(localStorage.getItem(THEME_KEY))); } catch { /* private mode */ }

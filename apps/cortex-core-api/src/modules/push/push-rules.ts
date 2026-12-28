@@ -83,3 +83,16 @@ export function groupBy<T>(
   }
   return out;
 }
+
+/** Plus ending soon. `days` is whole days left (rounded up). */
+export function plusExpiryPayload(days: number): PushPayload {
+  return {
+    title: 'Plus của bạn sắp hết hạn',
+    body:
+      days <= 1
+        ? 'Plus hết hạn trong hôm nay hoặc ngày mai. Gia hạn nếu bạn muốn giữ lượt AI cao.'
+        : `Plus còn ${days} ngày. Gia hạn nếu bạn muốn giữ lượt AI cao.`,
+    url: '/plus?from=expiry',
+    tag: 'plus-expiry',
+  };
+}

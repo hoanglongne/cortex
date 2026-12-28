@@ -19,6 +19,8 @@ import { addAttempt, type SoundLog } from '../lib/pronunciation/soundLog';
 import { addPlay, type GameLog } from '../lib/games/daily';
 import { canMarkKnown, markKnown as addKnown, unmarkKnown as dropKnown, withoutKnown, type KnownWords } from '../lib/journey/known';
 import { gameReview, type GameAnswer } from '../lib/games/rounds';
+import { certTarget } from '../lib/journey/certLevel';
+import { talkTarget } from '../lib/journey/talkLevel';
 import { addRecall, type ReviewLog } from '../lib/journey/reviewLog';
 import { APPLIED_KEEP, arenaReview } from '../lib/arenaReview';
 import type { ArenaResult } from '@cortex/classroom';
@@ -73,6 +75,8 @@ interface LexicaStore {
 
     // Difficulty Level Selection
     selectedLevel: DifficultyLevel | 'all' | null; // null = not selected yet
+    /** When the level was last chosen (ms): words known before that no longer raise the difficulty (lib/journey/certLevel.ts). */
+    levelSince: number;
 
     // Level Test Flow
     hasSeenWelcome: boolean; // Has user seen the welcome screen
@@ -142,7 +146,7 @@ interface LexicaStore {
     /** Opens today's log (keeps it if it is already today's). */
     startToday: () => void;
     finishStage: (stage: Stage) => void;
-    /** "Học thêm" after the day's session: the four stages again, with their own words. */
+    /** "Học thêm" after the day's session: the stages again, with their own words. */
     startExtraRound: () => void;
     /** The last stage is done: today counts as a day of the path. */
     completeToday: () => void;
@@ -254,13 +258,15 @@ interface LexicaStore {
     /** A class quiz's results: wrong words back into review, quick right ones as a right recall. */
     applyArena: (results: ArenaResult[]) => { again: number; recalled: number; queued: number };
     /** A finished game: wrong words come again, right ones count as a recall (lib/games/rounds.ts). */
-    applyGame: (answers: GameAnswer[], score?: number) => { again: number; recalled: number };
+    applyGame: (answers: GameAnswer[], score?: number, words?: number) => { again: number; recalled: number };
     /** Rounds played and best score per day, 14 days (lib/games/daily.ts). */
     gameLog: GameLog;
     /** Words the learner said they already know at the first meeting (lib/journey/known.ts). */
     knownWords: KnownWords;
     /** "Đã biết, không học": the word is out of the deck for good. False when today's cap is reached. */
     markKnown: (cardId: string) => boolean;
+    /** After "đã biết", swaps the cards now too easy out of the deck in hand (lib/journey/talkLevel.ts, certLevel.ts). */
+    retuneDeck: (knownId: string) => void;
     /** Puts a known word back into learning. */
     unmarkKnown: (cardId: string) => void;
 
@@ -281,6 +287,9 @@ interface LexicaStore {
     /** Moves a card further down the current deck (recall retest). */
     deferCard: (cardId: string, offset: number) => void;
 }
+
+/** A new card this far below the learner's target is swapped out of the deck. */
+const TOO_EASY_GAP = 60;
 
 const INITIAL_USER_STATS: UserStats = {
     currentElo: 1000,
@@ -347,6 +356,7 @@ export const useLexicaStore = create<LexicaStore>()(
             lastEnergyReset: getMidnightTimestamp(),
             currentDeck: [],
             selectedLevel: null, // User hasn't selected level yet
+            levelSince: 0,
             currentStreak: 0,
             longestStreak: 0,
             lastActivityDate: null,
@@ -701,22 +711,23 @@ export const useLexicaStore = create<LexicaStore>()(
                 const { userStats, cardProgress, selectedLevel, queuedCardIds } = get();
 
                 // Words added from a passage ("Thêm vào phiên học") come first, as new cards.
-                const forcedCardIds = queuedCardIds.filter(id => !cardProgress[id]);
+                // One the learner has answered or marked known since (here, or on another device) leaves the queue.
+                const forcedCardIds = queuedCardIds.filter(id => !cardProgress[id] && (get().knownWords ?? {})[id] === undefined && getCard(id));
 
                 // Only inject review cards if:
                 // 1. Auto-review is enabled
                 // 2. Haven't injected review cards yet this session
                 // DISABLED: We don't inject review cards into main deck anymore
                 const shouldInjectReview = false;
-                const newDeck = withoutKnown(generateInitialDeck(userStats, cardProgress, selectedLevel, forcedCardIds, shouldInjectReview, get().path?.branch ?? 'cert'), get().knownWords ?? {});
+                const newDeck = withoutKnown(generateInitialDeck(userStats, cardProgress, selectedLevel, forcedCardIds, shouldInjectReview, get().path?.branch ?? 'cert', get().knownWords ?? {}, get().levelSince), get().knownWords ?? {});
 
                 // Mark that we've injected review cards (so it won't happen again on next loadNewDeck)
-                const dealt = new Set(newDeck.map(c => c.id));
-                const queued = forcedCardIds.filter(id => !dealt.has(id));
+                // The deck is not saved, so a queued word stays in the queue until it is answered (it then has
+                // progress and is filtered out above). Dropping it once dealt lost it on a page reload.
                 if (shouldInjectReview) {
-                    set({ currentDeck: newDeck, queuedCardIds: queued, reviewCardsInjectedThisSession: true });
+                    set({ currentDeck: newDeck, queuedCardIds: forcedCardIds, reviewCardsInjectedThisSession: true });
                 } else {
-                    set({ currentDeck: newDeck, queuedCardIds: queued });
+                    set({ currentDeck: newDeck, queuedCardIds: forcedCardIds });
                 }
             },
 
@@ -768,7 +779,7 @@ export const useLexicaStore = create<LexicaStore>()(
 
             // Set selected difficulty level
             setSelectedLevel: (level) => {
-                set({ selectedLevel: level });
+                set({ selectedLevel: level, levelSince: Date.now() });
                 // Reload deck with new level filter
                 get().loadNewDeck();
             },
@@ -955,6 +966,7 @@ export const useLexicaStore = create<LexicaStore>()(
                     currentDeck: updatedDeck,
                     ...withJourneys(journeys, get().stepHistory),
                 });
+                get().retuneDeck(cardId);
 
                 // CORTEX Integration: Send to Hub automatically
                 analytics.swipe('right', cardId, 'manual');
@@ -984,7 +996,7 @@ export const useLexicaStore = create<LexicaStore>()(
             queueCards: (cardIds) => {
                 const { queuedCardIds, cardProgress, currentDeck } = get();
                 const known = get().knownWords ?? {};
-                const fresh = [...new Set(cardIds)].filter(id => known[id] === undefined && !cardProgress[id] && !queuedCardIds.includes(id) && !currentDeck.some(c => c.id === id) && getCard(id));
+                const fresh = [...new Set(cardIds)].filter(id => sameWordIds(id).every(same => known[same] === undefined && !cardProgress[same]) && !queuedCardIds.includes(id) && !currentDeck.some(c => c.id === id) && getCard(id));
                 if (fresh.length === 0) return 0;
                 // Cards already dealt stay put; queued ones go first in the next deck.
                 set({ queuedCardIds: [...fresh, ...queuedCardIds] });
@@ -1007,11 +1019,26 @@ export const useLexicaStore = create<LexicaStore>()(
                 const { knownWords, currentDeck, queuedCardIds } = get();
                 if (!canMarkKnown(knownWords, Date.now())) return false;
                 set({ knownWords: addKnown(knownWords, cardId, Date.now()), currentDeck: currentDeck.filter((c) => c.id !== cardId), queuedCardIds: queuedCardIds.filter((id) => id !== cardId) });
+                get().retuneDeck(cardId);
                 return true;
             },
+            retuneDeck: (knownId) => {
+                const { currentDeck, cardProgress, knownWords, selectedLevel, userStats, path, levelSince } = get();
+                const branch = path?.branch ?? 'cert';
+                if ((getCard(knownId)?.branch ?? 'cert') !== branch) return;
+                const target = branch === 'talk'
+                    ? talkTarget(selectedLevel, cardProgress, knownWords, (id) => getCard(id))
+                    : certTarget({ level: selectedLevel, elo: userStats.currentElo, progress: cardProgress, known: knownWords, since: levelSince }, (id) => getCard(id));
+                // New cards well below the new target go; the learner's own picks and words already met stay.
+                const keep = currentDeck.filter((c) => (c.branch ?? 'cert') !== branch || c.queued || cardProgress[c.id] || c.elo >= target - TOO_EASY_GAP);
+                if (keep.length === currentDeck.length && keep.length > 0) return;
+                const have = new Set(keep.map((c) => c.id));
+                const fresh = generateInitialDeck(userStats, cardProgress, selectedLevel, [], false, branch, knownWords, levelSince).filter((c) => !have.has(c.id));
+                set({ currentDeck: [...keep, ...fresh].slice(0, Math.max(currentDeck.length, 1)) });
+            },
             unmarkKnown: (cardId) => set({ knownWords: dropKnown(get().knownWords, cardId) }),
-            applyGame: (answers, score = 0) => {
-                set({ gameLog: addPlay(get().gameLog ?? {}, localDate(), score) });
+            applyGame: (answers, score = 0, words = answers.length) => {
+                set({ gameLog: addPlay(get().gameLog ?? {}, localDate(), score, words) });
                 const plan = gameReview(answers, (id) => Boolean(get().cardProgress[id]));
                 for (const id of plan.again) get().submitReviewAnswer(id, false);
                 for (const id of plan.recalled) get().submitReviewAnswer(id, true, 'good');
@@ -1063,7 +1090,7 @@ export const useLexicaStore = create<LexicaStore>()(
                     // Said "I know this": a graded right answer at the recognition step.
                     get().recordEvidence({ cardId, facet: 'recog', source: 'dial', outcome: 'right', weight: 1, at: Date.now() });
                 } else delete next[cardId];
-                set({ dialKnown: next });
+                set({ dialKnown: next, ...(known ? { queuedCardIds: get().queuedCardIds.filter((id) => id !== cardId) } : {}) });
             },
 
             rateDialRule: (key, vote) => {
@@ -1150,6 +1177,7 @@ export const useLexicaStore = create<LexicaStore>()(
                 soundEnabled: state.soundEnabled, // Persist voice/touch preference
                 autoReviewInDeck: state.autoReviewInDeck, // Persist auto-review setting
                 selectedLevel: state.selectedLevel, // Persist user's level choice
+                levelSince: state.levelSince,
                 hasSeenWelcome: state.hasSeenWelcome, // Persist welcome screen state
                 hasSeenOnboarding: state.hasSeenOnboarding,
                 testScore: state.testScore, // Persist test score

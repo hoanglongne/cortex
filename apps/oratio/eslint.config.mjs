@@ -21,6 +21,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Measurement scripts run by hand (PERF.md)
+    "scripts/perf/**",
   ]),
 ]);
 

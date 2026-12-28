@@ -19,6 +19,7 @@ import {
 } from '../lib/games/market';
 import { dailyBoard, loadMemory, saveMemory, submitDaily, type DailyRow } from '../lib/games/marketMemory';
 import { Bar } from './Shell';
+import { fromTelex } from '../lib/telex';
 
 const TOPIC_LABEL = Object.fromEntries(TOPICS.map((t) => [t.id, t.label]));
 const money = (x: number) => Math.round(x).toLocaleString('vi-VN');
@@ -129,7 +130,7 @@ export default function MarketGame({ cards, bank, onAgain }: { cards: MarketSour
         const mem = remember(memory, night, daily ? day : null);
         setMemory(mem);
         saveMemory(mem);
-        applyGame([], score);
+        applyGame([], score, night.answers.length);
         const branch = useLexicaStore.getState().path?.branch ?? 'none';
         const right = night.answers.filter((a) => a.correct).length;
         capture('game_finish', { game: 'market', score, right, total: night.answers.length, branch, ms: finishGame() });
@@ -484,7 +485,7 @@ function TypeProof({ g, mirror, shown, right, onSubmit }: { g: Goods; mirror: bo
                 autoFocus
                 value={typed}
                 disabled={shown}
-                onChange={(e) => setTyped(e.target.value)}
+                onChange={(e) => setTyped(fromTelex(e.target.value))}
                 autoCapitalize="off"
                 autoCorrect="off"
                 spellCheck={false}

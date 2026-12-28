@@ -53,6 +53,39 @@ Thứ tự sản xuất theo mức hay dùng: (1) xin lỗi, cảm ơn, nhờ v�
 - **Đường lùi**: khi người học Giao tiếp đã bắt đầu hết mọi cụm ở mức của mình, Home hiện thẻ đề nghị chuyển sang Chứng chỉ (`TalkRanOutCard`, sự kiện `talk_ran_out_switch`).
 
 ## Còn lại (chưa làm được từ repo)
+- **Bảng để duyệt:** `docs/LEXICA_TALK_REVIEW.md` liệt kê cả 473 thẻ (cụm, nghĩa, câu dùng thật, tình huống, câu mẫu) kèm cột "Duyệt" cho người bản ngữ. Tạo lại bằng `node --experimental-strip-types scripts/talk-review.mjs` trong `apps/lexica`.
+- **Âm thanh:** thẻ đi kèm app đã nằm trong danh sách của `tools/lexica-voices` (qua `getAllCards`). Chạy workflow **Lexica voices** trong tab Actions một lần (cần secrets Supabase) là có đủ giọng cho cả 473 thẻ. Chưa kiểm sau khi chạy.
 - 433 thẻ mới do AI soạn, **chưa có người bản ngữ duyệt** sắc thái nghĩa. Nên duyệt trước khi kéo người dùng mới.
 - Âm thanh cho thẻ mới chưa kiểm.
 - Gói `talk` từ Studio không đếm được từ repo; số này cộng thêm vào 473 thẻ đi kèm.
+
+## Tiêu chí giữ thẻ (issue #339, 2026-12-17)
+Người học phản hồi: nhiều thẻ Giao tiếp dễ đến mức coi thường ("miss you", "take the subway"). Từ nay một thẻ chỉ được phát nếu thoả ít nhất một ý:
+1. **Người Việt hay nói sai hoặc dịch từng chữ sai**: "get used to" (khác "used to"), "look forward to" (đi với V-ing), "it depends", "would you mind".
+2. **Người bản ngữ dùng nhiều mà sách ít dạy**: "I hate to bother you", "call it a day", "cut it out", "caught off guard".
+3. **Sắc thái lịch sự hoặc giọng điệu**: "I was wondering if", "with all due respect", "if you don't mind".
+4. **Thành ngữ và cụm động từ** nghĩa không đoán được từ từng chữ: "come across", "turn out", "bite the bullet".
+
+Bỏ (ngừng phát) cụm mà người học từ B1 đã biết và đứng riêng không dạy thêm gì: lời chào cơ bản, chỉ đường ("turn left"), đồ ăn thức uống, việc nhà ("do the dishes"), "happy birthday"…
+
+Đã làm: ngừng phát **125 thẻ** (`TALK_RETIRED` trong `app/data/talkCards.ts`; thẻ vẫn còn trong bộ nên tiến độ đã có không mất), thêm **41 thẻ** sâu hơn (g475 đến g516). Còn lại để phát: 61 Cơ bản, 224 Trung cấp, 95 Nâng cao. Người chọn mức Cơ bản chỉ có khoảng 6 ngày thẻ mới rồi được gợi ý lên mức tiếp (thẻ "hết thẻ mới" của #218).
+
+Chưa làm được: người bản ngữ duyệt (#218). Việc phân loại "quá dễ" ở đây là phán đoán của AI, nên danh sách `TALK_RETIRED` là chỗ người duyệt nên xem đầu tiên.
+
+## Đổi luật chọn thẻ (2026-12-26, thay cho mục trên)
+Người dùng thử vẫn thấy nhiều cụm "nhảm tới mức nực cười". Lần trước chỉ bỏ những cụm trông quá dễ, nên phần còn lại vẫn đầy "to go", "I'm full", "the bill". Luật mới đảo ngược: **cụm nào không viết được lý do đáng học thì không được phát**.
+
+- Lý do nằm ở `app/data/talkNotes.ts`, hiện ngay dưới nghĩa trên thẻ. Lý do hợp lệ: nghĩa không đoán được từ từng chữ, lỗi người Việt hay mắc, hoặc nói được với ai. "Hay dùng" không phải lý do.
+- `TALK_RETIRED` tự tính: mọi thẻ không có ghi chú. Thẻ đó không được phát, không vào Ôn, Nói, Chơi, Album; tiến độ cũ vẫn giữ.
+- Đang phát **292 thẻ**: 139 thẻ cũ có lý do, 153 cụm mới (g517 đến g669). Không còn mức Cơ bản trong nhánh này.
+- Nhánh Giao tiếp không còn chặn theo mức. Độ khó bắt đầu theo mức đã chọn rồi tăng theo những cụm người học nói đã biết (`lib/journey/talkLevel.ts`).
+- Thẻ thử đầu tiên khi mở app chỉ lấy từ `FIRST_PHRASES` (`TryFirst.tsx`): cụm trông dễ mà nghĩa bất ngờ.
+- Ghi chú và cụm mới do AI soạn, vẫn cần người bản ngữ duyệt (#218). Gói `talk` từ Studio không qua luật này.
+
+## Đủ thẻ cho 30 ngày ở nhịp 15 từ/ngày (2026-12-28)
+Bộ 292 thẻ hết trước ngày 30 ở nhịp 10, và khoảng ngày 20 ở nhịp 15. Thêm **291 cụm** (g670 đến g960), đang phát **583 thẻ**: 255 Trung cấp, 328 Nâng cao.
+
+- Vẫn theo luật ở mục trên: cụm nào cũng có ghi chú vì sao đáng học. Khi soạn đã bỏ những cụm còn quá dễ (give up, pay attention, rush hour, take a nap…).
+- Không thêm từ đơn: nhánh này toàn cụm, game cần từ đơn (Mưa từ, Lưới chữ, Thám tử) vẫn khoá với nhánh này.
+- Chủ đề được thêm nhiều: cảm xúc, quan hệ, tiền bạc và trả giá, công việc, sức khoẻ, đồng ý và phản đối khéo, xin phép và từ chối lịch sự, nối ý khi kể chuyện, tục ngữ có câu tương đương trong tiếng Việt.
+- Chưa làm: người bản ngữ duyệt (`LEXICA_TALK_REVIEW.md`), giọng đọc thu sẵn cho cụm mới (chạy workflow **Lexica voices**).

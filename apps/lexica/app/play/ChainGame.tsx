@@ -7,6 +7,8 @@ import { botReply, CHANCES, check, describeLimits, limitsAt, makeDict, MESSAGES,
 import type { GameAnswer, GameCard } from '../lib/games/rounds';
 import { Bar, Over } from './Shell';
 import { edge, GAME_COLOR, tint } from './theme';
+import { fromTelex } from '../lib/telex';
+import { useAnswerSound } from './useGameSound';
 
 let dictPromise: Promise<Dict> | null = null;
 /** The two word lists load once, the first time the game opens. */
@@ -44,6 +46,7 @@ function Chain({ dict, known, bank, onAgain }: { dict: Dict; known: GameCard[]; 
     const [end, setEnd] = useState<string | null>(null);
     const [score, setScore] = useState(0);
     const [answers, setAnswers] = useState<GameAnswer[]>([]);
+    useAnswerSound(answers);
     const [letter] = useState(() => RULE_LETTERS[Math.floor(Math.random() * RULE_LETTERS.length)]);
     const mine = chain.filter((x) => x.who === 'me').length;
     const limits = limitsAt(mine + 1, letter);
@@ -134,7 +137,7 @@ function Chain({ dict, known, bank, onAgain }: { dict: Dict; known: GameCard[]; 
                 <p className="text-xs text-muted">{chain.length === 1 ? "Máy ra từ đầu tiên. Nối tiếp bằng chữ cuối" : "Từ mới nhất của máy. Nối tiếp bằng chữ cuối"}</p>
                 <p className="mt-1 text-4xl font-bold tracking-tight text-ink">
                     {last.slice(0, -1)}
-                    <span style={{ color: c }}>{last.slice(-1)}</span>
+                    <span className="rounded-lg px-1.5 text-[var(--on-block)]" style={{ background: c }}>{last.slice(-1)}</span>
                 </p>
             </motion.div>
             <ol className="space-y-1" aria-label="Chuỗi từ">
@@ -168,7 +171,7 @@ function Chain({ dict, known, bank, onAgain }: { dict: Dict; known: GameCard[]; 
                 }}
                 className="flex gap-2"
             >
-                <input value={typed} onChange={(e) => setTyped(e.target.value)} autoFocus autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-label="Từ của bạn" placeholder={`Một từ bắt đầu bằng "${last.slice(-1).toUpperCase()}"`} className="lx-soft flex-1 h-12 px-4 rounded-xl bg-surface text-ink" />
+                <input value={typed} onChange={(e) => setTyped(fromTelex(e.target.value))} autoFocus autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-label="Từ của bạn" placeholder={`Một từ bắt đầu bằng "${last.slice(-1).toUpperCase()}"`} className="lx-soft flex-1 h-12 px-4 rounded-xl bg-surface text-ink" />
                 <button type="submit" className="h-12 px-5 rounded-xl font-bold text-on-status" style={{ background: c }}>
                     Nối
                 </button>

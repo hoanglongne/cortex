@@ -19,6 +19,13 @@ pnpm native:build          # build tĩnh + cap sync
 npx cap open android       # mở Android Studio, bấm Run
 ```
 
+Build bằng dòng lệnh và cài lên điện thoại (đã chạy thật):
+- `cap sync` cần Node 22 trở lên (Node 20 báo lỗi); Gradle cần JDK 17 trở lên (đã thử JDK 21).
+- Đặt `ANDROID_HOME` (Mac: `~/Library/Android/sdk`) hoặc tạo `android/local.properties` có `sdk.dir=...`, không thì Gradle báo "SDK location not found".
+- `cd android && ./gradlew assembleDebug`, file ra ở `android/app/build/outputs/apk/debug/app-debug.apk`.
+- Cài: `adb install -r app-debug.apk` (`-r` giữ dữ liệu cũ trong app).
+- Nếu USB không hiện hộp thoại cho phép: dùng Wireless debugging. Trong Developer options chọn "Pair device with pairing code", rồi `adb pair <ip:cổng ghép đôi> <mã>`, sau đó `adb connect <ip:cổng kết nối>`. Mã hết hạn khi đóng hộp thoại; cổng ghép đôi lấy từ `adb mdns services`.
+
 ## Chạy iOS (chỉ Mac, cần Xcode và CocoaPods)
 ```
 cd apps/lexica

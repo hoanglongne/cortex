@@ -1,15 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { addPlay, goalMet, weekSummary } from '../../app/lib/games/daily';
+import { addPlay, goalMet, weekSummary, wordsOn } from '../../app/lib/games/daily';
 import { weekBoard, type DuelListItem } from '../../app/lib/duels';
 
 describe('daily game goal', () => {
     it('counts plays and keeps the best score per day', () => {
-        let log = addPlay({}, '2026-05-10', 40);
-        log = addPlay(log, '2026-05-10', 70);
-        log = addPlay(log, '2026-05-10', 20);
-        expect(log['2026-05-10']).toEqual({ plays: 3, best: 70 });
+        let log = addPlay({}, '2026-05-10', 40, 10);
+        log = addPlay(log, '2026-05-10', 70, 8);
+        log = addPlay(log, '2026-05-10', 20, 4);
+        expect(log['2026-05-10']).toEqual({ plays: 3, best: 70, words: 22 });
         expect(goalMet(log, '2026-05-10')).toBe(true);
         expect(goalMet(log, '2026-05-11')).toBe(false);
+    });
+
+    it('does not count a round that answered nothing, or old logs without words', () => {
+        const log = addPlay({}, '2026-05-10', 0);
+        expect(goalMet(log, '2026-05-10')).toBe(false);
+        expect(goalMet({ '2026-05-10': { plays: 5, best: 90 } }, '2026-05-10')).toBe(false);
+        expect(wordsOn(log, '2026-05-10')).toBe(0);
     });
 
     it('keeps only 14 days', () => {

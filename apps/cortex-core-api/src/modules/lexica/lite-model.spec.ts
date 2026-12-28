@@ -4,7 +4,7 @@ import type { StudioLlm } from '../studio/studio-llm';
 import type { SupabaseService } from '../supabase/supabase.service';
 import type { AiQuota } from './ai-quota';
 
-const quota = { take: () => Promise.resolve(true) } as unknown as AiQuota;
+const quota = { limitHit: () => Promise.resolve(null) } as unknown as AiQuota;
 const supabase = { serviceClient: () => null } as unknown as SupabaseService;
 const llm = {
   generateJson: jest.fn(() =>

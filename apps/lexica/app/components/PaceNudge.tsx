@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { localDate } from '../lib/engagement/ghost';
+import { buttonClass } from './ui';
 import { nudgeQuiet, paceNudge } from '../lib/journey/pace';
 
 /**
@@ -21,9 +22,9 @@ export default function PaceNudge() {
     if (!nudge) return null;
 
     return (
-        <div data-testid="pace-nudge" className="rounded-2xl border border-warning/40 bg-warning/5 p-4 space-y-3">
-            <p className="text-sm text-ink">
-                {nudge.shortDays}/7 ngày qua bạn chưa học đủ {path.pace} từ, trung bình {nudge.average} từ/ngày. Hạ xuống <span className="font-semibold">{nudge.suggested} từ/ngày</span> cho vừa sức nhé?
+        <div data-testid="pace-nudge" className="lx-hard space-y-3 rounded-[24px] p-4 text-[var(--on-block)]" style={{ background: 'var(--topic-money)' }}>
+            <p className="text-[15px] font-medium">
+                {nudge.shortDays}/7 ngày qua bạn chưa học đủ {path.pace} từ, trung bình {nudge.average} từ/ngày. Hạ xuống <span className="font-extrabold">{nudge.suggested} từ/ngày</span> cho vừa sức nhé?
             </p>
             <div className="flex gap-2">
                 <button
@@ -31,11 +32,11 @@ export default function PaceNudge() {
                         setPath({ ...path, pace: nudge.suggested });
                         answer();
                     }}
-                    className="lx-hard lx-press h-10 px-4 rounded-xl bg-accent text-on-accent text-sm font-extrabold"
+                    className={buttonClass('primary')}
                 >
                     Đổi thành {nudge.suggested}
                 </button>
-                <button onClick={answer} className="lx-soft h-10 px-4 rounded-xl bg-surface text-ink-2 text-sm">
+                <button onClick={answer} className={buttonClass('secondary')}>
                     Giữ {path.pace}
                 </button>
             </div>

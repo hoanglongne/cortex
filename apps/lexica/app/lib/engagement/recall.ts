@@ -29,6 +29,12 @@ export interface RecallCheck {
 /** Cards a peeked card waits before it comes back. */
 export const RETEST_AFTER = 3;
 
+/**
+ * How many cards later to ask. Near the end of a session the question comes sooner, so every
+ * word shown is also asked before the recap (0: right away).
+ */
+export const retestAfter = (cardsLeft: number): number => Math.max(0, Math.min(RETEST_AFTER, cardsLeft - 1));
+
 type Card = Pick<VocabCardData, 'id' | 'word' | 'elo' | 'level' | 'translationHint'> & { branch?: 'cert' | 'talk' };
 
 /** Which check to give, from whether they peeked and how well they know it. */

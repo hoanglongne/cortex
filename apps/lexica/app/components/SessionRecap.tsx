@@ -11,6 +11,8 @@ import { canOffer, pickCandidate } from '../lib/engagement/mySentence';
 import { STATE_LABEL, type SessionState } from '../lib/engagement/session';
 import { useLexicaStore } from '../store/lexicaStore';
 import MySentencePanel from './MySentencePanel';
+import { IchXi } from './brand/IchXi';
+import { TOPIC_BLOCK } from '../lib/brand';
 
 /**
  * End of a 10-card session: what moved, and a reason to do one more.
@@ -56,16 +58,26 @@ export default function SessionRecap({
             {...popIn}
             className="absolute z-[200] w-full top-1/2 -translate-y-1/2 px-2 sm:px-4"
         >
-            <div className="lx-soft h-[460px] rounded-[18px] bg-surface p-5 sm:p-6 flex flex-col">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">Xong phiên</p>
+            <div className="lx-hard h-[460px] overflow-hidden rounded-[26px] bg-surface flex flex-col">
+                <div className="relative shrink-0 border-b-2 border-[var(--outline)] p-5 pb-4 text-[var(--on-block)]" style={{ background: TOPIC_BLOCK.people }}>
+                <p className="text-[34px] font-extrabold leading-none tracking-[-0.045em]">Xong phiên</p>
+                <IchXi pose={session.known * 2 >= session.count ? 'dung' : 'nghi'} className="pointer-events-none absolute right-4 top-1 h-20 w-20" />
 
-                <div className="mt-3 grid grid-cols-3 gap-2 font-mono">
-                    <Stat label="Đã nhớ" value={`${session.known}/${session.count}`} />
-                    <Stat label="Từ mới" value={`+${session.newCards.length}`} />
-                    <Stat label="Combo" value={`×${session.maxCombo}`} icon={session.maxCombo >= 5 ? <Flame className="w-3.5 h-3.5 text-accent" /> : null} />
+                {session.known > 0 ? (
+                    <div className="relative mt-7 grid grid-cols-3 gap-2">
+                        <Stat label="Đã nhớ" value={`${session.known}/${session.count}`} />
+                        <Stat label="Từ mới" value={`+${session.newCards.length}`} />
+                        <Stat label="Combo" value={`×${session.maxCombo}`} icon={session.maxCombo >= 5 ? <Flame className="w-4 h-4" /> : null} />
+                    </div>
+                ) : (
+                    // Nothing remembered yet: what was met, not a row of zeros
+                    <div className="relative mt-7 grid">
+                        <Stat label="Đã gặp" value={`${session.count} từ`} />
+                    </div>
+                )}
                 </div>
 
-                <div className="mt-4 space-y-1.5 text-sm overflow-y-auto min-h-0 flex-1">
+                <div className="space-y-1.5 text-[15px] overflow-y-auto min-h-0 flex-1 px-5 pt-3">
                     {candidate && offer === 'open' && (
                         <MySentencePanel
                             card={candidate}
@@ -105,10 +117,15 @@ export default function SessionRecap({
                                     <p className="mt-3 text-xs text-muted">Vài ngày nữa ôn đúng hai lần là chúng lên Nhớ.</p>
                                 </>
                             ) : (
-                                <p className="text-muted">Chưa có từ nào nhớ trong lượt này. Các từ &ldquo;Chưa nhớ&rdquo; sẽ quay lại sau.</p>
+                                <>
+                                    <p className="text-ink">Bạn vừa gặp:</p>
+                                    <p className="mt-1 text-ink-2 lowercase">{(session.missed ?? []).map((id) => getCard(id)?.word ?? id).join(' · ')}</p>
+                                    <p className="mt-3 text-sm text-muted">Ít ai nhớ ngay lần đầu. Các từ này sẽ quay lại, gặp thêm một lần là quen dần.</p>
+                                </>
                             )}
                         </div>
                     )}
+                    {!continueLabel && session.known === 0 && <p className="text-ink-2">Chưa nhớ từ nào cũng không sao. Các từ này sẽ quay lại để bạn gặp thêm lần nữa.</p>}
                     {offer !== 'open' && !continueLabel && (
                         <>
                             {session.levelUps.slice(0, 4).map((l) => (
@@ -133,7 +150,7 @@ export default function SessionRecap({
                                 </p>
                             )}
                             {readyToMint > 0 && (
-                                <Link href="/album" className="flex items-center gap-2 text-ink hover:text-accent">
+                                <Link href="/learned?view=album" className="flex items-center gap-2 text-ink hover:text-accent">
                                     <Hammer className="w-4 h-4 text-accent" />
                                     {readyToMint} thẻ sẵn sàng đúc
                                 </Link>
@@ -160,7 +177,7 @@ export default function SessionRecap({
                     )}
                 </div>
 
-                <div className="pt-3 space-y-2">
+                <div className="px-5 pb-5 pt-3 space-y-2">
                     {teasers.map((t) => (
                         <p key={t} className="font-mono text-[11px] text-accent">
                             {t}
@@ -173,7 +190,7 @@ export default function SessionRecap({
                         {continueLabel ?? 'Thêm 10 thẻ nữa'} <ArrowRight className="w-4 h-4" />
                     </button>
                     {!continueLabel && (
-                        <Link href="/album" className="block text-center font-mono text-[11px] text-muted hover:text-ink py-1">
+                        <Link href="/learned?view=album" className="block text-center font-mono text-[11px] text-muted hover:text-ink py-1">
                             Xem Album
                         </Link>
                     )}
@@ -185,9 +202,9 @@ export default function SessionRecap({
 
 function Stat({ label, value, icon }: { label: string; value: string; icon?: React.ReactNode }) {
     return (
-        <div className="rounded-xl bg-surface-2 px-3 py-2">
-            <p className="text-[10px] uppercase text-subtle">{label}</p>
-            <p className="text-xl text-ink flex items-center gap-1">
+        <div className="rounded-[14px] border-2 border-[var(--on-block)] bg-white px-2.5 py-1.5">
+            <p className="text-[13px] font-medium">{label}</p>
+            <p className="text-[22px] font-extrabold leading-tight tracking-[-0.03em] flex items-center gap-1">
                 {value}
                 {icon}
             </p>

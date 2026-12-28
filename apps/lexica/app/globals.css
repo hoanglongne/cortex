@@ -63,7 +63,7 @@
 
 /*
  * Direction B extras (docs/LEXICA_DESIGN_B.md): the outline and flat shadow
- * colour, and topic block colours. Dark is the default.
+ * colour, and topic block colours. Cream is what a new learner sees (lib/theme.ts); these are the dark values.
  */
 :root {
   --outline: #000000;
@@ -74,7 +74,7 @@
   --topic-social: #3FD0C9;
   --topic-food: #FF8A4C;
   --topic-people: #7BD389;
-  --topic-life: #B9BDC6;
+  --topic-life: #8CD4FF;
   --on-block: #16150F;
 }
 
@@ -126,6 +126,10 @@
 .lx-soft { border: 1.5px solid var(--color-line); }
 :root[data-theme="light"] .lx-soft { border-color: var(--outline); box-shadow: 2px 2px 0 var(--outline); }
 .lx-sticker { border: 1.5px solid var(--outline); box-shadow: 2px 2px 0 var(--outline); border-radius: 9999px; }
+/* Ích Xì's greeting (components/brand/IchXi.tsx): the arm waves three times, then rests. */
+.ichxi-wave { transform-origin: 100px 104px; animation: ichxi-wave .5s ease-in-out .4s 6 alternate; }
+@keyframes ichxi-wave { to { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) { .ichxi-wave { animation: none; } }
 .lx-press { transition: transform .08s ease, box-shadow .08s ease; }
 .lx-press:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--outline) !important; }
 @media (prefers-reduced-motion: reduce) { .lx-press { transition: none; } }
@@ -370,3 +374,7 @@ svg.lucide { stroke-width: 2.25; }
   }
   .animate-spin { animation-duration: 1.2s !important; animation-iteration-count: infinite !important; }
 }
+
+/* Shown only if loading takes longer than half a second (loading skeletons, #343). */
+@keyframes lx-late { to { opacity: 1; } }
+.lx-late { opacity: 0; animation: lx-late 0.01s linear 0.5s forwards; }

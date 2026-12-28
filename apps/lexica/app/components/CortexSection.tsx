@@ -61,10 +61,10 @@ function CortexSectionInner({ hubUrl: HUB_URL, apiUrl: API_URL }: { hubUrl: stri
 
     if (loading) {
         return (
-            <div className="lx-soft bg-surface/50 rounded-xl p-6 mb-8">
+            <div className="lx-hard rounded-[24px] bg-surface p-4">
                 <div className="flex items-center gap-3 mb-4">
                     <Brain className="w-6 h-6 text-accent animate-pulse" />
-                    <h2 className="text-lg font-bold text-ink">Cortex Hub</h2>
+                    <h2 className="text-xl font-extrabold tracking-[-0.02em] text-ink">Cortex Hub</h2>
                 </div>
                 <p className="text-muted text-sm">Đang kết nối...</p>
             </div>
@@ -73,10 +73,10 @@ function CortexSectionInner({ hubUrl: HUB_URL, apiUrl: API_URL }: { hubUrl: stri
 
     if (!profile) {
         return (
-            <div className="lx-soft bg-surface/50 rounded-xl p-6 mb-8">
+            <div className="lx-hard rounded-[24px] bg-surface p-4">
                 <div className="flex items-center gap-3 mb-4">
                     <Brain className="w-6 h-6 text-muted" />
-                    <h2 className="text-lg font-bold text-ink">Cortex Hub</h2>
+                    <h2 className="text-xl font-extrabold tracking-[-0.02em] text-ink">Cortex Hub</h2>
                 </div>
                 <p className="text-muted text-sm mb-4">
                     Kết nối với Cortex Hub để đồng bộ dữ liệu học tập của bạn qua các ứng dụng trong hệ sinh thái Cortex.
@@ -95,7 +95,7 @@ function CortexSectionInner({ hubUrl: HUB_URL, apiUrl: API_URL }: { hubUrl: stri
     }
 
     return (
-        <div className="bg-surface/50 border border-line-strong rounded-xl p-6 mb-8">
+        <div className="lx-hard rounded-[24px] bg-surface p-4">
             {/* Header */}
             <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-3">
@@ -103,7 +103,7 @@ function CortexSectionInner({ hubUrl: HUB_URL, apiUrl: API_URL }: { hubUrl: stri
                         <Brain className="w-6 h-6 text-accent animate-pulse" />
                     </div>
                     <div>
-                        <h2 className="text-lg font-bold text-ink">Cortex Hub</h2>
+                        <h2 className="text-xl font-extrabold tracking-[-0.02em] text-ink">Cortex Hub</h2>
                         <div className="flex items-center gap-2">
                             <Activity className="w-3 h-3 text-accent" />
                             <span className="text-xs text-accent font-medium">
@@ -135,22 +135,22 @@ function CortexSectionInner({ hubUrl: HUB_URL, apiUrl: API_URL }: { hubUrl: stri
             </div>
 
             {/* Stats Grid */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                <div className="p-4 rounded-xl bg-bg/50 border border-line">
-                    <div className="text-xs text-muted uppercase font-mono mb-2">Tổng từ vựng</div>
-                    <div className="text-2xl font-bold text-ink">{profile.vocabulary_size}</div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 mb-5">
+                <div className="rounded-2xl border-2 border-[var(--outline)] p-3">
+                    <div className="mb-1 text-xs font-bold text-muted">Tổng từ vựng</div>
+                    <div className="text-2xl font-extrabold text-ink">{profile.vocabulary_size}</div>
                 </div>
-                <div className="p-4 rounded-xl bg-bg/50 border border-line">
-                    <div className="text-xs text-muted uppercase font-mono mb-2">Từ kích hoạt</div>
-                    <div className="text-2xl font-bold text-accent">{profile.active_vocab_count}</div>
+                <div className="rounded-2xl border-2 border-[var(--outline)] p-3">
+                    <div className="mb-1 text-xs font-bold text-muted">Từ kích hoạt</div>
+                    <div className="text-2xl font-extrabold text-ink">{profile.active_vocab_count}</div>
                 </div>
-                <div className="p-4 rounded-xl bg-bg/50 border border-line">
-                    <div className="text-xs text-muted uppercase font-mono mb-2">Từ thụ động</div>
-                    <div className="text-2xl font-bold text-danger">{profile.passive_vocab_count}</div>
+                <div className="rounded-2xl border-2 border-[var(--outline)] p-3">
+                    <div className="mb-1 text-xs font-bold text-muted">Từ thụ động</div>
+                    <div className="text-2xl font-extrabold text-ink">{profile.passive_vocab_count}</div>
                 </div>
-                <div className="p-4 rounded-xl bg-bg/50 border border-line">
-                    <div className="text-xs text-muted uppercase font-mono mb-2">Độ trôi chảy</div>
-                    <div className="text-2xl font-bold text-accent">{Math.round(profile.fluency_score)}%</div>
+                <div className="rounded-2xl border-2 border-[var(--outline)] p-3">
+                    <div className="mb-1 text-xs font-bold text-muted">Độ trôi chảy</div>
+                    <div className="text-2xl font-extrabold text-ink">{Math.round(profile.fluency_score)}%</div>
                 </div>
             </div>
 
@@ -160,12 +160,12 @@ function CortexSectionInner({ hubUrl: HUB_URL, apiUrl: API_URL }: { hubUrl: stri
                     <span className="text-sm text-muted">Điểm trôi chảy</span>
                     <span className="text-sm font-bold text-accent">{Math.round(profile.fluency_score)}%</span>
                 </div>
-                <div className="h-2.5 w-full bg-surface rounded-full overflow-hidden">
+                <div className="h-4 w-full overflow-hidden rounded-full border-2 border-[var(--outline)] bg-surface-2">
                     <motion.div
                         initial={{ width: 0 }}
                         animate={{ width: `${profile.fluency_score}%` }}
                         transition={{ duration: 1, ease: 'easeOut' }}
-                        className="h-full bg-accent"
+                        className="h-full bg-ink"
                     />
                 </div>
             </div>
@@ -175,7 +175,7 @@ function CortexSectionInner({ hubUrl: HUB_URL, apiUrl: API_URL }: { hubUrl: stri
                 <div className="p-4 rounded-xl mb-4 lx-soft bg-surface-2">
                     <div className="flex items-center gap-2 mb-2">
                         <TrendingUp className="w-4 h-4 text-accent" />
-                        <span className="text-xs font-bold text-accent uppercase font-mono">Gợi ý từ AI</span>
+                        <span className="text-xs font-bold text-ink">Gợi ý từ AI</span>
                     </div>
                     <p className="text-sm text-ink-2 leading-relaxed italic">
                         &quot;{profile.difficulty_recommendation.message}&quot;

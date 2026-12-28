@@ -6,6 +6,7 @@
  * a voice clip is generated once for everyone.
  */
 import { createHash } from 'crypto';
+import { hasWord } from '../studio/corpus/corpus';
 import {
   buildPassagePrompt,
   checkPassage,
@@ -76,20 +77,32 @@ export function readingPrompt(input: ReadingInput): string {
   });
 }
 
-/** The model's reply as a reading, or null when it misses a word or is malformed. */
+/** Share of the asked-for words a reading must hold; the app checks the same (MIN_COVERAGE in Lexica's generated.ts). */
+export const MIN_COVERAGE = 0.6;
+
+/**
+ * The model's reply as a reading, or the rules it broke. Every word must be
+ * there, except on the last try (`lenient`): a text with most of them helps
+ * the learner more than none.
+ */
 export function readingFromReply(
   input: ReadingInput,
   json: unknown,
-): PassageDraft | null {
+  lenient = false,
+): { draft: PassageDraft | null; failed: string[] } {
   const draft = parsePassageReply(json);
-  if (!draft) return null;
+  if (!draft) return { draft: null, failed: ['malformed'] };
+  const words = input.words.map((w) => w.word);
+  const held = words.filter((w) => hasWord(draft.text, w));
+  const enough =
+    lenient && held.length >= Math.ceil(words.length * MIN_COVERAGE);
   const failed = checkPassage(
     draft,
-    input.words.map((w) => w.word),
+    enough ? held : words,
     [],
     input.kind,
   ).filter((f) => f !== 'length'); // a little long or short is fine for a reading
-  return failed.length === 0 ? draft : null;
+  return { draft: failed.length === 0 ? draft : null, failed };
 }
 
 // ─── Speech ────────────────────────────────────────────────────────────

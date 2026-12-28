@@ -9,14 +9,14 @@ import { BRANCH_ROWS, BRANCH_SWITCH_NOTE } from '../lib/journey/branchInfo';
 export default function BranchCompare({ defaultOpen = false }: { defaultOpen?: boolean }) {
     const [open, setOpen] = useState(defaultOpen);
     return (
-        <div className="lx-soft rounded-xl bg-surface-2">
-            <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="w-full h-10 px-3 flex items-center justify-between text-xs font-medium text-ink-2">
+        <div className="lx-soft rounded-2xl bg-surface">
+            <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex h-11 w-full items-center justify-between px-4 text-sm font-bold text-ink">
                 So sánh hai hướng
                 <ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} />
             </button>
             {open && (
-                <div data-testid="branch-compare" className="px-3 pb-3 space-y-3">
-                    <table className="w-full text-xs">
+                <div data-testid="branch-compare" className="space-y-3 px-4 pb-4">
+                    <table className="w-full text-[13px]">
                         <thead>
                             <tr className="text-left text-subtle">
                                 <th className="py-1 font-normal" />

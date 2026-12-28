@@ -19,6 +19,10 @@ export interface VocabCardData {
     branch?: 'cert' | 'talk';
     /** Giao tiếp cards: a situation to say the phrase in, and a model sentence. */
     situation?: { prompt: string; model: string };
+    /** Giao tiếp cards: why the phrase is worth learning (data/talkNotes.ts), shown under the meaning. */
+    note?: string;
+    /** Put into this deck by the learner themselves ("Thêm vào phiên học"). */
+    queued?: boolean;
     state: CardState;
     isBossCard?: boolean;
 
