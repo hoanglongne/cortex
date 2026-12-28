@@ -10,7 +10,8 @@
         password: !!document.querySelector('input[type=password]'),
         card: !!document.querySelector('input[autocomplete^="cc-"],input[name*="card" i][inputmode="numeric"]'),
     });
-    if (isBlocked(host, location.pathname, signals())) return;
+    const blockedNow = () => isBlocked(host, location.pathname, signals());
+    if (isBlocked(host)) return;
 
     const VI_INDEX = compileRules(RULES);
     const EN_INDEX = compileRules(RULES_EN);
@@ -119,10 +120,15 @@
         });
     }
 
+    // Feeds (Facebook, Threads) open or collapse the post from their own click/pointer handlers, which sit
+    // below the document: listen first (capture) and keep a tap on a Blend word from reaching them.
+    for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend']) {
+        document.addEventListener(type, (e) => { if (e.target.closest?.('.lx-dial')) e.stopPropagation(); }, true);
+    }
     document.addEventListener('click', (e) => {
         const s = e.target.closest?.('.lx-dial');
         if (!s) { if (!e.target.closest?.('.lx-tip')) closeTip(); return; }
-        e.preventDefault(); e.stopPropagation();
+        e.preventDefault(); e.stopImmediatePropagation();
         closeTip();
         const c = CARDS[s.dataset.card] || {};
         const id = s.dataset.card, key = ruleKey(id, s.dataset.vi);
@@ -174,13 +180,29 @@
         });
     }
 
+    // Feeds go to and from their sign-in or payment page without a reload: Blend stops there and starts again after.
+    let path = location.pathname, blocked = false;
+    setInterval(() => {
+        if (!enabled || (!blocked && path === location.pathname)) return;
+        path = location.pathname;
+        if (blockedNow() !== blocked) apply();
+    }, 1000);
+
     function apply() {
         observer?.disconnect(); undo(); acc = 0; shownCount = 0;
-        if (!enabled || isBlocked(host, location.pathname, signals())) return;
-        lang = pageLanguage(document.body.innerText || '');
-        // N7 (#165): English pages only when the learner turned it on.
-        if (lang === 'en' && !settings.en) return;
-        if (lang === 'other') return;
+        path = location.pathname; blocked = blockedNow();
+        window.__lexicaBlendBlocked = blocked;
+        if (!enabled || blocked) return;
+        if (window.__lexicaFeed) {
+            // The app's own tab (Facebook, Threads): the page's menus are in the phone's language and the posts in Vietnamese,
+            // and a feed may still be empty now. Decide per text node (processNode needs Vietnamese letters), never per page.
+            lang = 'vi';
+        } else {
+            lang = pageLanguage(document.body.innerText || '');
+            // N7 (#165): English pages only when the learner turned it on.
+            if (lang === 'en' && !settings.en) return;
+            if (lang === 'other') return;
+        }
         index = lang === 'en' ? EN_INDEX : VI_INDEX;
         walk(document.body);
         countPage();
