@@ -43,4 +43,18 @@ describe('blendBadge', () => {
         expect(out).toContain(body);
         expect(() => new Function(out)).not.toThrow();
     });
+
+    it('waits for the body when injected early, and runs once however often it is injected', () => {
+        const w = window as unknown as { __ran?: number; __lexicaBlendOn?: number };
+        delete w.__ran; delete w.__lexicaBlendOn;
+        const run = new Function(blendBadge('window.__ran = (window.__ran || 0) + 1;', 3));
+        const body = document.body;
+        body.remove();
+        run(); run();
+        expect(w.__ran).toBeUndefined();
+        document.documentElement.append(body);
+        document.dispatchEvent(new Event('DOMContentLoaded'));
+        run();
+        expect(w.__ran).toBe(1);
+    });
 });

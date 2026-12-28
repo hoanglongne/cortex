@@ -10,7 +10,8 @@
         password: !!document.querySelector('input[type=password]'),
         card: !!document.querySelector('input[autocomplete^="cc-"],input[name*="card" i][inputmode="numeric"]'),
     });
-    if (isBlocked(host, location.pathname, signals())) return;
+    const blockedNow = () => isBlocked(host, location.pathname, signals());
+    if (isBlocked(host)) return;
 
     const VI_INDEX = compileRules(RULES);
     const EN_INDEX = compileRules(RULES_EN);
@@ -179,9 +180,19 @@
         });
     }
 
+    // Feeds go to and from their sign-in or payment page without a reload: Blend stops there and starts again after.
+    let path = location.pathname, blocked = false;
+    setInterval(() => {
+        if (!enabled || (!blocked && path === location.pathname)) return;
+        path = location.pathname;
+        if (blockedNow() !== blocked) apply();
+    }, 1000);
+
     function apply() {
         observer?.disconnect(); undo(); acc = 0; shownCount = 0;
-        if (!enabled || isBlocked(host, location.pathname, signals())) return;
+        path = location.pathname; blocked = blockedNow();
+        window.__lexicaBlendBlocked = blocked;
+        if (!enabled || blocked) return;
         if (window.__lexicaFeed) {
             // The app's own tab (Facebook, Threads): the page's menus are in the phone's language and the posts in Vietnamese,
             // and a feed may still be empty now. Decide per text node (processNode needs Vietnamese letters), never per page.

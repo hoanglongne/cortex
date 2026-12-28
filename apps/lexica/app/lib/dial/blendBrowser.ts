@@ -46,13 +46,14 @@ export function blendPreamble(state: BlendState, intensity?: DialIntensity): str
 
 /**
  * Wraps the injected script so the learner (and we, while this is a trial) can see whether it ran:
- * a small note at the top for a few seconds, or the error it died with.
+ * a small note at the top for a few seconds, or the error it died with. Injected before the page has a body, it waits for one.
  */
 export function blendBadge(script: string, learned: number): string {
-    return `(function(){if(window.__lexicaBlendOn)return;window.__lexicaBlendOn=1;function note(t,bad){try{var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:2147483647;padding:6px 12px;border-radius:999px;font:12px sans-serif;color:#fff;background:'+(bad?'#b3261e':'#1b7f4b');document.documentElement.appendChild(d);setTimeout(function(){d.remove()},5000)}catch(e){}}
+    return `(function(){if(window.__lexicaBlendOn)return;window.__lexicaBlendOn=1;function run(){function note(t,bad){try{var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:2147483647;padding:6px 12px;border-radius:999px;font:12px sans-serif;color:#fff;background:'+(bad?'#b3261e':'#1b7f4b');document.documentElement.appendChild(d);setTimeout(function(){d.remove()},5000)}catch(e){}}
 try{
 ${script}
-note('Blend bật · ${learned} từ đang học');try{window.mobileApp.postMessage({detail:{type:'lexica-blend-ready'}})}catch(e){}}catch(e){note('Blend lỗi: '+(e&&e.message||e),true)}})();`;
+setTimeout(function(){note(window.__lexicaBlendBlocked?'Blend nghỉ ở trang này':'Blend bật · ${learned} từ đang học')},300);try{window.mobileApp.postMessage({detail:{type:'lexica-blend-ready'}})}catch(e){}}catch(e){note('Blend lỗi: '+(e&&e.message||e),true)}}
+if(document.body)run();else document.addEventListener('DOMContentLoaded',run,{once:true});})();`;
 }
 
 /** Events sent by the page script; only well-formed ones get through (same checks as the extension's). */
@@ -110,5 +111,6 @@ export async function openBlendSite(site: BlendSite, state: BlendState, intensit
         timers.forEach(clearTimeout);
         [...handles, closed].forEach((h) => void h.remove());
     });
-    await InAppBrowser.openWebView({ url: site.url, title: site.name, toolbarType: ToolBarType.NAVIGATION, preventDeeplink: true });
+    const opened = await InAppBrowser.openWebView({ url: site.url, title: site.name, toolbarType: ToolBarType.NAVIGATION, preventDeeplink: true });
+    if (opened?.id) tab = opened.id; // surer than the first event, which may come from a pop-up
 }
