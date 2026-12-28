@@ -3,7 +3,7 @@
  * touching cells (diagonals too, no cell twice). The clue is the meaning; the
  * player traces the word. Pure, unit tested.
  */
-import { shuffle, type GameCard, type Rand } from './rounds';
+import { deal, shuffle, type GameCard, type Rand } from './rounds';
 
 export const SIZE = 4;
 export const MIN_LEN = 3;
@@ -70,7 +70,7 @@ const FILLER = 'eeeaaiioonnrrttlsdcumpbhgy';
 export function makeBoard(cards: readonly GameCard[], n: number, rand: Rand = Math.random, seen: ReadonlySet<string> = new Set()): Board {
     const fits = cards.filter((c) => /^[a-z]+$/i.test(c.word.trim()) && c.word.trim().length >= MIN_LEN && c.word.trim().length <= MAX_LEN);
     const fresh = fits.filter((c) => !seen.has(c.word.trim().toLowerCase()));
-    const usable = [...shuffle(fresh, rand), ...shuffle(fits.filter((c) => !fresh.includes(c)), rand)];
+    const usable = [...deal(fresh, rand), ...deal(fits.filter((c) => !fresh.includes(c)), rand)];
     const cells: string[] = Array(SIZE * SIZE).fill('');
     const taken = new Set<number>();
     const placed: Placed[] = [];

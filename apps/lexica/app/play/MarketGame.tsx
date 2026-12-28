@@ -3,10 +3,15 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, CloudRain, Globe2, RotateCcw, Share2, Sparkles, Store, X, Zap } from 'lucide-react';
+import { Check, CloudRain, Globe2, RotateCcw, Share2, Sparkles, Store, Volume2, X, Zap } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { capture } from '../lib/productAnalytics';
-import { finishGame } from '../lib/games/session';
+import { finishGame, noteAnswers } from '../lib/games/session';
+import { AudioService } from '../lib/audio/AudioService';
+import { guestFor } from '../lib/games/marketGuests';
+import { chaptersOpen, newChapters, STORIES, type Chapter } from '../lib/games/marketStories';
+import type { Choice, GameCard } from '../lib/games/rounds';
+import Stall from '../components/brand/Stall';
 import { localDate } from '../lib/engagement/ghost';
 import { TOPICS } from '../lib/engagement/collection';
 import { TILTS, TOPIC_BLOCK } from '../lib/brand';
@@ -14,8 +19,8 @@ import {
     affinityName, BLACKOUT_PEEK_MS, buildStock, canSell, CHARMS, CUSTOMERS, dailyEvents, daySeed, emptyMemory, eventOf, EVENTS, freshness,
     haggle, HAGGLE_OFFER, HAGGLE_WON, haggleQuestion, judge, meaningChoices, newNight, nightScore, OFFER_TEXT, offers, pass, proofFor,
     RAIN_SECONDS, randFor, REGULAR_IDS, REGULARS, remember, REPUTATION, seededRand, sell, sessionName, sessionTarget, SESSIONS, BOSS_ASKS,
-    shareText, sweep, take, toGoods, typedOk,
-    type EventId, type Goods, type MarketMemory, type MarketSource, type Night, type Offer, type Proof,
+    shareText, sweep, take, toGoods, typedOk, ALL_RULES, DAILY_AFTER, grewTo, RULES, rulesAt, ruleOpening, STALLS, stallAt, CHARM_FROM_STALL,
+    type EventId, type Goods, type GuestMode, type MarketMemory, type MarketSource, type Night, type Offer, type Proof,
 } from '../lib/games/market';
 import { dailyBoard, loadMemory, saveMemory, submitDaily, type DailyRow } from '../lib/games/marketMemory';
 import { Bar } from './Shell';
@@ -35,7 +40,7 @@ type Board = { state: 'idle' | 'loading' | 'offline' } | { state: 'ok'; rows: Da
  * this screen draws a night and sends each answer to review as soon as it is
  * given (not at the end, so leaving early keeps them).
  */
-export default function MarketGame({ cards, bank, onAgain }: { cards: MarketSource[]; bank: MarketSource[]; onAgain: () => void }) {
+export default function MarketGame({ cards, bank, sentences, onAgain }: { cards: MarketSource[]; bank: MarketSource[]; sentences: readonly string[]; onAgain: () => void }) {
     const progress = useLexicaStore((s) => s.cardProgress);
     const submit = useLexicaStore((s) => s.submitReviewAnswer);
     const applyGame = useLexicaStore((s) => s.applyGame);
@@ -49,6 +54,7 @@ export default function MarketGame({ cards, bank, onAgain }: { cards: MarketSour
     const [picked, setPicked] = useState<string[]>([]);
     const [proving, setProving] = useState<Proving | null>(null);
     const [haggling, setHaggling] = useState<Haggling | null>(null);
+    const [quizPick, setQuizPick] = useState<number | null>(null);
     const [toast, setToast] = useState<{ text: string; bad?: boolean } | null>(null);
     const [board, setBoard] = useState<Board>({ state: 'idle' });
     const ended = useRef(false);
@@ -114,12 +120,20 @@ export default function MarketGame({ cards, bank, onAgain }: { cards: MarketSour
     const open = (isDaily: boolean) => {
         const seed = isDaily ? daySeed(day) : null;
         const rand = seed !== null ? seededRand(seed) : Math.random;
-        const n = newNight(buildStock(goods, rand), rand, { memory, all: goods, seed });
+        const stock = buildStock(goods, rand);
+        const onStall = new Set(stock.map((g) => g.id));
+        // The guest has dice of their own, so building questions does not move the shared night's.
+        const guest = guestFor(cards.filter((c) => onStall.has(c.id)) as unknown as GameCard[], bank as unknown as GameCard[], sentences, seed !== null ? seededRand(seed + 1) : Math.random);
+        const n = newNight(stock, rand, { memory, all: goods, seed, rules: isDaily ? ALL_RULES : rulesAt(memory.nights), guest });
         ended.current = false;
         setDaily(isDaily);
         setNight(n);
-        capture('market_night_start', { stock: n.pile.length + n.hand.length, daily: isDaily, events: n.events.filter(Boolean).join(',') || 'none', regulars: n.regularsLeft.join(',') });
+        capture('market_night_start', { stock: n.pile.length + n.hand.length, daily: isDaily, events: n.events.filter(Boolean).join(',') || 'none', regulars: n.regularsLeft.join(','), night: memory.nights + 1, stall: stallAt(memory.fame) });
     };
+
+    // Answers went to review one by one; noted so leaving mid-night still counts them for the daily goal.
+    const given = night?.answers;
+    useEffect(() => { if (given) noteAnswers(given, true); }, [given]);
 
     // End of night: remember the regulars, count the round for the daily goal (answers already went to review), measure, and send a daily result.
     useEffect(() => {
@@ -139,6 +153,7 @@ export default function MarketGame({ cards, bank, onAgain }: { cards: MarketSour
             daily, events: night.events.filter(Boolean).join(',') || 'none',
             haggle_won: night.haggles.won, haggle_lost: night.haggles.lost, haggle_took: night.haggles.took,
             swindle_caught: night.swindles.caught, swindle_fooled: night.swindles.fooled, swindle_wronged: night.swindles.wronged,
+            guest: night.results.length > SESSIONS ? night.guest?.mode ?? 'typed' : 'none',
             regulars: night.visits.length, regulars_right: night.visits.filter((v) => v.right).length, owed_right: night.visits.filter((v) => v.owed && v.right).length,
         });
         if (!daily) return;
@@ -221,6 +236,19 @@ export default function MarketGame({ cards, bank, onAgain }: { cards: MarketSour
         }, right ? 800 : 1800);
     };
 
+    const answerQuiz = (i: number) => {
+        if (order?.kind !== 'quiz' || quizPick !== null) return;
+        const right = i === order.round.answer;
+        record(order.cardId, right);
+        setQuizPick(i);
+        setTimeout(() => {
+            setQuizPick(null);
+            const { night: next, gained } = sell(night, [{ id: order.cardId, proof: 'type', right }], randFor(night));
+            say(right ? `+${money(gained)}` : 'Khách lắc đầu', !right);
+            setNight(next);
+        }, right ? 800 : 2000);
+    };
+
     const answerSwindle = (sayTrue: boolean) => {
         if (order?.kind !== 'swindle') return;
         const g = night.goods[order.cardId];
@@ -284,7 +312,7 @@ export default function MarketGame({ cards, bank, onAgain }: { cards: MarketSour
     const proof = p ? proofFor(night, p.id) : null;
     const regular = order && (order.kind === 'kind' || order.kind === 'ask') ? order.regular : undefined;
     const blackout = event === 'blackout';
-    const label = !order ? '' : boss ? 'Khách khó tính'
+    const label = !order ? '' : order.kind === 'quiz' ? `Khách khó tính · ${night.guest?.name}` : boss ? 'Khách khó tính'
         : regular ? `${REGULARS[regular].name} · ${REGULARS[regular].who} · ${affinityName(night.affinity[regular] ?? 0)}`
         : order.kind === 'haggle' ? (order.won ? 'Khách chịu giá' : 'Khách mặc cả')
         : order.kind === 'swindle' ? 'Khách lạ'
@@ -343,6 +371,8 @@ export default function MarketGame({ cards, bank, onAgain }: { cards: MarketSour
                 </section>
             )}
 
+            {order?.kind === 'quiz' && <GuestQuestion key={order.cardId} mode={order.mode} round={order.round} picked={quizPick} onPick={answerQuiz} />}
+
             {/* Proving a card */}
             {p && proving && (
                 <section data-testid="market-proof" className="lx-hard rounded-[20px] bg-surface p-4">
@@ -396,7 +426,7 @@ export default function MarketGame({ cards, bank, onAgain }: { cards: MarketSour
                 </div>
             )}
 
-            {!proving && !haggling && order && order.kind !== 'swindle' && (
+            {!proving && !haggling && order && order.kind !== 'swindle' && order.kind !== 'quiz' && (
                 <div className="grid grid-cols-2 gap-2.5">
                     {order.kind === 'haggle' && !order.won ? (
                         <>
@@ -507,52 +537,129 @@ function Intro({ memory, day, onOpen }: { memory: MarketMemory; day: string; onO
     const events = dailyEvents(daySeed(day)).filter((e): e is EventId => !!e);
     const played = memory.daily[day];
     const known = REGULAR_IDS.filter((id) => memory.regulars[id]);
+    const stall = stallAt(memory.fame);
+    const bigger = STALLS[stall + 1];
+    const opened = ruleOpening(memory.nights);
+    const next = RULES.find((r) => r.nights > memory.nights);
+    const dailyOpen = memory.nights >= DAILY_AFTER;
+    const from = STALLS[stall].fame;
     return (
         <div className="space-y-5">
             <Bar game="market" title="Chợ Đêm" score={0} />
-            <section className="lx-hard rounded-[22px] bg-surface p-5">
-                <p className="font-mono text-[11px] uppercase tracking-wide text-muted">Bản thử</p>
-                <h2 className="mt-1 text-2xl font-extrabold text-ink">Sạp của bạn đêm nay</h2>
-                <ul className="mt-3 space-y-2 text-sm text-ink-2">
-                    <li>Hàng trên sạp là chính các từ bạn đã học. Khách hỏi mua, bạn chọn món để bán và chứng minh món đó.</li>
-                    <li><span className="text-warning">Từ sắp quên bán giá cao nhất.</span> Bán nhiều món cùng chủ đề một lúc được combo.</li>
-                    <li>Ba phiên, mỗi phiên một mức doanh thu. Không đạt thì mất một Uy tín. Cuối đêm là khách khó tính.</li>
-                    <li>Từ phiên hai: khách mặc cả, kẻ gian nói sai nghĩa để mua rẻ, và đôi khi mưa, cúp điện, đoàn khách Tây.</li>
-                    <li>Khách quen nhớ bạn. Bán sai cho họ, hôm sau họ quay lại hỏi đúng từ đó.</li>
-                </ul>
+            <section data-testid="market-stall" className="lx-hard relative overflow-hidden rounded-[28px] p-5 text-[var(--on-block)]" style={{ background: TOPIC_BLOCK.study }}>
+                <p className="text-sm font-bold">Đêm thứ {memory.nights + 1}</p>
+                <h2 className="text-[32px] font-extrabold leading-[1.05] tracking-[-0.04em]">{STALLS[stall].name}</h2>
+                <Stall size={stall} className="mx-auto mt-1 h-40 w-full" />
+                {bigger ? (
+                    <>
+                        <div className="h-4 overflow-hidden rounded-full border-2 border-[var(--on-block)] bg-white" role="progressbar" aria-label="Tiếng thơm của sạp" aria-valuenow={memory.fame - from} aria-valuemin={0} aria-valuemax={bigger.fame - from}>
+                            <div className="h-full bg-[#F2C230]" style={{ width: `${((memory.fame - from) / (bigger.fame - from)) * 100}%` }} />
+                        </div>
+                        <p className="mt-2 text-[15px] font-bold">Qua {bigger.fame - memory.fame} phiên nữa là lên {bigger.name}</p>
+                    </>
+                ) : (
+                    <p className="text-[15px] font-bold">Tiệm lớn nhất chợ rồi đó.</p>
+                )}
             </section>
 
+            {opened && (
+                <section data-testid="market-new-rule" className="lx-hard rounded-[20px] bg-surface p-4">
+                    <p className="text-sm font-bold text-muted">Đêm nay có luật mới</p>
+                    <p className="text-lg font-extrabold text-ink">{opened.name}</p>
+                    <p className="text-[15px] text-ink-2">{opened.text}</p>
+                </section>
+            )}
+            {memory.nights === 0 && (
+                <ul className="lx-soft list-disc space-y-1.5 rounded-[20px] bg-surface p-4 pl-8 text-[15px] text-ink-2">
+                    <li>Hàng trên sạp là các từ bạn đã học. Khách hỏi, bạn chọn đúng món rồi chứng minh mình nhớ nó.</li>
+                    <li><b className="text-ink">Từ sắp quên bán giá cao nhất.</b></li>
+                    <li>Mỗi phiên có một mức doanh thu. Không đạt thì mất một Uy tín.</li>
+                </ul>
+            )}
+
+            <button data-testid="market-open" onClick={() => onOpen(false)} className="lx-hard lx-press h-14 w-full rounded-2xl bg-accent text-lg font-extrabold text-on-accent">
+                Mở sạp
+            </button>
+
             <section className="lx-soft rounded-[20px] bg-surface p-4">
-                <p className="flex items-center gap-2 font-extrabold text-ink"><Store className="h-4 w-4 text-warning" /> Phiên chợ chung hôm nay</p>
-                <p className="mt-1 text-sm text-ink-2">Ai cũng gặp cùng biến cố, cùng khách, cùng hàng nhập; từ trên sạp là của riêng bạn. Lần chơi đầu trong ngày được tính để so với bạn học.</p>
-                <p className="mt-2 text-sm text-ink">{events.length ? events.map((e) => EVENTS[e].name).join(' · ') : 'Đêm yên ả, không biến cố'}</p>
-                {played && <p className="mt-1 text-sm text-muted">Đã chơi hôm nay: {money(played.score)} điểm. Chơi lại không tính.</p>}
-                <button data-testid="market-open-daily" onClick={() => onOpen(true)} className="lx-hard lx-press mt-3 h-12 w-full rounded-2xl bg-accent font-extrabold text-on-accent">
-                    {played ? 'Chơi lại phiên chung' : 'Vào phiên chung'}
-                </button>
+                <p className="flex items-center gap-2 font-extrabold text-ink"><Store className="h-4 w-4" /> Phiên chợ chung hôm nay</p>
+                {dailyOpen ? (
+                    <>
+                        <p className="mt-1 text-sm text-ink-2">Ai cũng gặp cùng khách, cùng biến cố, đủ mọi luật. Lần chơi đầu trong ngày được đem so với bạn học.</p>
+                        <p className="mt-2 text-sm font-semibold text-ink">{events.length ? events.map((e) => EVENTS[e].name).join(' · ') : 'Đêm yên ả, không biến cố'}</p>
+                        {played && <p className="mt-1 text-sm text-muted">Hôm nay bạn được {money(played.score)} điểm. Chơi lại không tính.</p>}
+                        <button data-testid="market-open-daily" onClick={() => onOpen(true)} className="lx-soft lx-press mt-3 h-12 w-full rounded-2xl bg-surface font-bold text-ink">
+                            {played ? 'Chơi lại phiên chung' : 'Vào phiên chung'}
+                        </button>
+                    </>
+                ) : (
+                    <p className="mt-1 text-sm text-ink-2">Bán thêm {DAILY_AFTER - memory.nights} đêm cho quen tay rồi vào so điểm với bạn học.</p>
+                )}
             </section>
 
             {known.length > 0 && (
                 <section className="lx-soft rounded-[20px] bg-surface p-4">
-                    <p className="font-semibold text-ink">Khách quen</p>
-                    <ul className="mt-2 space-y-1 text-sm">
+                    <p className="font-extrabold text-ink">Khách quen</p>
+                    <ul className="mt-1 divide-y divide-line">
                         {known.map((id) => {
                             const r = memory.regulars[id]!;
+                            const open = STORIES[id].slice(0, chaptersOpen(r.affinity));
                             return (
-                                <li key={id} className="flex justify-between gap-2">
-                                    <span className="text-ink">{REGULARS[id].name} <span className="text-muted">· {affinityName(r.affinity)}</span></span>
-                                    {r.owed.length > 0 && <span className="text-warning">còn {r.owed.length} từ chờ hỏi lại</span>}
+                                <li key={id}>
+                                    <details>
+                                        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 py-2 text-[15px]">
+                                            <span className="text-ink"><b>{REGULARS[id].name}</b> <span className="text-muted">· {affinityName(r.affinity)}</span></span>
+                                            <span className="shrink-0 text-sm text-muted">{r.owed.length > 0 ? `chờ hỏi lại ${r.owed.length} từ` : `chuyện ${open.length}/${STORIES[id].length}`}</span>
+                                        </summary>
+                                        <div className="space-y-2 pb-3">
+                                            {open.map((c) => <ChapterCard key={c.title} chapter={c} />)}
+                                            {open.length < STORIES[id].length && <p className="text-sm text-muted">Bán đúng cho {REGULARS[id].name} thêm vài lần để nghe {open.length ? 'tiếp' : 'chuyện'}.</p>}
+                                        </div>
+                                    </details>
                                 </li>
                             );
                         })}
                     </ul>
                 </section>
             )}
-
-            <button data-testid="market-open" onClick={() => onOpen(false)} className="lx-soft lx-press h-12 w-full rounded-2xl bg-surface font-bold text-ink">
-                Mở sạp tự do
-            </button>
+            {next && <p className="text-center text-sm text-muted">Đêm thứ {next.nights + 1} mở: {next.name}</p>}
         </div>
+    );
+}
+
+function ChapterCard({ chapter }: { chapter: Chapter }) {
+    return (
+        <div className="lx-soft rounded-[16px] bg-surface p-3.5 text-left">
+            <p className="font-extrabold text-ink">{chapter.title}</p>
+            <p className="mt-1 text-[15px] leading-snug text-ink-2">{chapter.text}</p>
+            <p lang="en" className="mt-2 text-[17px] font-extrabold leading-snug text-ink">{chapter.en}</p>
+            <p className="text-sm text-muted">{chapter.vi}</p>
+        </div>
+    );
+}
+
+/** The question a guest brings at the end of the night (lib/games/marketGuests.ts). */
+function GuestQuestion({ mode, round, picked, onPick }: { mode: GuestMode; round: Choice; picked: number | null; onPick: (i: number) => void }) {
+    const done = picked !== null;
+    useEffect(() => {
+        if (mode === 'listen') void AudioService.play(round.cardId, 'word');
+    }, [mode, round.cardId]);
+    return (
+        <section data-testid="market-quiz" data-mode={mode} className="lx-hard rounded-[20px] bg-surface p-4">
+            {mode === 'listen' ? (
+                <button onClick={() => void AudioService.play(round.cardId, 'word')} className="lx-soft lx-press flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-surface font-bold text-ink">
+                    <Volume2 className="h-5 w-5" /> Nghe lại
+                </button>
+            ) : (
+                <p lang={mode === 'liar' ? undefined : 'en'} className="whitespace-pre-line text-[17px] font-semibold leading-snug text-ink">{round.prompt}</p>
+            )}
+            <div className="mt-3 grid gap-2">
+                {round.options.map((o, i) => {
+                    const cls = !done ? 'lx-soft bg-surface text-ink' : i === round.answer ? 'lx-hard bg-accent text-on-accent' : i === picked ? 'border-2 border-danger bg-surface text-ink line-through' : 'lx-soft bg-surface text-muted';
+                    return <button key={i} lang="en" data-testid={`market-quiz-${i}`} disabled={done} onClick={() => onPick(i)} className={`lx-press min-h-11 rounded-xl px-3 py-2 text-left text-[15px] ${cls}`}>{o}</button>;
+                })}
+            </div>
+        </section>
     );
 }
 
@@ -561,6 +668,9 @@ function Summary({ night, daily, day, board, onAgain }: { night: Night; daily: b
     const spoiled = night.spoiled.map((id) => night.goods[id]);
     const beat = night.results.length > SESSIONS && night.results[SESSIONS];
     const [shared, setShared] = useState<string | null>(null);
+    const grew = grewTo(night);
+    const chapters = newChapters(night);
+    const rule = ruleOpening(night.nights + 1);
     const visits = night.visits.filter((v) => v.cardIds.length);
     const share = async () => {
         const text = shareText(night, day);
@@ -591,6 +701,29 @@ function Summary({ night, daily, day, board, onAgain }: { night: Night; daily: b
                     </p>
                 )}
             </section>
+
+            {grew !== null && (
+                <section data-testid="market-grew" className="lx-hard rounded-[22px] p-5 text-center text-[var(--on-block)]" style={{ background: TOPIC_BLOCK.study }}>
+                    <Stall size={grew} className="mx-auto h-36 w-full" />
+                    <p className="mt-2 text-2xl font-extrabold tracking-[-0.03em]">Lên {STALLS[grew].name}!</p>
+                    <p className="text-[15px] font-medium">{grew >= CHARM_FROM_STALL ? 'Từ giờ mỗi đêm mở sạp có sẵn một lá bùa.' : 'Sạp lớn hơn, khách đông hơn, mức doanh thu cũng cao hơn chút.'}</p>
+                </section>
+            )}
+
+            {chapters.map(({ id, chapter }) => (
+                <section key={chapter.title} data-testid="market-chapter">
+                    <p className="mb-2 text-[15px] font-bold text-ink">{REGULARS[id].name} ngồi lại kể chuyện</p>
+                    <ChapterCard chapter={chapter} />
+                </section>
+            ))}
+
+            {rule && (
+                <section data-testid="market-next-rule" className="lx-soft rounded-[18px] bg-surface p-4">
+                    <p className="text-sm font-bold text-muted">Đêm sau mở thêm</p>
+                    <p className="text-lg font-extrabold text-ink">{rule.name}</p>
+                    <p className="text-[15px] text-ink-2">{rule.text}</p>
+                </section>
+            )}
 
             {daily && (
                 <section data-testid="market-board" className="lx-soft rounded-[18px] bg-surface p-4">

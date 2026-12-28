@@ -33,7 +33,7 @@ const MCQ: Record<McqMode, { make: Make; n: number }> = {
     detective: { make: (k, b, n) => detectiveRounds(k, b, n), n: 8 },
     liar: { make: (k, b, n) => liarRounds(k, b, n), n: 8 },
     listen: { make: (k, b, n) => listenRounds(k, b, n), n: 8 },
-    cloze: { make: (k, b, n) => clozeRounds(k, b, sentencesOf(getPassages().filter((p) => p.kind !== 'dialogue').map((p) => p.text)), n), n: 8 },
+    cloze: { make: (k, b, n) => clozeRounds(k, b, readingSentences(), n), n: 8 },
     upgrade: { make: (k, _b, n) => upgradeRounds(k, n), n: 8 },
 };
 const IDS: string[] = ['market', 'run', 'rain', 'boss', 'grid', 'blitz', 'detective', 'liar', 'listen', 'cloze', 'upgrade', 'match', 'spell', 'chain', 'dictate', 'fill', 'linked', ...SCENE_KINDS];
@@ -48,15 +48,18 @@ function GamePage() {
     return <Play game={game} />;
 }
 
+/** Sentences of the reading passages (not the dialogues), for the questions with a blank. */
+const readingSentences = () => sentencesOf(getPassages().filter((p) => p.kind !== 'dialogue').map((p) => p.text));
+
 /** Twelve boss questions: meanings, then clues or the liar, then sentences and upgrades. */
 function bossFor(known: GameCard[], bank: GameCard[]) {
-    return bossRounds(known, bank, sentencesOf(getPassages().filter((p) => p.kind !== 'dialogue').map((p) => p.text)));
+    return bossRounds(known, bank, readingSentences());
 }
 
 function Play({ game }: { game: string }) {
-    const { known, bank } = usePool();
     // A new number gives a fresh set of rounds for "Chơi lại"
     const [round, setRound] = useState(0);
+    const { known, bank } = usePool(round);
     const again = () => setRound((r) => r + 1);
     // One event for every game started (and again for "Chơi lại")
     const branch = useLexicaStore((s) => s.path?.branch ?? 'none');
@@ -66,7 +69,10 @@ function Play({ game }: { game: string }) {
         // Left before the end screen (back, another page, "Chơi lại" mid-game): how far it got.
         return () => {
             const left = leaveGame();
-            if (left) capture('game_abandon', { game, round, branch, ms: left.ms });
+            if (!left) return;
+            capture('game_abandon', { game, round, branch, ms: left.ms });
+            // What was answered before leaving still counts: for review and for the daily goal.
+            if (left.words > 0) useLexicaStore.getState().applyGame(left.answers, 0, left.words);
         };
     }, [game, round, branch]);
     const why = blockedReason(game, known);
@@ -104,9 +110,9 @@ function Play({ game }: { game: string }) {
         body = <LinkedGame key={round} rounds={linked} onAgain={again} />;
     } else if (game === 'market') {
         // usePool gives whole content cards; the market reads their level and situation too.
-        body = <MarketGame key={round} cards={known as unknown as MarketSource[]} bank={bank as unknown as MarketSource[]} onAgain={again} />;
+        body = <MarketGame key={round} cards={known as unknown as MarketSource[]} bank={bank as unknown as MarketSource[]} sentences={readingSentences()} onAgain={again} />;
     } else if (game === 'run') {
-        body = <RunGame key={round} cards={known} bank={bank} sentences={sentencesOf(getPassages().filter((p) => p.kind !== 'dialogue').map((p) => p.text))} onAgain={again} />;
+        body = <RunGame key={round} cards={known} bank={bank} sentences={readingSentences()} onAgain={again} />;
     } else if (game === 'rain') {
         body = <RainGame key={round} cards={known} onAgain={again} />;
     } else if (game === 'boss') {

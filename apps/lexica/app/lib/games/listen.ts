@@ -5,7 +5,7 @@
  * voice. The voice is synthetic, so this is listening practice, not a
  * Listening test.
  */
-import { shuffle, type GameCard, type Rand } from './rounds';
+import { deal, shuffle, type GameCard, type Rand } from './rounds';
 
 // ── Nghe chép ──────────────────────────────────────────────────────────
 
@@ -27,7 +27,7 @@ const wordRe = (word: string) => new RegExp(`\\b${escape(word.trim())}(?:s|es|d|
 export function dictationRounds(cards: readonly GameCard[], sentences: readonly string[], n: number, rand: Rand = Math.random): DictationRound[] {
     const out: DictationRound[] = [];
     const used = new Set<string>();
-    for (const card of shuffle(cards, rand)) {
+    for (const card of deal(cards, rand)) {
         if (out.length >= n) break;
         const re = wordRe(card.word);
         const hits = sentences.map(tidy).filter((s) => s.length >= 25 && s.length <= 110 && readable(s) && re.test(s) && !used.has(s));
@@ -148,7 +148,7 @@ export function fillRounds(cards: readonly GameCard[], texts: readonly string[],
     }
     const out: FillRound[] = [];
     const usedText = new Set<string>();
-    for (const card of shuffle(cards, rand)) {
+    for (const card of deal(cards, rand)) {
         if (out.length >= n) break;
         const re = wordRe(card.word);
         const hits = windows.filter((w) => re.test(w) && !usedText.has(w));

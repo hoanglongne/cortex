@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isOver, level, LIVES, maxDrops, maxLen, newRain, speed, submit, target, tick } from '../../app/lib/games/rain';
+import { ease, isOver, level, LIVES, maxDrops, maxLen, newRain, speed, submit, target, tick } from '../../app/lib/games/rain';
 import { doors, ended, finishRoom, FLOORS, newRun, offer, questionsIn, rest, runScore, take, victory } from '../../app/lib/games/run';
 import type { GameCard } from '../../app/lib/games/rounds';
 
@@ -96,8 +96,20 @@ describe('rain', () => {
     });
 
     it('skips words that cannot be typed', () => {
-        const r = newRain([{ id: 'x', word: 'ice cream', translationHint: 'kem' }, { id: 'y', word: 'a', translationHint: 'một' }], rand);
+        const r = newRain([{ id: 'x', word: 'a very long phrase that never ends', translationHint: 'dài' }, { id: 'y', word: 'a', translationHint: 'một' }], rand);
         expect(r.queue).toHaveLength(0);
+    });
+
+    it('takes short phrases, typed without minding apostrophes, and lets them fall slower', () => {
+        let r = tick(newRain([{ id: 'x', word: "I'm all ears!", translationHint: 'nghe đây' }], rand), 2600, rand);
+        expect(r.drops).toHaveLength(1);
+        expect(target(r, "i'm a")?.cardId).toBe('x');
+        expect(submit(r, 'im all').hit).toBeNull();
+        expect(submit(r, 'im all ears').hit?.cardId).toBe('x');
+        expect(submit(r, '!').hit).toBeNull();
+        expect(ease("i'm all ears!")).toBeLessThan(ease('plan'));
+        r = tick(r, 1000, rand);
+        expect(r.drops[0].y).toBeLessThan(speed(r));
     });
 });
 
