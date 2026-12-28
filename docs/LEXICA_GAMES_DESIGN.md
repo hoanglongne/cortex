@@ -340,3 +340,17 @@ Chủ dự án yêu cầu làm luôn, không chờ số liệu P1. Mục 5 vẫn
 - **Mục tiêu ngày đổi** từ "chơi 1 ván" sang "**ôn 20 từ qua chơi**" (`lib/games/daily.ts`: `GAME_GOAL = 20`, `wordsOn`). Đếm số câu đã trả lời trong game, nên mở một ván rồi thoát không tính. Nhật ký cũ không có số từ thì tính là 0. Chợ Đêm đếm số câu đã chứng minh trong đêm.
 - **Chợ Đêm** bỏ nhãn "Thử", đổi thành "Chính".
 - **Chưa làm, chờ số liệu thật** (mục 5): gộp hoặc bỏ game cũ (Ghép, Bẫy chữ, bốn game "chọn 1 trong 4"), gộp Mưa từ vào Gõ, bố cục trang Chơi theo mục 3. Không có truy cập PostHog từ môi trường làm việc; cần kéo các số ở `docs/LEXICA_GAMES_AUDIT.md` mục 6 rồi quyết.
+
+## 12. P3 và vòng dài hạn: đã làm (2026-12-28)
+
+Chủ dự án yêu cầu làm tiếp #220 khi app chưa ra mắt, nên chưa có số liệu người chơi. Vì vậy **không xoá game nào**; game trùng lõi chỉ được xếp xuống dưới.
+
+- **Mở luật dần** (`RULES`): đêm 1 chỉ có khách mua một món; đêm 2 mua hai món (combo); đêm 3 biến cố; đêm 4 mặc cả; đêm 5 khách gian; đêm 6 khách khó tính mới. Hai đêm đầu mức doanh thu thấp hơn (×0,75 và ×0,9). Phiên chợ chung mở sau 2 đêm và luôn có đủ luật.
+- **Sạp lớn dần** (`STALLS`): mỗi phiên đạt doanh thu là một điểm tiếng thơm, không bao giờ mất. Sáu cỡ: 0, 4, 12, 26, 48, 80 điểm. Sạp lớn đòi doanh thu cao hơn (tới ×1,2); từ cỡ thứ ba mở đêm có sẵn một bùa. Thay cho "hạng sạp" kiểu Elo ở mục 2.9: một con số chỉ tăng thì dễ hiểu và không phạt. Người đã chơi trước bản này được quy đổi từ số đêm cũ.
+- **Khách khó tính mới** (`marketGuests.ts`): Tay buôn hàng giả (Từ nói dối), Nhà báo (Điền đoạn), Sếp Tây (Nâng cấp câu), Khách gọi điện (Nghe và bắt từ). Khoảng một phần ba số đêm vẫn là khách bắt gõ từ trí nhớ.
+- **Chuyện khách quen** (`marketStories.ts`): 5 người, mỗi người 3 mẩu, mở ở độ thân 1, 3, 6.
+- **Mọi game:** từ sắp quên được hỏi nhiều hơn (`deal`), rời giữa chừng vẫn giữ các câu đã trả lời, đáp án sai cùng dạng (cụm hoặc từ) với đáp án đúng.
+- **Chớp:** sai mất 3 giây và câu đó quay lại sau 3 câu. **Mưa từ:** nhận cụm tới 20 ký tự, cụm dài rơi chậm hơn, nên người học Giao tiếp chơi được.
+- **Trang Chơi** theo mục 3: Chợ Đêm trên cùng, rồi Luyện nhanh, Nghe rồi làm theo, Luyện nghe, Thử thách; bảy game chọn đáp án và ghép chữ nằm trong "Game khác".
+- **Độ khó** (mô phỏng 300 đêm mỗi mức): đêm đầu người nhớ 70% trụ được 89%, người đoán 45%; sạp lớn nhất người nhớ 90% trụ được 93–94%, nhớ 70% còn 69–72%, đoán 22–23%.
+- **Chưa làm:** họ từ và đúng cặp (hiếm khi hai từ chung gốc cùng nằm trên tay 5 thẻ), chứng minh bằng nói, nối với Hộp. Bỏ hẳn game nào thì chờ số liệu thật.

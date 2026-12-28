@@ -4,7 +4,7 @@
  * as words are cleared; a golden word now and then helps. Pure state functions,
  * unit tested; the screen runs the clock and draws.
  */
-import { shuffle, type GameCard, type Rand } from './rounds';
+import { deal, type GameCard, type Rand } from './rounds';
 
 export const LANES = 4;
 export const LIVES = 5;
@@ -49,11 +49,22 @@ export interface Rain {
     score: number;
 }
 
-/** Words fit to type: letters only, 3–10 long. */
-export const typable = (c: GameCard) => /^[a-z]+$/i.test(c.word.trim()) && c.word.trim().length >= 3 && c.word.trim().length <= 10;
+/** Longest thing to type while it falls. */
+export const MAX_TYPE = 20;
+/** Fit to type: a word of 3–10 letters, or a phrase short enough to type in one fall (the Giao tiếp deck is almost all phrases). */
+export const typable = (c: GameCard) => {
+    const w = c.word.trim();
+    return /^[a-z]+$/i.test(w) ? w.length >= 3 && w.length <= 10 : /^[a-z][a-z' ,.!?’-]*$/i.test(w) && w.length <= MAX_TYPE;
+};
+
+/** What counts when typing: letters and single spaces, so "I'm in!" is typed "im in" or "I'm in". */
+export const plain = (s: string) => s.toLowerCase().replace(/['’]/g, '').replace(/[^a-z]+/g, ' ').trim();
+
+/** A phrase falls slower than a word, by its length: there is more to type. */
+export const ease = (word: string) => 1 / (1 + Math.max(0, word.length - 8) * 0.06);
 
 export function newRain(cards: readonly GameCard[], rand: Rand = Math.random, practice = false): Rain {
-    return { drops: [], queue: shuffle(cards.filter(typable), rand), nextId: 1, spawned: 0, spawnIn: 2500, slowMs: 0, lives: LIVES, practice, cleared: [], missed: [], combo: 0, best: 0, score: 0 };
+    return { drops: [], queue: deal(cards.filter(typable), rand), nextId: 1, spawned: 0, spawnIn: 2500, slowMs: 0, lives: LIVES, practice, cleared: [], missed: [], combo: 0, best: 0, score: 0 };
 }
 
 export const level = (r: Rain) => 1 + Math.floor(r.cleared.length / LEVEL_EVERY);
@@ -80,7 +91,7 @@ export function tick(r: Rain, ms: number, rand: Rand = Math.random): Rain {
     slowMs = Math.max(0, slowMs - ms);
     const drops: Drop[] = [];
     for (const d of r.drops) {
-        const y = d.y + fall;
+        const y = d.y + fall * ease(d.word);
         if (y >= 1) {
             if (!r.practice) lives -= 1;
             combo = 0;
@@ -107,9 +118,9 @@ export function tick(r: Rain, ms: number, rand: Rand = Math.random): Rain {
 
 /** The drop the typed letters lead to: the lowest one whose word starts with them. */
 export function target(r: Rain, typed: string): Drop | null {
-    const t = typed.trim().toLowerCase();
+    const t = plain(typed);
     if (!t) return null;
-    return [...r.drops].filter((d) => d.word.startsWith(t)).sort((a, b) => b.y - a.y)[0] ?? null;
+    return [...r.drops].filter((d) => plain(d.word).startsWith(t)).sort((a, b) => b.y - a.y)[0] ?? null;
 }
 
 /** Which help a golden word gives: by its number, so it varies and is not random on a replay. */
@@ -117,8 +128,8 @@ export const effectOf = (d: Drop): Effect => (['heart', 'slow', 'clear'] as cons
 
 /** Typed text that spells a falling word clears it; the score grows with length, chain and height. A golden one also helps. */
 export function submit(r: Rain, typed: string): { rain: Rain; hit: Drop | null; effect: Effect | null } {
-    const t = typed.trim().toLowerCase();
-    const hit = [...r.drops].filter((d) => d.word === t).sort((a, b) => b.y - a.y)[0] ?? null;
+    const t = plain(typed);
+    const hit = [...r.drops].filter((d) => t !== '' && plain(d.word) === t).sort((a, b) => b.y - a.y)[0] ?? null;
     if (!hit) return { rain: r, hit: null, effect: null };
     const combo = r.combo + 1;
     const points = hit.word.length * 10 + Math.min(combo, 10) * 5 + Math.round((1 - hit.y) * 20) + (hit.gold ? 30 : 0);

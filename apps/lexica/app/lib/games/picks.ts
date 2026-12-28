@@ -1,6 +1,6 @@
 /**
  * "3 game hợp với bạn hôm nay" (issue #146): one challenge, one that fits the
- * learner's branch, one quick game. Rotates by date so the page changes each
+ * learner's branch, one quick game (Chợ Đêm has its own block above them). Rotates by date so the page changes each
  * day, and is the same all day. Pure, unit tested.
  */
 import type { Branch } from '../journey/path';
@@ -9,13 +9,13 @@ export type PickId = 'market' | 'boss' | 'grid' | 'rain' | 'run' | 'blitz' | 'de
 
 export interface Pick { id: PickId; why: string }
 
-const CHALLENGE: PickId[] = ['market', 'run', 'rain', 'boss', 'grid'];
+const CHALLENGE: PickId[] = ['run', 'rain', 'boss', 'chain'];
 const FOR_BRANCH: Record<Branch | 'none', PickId[]> = {
     cert: ['cloze', 'order', 'upgrade', 'fill', 'airport', 'dictate'],
-    talk: ['voice', 'linked', 'order', 'listen', 'airport', 'chain'],
-    none: ['voice', 'detective', 'order', 'liar', 'airport', 'match'],
+    talk: ['voice', 'linked', 'order', 'dictate', 'airport', 'fill'],
+    none: ['voice', 'dictate', 'order', 'linked', 'airport', 'fill'],
 };
-const QUICK: PickId[] = ['blitz', 'match', 'spell', 'liar', 'detective'];
+const QUICK: PickId[] = ['blitz', 'spell', 'rain'];
 
 /** Day number from a local date "YYYY-MM-DD", for rotating. */
 function dayIndex(date: string): number {
@@ -39,7 +39,7 @@ export function todaysPicks(date: string, branch: Branch | null, dueWords: numbe
     add(CHALLENGE, 'Thử thách hôm nay');
     add(FOR_BRANCH[branch ?? 'none'], branch === 'cert' ? 'Hợp hướng Chứng chỉ' : branch === 'talk' ? 'Hợp hướng Giao tiếp' : 'Đổi món');
     // Many words due: a fast game clears the most of them.
-    if (dueWords >= 10) add(['blitz', 'match'], `${dueWords} từ đến hạn ôn`);
+    if (dueWords >= 10) add(['blitz', 'spell'], `${dueWords} từ đến hạn ôn`);
     else add(QUICK, 'Nhanh, 1–2 phút', 1);
     return out;
 }

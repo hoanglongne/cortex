@@ -8,7 +8,10 @@ import type { ContentCard } from '../content/pack';
 export type Rand = () => number;
 
 /** The slice of a card the games need. */
-export type GameCard = Pick<ContentCard, 'id' | 'word' | 'translationHint' | 'collocations' | 'scenario' | 'ipa' | 'upgradeModule'>;
+export type GameCard = Pick<ContentCard, 'id' | 'word' | 'translationHint' | 'collocations' | 'scenario' | 'ipa' | 'upgradeModule'> & {
+    /** How close it is to being forgotten, 0 (held) to 1 (gone); set for the learner's own words (play/usePool.ts). */
+    need?: number;
+};
 
 export function shuffle<T>(list: readonly T[], rand: Rand = Math.random): T[] {
     const a = [...list];
@@ -17,6 +20,20 @@ export function shuffle<T>(list: readonly T[], rand: Rand = Math.random): T[] {
         [a[i], a[j]] = [a[j], a[i]];
     }
     return a;
+}
+
+/**
+ * A random order in which words close to being forgotten tend to come first (up
+ * to five times as likely as a word held for sure), so every game asks more of
+ * what is due without ever being the same list. A plain shuffle when no card
+ * says how well it is held.
+ */
+export function deal<T extends { need?: number }>(cards: readonly T[], rand: Rand = Math.random): T[] {
+    if (!cards.some((c) => c.need !== undefined)) return shuffle(cards, rand);
+    return cards
+        .map((c) => ({ c, key: Math.pow(rand(), 1 / (1 + 4 * Math.min(1, Math.max(0, c.need ?? 0)))) }))
+        .sort((a, b) => b.key - a.key)
+        .map((x) => x.c);
 }
 
 const lower = (s: string) => s.trim().toLowerCase();
@@ -41,9 +58,13 @@ function withOptions(right: string, wrong: readonly string[], rand: Rand): { opt
     return { options, answer: options.indexOf(right) };
 }
 
-/** Other cards' words, as wrong options. */
+const isPhrase = (c: GameCard) => /\s/.test(c.word.trim());
+
+/** Other cards' words, as wrong options: phrases beside a phrase, words beside a word, so the shape does not give the answer away. */
 function otherWords(card: GameCard, bank: readonly GameCard[], n: number, rand: Rand): string[] {
-    return shuffle(bank.filter((c) => c.id !== card.id && lower(c.word) !== lower(card.word)), rand)
+    const others = bank.filter((c) => c.id !== card.id && lower(c.word) !== lower(card.word));
+    const alike = others.filter((c) => isPhrase(c) === isPhrase(card));
+    return shuffle(alike.length >= n ? alike : others, rand)
         .slice(0, n)
         .map((c) => c.word);
 }
@@ -87,7 +108,7 @@ function maskedPhrase(card: GameCard): string | null {
 /** Chớp: a meaning or a phrase to fill in, four options. Needs 4+ cards in the bank. */
 export function blitzRounds(cards: readonly GameCard[], bank: readonly GameCard[], n: number, rand: Rand = Math.random): Choice[] {
     const out: Choice[] = [];
-    for (const card of shuffle(cards, rand)) {
+    for (const card of deal(cards, rand)) {
         if (out.length >= n) break;
         const phrase = out.length % 2 === 1 ? maskedPhrase(card) : null;
         const wrong = otherWords(card, bank, 3, rand);
@@ -135,7 +156,7 @@ function traits(card: GameCard): Trait[] {
  */
 export function detectiveRounds(cards: readonly GameCard[], bank: readonly GameCard[], n: number, rand: Rand = Math.random): Choice[] {
     const out: Choice[] = [];
-    for (const card of shuffle(cards, rand)) {
+    for (const card of deal(cards, rand)) {
         if (out.length >= n) break;
         if (!/^[a-z]+$/i.test(card.word.trim())) continue;
         const wrong = otherWords(card, bank, 3, rand);
@@ -182,7 +203,7 @@ export function detectivePoints(cluesUsed: number, right: boolean, totalClues = 
 export function liarRounds(cards: readonly GameCard[], bank: readonly GameCard[], n: number, rand: Rand = Math.random): Choice[] {
     const withPhrase = cards.filter((c) => (c.collocations ?? []).some((p) => maskWord(p, c.word)));
     const out: Choice[] = [];
-    for (const card of shuffle(withPhrase, rand)) {
+    for (const card of deal(withPhrase, rand)) {
         if (out.length >= n) break;
         const real = shuffle(bank.filter((c) => c.id !== card.id && (c.collocations ?? []).length > 0), rand)
             .slice(0, 3)
@@ -205,7 +226,7 @@ export function liarRounds(cards: readonly GameCard[], bank: readonly GameCard[]
 /** Nghe: the word is spoken, pick it. */
 export function listenRounds(cards: readonly GameCard[], bank: readonly GameCard[], n: number, rand: Rand = Math.random): Choice[] {
     const out: Choice[] = [];
-    for (const card of shuffle(cards, rand)) {
+    for (const card of deal(cards, rand)) {
         if (out.length >= n) break;
         const wrong = otherWords(card, bank, 3, rand);
         if (wrong.length < 3) continue;
@@ -229,7 +250,7 @@ export function sentencesOf(texts: readonly string[]): string[] {
  */
 export function clozeRounds(cards: readonly GameCard[], bank: readonly GameCard[], sentences: readonly string[], n: number, rand: Rand = Math.random): Choice[] {
     const out: Choice[] = [];
-    for (const card of shuffle(cards, rand)) {
+    for (const card of deal(cards, rand)) {
         if (out.length >= n) break;
         const w = card.word.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const re = new RegExp(`\\b${w}(?:s|es|d|ed|ing)?\\b`, 'i');
@@ -249,7 +270,7 @@ export function clozeRounds(cards: readonly GameCard[], bank: readonly GameCard[
  */
 export function upgradeRounds(cards: readonly GameCard[], n: number, rand: Rand = Math.random): Choice[] {
     const out: Choice[] = [];
-    for (const card of shuffle(cards, rand)) {
+    for (const card of deal(cards, rand)) {
         if (out.length >= n) break;
         const m = card.upgradeModule;
         if (!m || m.academicOptions.length < 3) continue;
@@ -277,7 +298,7 @@ export interface Spell {
 }
 
 export function spellRounds(cards: readonly GameCard[], n: number, rand: Rand = Math.random): Spell[] {
-    return shuffle(cards, rand)
+    return deal(cards, rand)
         .filter((c) => /^[a-z' -]+$/i.test(c.word.trim()))
         .slice(0, n)
         .map((c) => {
@@ -302,7 +323,7 @@ export interface MatchTile {
 }
 
 export function matchBoard(cards: readonly GameCard[], pairs: number, rand: Rand = Math.random): MatchTile[] {
-    const picked = shuffle(cards, rand).slice(0, pairs);
+    const picked = deal(cards, rand).slice(0, pairs);
     return shuffle(
         picked.flatMap((c) => [
             { key: `${c.id}:w`, pair: c.id, text: c.word, kind: 'word' as const },

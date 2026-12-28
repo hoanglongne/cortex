@@ -14,13 +14,18 @@ export type McqMode = 'blitz' | 'detective' | 'liar' | 'listen' | 'cloze' | 'upg
 
 const TITLE: Record<McqMode, string> = { blitz: 'Chớp', detective: 'Thám tử từ', liar: 'Từ nói dối', listen: 'Nghe và bắt từ', cloze: 'Điền đoạn', upgrade: 'Nâng cấp câu' };
 const BLITZ_SECONDS = 60;
+/** Chớp pays for remembering, not for tapping fast: a wrong answer costs time and comes back a few questions later. */
+const BLITZ_MISS_COST = 3;
+const ASK_AGAIN_AFTER = 3;
 
 /**
  * One screen for the four choice games: Chớp runs against a 60 s clock with a
  * streak; the others go round by round (the detective pays more for fewer
  * clues). The rounds come ready from lib/games/rounds.ts.
  */
-export default function McqGame({ mode, rounds, onAgain }: { mode: McqMode; rounds: Choice[]; onAgain: () => void }) {
+export default function McqGame({ mode, rounds: dealt, onAgain }: { mode: McqMode; rounds: Choice[]; onAgain: () => void }) {
+    const [rounds, setRounds] = useState(dealt);
+    const [again, setAgain] = useState<ReadonlySet<number>>(() => new Set());
     const [i, setI] = useState(0);
     const [picked, setPicked] = useState<number | null>(null);
     const [clues, setClues] = useState(1);
@@ -53,6 +58,15 @@ export default function McqGame({ mode, rounds, onAgain }: { mode: McqMode; roun
         setPicked(n);
         setAnswers((a) => [...a, { cardId: q.cardId, correct: right }]);
         setStreak(right ? streak + 1 : 0);
+        const retry = again.has(i);
+        if (mode === 'blitz' && !right) {
+            setLeft((l) => Math.max(0, l - BLITZ_MISS_COST));
+            if (!retry) {
+                const at = Math.min(rounds.length, i + 1 + ASK_AGAIN_AFTER);
+                setRounds([...rounds.slice(0, at), q, ...rounds.slice(at)]);
+                setAgain(new Set([...[...again].map((n) => (n >= at ? n + 1 : n)), at]));
+            }
+        }
         const gain = mode === 'detective' ? detectivePoints(clues, right, q.clues?.length ?? 3) * 10 : right ? 10 + Math.min(streak, 5) * 2 : 0;
         setScore((s) => s + gain);
         advance.current = setTimeout(() => {
@@ -80,7 +94,9 @@ export default function McqGame({ mode, rounds, onAgain }: { mode: McqMode; roun
                         Câu {i + 1}/{rounds.length}
                     </p>
                 ) : (
-                    streak >= 2 && (
+                    again.has(i) ? (
+                        <p data-testid="blitz-again" className="rounded-full px-3 py-0.5 text-xs font-semibold text-ink" style={{ background: edge('var(--color-warning)', 16) }}>Câu vừa sai, thử lại nhé</p>
+                    ) : streak >= 2 && (
                         <motion.p key={streak} initial={{ scale: 1.4 }} animate={{ scale: 1 }} transition={SPRING.pop} className="flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-semibold text-warning" style={{ background: edge('var(--color-warning)', 16) }}>
                             <Flame className="h-3.5 w-3.5" /> Chuỗi đúng ×{streak}
                         </motion.p>

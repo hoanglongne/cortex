@@ -10,13 +10,17 @@
  * meaning), regulars who remember what you sold them wrong, and a shared daily
  * night (the same events, customers' dice and offers for everyone).
  *
+ * P3 (2026-12-28) adds the long run (design 2.8 and 2.9): rules open one night at
+ * a time, the stall grows with the sessions sold through, and the hard customer
+ * is sometimes a guest with a trick of their own (lib/games/marketGuests.ts).
+ *
  * Pure state functions, unit tested; the screen (play/MarketGame.tsx) draws them.
  */
 import type { ContentCard } from '../content/pack';
 import { topicOf, type TopicId } from '../engagement/collection';
 import { sm2Recall } from '../learner/model';
 import type { UserCardProgress } from '../eloAlgorithm';
-import { shuffle, type Rand } from './rounds';
+import { shuffle, type BossMode, type Choice, type Rand } from './rounds';
 
 // ── Cards on the stall ─────────────────────────────────────────────────
 
@@ -111,6 +115,43 @@ export function rollEvents(rand: Rand = Math.random): (EventId | null)[] {
     return [null, second, third];
 }
 
+// ── The long run: rules open night by night, the stall grows ───────────
+
+export type RuleId = 'sets' | 'events' | 'haggle' | 'swindle' | 'guests';
+/** What each night adds, by how many nights were played before it. The first night is only "one customer, one thing". */
+export const RULES: readonly { id: RuleId; nights: number; name: string; text: string }[] = [
+    { id: 'sets', nights: 1, name: 'Khách mua hai món', text: 'Bán hai món cùng chủ đề một lúc được combo ×1,5.' },
+    { id: 'events', nights: 2, name: 'Biến cố đêm', text: 'Mưa rào, cúp điện, đoàn khách Tây. Khó hơn, giá cao hơn.' },
+    { id: 'haggle', nights: 3, name: 'Khách mặc cả', text: 'Khách trả 60%. Nói được câu sang hơn thì giá ×1,6.' },
+    { id: 'swindle', nights: 4, name: 'Khách gian', text: 'Có người nói sai nghĩa để mua rẻ. Vạch mặt đúng thì được phạt tiền.' },
+    { id: 'guests', nights: 5, name: 'Khách khó tính mới', text: 'Cuối đêm có thể là tay buôn hàng giả, nhà báo, sếp Tây hoặc khách gọi điện.' },
+];
+export type Rules = Record<RuleId, boolean>;
+export const rulesAt = (nights: number): Rules => Object.fromEntries(RULES.map((r) => [r.id, nights >= r.nights])) as Rules;
+export const ALL_RULES: Rules = rulesAt(Infinity);
+/** The rule that opens for the night after `nights` nights, if any. */
+export const ruleOpening = (nights: number) => RULES.find((r) => r.nights === nights) ?? null;
+/** The shared night uses rules up to here, so it opens once they have been met. */
+export const DAILY_AFTER = 2;
+
+/**
+ * The stall grows with "tiếng thơm": one point for every session sold through
+ * (the hard customer too), never lost. A bigger stall has to sell a little more
+ * a night; from the third on, it opens with a charm already hung.
+ */
+export const STALLS: readonly { name: string; fame: number; mult: number }[] = [
+    { name: 'Gánh hàng rong', fame: 0, mult: 1 },
+    { name: 'Xe đẩy', fame: 4, mult: 1.03 },
+    { name: 'Sạp có mái', fame: 12, mult: 1.08 },
+    { name: 'Sạp đèn lồng', fame: 26, mult: 1.12 },
+    { name: 'Cửa tiệm', fame: 48, mult: 1.16 },
+    { name: 'Tiệm đầu chợ', fame: 80, mult: 1.2 },
+];
+export const CHARM_FROM_STALL = 2;
+/** The first nights ask for less: no combos or events to earn from yet, and everything is new. */
+const FIRST_NIGHTS = [0.75, 0.9];
+export const stallAt = (fame: number): number => STALLS.reduce((at, s, i) => (fame >= s.fame ? i : at), 0);
+
 // ── Regulars ───────────────────────────────────────────────────────────
 
 export type RegularId = 'tu' | 'kevin' | 'na' | 'ba' | 'linh';
@@ -145,8 +186,10 @@ export interface MarketMemory {
     nights: number;
     /** Shared daily nights: the first result of each day (the one that counts), by local date. */
     daily: Record<string, { score: number; sessions: number }>;
+    /** Sessions sold through, all nights together: how big the stall is (STALLS). */
+    fame: number;
 }
-export const emptyMemory = (): MarketMemory => ({ v: 1, regulars: {}, nights: 0, daily: {} });
+export const emptyMemory = (): MarketMemory => ({ v: 1, regulars: {}, nights: 0, daily: {}, fame: 0 });
 
 // ── Customers ──────────────────────────────────────────────────────────
 
@@ -156,7 +199,13 @@ export type Order =
     /** Offers a low price for a card in hand. Haggle (pick the nuance they mean) and the price goes up instead. */
     | { kind: 'haggle'; cardId: string; text: string; won: boolean }
     /** Claims a meaning for a card in hand, to get it cheap. True or a lie: say which. */
-    | { kind: 'swindle'; cardId: string; text: string; claim: string; honest: boolean };
+    | { kind: 'swindle'; cardId: string; text: string; claim: string; honest: boolean }
+    /** The hard customer is a guest: a question of their own kind about a card, answered by choosing. */
+    | { kind: 'quiz'; cardId: string; text: string; mode: GuestMode; round: Choice };
+
+export type GuestMode = Exclude<BossMode, 'blitz' | 'detective'> | 'listen';
+/** A guest for the end of the night, with questions ready (more than needed: some cards will be sold by then). */
+export interface Guest { mode: GuestMode; name: string; line: string; rounds: Choice[] }
 
 /** Sessions of a night: opening, rush, late; then the hard customer. */
 export const SESSIONS = 3;
@@ -244,6 +293,13 @@ export interface Night {
     swindles: { caught: number; fooled: number; wronged: number; trusted: number };
     /** Shared daily night: every random choice comes from this seed (see randFor). */
     seed: number | null;
+    rules: Rules;
+    /** The guest who ends the night; null: the hard customer who has you type from memory. */
+    guest: Guest | null;
+    /** Nights and fame before this one, and what the stall's size asks (1 on a shared night). */
+    nights: number;
+    fame: number;
+    mult: number;
 }
 
 const draw = (n: Night): Night => {
@@ -258,6 +314,9 @@ export interface NightOptions {
     /** Every learned word, so a regular can ask again for one that is not on the stall tonight. */
     all?: readonly Goods[];
     seed?: number | null;
+    /** Rules in play (default: all of them). */
+    rules?: Rules;
+    guest?: Guest | null;
 }
 
 export function newNight(stock: readonly Goods[], rand: Rand = Math.random, opts: NightOptions = {}): Night {
@@ -275,12 +334,19 @@ export function newNight(stock: readonly Goods[], rand: Rand = Math.random, opts
     }
     // Regulars with a word owed come first, then the rest in random order.
     const regularsLeft = shuffle(REGULAR_IDS, rand).sort((a, b) => (owed[b]!.length ? 1 : 0) - (owed[a]!.length ? 1 : 0)).slice(0, REGULARS_A_NIGHT);
+    const daily = opts.seed != null;
+    const rules = opts.rules ?? ALL_RULES;
+    const fame = mem?.fame ?? 0;
+    const stall = stallAt(fame);
+    // On a shared night everyone has the same stall.
+    const charms: CharmId[] = !daily && stall >= CHARM_FROM_STALL ? [charmPool(rules)[Math.floor(rand() * charmPool(rules).length)]] : [];
     const n = draw({
-        session: 0, served: 0, hand: [], pile: stock.map((g) => g.id), goods, sold: [], spoiled: [], reputation: REPUTATION,
+        session: 0, served: 0, hand: [], pile: stock.map((g) => g.id), goods, sold: [], spoiled: [], reputation: REPUTATION + (charms.includes('tea') ? 1 : 0),
         unit: stock.length ? stock.reduce((s, g) => s + BASE_PRICE[g.level], 0) / stock.length : BASE_PRICE.beginner,
-        revenue: [0], charms: [], lanternTopic: null, combos: 0, broomUsed: false, order: null, answers: [], stage: 'serve', results: [],
-        events: opts.seed != null ? dailyEvents(opts.seed) : rollEvents(rand), regularsLeft, affinity, owed, visits: [],
+        revenue: [charms.includes('envelope') ? 15 : 0], charms, lanternTopic: null, combos: 0, broomUsed: false, order: null, answers: [], stage: 'serve', results: [],
+        events: opts.seed != null ? dailyEvents(opts.seed) : rules.events ? rollEvents(rand) : [null, null, null], regularsLeft, affinity, owed, visits: [],
         haggles: { won: 0, lost: 0, took: 0 }, swindles: { caught: 0, fooled: 0, wronged: 0, trusted: 0 }, seed: opts.seed ?? null,
+        rules, guest: rules.guests ? opts.guest ?? null : null, nights: mem?.nights ?? 0, fame, mult: daily ? 1 : STALLS[stall].mult * (FIRST_NIGHTS[mem?.nights ?? 2] ?? 1),
     });
     return { ...n, order: nextOrder(n, rand) };
 }
@@ -319,6 +385,8 @@ export function nextOrder(n: Night, rand: Rand = Math.random): Order | null {
     if (n.session >= SESSIONS) {
         // The hard customer: one thing at a time, typed from memory, the weakest left first.
         const left = [...hand, ...n.pile.map((id) => n.goods[id])].sort((a, b) => a.r - b.r);
+        const round = n.guest?.rounds.find((q) => left.some((g) => g.id === q.cardId));
+        if (n.guest && round) return { kind: 'quiz', cardId: round.cardId, mode: n.guest.mode, round, text: n.guest.line };
         const g = left[0];
         return g ? { kind: 'ask', cardId: g.id, text: askLine(g, 2), inHand: false } : null;
     }
@@ -342,14 +410,14 @@ export function nextOrder(n: Night, rand: Rand = Math.random): Order | null {
     }
 
     const roll = rand();
-    if (n.session >= 1 && roll < 0.1) {
+    if (n.rules.swindle && n.session >= 1 && roll < 0.1) {
         const g = hand[Math.floor(rand() * hand.length)];
         const honest = rand() < 0.5;
         const lies = Object.values(n.goods).filter((o) => o.meaning && o.meaning !== g.meaning);
         const claim = honest || !lies.length ? g.meaning : lies[Math.floor(rand() * lies.length)].meaning;
         return { kind: 'swindle', cardId: g.id, claim, honest: claim === g.meaning, text: en ? `So ${g.word} means "${claim}", right? Then give it to me cheap.` : `Cái ${g.word} là "${claim}" đúng không em? Đúng thì bán rẻ anh đi.` };
     }
-    if (n.session >= 1 && roll < 0.22) {
+    if (n.rules.haggle && n.session >= 1 && roll >= 0.1 && roll < 0.22) {
         const able = hand.filter((g) => canHaggle(n, g));
         if (able.length) {
             const g = able[Math.floor(rand() * able.length)];
@@ -361,7 +429,7 @@ export function nextOrder(n: Night, rand: Rand = Math.random): Order | null {
         for (const g of hand) counts.set(g.topic, (counts.get(g.topic) ?? 0) + 1);
         const topics = [...counts.keys()];
         const topic = topics[Math.floor(rand() * topics.length)];
-        const count: 1 | 2 = (counts.get(topic) ?? 0) >= 2 && rand() < 0.6 ? 2 : 1;
+        const count: 1 | 2 = n.rules.sets && (counts.get(topic) ?? 0) >= 2 && rand() < 0.6 ? 2 : 1;
         const text = en ? KIND_LINES_EN[topic] + (count === 2 ? ' Two of them, please.' : '') : KIND_LINES[topic] + (count === 2 ? ' Lấy hai món nha.' : '');
         return { kind: 'kind', topic, count, text };
     }
@@ -374,13 +442,15 @@ export function nextOrder(n: Night, rand: Rand = Math.random): Order | null {
 export function canSell(n: Night, ids: readonly string[]): boolean {
     const o = n.order;
     if (!o || ids.length === 0 || o.kind === 'swindle') return false;
-    if (o.kind === 'ask' || o.kind === 'haggle') return ids.length === 1 && ids[0] === o.cardId;
+    if (o.kind === 'ask' || o.kind === 'haggle' || o.kind === 'quiz') return ids.length === 1 && ids[0] === o.cardId;
     return ids.length === o.count && ids.every((id) => n.hand.includes(id) && n.goods[id].topic === o.topic);
 }
 
 /** How a card must be proved: its face decides, and a thing asked from memory (not in hand) is always typed. */
 export function proofFor(n: Night, id: string): Proof {
     const o = n.order;
+    // A guest's question replaces the proof and pays like typing: it is the hard end of the night.
+    if (o?.kind === 'quiz') return 'type';
     if (o?.kind === 'ask' && (!o.inHand || n.session >= SESSIONS)) return 'type';
     return n.goods[id].face === 'vi' ? 'type' : 'pick';
 }
@@ -505,7 +575,7 @@ export function sweep(n: Night, rand: Rand = Math.random): Night {
     return { ...swept, order: nextOrder(swept, rand) };
 }
 
-const target = (n: Pick<Night, 'unit'>, session: number) => Math.round((session >= SESSIONS ? BOSS_TARGET : TARGETS[session]) * n.unit);
+const target = (n: Pick<Night, 'unit' | 'mult'>, session: number) => Math.round((session >= SESSIONS ? BOSS_TARGET : TARGETS[session]) * n.unit * n.mult);
 
 function advance(n: Night, rand: Rand): Night {
     const goodsLeft = n.hand.length + n.pile.length;
@@ -521,10 +591,13 @@ function advance(n: Night, rand: Rand): Night {
 
 // ── Between sessions: pick one of three ────────────────────────────────
 
+/** Charms that do something under these rules (the abacus only counts combos). */
+const charmPool = (rules: Rules) => (Object.keys(CHARMS) as CharmId[]).filter((c) => c !== 'abacus' || rules.sets);
+
 export type Offer = { kind: 'charm'; charm: CharmId } | { kind: 'tidy' } | { kind: 'restock' };
 
 export function offers(n: Night, rand: Rand = Math.random): Offer[] {
-    const free = (Object.keys(CHARMS) as CharmId[]).filter((c) => !n.charms.includes(c));
+    const free = charmPool(n.rules).filter((c) => !n.charms.includes(c));
     const charms = shuffle(free, rand).slice(0, 2).map((charm) => ({ kind: 'charm' as const, charm }));
     const extra: Offer = rand() < 0.5 ? { kind: 'tidy' } : { kind: 'restock' };
     return [...charms, extra];
@@ -583,7 +656,18 @@ export function remember(mem: MarketMemory, n: Night, day: string | null): Marke
     // Keep the last 30 days of daily results.
     const days = Object.keys(daily).sort();
     for (const d of days.slice(0, Math.max(0, days.length - 30))) delete daily[d];
-    return { v: 1, regulars, nights: mem.nights + 1, daily };
+    return { v: 1, regulars, nights: mem.nights + 1, daily, fame: (mem.fame ?? 0) + n.results.filter(Boolean).length };
+}
+
+/** Did the stall grow with this night? Its new size, or null. */
+export function grewTo(n: Night): number | null {
+    const now = stallAt(n.fame + n.results.filter(Boolean).length);
+    return now > stallAt(n.fame) ? now : null;
+}
+
+/** Each regular's affinity before the night, from how their visits went. */
+export function affinityBefore(n: Night, id: RegularId): number {
+    return (n.affinity[id] ?? 0) - n.visits.filter((v) => v.id === id && v.right).reduce((s, v) => s + (v.owed ? 2 : 1), 0);
 }
 
 // ── The shared daily night ─────────────────────────────────────────────

@@ -12,7 +12,7 @@ const HUE = {
 
 export const GAME_COLOR: Record<GameId, string> = {
     market: HUE.amber,
-    boss: 'var(--color-danger)',
+    boss: HUE.coral,
     rain: HUE.sky,
     run: HUE.violet,
     grid: HUE.sky,

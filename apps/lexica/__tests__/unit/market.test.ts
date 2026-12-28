@@ -4,7 +4,7 @@ import { VOCAB_DATABASE } from '../../app/data/vocabCards';
 import {
     BOSS_ASKS, buildStock, canSell, CUSTOMERS, daySeed, emptyMemory, EVENTS, freshness, haggle, haggleQuestion, judge, meaningChoices,
     newNight, nightScore, offers, pass, price, proofFor, randFor, remember, rollEvents, seededRand, sell, SESSIONS, shareText, STOCK_SIZE,
-    sweep, take, toGoods, typedOk, type Goods, type Night,
+    sweep, take, toGoods, typedOk, type Goods, type Night, type NightOptions,
 } from '../../app/lib/games/market';
 import type { UserCardProgress } from '../../app/lib/eloAlgorithm';
 
@@ -20,16 +20,16 @@ function goodsFrom(cards: readonly (typeof VOCAB_DATABASE)[number][] | typeof TA
 }
 
 /** Plays a whole night: sells whatever the order allows, each proof right with chance `skill`. */
-function play(goods: Goods[], skill: number, seed: number): Night {
+function play(goods: Goods[], skill: number, seed: number, opts: NightOptions = {}): Night {
     const rand = seeded(seed);
-    let n = newNight(buildStock(goods, rand), rand);
+    let n = newNight(buildStock(goods, rand), rand, opts);
     for (let guard = 0; guard < 200 && n.stage !== 'over'; guard++) {
         if (n.stage === 'shop') { n = take(n, offers(n, rand)[0], goods, rand); continue; }
         const o = n.order!;
         if (o.kind === 'swindle') { n = judge(n, rand() < skill ? o.honest : !o.honest, rand).night; continue; }
         if (o.kind === 'haggle' && !o.won) { n = haggle(n, rand() < skill, rand); continue; }
         let ids: string[] = [];
-        if (o.kind === 'ask' || o.kind === 'haggle') ids = [o.cardId];
+        if (o.kind === 'ask' || o.kind === 'haggle' || o.kind === 'quiz') ids = [o.cardId];
         else ids = n.hand.filter((id) => n.goods[id].topic === o.topic).slice(0, o.count);
         if (!canSell(n, ids)) { n = pass(n, rand); continue; }
         n = sell(n, ids.map((id) => ({ id, proof: proofFor(n, id), right: rand() < skill })), rand).night;

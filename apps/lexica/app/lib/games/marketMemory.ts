@@ -12,6 +12,13 @@ import { emptyMemory, REGULAR_IDS, type MarketMemory } from './market';
 
 const KEY = 'lexica-market';
 
+/** Saved before the stall could grow: count the shared nights' sessions, and two for every other night played. */
+function fameOf(m: MarketMemory): number {
+    if (Number.isFinite(m.fame)) return Math.max(0, m.fame);
+    const daily = Object.values(m.daily).map((d) => Number(d.sessions) || 0);
+    return daily.reduce((s, x) => s + x, 0) + 2 * Math.max(0, (Number(m.nights) || 0) - daily.length);
+}
+
 export function loadMemory(): MarketMemory {
     try {
         const m = JSON.parse(localStorage.getItem(KEY) ?? 'null') as MarketMemory | null;
@@ -22,7 +29,7 @@ export function loadMemory(): MarketMemory {
             const r = m.regulars[id];
             if (r && Number.isFinite(r.affinity) && Array.isArray(r.owed)) regulars[id] = { affinity: r.affinity, owed: r.owed.filter((c) => typeof c === 'string'), visits: Number(r.visits) || 0 };
         }
-        return { v: 1, regulars, nights: Number(m.nights) || 0, daily: m.daily };
+        return { v: 1, regulars, nights: Number(m.nights) || 0, daily: m.daily, fame: fameOf(m) };
     } catch {
         return emptyMemory();
     }

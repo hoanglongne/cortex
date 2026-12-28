@@ -8,6 +8,7 @@ import type { GameAnswer, GameCard } from '../lib/games/rounds';
 import { Bar, Over } from './Shell';
 import { edge, GAME_COLOR, tint } from './theme';
 import { fromTelex } from '../lib/telex';
+import { noteAnswers } from '../lib/games/session';
 import { useTallySound } from './useGameSound';
 
 const EFFECT_TEXT: Record<Effect, string> = { heart: 'Thêm một tim', slow: 'Mưa chậm lại', clear: 'Dọn sạch cả màn' };
@@ -44,9 +45,12 @@ export default function RainGame({ cards, onAgain }: { cards: GameCard[]; onAgai
     return <Rainfall key={String(practice)} cards={cards} practice={practice} onAgain={onAgain} />;
 }
 
+const answersOf = (r: Rain): GameAnswer[] => [...r.cleared.map((id) => ({ cardId: id, correct: true })), ...r.missed.map((id) => ({ cardId: id, correct: false }))];
+
 function Rainfall({ cards, practice, onAgain }: { cards: GameCard[]; practice: boolean; onAgain: () => void }) {
     const [rain, setRain] = useState<Rain>(() => newRain(cards, Math.random, practice));
     useTallySound(rain.cleared.length, rain.missed.length);
+    useEffect(() => noteAnswers(answersOf(rain)), [rain.cleared, rain.missed]); // eslint-disable-line react-hooks/exhaustive-deps
     const [typed, setTyped] = useState('');
     const [pop, setPop] = useState<{ id: number; lane: number; text: string }[]>([]);
     const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
@@ -86,7 +90,7 @@ function Rainfall({ cards, practice, onAgain }: { cards: GameCard[]; practice: b
     };
 
     if (over) {
-        const answers: GameAnswer[] = [...rain.cleared.map((id) => ({ cardId: id, correct: true })), ...rain.missed.map((id) => ({ cardId: id, correct: false }))];
+        const answers = answersOf(rain);
         return (
             <div className="space-y-4">
                 <Bar game="rain" title="Mưa từ" score={rain.score} progress={1} />
@@ -148,7 +152,7 @@ function Rainfall({ cards, practice, onAgain }: { cards: GameCard[]; practice: b
                                 <span className="block">{d.meaning}</span>
                                 {/* The first letter and how many letters there are: a nudge, not the word */}
                                 <span className="mt-0.5 block overflow-hidden whitespace-nowrap font-mono text-[11px] tracking-[0.1em] text-muted">
-                                    {[...d.word].map((ch, k) => (k === 0 || k < typedLen ? <span key={k} style={{ color: k < typedLen ? c : undefined }}>{ch}</span> : <span key={k}>·</span>))}
+                                    {[...d.word].map((ch, k) => (k === 0 || k < typedLen || ch === ' ' ? <span key={k} style={{ color: k < typedLen ? c : undefined }}>{ch}</span> : <span key={k}>·</span>))}
                                 </span>
                             </div>
                         </div>
@@ -176,7 +180,7 @@ function Rainfall({ cards, practice, onAgain }: { cards: GameCard[]; practice: b
                 autoCorrect="off"
                 spellCheck={false}
                 aria-label="Gõ từ tiếng Anh"
-                placeholder="Gõ từ tiếng Anh, đủ chữ là tự biến mất"
+                placeholder="Gõ tiếng Anh, đủ chữ là tự biến mất"
                 className="h-12 w-full rounded-2xl border bg-surface px-4 text-base text-ink focus:outline-none"
                 style={{ borderColor: edge(c, 50) }}
             />
