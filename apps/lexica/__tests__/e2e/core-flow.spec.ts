@@ -121,9 +121,9 @@ test.describe('Core Learning Flow — Hôm nay', () => {
 
     await page.getByRole('button', { name: /Giao tiếp/ }).click();
     await page.getByRole('button', { name: /15/ }).click();
-    // Giao tiếp has fewer new words than 15 a day for 30 days: the promise stops at what there is, and says so.
-    await expect(page.getByTestId('path-promise')).not.toContainText('450 từ');
-    await expect(page.getByTestId('pace-short')).toBeVisible();
+    // Giao tiếp has enough new phrases for 15 a day over 30 days, so no "runs out" note (launchFixes.test.ts covers a branch that does).
+    await expect(page.getByTestId('path-promise')).toContainText('450 từ');
+    await expect(page.getByTestId('pace-short')).toHaveCount(0);
     await page.getByTestId('path-start').click();
 
     await page.waitForURL('**/today', { timeout: 10_000 });

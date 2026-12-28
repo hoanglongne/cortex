@@ -12,9 +12,9 @@ import { getDueCards } from '../../app/lib/eloAlgorithm';
 describe('bundled Giao tiếp deck', () => {
     const dealt = TALK_CARDS.filter((c) => !TALK_RETIRED.has(c.id));
 
-    it('has a month of phrases worth learning, at 10 a day', () => {
-        expect(dealt.length).toBeGreaterThanOrEqual(280);
-        for (const level of ['intermediate', 'advanced']) expect(dealt.filter((c) => c.level === level).length, level).toBeGreaterThanOrEqual(100);
+    it('has a month of phrases worth learning, at 15 a day', () => {
+        expect(dealt.length).toBeGreaterThanOrEqual(550);
+        for (const level of ['intermediate', 'advanced']) expect(dealt.filter((c) => c.level === level).length, level).toBeGreaterThanOrEqual(240);
     });
 
     it('deals a phrase only with a reason to learn it, and every reason belongs to a phrase', () => {

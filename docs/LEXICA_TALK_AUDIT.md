@@ -81,3 +81,11 @@ Người dùng thử vẫn thấy nhiều cụm "nhảm tới mức nực cườ
 - Nhánh Giao tiếp không còn chặn theo mức. Độ khó bắt đầu theo mức đã chọn rồi tăng theo những cụm người học nói đã biết (`lib/journey/talkLevel.ts`).
 - Thẻ thử đầu tiên khi mở app chỉ lấy từ `FIRST_PHRASES` (`TryFirst.tsx`): cụm trông dễ mà nghĩa bất ngờ.
 - Ghi chú và cụm mới do AI soạn, vẫn cần người bản ngữ duyệt (#218). Gói `talk` từ Studio không qua luật này.
+
+## Đủ thẻ cho 30 ngày ở nhịp 15 từ/ngày (2026-12-28)
+Bộ 292 thẻ hết trước ngày 30 ở nhịp 10, và khoảng ngày 20 ở nhịp 15. Thêm **291 cụm** (g670 đến g960), đang phát **583 thẻ**: 255 Trung cấp, 328 Nâng cao.
+
+- Vẫn theo luật ở mục trên: cụm nào cũng có ghi chú vì sao đáng học. Khi soạn đã bỏ những cụm còn quá dễ (give up, pay attention, rush hour, take a nap…).
+- Không thêm từ đơn: nhánh này toàn cụm, game cần từ đơn (Mưa từ, Lưới chữ, Thám tử) vẫn khoá với nhánh này.
+- Chủ đề được thêm nhiều: cảm xúc, quan hệ, tiền bạc và trả giá, công việc, sức khoẻ, đồng ý và phản đối khéo, xin phép và từ chối lịch sự, nối ý khi kể chuyện, tục ngữ có câu tương đương trong tiếng Việt.
+- Chưa làm: người bản ngữ duyệt (`LEXICA_TALK_REVIEW.md`), giọng đọc thu sẵn cho cụm mới (chạy workflow **Lexica voices**).
