@@ -119,7 +119,7 @@ function highlightWord(sentence: string, word: string) {
 }
 
 function buildQuestions(dueCardIds: string[], hardIds: ReadonlySet<string> = new Set()): Question[] {
-    const archetype = useLexicaStore.getState().userArchetype;
+    const { userArchetype: archetype, journeys: understood } = useLexicaStore.getState();
     const sentence = (c: { scenario?: string; scenarios?: VocabCardData['scenarios'] }) => scenarioFor(c, archetype);
     // Distractors from the same branch: a phrase among phrases, a word among words.
     const pools = (branch: 'cert' | 'talk') => {
@@ -136,7 +136,8 @@ function buildQuestions(dueCardIds: string[], hardIds: ReadonlySet<string> = new
         const card = getAllCards().find(c => c.id === cardId);
         if (!card) return null;
 
-        const pool = card.branch === 'talk' ? talkTypes : types;
+        // A word met but never remembered yet is not asked to be typed from memory.
+        const pool = (card.branch === 'talk' ? talkTypes : types).filter(t => t !== 'meaning-to-word' || understood[cardId]);
         const { words: wordPool, meanings: meaningPool } = card.branch === 'talk' ? talkPools : certPools;
         const type = pool[Math.floor(Math.random() * pool.length)];
         const base = {

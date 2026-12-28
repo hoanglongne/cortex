@@ -85,7 +85,7 @@ export function planToday(input: {
     // "Học thêm" is for more words: the day's review was done in round 1, it does not come back first
     if ((input.log?.round ?? 1) > 1 && !(input.reopen ?? []).includes('review')) done.add('review');
     // One scene a day: an extra round is for words, and a session already past Đọc or Nói does not go back.
-    if (done.has('read') || done.has('speak') || (input.log?.round ?? 1) > 1) done.add('listen');
+    if (size.listen > 0 && (done.has('read') || done.has('speak') || (input.log?.round ?? 1) > 1)) done.add('listen');
     // Learning the day's words uses them up: Học with no words left but words learned this round is
     // done (even if the stage was never closed, say after a reload), not "empty".
     if (!done.has('learn') && size.learn === 0 && (input.learnedThisRound ?? 0) > 0 && !(input.reopen ?? []).includes('learn')) done.add('learn');
@@ -121,7 +121,12 @@ export function extraNewLeft(learnedToday: number, learnedAtStart: number): numb
  *   day's pace is already reached (a lesson given after today's session);
  * - otherwise the pace; mixed lessons are dealt first within it.
  */
-export function learnSize(input: { newLeft: number; pending: number; onlyPending: number }): number {
+export function learnSize(input: { newLeft: number; pending: number; onlyPending: number; /** New words the branch still has: never promise more. */ available?: number }): number {
+    const size = wantedSize(input);
+    return input.available === undefined ? size : Math.min(size, Math.max(input.available, input.pending, input.onlyPending));
+}
+
+function wantedSize(input: { newLeft: number; pending: number; onlyPending: number }): number {
     if (input.onlyPending > 0) return input.newLeft > 0 ? Math.min(input.onlyPending, input.newLeft) : input.onlyPending;
     if (input.newLeft === 0 && input.pending > 0) return Math.min(input.pending, EXTRA_WORDS);
     return input.newLeft;

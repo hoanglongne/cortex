@@ -12,6 +12,7 @@ import { BlockTile, TileText } from '../components/ui/BlockTile';
 import { SectionHero } from '../components/ui/SectionHero';
 import { TOPIC_BLOCK as C } from '../lib/brand';
 import { BRANCH_LABEL, CHECKPOINTS, currentDay, expectedBy, pathCells, pathDays, PATH_DAYS } from '../lib/journey/path';
+import { branchSize } from '../lib/journey/talkLeft';
 import { countLived, countSteps, type StepCounts } from '../lib/journey/steps';
 import { localDate } from '../lib/engagement/ghost';
 import { levelDef } from '../lib/levels';
@@ -44,7 +45,7 @@ export default function PathPage() {
     const day = currentDay(path, daysDone, today);
     const done = pathDays(path, daysDone);
     const cells = pathCells(path, daysDone, today);
-    const expected = expectedBy(path.pace, done.length);
+    const expected = expectedBy(path.pace, done.length, branchSize(path.branch));
     const counts = countSteps(journeys);
     const lived = countLived(journeys);
     const share = expected.nho > 0 ? Math.min(100, Math.round((counts.nho / expected.nho) * 100)) : 100;

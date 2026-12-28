@@ -13,6 +13,7 @@ import { buttonClass, Option } from '../../components/ui';
 import { SectionHero } from '../../components/ui/SectionHero';
 import { TOPIC_BLOCK as C } from '../../lib/brand';
 import { BRANCH_LABEL, expectedBy, finalTestWords, finishLine, mostMissed, pathDays, PATH_DAYS } from '../../lib/journey/path';
+import { branchSize } from '../../lib/journey/talkLeft';
 import { countSteps } from '../../lib/journey/steps';
 import { getAllCards, getCard } from '../../lib/content/repository';
 import { sharePathImage } from '../../lib/engagement/shareCard';
@@ -62,7 +63,7 @@ function Weekly({ day }: { day: number }) {
     const startMs = Date.parse(`${path.startDate}T00:00:00`);
     const inPath = useMemo(() => new Set(Object.keys(journeys).filter((id) => journeys[id].understoodAt >= startMs)), [journeys, startMs]);
     const counts = countSteps(journeys, inPath);
-    const expected = expectedBy(path.pace, day);
+    const expected = expectedBy(path.pace, day, branchSize(path.branch));
     const pct = expected.nho > 0 ? Math.round((counts.nho / expected.nho) * 100) : 100;
     const missed = mostMissed(cardProgress).filter((id) => getCard(id));
 

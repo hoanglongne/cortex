@@ -295,6 +295,9 @@ function Recap({ lucky, firstDay }: { lucky: LuckyReward[]; firstDay: boolean })
     const cardProgress = useLexicaStore((s) => s.cardProgress);
     const readyToMint = useEconomy((s) => s.state?.ready.length ?? 0);
     const now = countSteps(journeys);
+    const anyStep = now.hieu + now.nho + now.gap + now.dung > 0;
+    const [dayStart] = useState(() => new Date().setHours(0, 0, 0, 0));
+    const metToday = Object.values(cardProgress).filter((p) => p.lastReviewedAt >= dayStart).length;
     const delta = log ? stepDelta(now, log.start) : undefined;
     const checkpoint = path ? dueCheckpoint(path, daysDone) : null;
     const drop = getCurrentDrop();
@@ -309,11 +312,13 @@ function Recap({ lucky, firstDay }: { lucky: LuckyReward[]; firstDay: boolean })
         <motion.div data-testid="today-recap" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
             <div className="rounded-[32px] border-[2.5px] border-[var(--outline)] p-5 text-[var(--on-block)] shadow-[5px_5px_0_var(--outline)]" style={{ background: TOPIC_BLOCK.people }}>
                 <p className="mb-3 text-center text-[34px] font-extrabold leading-none tracking-[-0.045em]">Xong hôm nay</p>
-                <RecapHero words={delta ? delta.hieu + delta.nho + delta.gap + delta.dung : 0} headline={headline(delta)} />
-                <div className="mt-4">
-                    <StepNumbers counts={now} delta={delta} />
-                </div>
-                {path && <p className="mt-3 text-[13px] font-medium">Nhánh {BRANCH_LABEL[path.branch]} · số trên là từ đã tới mỗi bước, từ đầu tới giờ.</p>}
+                <RecapHero words={delta ? delta.hieu + delta.nho + delta.gap + delta.dung : 0} headline={headline(delta, metToday)} />
+                {anyStep && (
+                    <div className="mt-4">
+                        <StepNumbers counts={now} delta={delta} />
+                    </div>
+                )}
+                {path && anyStep && <p className="mt-3 text-[13px] font-medium">Nhánh {BRANCH_LABEL[path.branch]} · số trên là từ đã tới mỗi bước, từ đầu tới giờ.</p>}
             </div>
 
             {tier >= 1 && <PledgeCard offer />}
@@ -377,8 +382,8 @@ function Recap({ lucky, firstDay }: { lucky: LuckyReward[]; firstDay: boolean })
     );
 }
 
-function headline(delta: ReturnType<typeof stepDelta> | undefined): string {
+function headline(delta: ReturnType<typeof stepDelta> | undefined, met: number): string {
     if (!delta) return 'Bạn đã xong phiên hôm nay.';
     const parts = [delta.hieu > 0 && `${delta.hieu} từ mới Hiểu`, delta.nho > 0 && `${delta.nho} từ lên Nhớ`, delta.gap > 0 && `${delta.gap} từ Gặp`, delta.dung > 0 && `${delta.dung} từ Dùng`].filter(Boolean);
-    return parts.length > 0 ? `Hôm nay: ${parts.join(', ')}.` : 'Bạn đã giữ nhịp hôm nay.';
+    return parts.length > 0 ? `Hôm nay: ${parts.join(', ')}.` : met > 0 ? `Hôm nay bạn đã gặp ${met} từ. Mai gặp lại sẽ thấy quen hơn.` : 'Bạn đã giữ nhịp hôm nay.';
 }

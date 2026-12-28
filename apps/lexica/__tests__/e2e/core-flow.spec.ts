@@ -26,8 +26,11 @@ test.describe('Core Learning Flow — Hôm nay', () => {
     await expect(page.getByTestId('step-numbers')).toBeVisible();
   });
 
-  test('phiên Hôm nay: Học → Đọc → Nói → kết phiên', async ({ page }) => {
-    await injectLexicaState(page, makeBypassState({ dailyGoal: 10 }));
+  // A learner who knows none of the words: "Chưa nhớ" on every one. Each word shows its meaning and is
+  // asked again a few cards later; the day never ends in an empty stage or a row of zeros.
+  test('phiên Hôm nay, bấm Chưa nhớ hết: Học → Đọc → Nói → kết phiên', async ({ page }) => {
+    test.setTimeout(75_000);
+    await injectLexicaState(page, makeBypassState({ dailyGoal: 5, path: { branch: 'cert', pace: 5, level: 'beginner', startDate: '2026-01-01', seen: [] } }));
     // The new-word deck is drawn at random; a seeded Math.random draws the same
     // deck every run, so the run does not change from one try to the next.
     await page.addInitScript(() => {
@@ -55,19 +58,23 @@ test.describe('Core Learning Flow — Hôm nay', () => {
     // Không có từ đến hạn: chặng Ôn bị bỏ qua, vào thẳng Học.
     await expect(page.getByTestId('stage-bar')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Chưa nhớ' })).toBeVisible({ timeout: 8_000 });
-    for (let i = 0; i < 10; i++) {
-      await page.keyboard.press('ArrowLeft');
+    await page.getByRole('button', { name: 'Chưa nhớ' }).click();
+    await expect(page.getByTestId('seen-next')).toBeVisible();
+    // ArrowLeft shows the meaning, then puts the word back; 1 picks an answer when the word is asked.
+    for (let i = 0; i < 60 && !(await page.getByTestId('learn-recap').isVisible()); i++) {
+      await page.keyboard.press(i % 2 ? '1' : 'ArrowLeft');
       await page.waitForTimeout(450);
     }
     await expect(page.getByTestId('learn-recap')).toBeVisible({ timeout: 8_000 });
+    await expect(page.getByText(/^(\+0|0\/5|×0)$/)).toHaveCount(0);
     await page.getByRole('button', { name: /Tiếp tục/ }).first().click();
 
     // Read: a ready-made passage that holds at least two of the new words, or one the API writes
     // around them. Since the deck grew past the passages' words (common words such as task, project are in
     // many passages), either can happen for a given draw; both must show the words. A build without
     // the API (NEXT_PUBLIC_CORTEX_API_URL) skips Đọc when no ready-made passage has today's words.
-    const speakEmpty = page.getByText('Chưa có từ nào để nói.');
-    await expect(page.getByTestId('passage-text').or(speakEmpty)).toBeVisible({ timeout: 8_000 });
+    const speak = page.getByText(/^Từ 1\/\d$/);
+    await expect(page.getByTestId('passage-text').or(speak)).toBeVisible({ timeout: 8_000 });
     if (await page.getByTestId('passage-text').isVisible()) {
       if (asked.length > 0) {
         expect(asked.length).toBeGreaterThanOrEqual(2);
@@ -81,8 +88,14 @@ test.describe('Core Learning Flow — Hôm nay', () => {
       expect(asked).toHaveLength(0); // the API was there: Đọc should have asked it for a passage
     }
 
-    // Nói: chưa có từ nào để nói thì bỏ qua được.
-    await page.getByTestId('stage-next').click();
+    // Nói: luôn có từ để nói (từ vừa gặp cũng được), bỏ qua từng bước được.
+    await expect(speak).toBeVisible({ timeout: 8_000 });
+    const next = page.getByTestId('stage-next');
+    for (let i = 0; i < 12 && !(await next.isVisible()); i++) {
+      await page.getByRole('button', { name: /^Bỏ qua/ }).first().click();
+      await page.waitForTimeout(250);
+    }
+    await next.click();
 
     await expect(page.getByTestId('today-recap')).toBeVisible({ timeout: 8_000 });
     await page.getByRole('link', { name: 'Về trang chủ' }).click();
@@ -108,7 +121,9 @@ test.describe('Core Learning Flow — Hôm nay', () => {
 
     await page.getByRole('button', { name: /Giao tiếp/ }).click();
     await page.getByRole('button', { name: /15/ }).click();
-    await expect(page.getByTestId('path-promise')).toContainText('450 từ');
+    // Giao tiếp has fewer new words than 15 a day for 30 days: the promise stops at what there is, and says so.
+    await expect(page.getByTestId('path-promise')).not.toContainText('450 từ');
+    await expect(page.getByTestId('pace-short')).toBeVisible();
     await page.getByTestId('path-start').click();
 
     await page.waitForURL('**/today', { timeout: 10_000 });
