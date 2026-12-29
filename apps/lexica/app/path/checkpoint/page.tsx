@@ -12,7 +12,7 @@ import { IchXi } from '../../components/brand/IchXi';
 import { buttonClass, Option } from '../../components/ui';
 import { SectionHero } from '../../components/ui/SectionHero';
 import { TOPIC_BLOCK as C } from '../../lib/brand';
-import { BRANCH_LABEL, expectedBy, finalTestWords, finishLine, mostMissed, pathDays, PATH_DAYS } from '../../lib/journey/path';
+import { BRANCH_LABEL, CHECKPOINTS, expectedBy, finalTestWords, finishLine, mostMissed, pathDays, PATH_DAYS } from '../../lib/journey/path';
 import { branchSize } from '../../lib/journey/talkLeft';
 import { countSteps } from '../../lib/journey/steps';
 import { getAllCards, getCard } from '../../lib/content/repository';
@@ -25,7 +25,8 @@ import { Day14PlusCard } from '../../components/PlusCard';
  * 30 is a 30-word test, then a result to share.
  */
 function CheckpointContent() {
-    const day = Number(useSearchParams().get('day') ?? 7);
+    const asked = Number(useSearchParams().get('day'));
+    const day = CHECKPOINTS.find((c) => c === asked) ?? CHECKPOINTS[0];
     const path = useLexicaStore((s) => s.path);
     const daysDone = useLexicaStore((s) => s.daysDone);
     const seeCheckpoint = useLexicaStore((s) => s.seeCheckpoint);
@@ -35,16 +36,7 @@ function CheckpointContent() {
         if (reached && day !== 30) seeCheckpoint(day);
     }, [reached, day, seeCheckpoint]);
 
-    if (!path || !reached) {
-        return (
-            <Shell>
-                <SectionHero color={C.money} title="Chưa tới" hint={`Bạn cần học xong ${day} ngày để mở mốc này.`} back="Lộ trình" fallback="/path" art={<IchXi pose="nghi" className="h-24 w-24" />} />
-                <Link href="/" className={buttonClass('primary', 'lg', 'w-full')}>
-                    Học tiếp
-                </Link>
-            </Shell>
-        );
-    }
+    if (!path || !reached) return <Shell><NotYet day={day} done={path ? pathDays(path, daysDone).length : null} /></Shell>;
     return <Shell>{day === 30 ? <FinalTest /> : <Weekly day={day} />}</Shell>;
 }
 
@@ -52,6 +44,62 @@ function Shell({ children }: { children: React.ReactNode }) {
     return (
         <div className="min-h-screen bg-bg px-4 py-6">
             <div className="mx-auto max-w-xl space-y-5">{children}</div>
+        </div>
+    );
+}
+
+const INSIDE: Record<'week' | 'final', { color: string; title: string; hint: string }[]> = {
+    week: [
+        { color: C.people, title: 'Số từ đã Nhớ', hint: 'So với mục tiêu tới ngày đó' },
+        { color: C.food, title: 'Từ hay sai nhất', hint: 'Ôn riêng được ngay' },
+        { color: C.study, title: 'Bốn bước của từ', hint: 'Bao nhiêu từ ở mỗi bước' },
+    ],
+    final: [
+        { color: C.love, title: 'Bài kiểm tra', hint: '30 từ lấy từ lộ trình này' },
+        { color: C.people, title: 'Kết quả của 30 ngày', hint: 'Bao nhiêu từ ở mỗi bước' },
+        { color: C.life, title: 'Ảnh để khoe', hint: 'Chia sẻ với bạn bè' },
+    ],
+};
+
+/** A checkpoint opened early: the days left, one box each, and what waits there. `done` is null without a path. */
+function NotYet({ day, done }: { day: number; done: number | null }) {
+    const n = done ?? 0;
+    return (
+        <div data-testid="checkpoint-ahead" className="space-y-5">
+            <SectionHero
+                wide
+                color={C.money}
+                title={done === null ? `Mốc ngày ${day}` : `Còn ${day - n} ngày`}
+                hint={done === null ? 'Bắt đầu lộ trình 30 ngày để tới mốc này.' : day === PATH_DAYS ? 'nữa là về đích.' : `nữa là tới mốc ngày ${day}.`}
+                back="Lộ trình"
+                fallback="/path"
+                art={<IchXi pose={n > 0 ? 'chao' : 'nghi'} className="-mt-10 h-[84px] w-[84px]" />}
+            >
+                <div role="img" aria-label={`Đã học ${n}/${day} ngày`} className={`mt-5 grid gap-1.5 ${day === PATH_DAYS ? 'grid-cols-10' : 'grid-cols-7'}`}>
+                    {Array.from({ length: day }, (_, i) => (
+                        <span key={i} className={`flex aspect-square items-center justify-center border-2 border-[var(--on-block)] font-extrabold tabular-nums ${day === PATH_DAYS ? 'text-xs' : 'text-sm'} ${i === day - 1 ? 'rounded-md' : 'rounded-full'} ${i < n ? 'bg-[var(--on-block)] text-white' : i === day - 1 ? 'bg-accent' : 'bg-white'}`}>
+                            {i + 1}
+                        </span>
+                    ))}
+                </div>
+            </SectionHero>
+            <Link href={done === null ? '/path/setup' : '/'} className={buttonClass('primary', 'lg', 'w-full')}>
+                {done === null ? 'Bắt đầu 30 ngày' : 'Học tiếp'}
+            </Link>
+            <section>
+                <h2 className="mb-3 text-xl font-extrabold tracking-[-0.02em] text-ink">Tới đó bạn sẽ thấy</h2>
+                <ul className="lx-hard divide-y-2 divide-[var(--outline)] overflow-hidden rounded-[24px] bg-surface">
+                    {INSIDE[day === PATH_DAYS ? 'final' : 'week'].map((x) => (
+                        <li key={x.title} className="flex items-stretch">
+                            <span className="w-4 shrink-0 border-r-2 border-[var(--outline)]" style={{ background: x.color }} />
+                            <span className="px-3.5 py-3">
+                                <b className="block font-extrabold leading-tight text-ink">{x.title}</b>
+                                <span className="text-sm text-muted">{x.hint}</span>
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            </section>
         </div>
     );
 }
@@ -77,12 +125,16 @@ function Weekly({ day }: { day: number }) {
                 fallback="/path"
                 art={<IchXi pose={pct >= 90 ? 'dung' : 'nghi'} className="h-28 w-28" />}
             >
-                <div className="mt-4 h-5 overflow-hidden rounded-full border-2 border-[var(--on-block)] bg-white" role="progressbar" aria-valuenow={Math.min(100, pct)} aria-valuemin={0} aria-valuemax={100} aria-label="So với mục tiêu tới mốc này">
-                    <div className="h-full bg-[var(--on-block)]" style={{ width: `${Math.min(100, pct)}%` }} />
-                </div>
-                <p className="mt-2 text-sm font-medium">
-                    Mục tiêu tới mốc này là <b>{expected.nho} từ</b>. {pct >= 90 ? 'Bạn đang đi đúng nhịp.' : 'Một từ cần hai lần ôn cách nhau vài ngày mới tính là Nhớ, nên cứ giữ nhịp là đuổi kịp.'}
-                </p>
+                {expected.nho > 0 && (
+                    <>
+                        <div className="mt-4 h-5 overflow-hidden rounded-full border-2 border-[var(--on-block)] bg-white" role="progressbar" aria-valuenow={Math.min(100, pct)} aria-valuemin={0} aria-valuemax={100} aria-label="So với mục tiêu tới mốc này">
+                            <div className="h-full bg-[var(--on-block)]" style={{ width: `${Math.min(100, pct)}%` }} />
+                        </div>
+                        <p className="mt-2 text-sm font-medium">
+                            Mục tiêu tới mốc này là <b>{expected.nho} từ</b>. {pct >= 90 ? 'Bạn đang đi đúng nhịp.' : 'Một từ cần hai lần ôn cách nhau vài ngày mới tính là Nhớ, nên cứ giữ nhịp là đuổi kịp.'}
+                        </p>
+                    </>
+                )}
             </SectionHero>
             {missed.length > 0 && (
                 <section className="lx-hard rounded-[24px] p-4 text-[var(--on-block)]" style={{ background: C.food }}>
@@ -135,7 +187,14 @@ function FinalTest() {
 
     if (path.finished) return <FinalResult />;
     if (questions.length < 5) {
-        return <SectionHero color={C.love} title="Chưa đủ từ" hint="Học thêm vài từ trong lộ trình này rồi quay lại làm bài kiểm tra nhé." back="Lộ trình" fallback="/path" />;
+        return (
+            <>
+                <SectionHero color={C.love} title="Chưa đủ từ" hint="Học thêm vài từ trong lộ trình này rồi quay lại làm bài kiểm tra nhé." back="Lộ trình" fallback="/path" art={<IchXi pose="nghi" className="h-24 w-24" />} />
+                <Link href="/" className={buttonClass('primary', 'lg', 'w-full')}>
+                    Học tiếp
+                </Link>
+            </>
+        );
     }
     const q = questions[index];
     const answer = (o: string) => {
