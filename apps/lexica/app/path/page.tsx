@@ -11,7 +11,7 @@ import { buttonClass } from '../components/ui';
 import { BlockTile, TileText } from '../components/ui/BlockTile';
 import { SectionHero } from '../components/ui/SectionHero';
 import { TOPIC_BLOCK as C } from '../lib/brand';
-import { BRANCH_LABEL, CHECKPOINTS, currentDay, expectedBy, pathCells, pathDays, PATH_DAYS } from '../lib/journey/path';
+import { BRANCH_LABEL, CHECKPOINTS, currentDay, expectedBy, pathCells, pathDays, PATH_DAYS, shareOfExpected } from '../lib/journey/path';
 import { branchSize } from '../lib/journey/talkLeft';
 import { countLived, countSteps, type StepCounts } from '../lib/journey/steps';
 import { localDate } from '../lib/engagement/ghost';
@@ -48,7 +48,7 @@ export default function PathPage() {
     const expected = expectedBy(path.pace, done.length, branchSize(path.branch));
     const counts = countSteps(journeys);
     const lived = countLived(journeys);
-    const share = expected.nho > 0 ? Math.min(100, Math.round((counts.nho / expected.nho) * 100)) : 100;
+    const share = shareOfExpected(counts.nho, expected.nho);
 
     return (
         <div className="min-h-screen bg-bg px-4 py-6">
@@ -108,8 +108,12 @@ export default function PathPage() {
                                 <span className="text-[40px] font-extrabold leading-none tracking-[-0.045em] tabular-nums">{counts.nho}</span>
                             </p>
                             <p className="text-right text-sm font-medium">
-                                Tới hôm nay nên có <b>{expected.nho}</b>
-                                <br />
+                                {expected.nho > 0 && (
+                                    <>
+                                        Tới hôm nay nên có <b>{expected.nho}</b>
+                                        <br />
+                                    </>
+                                )}
                                 Về đích: <b>{expected.goal}</b>
                             </p>
                         </div>

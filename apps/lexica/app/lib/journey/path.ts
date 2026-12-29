@@ -56,6 +56,11 @@ export function expectedBy(pace: number, day: number, available = Infinity): { n
     return { nho: Math.min(available, pace * Math.min(day, PATH_DAYS)), goal: Math.min(available, pace * PATH_DAYS) };
 }
 
+/** How full the Nhớ bar is, 0 to 100. Before the first finished day nothing is expected yet, so the bar stays empty instead of full. */
+export function shareOfExpected(nho: number, expected: number): number {
+    return expected > 0 ? Math.min(100, Math.round((nho / expected) * 100)) : 0;
+}
+
 /** Each of the 30 days: done, today, or still ahead. */
 export function pathCells(path: Pick<LearningPath, 'startDate'>, daysDone: readonly string[], today: string): ('done' | 'today' | 'ahead')[] {
     const days = pathDays(path, daysDone);

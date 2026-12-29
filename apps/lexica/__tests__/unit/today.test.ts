@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EXTRA_WORDS, extraNewLeft, learnSize, logFor, newWordsLeft, pickPassage, wordsToRead, pickQuoteWord, pickSpeakWords, planLine, planToday, REVIEW_CAP, reviewIds, stepDelta, type Stage } from '../../app/lib/journey/today';
-import { currentDay, dueCheckpoint, expectedBy, finalTestWords, finishLine, mostMissed, nextLevel, pathCells, pathDays } from '../../app/lib/journey/path';
+import { currentDay, dueCheckpoint, expectedBy, finalTestWords, finishLine, mostMissed, nextLevel, pathCells, pathDays, shareOfExpected } from '../../app/lib/journey/path';
 import { knownAlready, meet, sayClearly, understand, type Journeys } from '../../app/lib/journey/steps';
 
 const zero = { hieu: 0, nho: 0, gap: 0, dung: 0 };
@@ -170,5 +170,14 @@ describe('30-day path', () => {
         expect(plan.next).toBe('learn');
         // round 1 still starts with review
         expect(planToday({ log: { ...log, round: 1 }, dueCount: 12, newLeft: 10, canRead: true, speakCount: 3 }).next).toBe('review');
+    });
+});
+
+describe('shareOfExpected', () => {
+    it('is empty before anything is expected, and never over full', () => {
+        expect(shareOfExpected(0, 0)).toBe(0);
+        expect(shareOfExpected(0, 30)).toBe(0);
+        expect(shareOfExpected(15, 30)).toBe(50);
+        expect(shareOfExpected(90, 30)).toBe(100);
     });
 });

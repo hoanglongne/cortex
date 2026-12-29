@@ -12,6 +12,7 @@ import { localDate } from '../lib/engagement/ghost';
 import { hardWords } from '../lib/engagement/hard';
 import { hardToSay } from '../lib/pronunciation/drill';
 import { buttonClass } from '../components/ui';
+import StepList from '../components/StepList';
 import { SectionHero } from '../components/ui/SectionHero';
 import { IchXi } from '../components/brand/IchXi';
 import { Flame } from '../components/brand/Decor';
@@ -94,18 +95,24 @@ export default function StatsPage() {
                 <SectionHero
                     color={C.life}
                     title="Thống kê"
-                    hint={empty ? 'Chưa có gì để đếm. Học vài từ đầu tiên, số liệu của bạn sẽ hiện ở đây.' : undefined}
+                    hint={empty ? 'Chưa có gì để đếm. Hai huy hiệu đầu tiên đang chờ bạn.' : undefined}
                     back="Tôi"
                     fallback="/me"
                     art={<IchXi pose={empty ? 'chao' : story.tone === 'up' || story.reached ? 'dung' : 'nghi'} className="h-24 w-24" />}
                 >
-                    {!empty && <StatsStory story={story} />}
+                    {empty ? <FirstBadges /> : <StatsStory story={story} />}
                 </SectionHero>
 
                 {empty ? (
-                    <Link href="/" className={buttonClass('primary', 'lg', 'w-full')}>
-                        Học vài từ
-                    </Link>
+                    <>
+                        <Link href="/" className={buttonClass('primary', 'lg', 'w-full')}>
+                            Học vài từ
+                        </Link>
+                        <section>
+                            <h2 className={`${H2} mb-3`}>Mỗi từ đi qua bốn bước</h2>
+                            <StepList counts={counts} />
+                        </section>
+                    </>
                 ) : (
                     <>
                         <Shelf longest={longestStreak} learned={learned} />
@@ -158,6 +165,22 @@ export default function StatsPage() {
                 )}
             </div>
         </div>
+    );
+}
+
+/** Before the first word: the two badges nearest to a new learner, in colour, so the page shows what it will hold. */
+function FirstBadges() {
+    return (
+        <ul data-testid="first-badges" className="mt-4 grid grid-cols-2 gap-2.5">
+            <li className="flex flex-col items-center rounded-2xl border-2 border-[var(--on-block)] bg-white px-2 py-3 text-center font-extrabold leading-tight">
+                <StreakBadge days={SHELF_DAYS[0]} className="mb-2 h-28 w-24" />
+                Học {SHELF_DAYS[0]} ngày liền
+            </li>
+            <li className="flex flex-col items-center rounded-2xl border-2 border-[var(--on-block)] bg-white px-2 py-3 text-center font-extrabold leading-tight">
+                <WordBadge words={SHELF_WORDS[0]} className="mb-2 h-28 w-24" />
+                Học {SHELF_WORDS[0]} từ
+            </li>
+        </ul>
     );
 }
 
