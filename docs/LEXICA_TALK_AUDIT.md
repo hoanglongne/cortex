@@ -104,3 +104,8 @@ Rà lại 583 thẻ cho #218: đủ số lượng, thẻ nào cũng đủ nghĩa
 - Id chỉ còn tới g999 (test bắt dạng `g` và ba chữ số). Còn trống g967 và g997; thêm nhiều hơn thì phải nới dạng id trước.
 - Lần chạy **Lexica voices** ngày 2026-12-15 chỉ có tới g474, nên cần chạy lại một lần. Lần đó cũng báo không có manifest Studio ở `CONTENT_MANIFEST_URL` (404), tức là chưa có gói `talk` nào để cộng thêm.
 - Còn lại của #218: người bản ngữ duyệt (`LEXICA_TALK_REVIEW.md`), chạy giọng đọc rồi nghe thử.
+
+## Đọc lại cả 623 cụm, chọn 60 cụm hỏi trước (2026-12-29)
+- **Sửa ngay 29 cụm**: câu mẫu cứng như sách (`Let us call it a day`, `I am going to hit the sack`), câu mẫu lệch tình huống hoặc lệch ghi chú (g029, g342, g447, g475, g478, g833), nghĩa sai (g357 `for what it's worth` không phải "dù sao thì"), ghi chú ngược (g317 `hear me out` mềm hơn `listen to me`), chữ `i` viết thường (g486, g488), hai cụm dùng chung một câu (g696 trùng g661).
+- **60 cụm còn phân vân** nằm ở `LEXICA_TALK_REVIEW_TOP.md`, bản điền câu trả lời là `LEXICA_TALK_REVIEW_TOP.csv`. Mỗi cụm một câu hỏi bằng tiếng Anh, chừng 30 phút.
+- 25 câu mẫu đã đổi, nên cần chạy lại **Lexica voices** để có giọng đọc cho câu mới.

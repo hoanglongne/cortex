@@ -74,7 +74,7 @@ export const TALK_NOTES: Readonly<Record<string, string>> = {
     g313: 'Nghĩ lại thì. Nói khi vừa chợt nhớ ra một điều.',
     g315: 'Mở đầu khi sắp nói cái khó: "chuyện là...". Nghe tự nhiên ngay.',
     g316: 'Ừ, nghe cũng có lý. Chấp nhận dù chưa chắc đồng ý hẳn.',
-    g317: 'Khoan phản đối, nghe tôi nói hết đã. Mạnh hơn listen to me.',
+    g317: 'Khoan phản đối, nghe tôi nói hết đã. Mềm hơn listen to me.',
     g318: 'Nói trước khi chê để đỡ mất lòng. Người nghe hay đáp none taken.',
     g320: 'Nhân nhắc tới... Cầu nối để chuyển chuyện mà không bị gượng.',
     g321: 'Nói ngắn gọn thì. Hay rút thành long story short.',
