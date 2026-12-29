@@ -89,3 +89,18 @@ Bộ 292 thẻ hết trước ngày 30 ở nhịp 10, và khoảng ngày 20 ở 
 - Không thêm từ đơn: nhánh này toàn cụm, game cần từ đơn (Mưa từ, Lưới chữ, Thám tử) vẫn khoá với nhánh này.
 - Chủ đề được thêm nhiều: cảm xúc, quan hệ, tiền bạc và trả giá, công việc, sức khoẻ, đồng ý và phản đối khéo, xin phép và từ chối lịch sự, nối ý khi kể chuyện, tục ngữ có câu tương đương trong tiếng Việt.
 - Chưa làm: người bản ngữ duyệt (`LEXICA_TALK_REVIEW.md`), giọng đọc thu sẵn cho cụm mới (chạy workflow **Lexica voices**).
+
+## Thêm cụm gắn với tình huống (2026-12-29)
+Rà lại 583 thẻ cho #218: đủ số lượng, thẻ nào cũng đủ nghĩa, tình huống, câu mẫu, ghi chú, không trùng. Nhưng khi bỏ cụm quá dễ, gần hết cụm gắn với một tình huống cụ thể cũng bị bỏ theo, nên bộ thẻ nghiêng về thành ngữ. Thêm **40 cụm** (37 thẻ mới g961 đến g999, và viết lại 3 thẻ đã ngừng: g380, g398, g401), đang phát **623 thẻ**.
+
+| Tình huống | Cụm thêm |
+|---|---|
+| Sân bay, khách sạn, đi chơi (9) | a red-eye, bump me up to, a tight connection, on standby, clear customs, an aisle seat, travel light, a tourist trap, jet lag |
+| Thuê nhà, sửa chữa (8) | put down a deposit, utilities included, break the lease, wear and tear, a handyman, act up, a fixer-upper, move in with |
+| Phỏng vấn, xin việc (8) | walk me through, hand in my notice, a good fit, room to grow, wear many hats, a steep learning curve, a track record, between jobs |
+| Họp online, công nghệ (7) | you froze, jump on a call, hop off, a hard stop, back it up, the site is down, turn it off and on again |
+| Khiếu nại, đổi trả (8) | I was overcharged, make it right, store credit, final sale, get the runaround, under warranty, out of order, let it slide |
+
+- Id chỉ còn tới g999 (test bắt dạng `g` và ba chữ số). Còn trống g967 và g997; thêm nhiều hơn thì phải nới dạng id trước.
+- Lần chạy **Lexica voices** ngày 2026-12-15 chỉ có tới g474, nên cần chạy lại một lần. Lần đó cũng báo không có manifest Studio ở `CONTENT_MANIFEST_URL` (404), tức là chưa có gói `talk` nào để cộng thêm.
+- Còn lại của #218: người bản ngữ duyệt (`LEXICA_TALK_REVIEW.md`), chạy giọng đọc rồi nghe thử.

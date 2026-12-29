@@ -73,6 +73,14 @@ test.describe('Chơi', () => {
 
   test('một đêm trọn vẹn: sạp lớn thêm, khách quen nhớ, đêm sau có luật mới', async ({ page }) => {
     test.setTimeout(120_000);
+    // The same customers every run: the simple player above loses the first session on an unlucky night, and then no fame is earned
+    await page.addInitScript((seed) => {
+      let x = seed;
+      Math.random = () => {
+        x = (x * 16807) % 2147483647;
+        return (x - 1) / 2147483646;
+      };
+    }, Number(process.env.MARKET_SEED ?? 7));
     await injectLexicaState(page, makeBypassState(learned));
     await page.goto('/play');
     await expect(page.getByTestId('game-tile-market')).toContainText('luật mở dần');

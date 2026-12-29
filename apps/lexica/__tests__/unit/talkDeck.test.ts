@@ -13,7 +13,7 @@ describe('bundled Giao tiếp deck', () => {
     const dealt = TALK_CARDS.filter((c) => !TALK_RETIRED.has(c.id));
 
     it('has a month of phrases worth learning, at 15 a day', () => {
-        expect(dealt.length).toBeGreaterThanOrEqual(550);
+        expect(dealt.length).toBeGreaterThanOrEqual(600);
         for (const level of ['intermediate', 'advanced']) expect(dealt.filter((c) => c.level === level).length, level).toBeGreaterThanOrEqual(240);
     });
 
