@@ -1,7 +1,9 @@
 // Writes docs/LEXICA_TALK_REVIEW.md: every bundled Giao tiếp card in one table, for a native speaker to go through.
+// Also docs/LEXICA_TALK_REVIEW_TOP.md (and .csv, to open in a spreadsheet): only the doubtful ones, as short questions.
 //   node --experimental-strip-types scripts/talk-review.mjs
 import { writeFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
+import { TOP } from './talk-review-top.mjs';
 // The app's files import each other without an extension; Node needs one.
 registerHooks({ resolve: (name, ctx, next) => next(/^\.\.?\/.*[^.]$/.test(name) && !/\.\w+$/.test(name) ? `${name}.ts` : name, ctx) });
 const { TALK_CARDS: ALL_CARDS, TALK_RETIRED } = await import('../app/data/talkCards.ts');
@@ -34,3 +36,30 @@ for (const [lv, label] of LEVELS) {
 }
 writeFileSync(new URL('../../../docs/LEXICA_TALK_REVIEW.md', import.meta.url), out);
 console.log('written', TALK_CARDS.length);
+
+const byId = new Map(TALK_CARDS.map((c) => [c.id, c]));
+const count = TOP.reduce((n, [, rows]) => n + rows.length, 0);
+let top = `# Giao tiếp: ${count} cụm cần hỏi người giỏi tiếng Anh trước (issue #218)
+
+Tạo cùng lúc với \`LEXICA_TALK_REVIEW.md\`. **Không sửa file này bằng tay**: câu hỏi nằm ở \`apps/lexica/scripts/talk-review-top.mjs\`. Bản để điền câu trả lời là \`LEXICA_TALK_REVIEW_TOP.csv\`, mở bằng Google Sheets hay Excel.
+
+Chọn bằng cách đọc cả ${TALK_CARDS.length} cụm. Câu hỏi viết bằng tiếng Anh để người không biết tiếng Việt cũng trả lời được.
+
+**For the reviewer:** these phrases are taught to Vietnamese adults learning English. For each one, read the phrase and our example, then answer the question. Write "OK" if we are right; if not, write what you would say instead. About 30 minutes. If you are unsure, write "not sure".
+`;
+const csv = [['No', 'Id', 'Phrase', 'Our example', 'Question', 'Your answer']];
+let no = 0;
+for (const [title, rows] of TOP) {
+    top += `\n## ${title} (${rows.length})\n\n| No | Id | Phrase | Our example | Question | Your answer |\n|---|---|---|---|---|---|\n`;
+    for (const [id, question] of rows) {
+        const c = byId.get(id);
+        if (!c) throw new Error(`${id} is no longer dealt: take it out of talk-review-top.mjs`);
+        const row = [++no, id, c.word, c.situation.model, question, ''];
+        csv.push(row);
+        top += `| ${row[0]} | ${id} | **${cell(c.word)}** | ${cell(c.situation.model)} | ${cell(question)} | |\n`;
+    }
+}
+writeFileSync(new URL('../../../docs/LEXICA_TALK_REVIEW_TOP.md', import.meta.url), top);
+// The byte order mark makes Excel read it as UTF-8.
+writeFileSync(new URL('../../../docs/LEXICA_TALK_REVIEW_TOP.csv', import.meta.url), `\uFEFF${csv.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n')}\r\n`);
+console.log('top', count);
