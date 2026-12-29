@@ -33,11 +33,6 @@ export const GAME_COLOR: Record<GameId, string> = {
     airport: 'var(--topic-life)',
 };
 
-/** A soft tint of a hue over the surface, for card backgrounds. */
-export const tint = (color: string, pct = 14) => `color-mix(in srgb, ${color} ${pct}%, var(--color-surface))`;
-/** The hue at some strength over nothing, for borders and glows. */
-export const edge = (color: string, pct = 38) => `color-mix(in srgb, ${color} ${pct}%, transparent)`;
-
-/** Answer tiles: the four Đấu trường colours, so playing alone looks like playing in class. */
-export const ANSWER_TILE = ['var(--color-arena-1)', 'var(--color-arena-2)', 'var(--color-arena-3)', 'var(--color-arena-4)'] as const;
+/** The letter on each answer, one brand colour each, on a white answer in ink. */
+export const ANSWER_TILE = ['var(--topic-people)', 'var(--topic-food)', 'var(--topic-life)', 'var(--topic-money)'] as const;
 export const ANSWER_LETTER = ['A', 'B', 'C', 'D'] as const;

@@ -2,11 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Eraser, Lightbulb } from 'lucide-react';
+import { Check, Eraser, Lightbulb } from 'lucide-react';
 import { isStep, makeBoard, matchPlaced, SIZE, wordPoints } from '../lib/games/grid';
 import type { GameAnswer, GameCard } from '../lib/games/rounds';
 import { Bar, Over } from './Shell';
-import { edge, GAME_COLOR, tint } from './theme';
+import { PILL, PLATE, SMALL } from './parts';
+import { Stage } from './scenes/parts';
+import { GAME_COLOR } from './theme';
 import { noteAnswers } from '../lib/games/session';
 import { useTallySound } from './useGameSound';
 
@@ -38,7 +40,6 @@ export default function GridGame({ cards, onAgain }: { cards: GameCard[]; onAgai
     const [flash, setFlash] = useState<'ok' | 'no' | null>(null);
     const [hintCell, setHintCell] = useState<number | null>(null);
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const c = GAME_COLOR.grid;
     const all = board.placed.length;
     const finished = left <= 0 || all === 0;
     const done = all > 0 && found.length === all;
@@ -111,72 +112,75 @@ export default function GridGame({ cards, onAgain }: { cards: GameCard[]; onAgai
         );
     }
 
+    // Centre of a cell in a 100×100 box, for the line that follows the finger
+    const at = (i: number) => `${((i % SIZE) + 0.5) * (100 / SIZE)},${(Math.floor(i / SIZE) + 0.5) * (100 / SIZE)}`;
     return (
         <div className="space-y-4">
-            <Bar game="grid" title="Bẫy chữ" score={score} progress={Math.min(1, left / SECONDS)} right={<span className={`mr-1 ${left <= 15 ? 'text-danger' : 'text-subtle'}`}>{left}s</span>} />
+            <Bar game="grid" title="Bẫy chữ" score={score} progress={Math.min(1, left / SECONDS)} right={<span className={`text-sm font-bold tabular-nums ${left <= 15 ? 'text-danger' : 'text-muted'}`}>{left}s</span>} />
+            <Stage color={GAME_COLOR.grid}>
+                <div className="flex items-center justify-between gap-2">
+                    <p className="text-lg font-extrabold leading-tight">Tìm {all} từ trốn trong bảng</p>
+                    <span className={PILL}>Bảng {round + 1}</span>
+                </div>
 
-            <p className="text-center text-xs text-muted">Bảng {round + 1}{cleared > 0 ? ` · xong ${cleared} bảng` : ''} · xong bảng được +{BONUS_SECONDS}s</p>
-
-            {/* Clues: one per hidden word */}
-            <ul className="grid gap-1.5" aria-label="Từ cần tìm">
-                {board.placed.map((p) => {
-                    const done = found.includes(p.word);
-                    return (
-                        <li key={p.word} className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-sm transition-colors ${done ? '' : 'border-line bg-surface'}`} style={done ? { background: tint(c, 18), borderColor: edge(c, 55) } : undefined}>
-                            <span className={done ? 'text-ink' : 'text-ink-2'}>{p.meaning}</span>
-                            <span className="font-mono text-xs tracking-widest" style={{ color: done ? c : undefined }}>
-                                {done ? p.word : [...p.word].map((_, k) => (k === 0 ? p.word[0] : '·')).join(' ')}
-                            </span>
-                        </li>
-                    );
-                })}
-            </ul>
-
-            {/* The grid */}
-            <div className="rounded-3xl border p-3" style={{ background: tint(c, 7), borderColor: edge(c, 28) }}>
-                <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${SIZE}, minmax(0, 1fr))` }}>
-                    {board.cells.map((ch, i) => {
-                        const k = path.indexOf(i);
-                        const on = k >= 0;
-                        const inFound = board.placed.some((p) => found.includes(p.word) && p.path.includes(i));
+                {/* Clues: one per hidden word */}
+                <ul className={`${PLATE} divide-y-2 divide-dashed divide-[#cfcab9] px-3.5`} aria-label="Từ cần tìm">
+                    {board.placed.map((p) => {
+                        const done = found.includes(p.word);
                         return (
-                            <motion.button
-                                key={i}
-                                onClick={() => tap(i)}
-                                animate={flash === 'ok' && on ? { scale: [1, 1.15, 1] } : {}}
-                                aria-label={`Chữ ${ch}`}
-                                className="relative flex aspect-square items-center justify-center rounded-2xl border text-2xl font-bold uppercase transition-colors"
-                                style={{
-                                    background: on ? c : inFound ? tint(c, 22) : 'var(--color-surface)',
-                                    borderColor: hintCell === i ? 'var(--color-warning)' : on ? c : inFound ? edge(c, 50) : 'var(--color-line)',
-                                    color: on ? 'var(--color-on-status)' : 'var(--color-ink)',
-                                    boxShadow: hintCell === i ? '0 0 0 3px color-mix(in srgb, var(--color-warning) 40%, transparent)' : undefined,
-                                }}
-                            >
-                                {ch}
-                                {on && <span className="absolute right-1.5 top-0.5 font-mono text-[9px] opacity-60">{k + 1}</span>}
-                            </motion.button>
+                            <li key={p.word} className="flex min-h-10 items-center justify-between gap-3 py-1.5 text-[15px]">
+                                <span data-prose className={`font-medium leading-tight ${done ? 'opacity-55' : ''}`}>{p.meaning}</span>
+                                {done ? (
+                                    <motion.span initial={{ scale: 0.6 }} animate={{ scale: 1 }} className="flex shrink-0 items-center gap-1 rounded-lg border-2 border-[var(--on-block)] bg-accent px-2 font-extrabold"><Check className="h-4 w-4" strokeWidth={3.5} />{p.word}</motion.span>
+                                ) : (
+                                    <span className="shrink-0 whitespace-nowrap font-extrabold uppercase tracking-[0.12em]" aria-label={`${p.word.length} chữ, bắt đầu bằng ${p.word[0]}`}>{p.word[0]}{'·'.repeat(p.word.length - 1)}</span>
+                                )}
+                            </li>
                         );
                     })}
-                </div>
-            </div>
+                </ul>
 
-            <div className="flex items-center gap-2">
-                <div className="lx-soft flex h-12 flex-1 items-center justify-center rounded-[18px] bg-surface font-mono text-xl uppercase tracking-[0.3em] text-ink" aria-live="polite">
-                    <AnimatePresence mode="wait">
-                        <motion.span key={spelled || 'empty'} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={flash === 'ok' ? 'text-accent' : ''}>
-                            {spelled || <span className="text-subtle text-sm normal-case tracking-normal">Chạm các chữ liền kề</span>}
-                        </motion.span>
-                    </AnimatePresence>
+                {/* The grid: letter tiles on a wooden board */}
+                <div className="mx-auto w-full max-w-sm rounded-[24px] border-2 border-[var(--on-block)] bg-[#C98B4B] p-3 shadow-[3px_3px_0_var(--on-block)]">
+                    <div className="relative grid gap-2.5" style={{ gridTemplateColumns: `repeat(${SIZE}, minmax(0, 1fr))` }}>
+                        {board.cells.map((ch, i) => {
+                            const on = path.includes(i);
+                            const inFound = board.placed.some((p) => found.includes(p.word) && p.path.includes(i));
+                            return (
+                                <motion.button
+                                    key={i}
+                                    onClick={() => tap(i)}
+                                    animate={flash === 'ok' && on ? { scale: [1, 1.15, 1] } : { scale: 1 }}
+                                    aria-label={`Chữ ${ch}`}
+                                    aria-pressed={on}
+                                    className={`flex aspect-square items-center justify-center rounded-2xl border-2 border-[var(--on-block)] text-[28px] font-extrabold uppercase transition-colors ${on ? '' : 'shadow-[0_4px_0_var(--on-block)]'}`}
+                                    style={{ background: on ? 'var(--color-accent)' : hintCell === i ? '#FF7BA0' : inFound ? '#E3C69A' : '#FFF3D6' }}
+                                >
+                                    {ch}
+                                </motion.button>
+                            );
+                        })}
+                        {path.length > 1 && (
+                            <svg aria-hidden viewBox="0 0 100 100" className="pointer-events-none absolute inset-0 h-full w-full">
+                                <polyline points={path.map(at).join(' ')} fill="none" stroke="#16150F" strokeOpacity="0.28" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                        )}
+                    </div>
                 </div>
-                <button onClick={() => setPath([])} aria-label="Xoá" className="lx-soft h-12 w-12 rounded-[18px] bg-surface text-muted flex items-center justify-center">
-                    <Eraser className="h-5 w-5" />
-                </button>
-                <button onClick={hint} aria-label={`Gợi ý, trừ ${HINT_COST} điểm`} className="lx-soft h-12 w-12 rounded-[18px] bg-surface text-warning flex items-center justify-center">
-                    <Lightbulb className="h-5 w-5" />
-                </button>
-            </div>
-            <p className="text-center text-xs text-subtle">Chữ liền kề kể cả đường chéo, không dùng một ô hai lần. Từ dài điểm cao hơn nhiều.</p>
+
+                <div className="mt-auto flex items-stretch gap-2">
+                    <div className={`${PLATE} flex h-14 min-w-0 flex-1 items-center justify-center rounded-2xl text-2xl font-extrabold uppercase tracking-[0.12em] ${flash === 'ok' ? 'bg-accent' : ''}`} aria-live="polite">
+                        <AnimatePresence mode="wait">
+                            <motion.span key={spelled || 'empty'} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                                {spelled || <span className="whitespace-nowrap text-sm font-medium normal-case tracking-normal">Chạm chữ liền nhau</span>}
+                            </motion.span>
+                        </AnimatePresence>
+                    </div>
+                    <button onClick={() => setPath([])} aria-label="Xoá" className={`${SMALL} w-14 px-0`}><Eraser className="h-6 w-6" /></button>
+                    <button onClick={hint} aria-label={`Gợi ý, trừ ${HINT_COST} điểm`} className={`${SMALL} w-14 px-0`}><Lightbulb className="h-6 w-6" fill="#F2C230" /></button>
+                </div>
+                <p data-prose className="text-center text-[15px] font-medium">Đi chéo cũng được, mỗi ô một lần. Xong bảng được thêm {BONUS_SECONDS} giây.</p>
+            </Stage>
         </div>
     );
 }

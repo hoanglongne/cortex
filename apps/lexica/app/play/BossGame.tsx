@@ -2,43 +2,21 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Heart, Shield, Sparkles, Swords } from 'lucide-react';
+import { Flame, Shield } from 'lucide-react';
+import { IchXi } from '../components/brand/IchXi';
+import { Monster } from '../components/brand/GameArt';
+import { SPRING } from '../lib/motion';
 import { answer, CRIT_COMBO, fightScore, liveScore, newFight, over, SHIELD_COMBO, STRIKE_SECONDS, won, type Strike } from '../lib/games/boss';
 import type { BossRound, GameAnswer } from '../lib/games/rounds';
 import { Bar, Over } from './Shell';
 import QuestionView from './QuestionView';
-import { edge, tint } from './theme';
+import { Hearts, PILL, SMALL } from './parts';
+import { Stage } from './scenes/parts';
+import { GAME_COLOR } from './theme';
 import { useAnswerSound } from './useGameSound';
 
 const NAME = { blitz: 'Từ nghĩa', detective: 'Manh mối', liar: 'Cụm giả', cloze: 'Điền câu', upgrade: 'Nâng cấp' } as const;
 const FEEDBACK: Record<Strike, string> = { hit: 'Trúng!', crit: 'ĐÒN MẠNH!', blocked: 'Khiên đỡ đòn', hurt: 'Trùm đánh trúng bạn', late: 'Hết giờ, trùm tấn công' };
-
-/** The boss: a face that flinches when hurt and grins when it hits. */
-function Boss({ life, state }: { life: number; state: 'idle' | 'hurt' | 'angry' }) {
-    return (
-        <motion.div animate={state === 'hurt' ? { x: [0, -10, 10, -6, 6, 0], rotate: [0, -4, 4, 0] } : state === 'angry' ? { scale: [1, 1.12, 1] } : { y: [0, -4, 0] }} transition={state === 'idle' ? { repeat: Infinity, duration: 2.4 } : { duration: 0.45 }} className="mx-auto w-40">
-            <svg viewBox="0 0 120 110" aria-label={`Trùm còn ${life}% máu`} role="img">
-                <path d="M18 98 C 4 60, 16 18, 60 14 C 104 18, 116 60, 102 98 C 88 106, 32 106, 18 98 Z" fill="var(--color-danger)" opacity={0.25 + life / 160} />
-                <path d="M30 30 L 24 8 L 44 22 M 90 30 L 96 8 L 76 22" fill="none" stroke="var(--color-danger)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-                {state === 'hurt' ? (
-                    <>
-                        <path d="M38 52 L 52 60 M 52 52 L 38 60 M 68 52 L 82 60 M 82 52 L 68 60" stroke="var(--color-ink)" strokeWidth="4" strokeLinecap="round" />
-                        <path d="M46 82 Q 60 74 74 82" fill="none" stroke="var(--color-ink)" strokeWidth="4" strokeLinecap="round" />
-                    </>
-                ) : (
-                    <>
-                        <circle cx="45" cy="55" r="9" fill="var(--color-ink)" />
-                        <circle cx="75" cy="55" r="9" fill="var(--color-ink)" />
-                        <circle cx="47" cy="57" r="4" fill="var(--color-danger)" />
-                        <circle cx="77" cy="57" r="4" fill="var(--color-danger)" />
-                        <path d="M40 40 L 54 46 M 80 40 L 66 46" stroke="var(--color-ink)" strokeWidth="4" strokeLinecap="round" />
-                        <path d={state === 'angry' ? 'M40 78 Q 60 98 80 78' : 'M44 82 Q 60 90 76 82'} fill="none" stroke="var(--color-ink)" strokeWidth="4" strokeLinecap="round" />
-                    </>
-                )}
-            </svg>
-        </motion.div>
-    );
-}
 
 /**
  * Trùm cuối: twelve questions in three phases against a boss with a life bar.
@@ -115,56 +93,48 @@ export default function BossGame({ rounds, onAgain }: { rounds: BossRound[]; onA
     const critReady = fight.combo % CRIT_COMBO === CRIT_COMBO - 1;
     return (
         <div className="space-y-4">
-            <Bar game="boss" title="Trùm cuối" score={liveScore(fight)} progress={1 - fight.boss / 100} />
+            <Bar game="boss" title="Trùm cuối" score={liveScore(fight)} />
+            <Stage color={GAME_COLOR.boss}>
+                <div className="flex items-center gap-2.5">
+                    <span className="text-[15px] font-extrabold">Trùm</span>
+                    <div className="h-6 flex-1 overflow-hidden rounded-full border-2 border-[var(--on-block)] bg-white" role="progressbar" aria-label="Máu của trùm" aria-valuenow={fight.boss} aria-valuemin={0} aria-valuemax={100}>
+                        <motion.div className="h-full bg-[#A98BFF]" initial={false} animate={{ width: `${fight.boss}%` }} transition={{ type: 'spring', stiffness: 120, damping: 18 }} />
+                    </div>
+                    <motion.span animate={left <= 5 ? { scale: [1, 1.15, 1] } : undefined} transition={{ repeat: Infinity, duration: 0.6 }} className={`flex h-11 w-11 items-center justify-center rounded-full border-2 border-[var(--on-block)] font-extrabold tabular-nums ${left <= 5 ? 'bg-[#B3261A] text-white' : 'bg-white'}`}>{left}s</motion.span>
+                </div>
 
-            {/* The boss and its life */}
-            <div className="relative rounded-3xl border p-4" style={{ background: tint('var(--color-danger)', 8), borderColor: edge('var(--color-danger)', 32) }}>
-                <div className="flex items-center justify-between text-xs">
-                    <span className="flex items-center gap-1">
-                        {Array.from({ length: 3 }, (_, n) => (
-                            <Heart key={n} className={`h-4 w-4 ${n < fight.hearts ? 'fill-danger text-danger' : 'text-subtle'}`} />
-                        ))}
-                        {fight.shield && <Shield className="ml-1 h-4 w-4 text-game-sky" style={{ color: 'var(--color-game-sky)' }} aria-label="Khiên sẵn sàng" />}
-                    </span>
-                    <span className={`font-mono ${left <= 5 ? 'text-danger' : 'text-muted'}`}>{left}s</span>
+                {/* Ích Xì against the boss */}
+                <div className="relative flex items-end justify-between border-b-4 border-[var(--on-block)] px-1">
+                    <motion.span animate={face === 'hurt' ? { x: [0, 60, 0] } : face === 'angry' ? { x: [0, -10, 6, 0] } : undefined} transition={{ duration: 0.4 }} className="relative block">
+                        <IchXi pose={face === 'hurt' ? 'dung' : face === 'angry' ? 'sai' : 'nghi'} className="h-24 w-24" />
+                        {fight.shield && <Shield aria-label="Khiên sẵn sàng" className="absolute -right-3 bottom-2 h-10 w-10" fill="#8CD4FF" stroke="var(--on-block)" strokeWidth={2} />}
+                    </motion.span>
+                    <Monster life={fight.boss} state={face} className="h-36" />
+                    <AnimatePresence>
+                        {strike && (
+                            <motion.p key={`${i}-${strike}`} initial={{ opacity: 0, scale: 0.5, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: -4 }} exit={{ opacity: 0 }} transition={SPRING.pop} role="status" className={`absolute left-0 top-1 w-max rounded-xl border-2 border-[var(--on-block)] px-3 py-1 font-extrabold ${strike === 'crit' ? 'bg-[#F2C230] text-2xl' : strike === 'hit' ? 'bg-accent text-xl' : 'bg-white'}`}>
+                                {FEEDBACK[strike]}
+                            </motion.p>
+                        )}
+                    </AnimatePresence>
                 </div>
-                <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-surface-3">
-                    <motion.div className="h-full rounded-full bg-danger" animate={{ width: `${fight.boss}%` }} transition={{ type: 'spring', stiffness: 120, damping: 18 }} />
-                </div>
-                <div className="mt-3">
-                    <Boss life={fight.boss} state={face} />
-                </div>
-                <AnimatePresence>
-                    {strike && (
-                        <motion.p key={`${i}-${strike}`} initial={{ opacity: 0, y: 10, scale: 0.8 }} animate={{ opacity: 1, y: -4, scale: 1 }} exit={{ opacity: 0 }} className={`absolute inset-x-0 bottom-3 text-center font-bold ${strike === 'crit' ? 'text-warning text-lg' : strike === 'hit' ? 'text-accent' : strike === 'blocked' ? 'text-ink' : 'text-danger'}`}>
-                            {FEEDBACK[strike]}
-                        </motion.p>
-                    )}
-                </AnimatePresence>
-            </div>
 
-            <div className="flex items-center justify-between text-xs text-muted">
-                <span className="rounded-md px-2 py-0.5 font-mono uppercase tracking-wide" style={{ background: edge('var(--color-danger)', 16), color: 'var(--color-danger)' }}>
-                    {NAME[q.mode]} · {i + 1}/{rounds.length}
-                </span>
-                <span className="flex items-center gap-1.5">
+                <div className="flex min-h-11 items-center justify-between gap-2">
+                    <Hearts n={fight.hearts} max={3} />
+                    <button onClick={fifty} disabled={fight.fiftyLeft <= 0 || picked !== null} className={SMALL}>50/50</button>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                    <span className={PILL}>{NAME[q.mode]} {i + 1}/{rounds.length}</span>
                     {fight.combo > 0 && (
-                        <span className="flex items-center gap-1 font-semibold text-warning">
-                            <Sparkles className="h-3.5 w-3.5" /> ×{fight.combo}
-                            {critReady && <span className="text-[10px]">đòn mạnh kế tiếp</span>}
-                            {fight.combo % SHIELD_COMBO === SHIELD_COMBO - 1 && !fight.shield && <span className="text-[10px]">khiên kế tiếp</span>}
+                        <span className={PILL}>
+                            <Flame className="h-4 w-4" fill="#FF8A4C" stroke="#FF8A4C" /> ×{fight.combo}
+                            {critReady ? ' · câu tới đòn mạnh' : fight.combo % SHIELD_COMBO === SHIELD_COMBO - 1 && !fight.shield ? ' · câu tới có khiên' : ''}
                         </span>
                     )}
-                    <button onClick={fifty} disabled={fight.fiftyLeft <= 0 || picked !== null} className="h-7 lx-soft rounded-lg px-2 font-semibold text-ink-2 disabled:opacity-40">
-                        50/50
-                    </button>
-                </span>
-            </div>
-
-            <QuestionView q={q} picked={picked} hidden={hidden} onPick={(n) => settle(n === q.answer, false, n)} />
-            <p className="flex items-center justify-center gap-1.5 text-xs text-subtle">
-                <Swords className="h-3.5 w-3.5" /> Đúng nhanh thì đau hơn. Đúng liền ba câu là đòn mạnh.
-            </p>
+                </div>
+                <QuestionView key={i} q={q} picked={picked} hidden={hidden} onPick={(n) => settle(n === q.answer, false, n)} />
+                {i === 0 && <p data-prose className="text-center text-[15px] font-medium">Đúng nhanh thì đau hơn. Đúng liền ba câu là đòn mạnh.</p>}
+            </Stage>
         </div>
     );
 }

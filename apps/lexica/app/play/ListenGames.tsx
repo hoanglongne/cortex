@@ -2,19 +2,23 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Check, Headphones, Turtle, Volume2 } from 'lucide-react';
+import { Headphones, Turtle, Volume2 } from 'lucide-react';
+import { IchXi } from '../components/brand/IchXi';
+import { Cassette, Radio } from '../components/brand/GameArt';
 import { AudioService } from '../lib/audio/AudioService';
 import { checkDictation, dictationPoints, fillOk, gotWord, PACE_LABEL, PACES, paceRate, type Checked, type DictationRound, type FillRound, type LinkedRound, type Pace } from '../lib/games/listen';
 import type { GameAnswer } from '../lib/games/rounds';
 import { Bar, Over } from './Shell';
 import { useSpeaker, type SpeakState } from './useSpeaker';
-import { ANSWER_LETTER, ANSWER_TILE, edge, GAME_COLOR, tint, type GameId } from './theme';
+import { Answers, FIELD, PILL, PLATE, SMALL } from './parts';
+import { NEXT, Stage } from './scenes/parts';
+import { GAME_COLOR } from './theme';
 import { fromTelex } from '../lib/telex';
 import { useAnswerSound } from './useGameSound';
 
 /** The honest line under every listening game. */
 function Limit() {
-    return <p className="text-center text-[11px] leading-snug text-subtle">Giọng đọc là giọng tổng hợp, chỉ vài giọng Mỹ. Đây là luyện nghe hiểu, không thay cho bài thi Listening thật.</p>;
+    return <p className="px-2 text-center text-[13px] leading-snug text-muted">Giọng đọc là giọng tổng hợp, chỉ vài giọng Mỹ. Đây là luyện nghe hiểu, không thay cho bài thi Listening thật.</p>;
 }
 
 const useStopOnLeave = () =>
@@ -25,23 +29,18 @@ const useStopOnLeave = () =>
         [],
     );
 
-function PlayBar({ game, onPlay, plays, label = 'Nghe', speak = 'idle', onSkip }: { game: GameId; onPlay: () => void; plays: number; label?: string; speak?: SpeakState; onSkip?: () => void }) {
-    const c = GAME_COLOR[game];
+function PlayBar({ onPlay, plays, label = 'Nghe', speak = 'idle', onSkip }: { onPlay: () => void; plays: number; label?: string; speak?: SpeakState; onSkip?: () => void }) {
     return (
         <div className="space-y-2">
-            <button onClick={onPlay} disabled={speak === 'loading'} aria-busy={speak === 'loading'} className="flex h-16 w-full items-center justify-center gap-3 rounded-2xl text-lg font-bold text-on-status disabled:opacity-80" style={{ background: c }}>
+            <button onClick={onPlay} disabled={speak === 'loading'} aria-busy={speak === 'loading'} className={`${NEXT} flex items-center justify-center gap-2.5`}>
                 <Volume2 className={`h-6 w-6 ${speak === 'loading' ? 'animate-pulse' : ''}`} /> {speak === 'loading' ? 'Đang tải giọng…' : plays === 0 ? label : 'Nghe lại'}
-                {plays > 0 && speak !== 'loading' && <span className="font-mono text-xs opacity-75">lần {plays}</span>}
+                {plays > 0 && speak !== 'loading' && <span className="text-[15px] font-medium">lần {plays}</span>}
             </button>
             {speak === 'failed' && (
-                <p role="alert" data-testid="speak-failed" className="rounded-xl bg-surface-2 p-3 text-center text-sm text-ink-2">
-                    Máy chưa đọc được câu này. Kiểm tra âm lượng và chế độ im lặng, rồi bấm nghe lại.
-                    {onSkip && (
-                        <button onClick={onSkip} className="mt-2 block w-full text-accent underline">
-                            Bỏ qua câu này
-                        </button>
-                    )}
-                </p>
+                <div role="alert" data-testid="speak-failed" className={`${PLATE} p-3 text-center text-[15px] font-medium`}>
+                    <p data-prose>Máy chưa đọc được câu này. Kiểm tra âm lượng và chế độ im lặng, rồi bấm nghe lại.</p>
+                    {onSkip && <button onClick={onSkip} className="min-h-11 font-bold underline">Bỏ qua câu này</button>}
+                </div>
             )}
         </div>
     );
@@ -54,7 +53,6 @@ function PlayBar({ game, onPlay, plays, label = 'Nghe', speak = 'idle', onSkip }
  * heard, and see which words you missed. A faster pace scores more.
  */
 export function DictateGame({ rounds, onAgain }: { rounds: DictationRound[]; onAgain: () => void }) {
-    const c = GAME_COLOR.dictate;
     const [i, setI] = useState(0);
     const [typed, setTyped] = useState('');
     const [pace, setPace] = useState<Pace>(1);
@@ -108,65 +106,58 @@ export function DictateGame({ rounds, onAgain }: { rounds: DictationRound[]; onA
     return (
         <div className="space-y-4">
             <Bar game="dictate" title="Nghe chép" score={score} progress={i / rounds.length} />
-            <p className="text-center text-xs text-subtle">
-                Câu {i + 1}/{rounds.length}
-            </p>
-            <div className="space-y-3 rounded-3xl border p-5" style={{ background: tint(c, 8), borderColor: edge(c, 30) }}>
+            <Stage color={GAME_COLOR.dictate}>
+                <div className="flex items-center justify-between gap-2">
+                    <p className="text-lg font-extrabold leading-tight">{checked ? 'So lại với băng' : 'Nghe băng, chép lại'}</p>
+                    <span className={PILL}>Câu {i + 1}/{rounds.length}</span>
+                </div>
+                <Cassette plays={plays} className="mx-auto h-36" />
                 {!checked ? (
                     <>
-                        <PlayBar game="dictate" onPlay={() => play()} plays={plays} speak={speak} onSkip={skip} />
-                        <div className="flex items-center justify-center gap-1.5" role="group" aria-label="Tốc độ">
-                            <Turtle aria-hidden className="h-4 w-4 text-subtle" />
+                        <PlayBar onPlay={() => play()} plays={plays} speak={speak} onSkip={skip} />
+                        <div className="flex items-center gap-2" role="group" aria-label="Tốc độ">
+                            <Turtle aria-hidden className="h-6 w-6 shrink-0" />
                             {PACES.map((p) => (
-                                <button key={p} onClick={() => play(p)} aria-pressed={pace === p} className={`h-8 rounded-lg border px-3 font-mono text-xs ${pace === p ? 'border-transparent text-on-status' : 'border-line text-ink-2'}`} style={pace === p ? { background: c } : undefined}>
+                                <button key={p} onClick={() => play(p)} aria-pressed={pace === p} className={`lx-press h-11 flex-1 rounded-2xl border-2 border-[var(--on-block)] font-bold ${pace === p ? 'bg-[var(--on-block)] text-white' : 'bg-white'}`}>
                                     {PACE_LABEL[p]}
                                 </button>
                             ))}
                         </div>
-                        <p className="text-center text-[11px] text-muted">Chậm thì dễ, nhanh thì điểm cao hơn. Nghe quá 2 lần bị trừ điểm.</p>
+                        <p data-prose className="text-center text-sm font-medium">Nhanh ăn nhiều điểm hơn. Nghe quá 2 lần bị trừ điểm.</p>
+                        <textarea
+                            ref={input}
+                            value={typed}
+                            onChange={(e) => setTyped(fromTelex(e.target.value))}
+                            lang="en"
+                            rows={3}
+                            autoCapitalize="off"
+                            autoCorrect="off"
+                            spellCheck={false}
+                            aria-label="Câu bạn nghe được"
+                            placeholder="Gõ câu bạn nghe được"
+                            className={`${FIELD} w-full p-3.5 text-lg font-medium leading-8`}
+                        />
+                        <button onClick={check} disabled={!typed.trim() || plays === 0} className={`${NEXT} mt-auto`}>Kiểm tra</button>
                     </>
                 ) : (
-                    <p lang="en" className="flex flex-wrap gap-x-1.5 gap-y-1 text-lg leading-snug">
-                        {checked.words.map((w, k) => (
-                            <span key={k} className={w.ok ? 'text-ink' : 'rounded px-0.5 text-danger underline decoration-wavy underline-offset-4'} style={w.ok ? undefined : { background: 'color-mix(in srgb, var(--color-danger) 12%, transparent)' }}>
-                                {w.text}
-                            </span>
-                        ))}
-                    </p>
+                    <>
+                        <div className={`${PLATE} p-4`}>
+                            <p lang="en" data-prose className="flex flex-wrap gap-x-1.5 gap-y-1.5 text-[19px] font-semibold leading-snug">
+                                {checked.words.map((w, k) => <span key={k} className={w.ok ? '' : 'rounded-md border-2 border-[#B3261A] bg-[#FFD3CC] px-1'}>{w.text}</span>)}
+                            </p>
+                            <button onClick={() => void say(q.sentence, paceRate(1))} className="mt-1 flex min-h-11 items-center gap-1.5 text-[15px] font-bold underline"><Headphones className="h-5 w-5" /> Nghe lại câu này</button>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <IchXi pose={checked.accuracy >= 0.8 ? 'dung' : checked.accuracy >= 0.5 ? 'nghe' : 'sai'} className="h-20 w-20 shrink-0" />
+                            <div>
+                                <p className="text-xl font-extrabold tracking-[-0.03em]">Đúng {Math.round(checked.accuracy * 100)}% · +{gain} điểm</p>
+                                {checked.extra.length > 0 && <p data-prose className="text-[15px] font-medium">Bạn gõ thừa: {checked.extra.slice(0, 4).join(', ')}</p>}
+                            </div>
+                        </div>
+                        <button onClick={next} className={`${NEXT} mt-auto`}>{i + 1 >= rounds.length ? 'Xem kết quả' : 'Câu tiếp'}</button>
+                    </>
                 )}
-            </div>
-            <textarea
-                ref={input}
-                value={typed}
-                onChange={(e) => setTyped(fromTelex(e.target.value))}
-                disabled={Boolean(checked)}
-                lang="en"
-                rows={3}
-                autoCapitalize="off"
-                autoCorrect="off"
-                spellCheck={false}
-                aria-label="Câu bạn nghe được"
-                placeholder="Gõ câu bạn nghe được"
-                className="lx-soft w-full rounded-[18px] bg-surface p-3 text-ink disabled:opacity-70"
-            />
-            {checked ? (
-                <div className="space-y-2">
-                    <p className="text-sm text-ink-2">
-                        Đúng {Math.round(checked.accuracy * 100)}% · <span className="font-bold text-ink">+{gain} điểm</span>
-                        {checked.extra.length > 0 && <span className="text-muted"> · bạn gõ thừa: {checked.extra.slice(0, 4).join(', ')}</span>}
-                    </p>
-                    <button onClick={() => void say(q.sentence, paceRate(1))} className="flex items-center gap-1.5 text-xs text-muted hover:text-ink">
-                        <Headphones className="h-3.5 w-3.5" /> Nghe lại câu đúng
-                    </button>
-                    <button onClick={next} className="h-12 w-full rounded-2xl font-bold text-on-status" style={{ background: c }}>
-                        {i + 1 >= rounds.length ? 'Xem kết quả' : 'Câu tiếp'}
-                    </button>
-                </div>
-            ) : (
-                <button onClick={check} disabled={!typed.trim() || plays === 0} className="h-12 w-full rounded-2xl font-bold text-on-status disabled:opacity-40" style={{ background: c }}>
-                    Kiểm tra
-                </button>
-            )}
+            </Stage>
             <Limit />
         </div>
     );
@@ -176,7 +167,6 @@ export function DictateGame({ rounds, onAgain }: { rounds: DictationRound[]; onA
 
 /** Nghe và điền: hear a short text, fill the gaps in its transcript (like IELTS note completion). */
 export function FillGame({ rounds, onAgain }: { rounds: FillRound[]; onAgain: () => void }) {
-    const c = GAME_COLOR.fill;
     const [i, setI] = useState(0);
     const [vals, setVals] = useState<string[]>([]);
     const [plays, setPlays] = useState(0);
@@ -222,53 +212,56 @@ export function FillGame({ rounds, onAgain }: { rounds: FillRound[]; onAgain: ()
     return (
         <div className="space-y-4">
             <Bar game="fill" title="Nghe và điền" score={score} progress={i / rounds.length} />
-            <p className="text-center text-xs text-subtle">
-                Bài {i + 1}/{rounds.length}
-            </p>
-            <div className="space-y-2 rounded-3xl border p-5" style={{ background: tint(c, 8), borderColor: edge(c, 30) }}>
-                <PlayBar game="fill" onPlay={() => play()} plays={plays} label="Nghe cả bài" speak={speak} />
-                <div className="flex justify-center">
-                    <button onClick={() => play(!slow)} aria-pressed={slow} className={`flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs ${slow ? 'border-transparent text-on-status' : 'border-line text-ink-2'}`} style={slow ? { background: c } : undefined}>
-                        <Turtle className="h-3.5 w-3.5" /> {slow ? 'Đang nghe chậm' : 'Nghe chậm'}
-                    </button>
+            <Stage color={GAME_COLOR.fill}>
+                <div className="flex items-center gap-3">
+                    <Radio className="h-24 shrink-0" />
+                    <div className="space-y-2">
+                        <span className={PILL}>Bài {i + 1}/{rounds.length}</span>
+                        <p data-prose className="text-lg font-extrabold leading-tight">Nghe đài, điền chỗ trống</p>
+                    </div>
                 </div>
-            </div>
-            <p lang="en" className="lx-soft rounded-[18px] bg-surface p-4 text-[17px] leading-loose text-ink">
-                {q.parts.map((p, k) =>
-                    'text' in p ? (
-                        <span key={k}>{p.text}</span>
-                    ) : (
-                        <span key={k} className="whitespace-nowrap">
-                            <input
-                                value={vals[p.blank] ?? ''}
-                                onChange={(e) => setVals((v) => Object.assign([...v], { [p.blank]: fromTelex(e.target.value) }))}
-                                disabled={done}
-                                aria-label={`Chỗ trống ${p.blank + 1}`}
-                                autoCapitalize="off"
-                                autoCorrect="off"
-                                spellCheck={false}
-                                size={Math.max(6, q.answers[p.blank].length + 1)}
-                                className={`mx-0.5 h-8 rounded-lg border px-2 text-center text-base ${done ? (right[p.blank] ? '!border-ink bg-accent text-on-accent' : 'border-danger bg-danger/10 text-danger') : 'border-line-strong bg-surface-2 text-ink'}`}
-                            />
-                            {done && !right[p.blank] && <span className="mr-1 text-sm font-semibold text-accent">{q.answers[p.blank]}</span>}
-                        </span>
-                    ),
-                )}
-            </p>
-            {done ? (
-                <div className="space-y-2">
-                    <p className="flex items-center gap-1.5 text-sm text-ink-2">
-                        <Check className="h-4 w-4 text-accent" /> Đúng {right.filter(Boolean).length}/{q.answers.length} chỗ
-                    </p>
-                    <button onClick={next} className="h-12 w-full rounded-2xl font-bold text-on-status" style={{ background: c }}>
-                        {i + 1 >= rounds.length ? 'Xem kết quả' : 'Bài tiếp'}
-                    </button>
-                </div>
-            ) : (
-                <button onClick={submit} disabled={plays === 0 || vals.filter((v) => v?.trim()).length === 0} className="h-12 w-full rounded-2xl font-bold text-on-status disabled:opacity-40" style={{ background: c }}>
-                    Kiểm tra
+                <PlayBar onPlay={() => play()} plays={plays} label="Nghe cả bài" speak={speak} />
+                <button onClick={() => play(!slow)} aria-pressed={slow} className={`${SMALL} self-center`} style={slow ? { background: '#F2C230' } : undefined}>
+                    <Turtle className="h-5 w-5" /> {slow ? 'Đang nghe chậm' : 'Nghe chậm'}
                 </button>
-            )}
+                {/* A page torn from a notebook */}
+                <div className="rounded-[18px] border-2 border-[var(--on-block)] bg-[#FFFDF6] pb-4">
+                    <div aria-hidden className="flex justify-around px-4 py-2.5">{Array.from({ length: 9 }, (_, k) => <span key={k} className="h-3 w-3 rounded-full border-2 border-[var(--on-block)] bg-[var(--topic-life)]" />)}</div>
+                    <div lang="en" data-prose className="px-4 text-[17px] font-medium leading-[2.4]">
+                        {q.parts.map((p, k) =>
+                            'text' in p ? (
+                                <span key={k}>{p.text}</span>
+                            ) : (
+                                <span key={k} className="whitespace-nowrap">
+                                    <input
+                                        value={vals[p.blank] ?? ''}
+                                        onChange={(e) => setVals((v) => Object.assign([...v], { [p.blank]: fromTelex(e.target.value) }))}
+                                        disabled={done}
+                                        aria-label={`Chỗ trống ${p.blank + 1}`}
+                                        autoCapitalize="off"
+                                        autoCorrect="off"
+                                        spellCheck={false}
+                                        size={Math.max(6, q.answers[p.blank].length + 1)}
+                                        className={`mx-0.5 h-10 rounded-xl border-2 border-[var(--on-block)] px-1.5 text-center text-base font-bold text-[var(--on-block)] focus:outline-none focus:shadow-[0_0_0_3px_var(--color-accent)] ${done ? (right[p.blank] ? 'bg-accent' : 'bg-[#FFD3CC] line-through') : 'bg-white'}`}
+                                    />
+                                    {done && !right[p.blank] && <b className="mr-1 rounded-md bg-accent px-1">{q.answers[p.blank]}</b>}
+                                </span>
+                            ),
+                        )}
+                    </div>
+                </div>
+                {done ? (
+                    <>
+                        <div className="flex items-center gap-3">
+                            <IchXi pose={right.every(Boolean) ? 'dung' : right.some(Boolean) ? 'nghe' : 'sai'} className="h-20 w-20 shrink-0" />
+                            <p className="text-xl font-extrabold tracking-[-0.03em]">Đúng {right.filter(Boolean).length}/{q.answers.length} chỗ</p>
+                        </div>
+                        <button onClick={next} className={`${NEXT} mt-auto`}>{i + 1 >= rounds.length ? 'Xem kết quả' : 'Bài tiếp'}</button>
+                    </>
+                ) : (
+                    <button onClick={submit} disabled={plays === 0 || vals.filter((v) => v?.trim()).length === 0} className={`${NEXT} mt-auto`}>Kiểm tra</button>
+                )}
+            </Stage>
             <Limit />
         </div>
     );
@@ -278,7 +271,6 @@ export function FillGame({ rounds, onAgain }: { rounds: FillRound[]; onAgain: ()
 
 /** Âm nối và âm rút: hear "gonna", "lemme", "a nice day", pick what was said in full. */
 export function LinkedGame({ rounds, onAgain }: { rounds: LinkedRound[]; onAgain: () => void }) {
-    const c = GAME_COLOR.linked;
     const [i, setI] = useState(0);
     const [picked, setPicked] = useState<number | null>(null);
     const [plays, setPlays] = useState(0);
@@ -322,44 +314,28 @@ export function LinkedGame({ rounds, onAgain }: { rounds: LinkedRound[]; onAgain
     return (
         <div className="space-y-4">
             <Bar game="linked" title="Âm nối, âm rút" score={score} progress={i / rounds.length} />
-            <p className="text-center text-xs text-subtle">
-                Câu {i + 1}/{rounds.length}
-            </p>
-            <div className="space-y-3 rounded-3xl border p-5" style={{ background: tint(c, 8), borderColor: edge(c, 30) }}>
-                <PlayBar game="linked" onPlay={() => play()} plays={plays} speak={speak} />
-                <div className="flex justify-center">
-                    <button onClick={() => play(true)} className="flex h-8 items-center gap-1.5 lx-soft rounded-lg px-3 text-xs text-ink-2">
-                        <Turtle className="h-3.5 w-3.5" /> Nghe chậm
-                    </button>
+            <Stage color={GAME_COLOR.linked}>
+                <p><span className={PILL}>Câu {i + 1}/{rounds.length}</span></p>
+                <div className="flex items-end gap-1">
+                    <IchXi pose={picked === null ? 'nghe' : picked === q.answer ? 'dung' : 'sai'} className="h-32 w-32 shrink-0" />
+                    <div className={`${PLATE} mb-6 min-w-0 flex-1 rounded-bl-[5px] p-3.5`} aria-live="polite">
+                        {picked === null ? (
+                            <p data-prose className="text-lg font-extrabold leading-tight">{q.twin ? 'Bạn nghe được câu nào?' : 'Câu này đầy đủ là gì?'}</p>
+                        ) : (
+                            <>
+                                <p lang="en" data-prose className="text-lg font-extrabold leading-tight">“{q.said}”</p>
+                                <p data-prose className="mt-1 text-[15px] font-medium leading-snug">{q.note}</p>
+                            </>
+                        )}
+                    </div>
                 </div>
-                <p className="text-center text-sm text-ink-2">{q.twin ? 'Bạn nghe được câu nào?' : 'Câu này đầy đủ là gì?'}</p>
-            </div>
-            <div className="grid gap-2.5">
-                {q.options.map((o, n) => {
-                    const isRight = picked !== null && n === q.answer;
-                    const isWrong = picked === n && n !== q.answer;
-                    return (
-                        <button key={o} onClick={() => choose(n)} disabled={picked !== null} className={`flex min-h-14 items-center gap-3 rounded-2xl border px-3 py-2 text-left text-ink transition-colors ${picked !== null && !isRight && !isWrong ? 'opacity-40' : ''} ${isRight ? 'border-accent bg-accent text-on-accent' : isWrong ? 'border-danger bg-danger/15' : 'border-line bg-surface hover:border-line-strong'}`}>
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-mono text-sm font-bold text-on-arena" style={{ background: isRight ? 'rgb(0 0 0 / 0.25)' : ANSWER_TILE[n % 4] }}>
-                                {ANSWER_LETTER[n % 4]}
-                            </span>
-                            <span lang="en">{o}</span>
-                        </button>
-                    );
-                })}
-            </div>
-            {picked !== null && (
-                <div className="space-y-2">
-                    <p className="lx-soft rounded-xl bg-surface-2 p-3 text-sm text-ink-2">
-                        <span lang="en" className="font-semibold text-ink">“{q.said}”</span>
-                        <br />
-                        {q.note}
-                    </p>
-                    <button onClick={next} className="h-12 w-full rounded-2xl font-bold text-on-status" style={{ background: c }}>
-                        {i + 1 >= rounds.length ? 'Xem kết quả' : 'Câu tiếp'}
-                    </button>
+                <PlayBar onPlay={() => play()} plays={plays} speak={speak} />
+                <button onClick={() => play(true)} className={`${SMALL} self-center`}><Turtle className="h-5 w-5" /> Nghe chậm</button>
+                <div className="mt-auto space-y-3 pt-1">
+                    <Answers key={i} options={q.options} answer={q.answer} picked={picked} onPick={choose} />
+                    {picked !== null && <button onClick={next} className={NEXT}>{i + 1 >= rounds.length ? 'Xem kết quả' : 'Câu tiếp'}</button>}
                 </div>
-            )}
+            </Stage>
             <Limit />
         </div>
     );

@@ -9,6 +9,9 @@ import { dictationRounds, fillRounds, linkedRounds } from '../../lib/games/liste
 import { DictateGame, FillGame, LinkedGame } from '../ListenGames';
 import { bossRounds, blitzRounds, clozeRounds, detectiveRounds, liarRounds, listenRounds, sentencesOf, upgradeRounds } from '../../lib/games/rounds';
 import { SceneGame } from '../scenes/Scene';
+import { NEXT, Stage } from '../scenes/parts';
+import { SMALL } from '../parts';
+import { IchXi } from '../../components/brand/IchXi';
 import { SCENE_KINDS, type SceneKind } from '../../lib/games/scenes';
 import BossGame from '../BossGame';
 import ChainGame from '../ChainGame';
@@ -56,6 +59,21 @@ function bossFor(known: GameCard[], bank: GameCard[]) {
     return bossRounds(known, bank, readingSentences());
 }
 
+/** Not enough words of the right shape yet: say so, and offer somewhere to go. */
+function Blocked({ why }: { why: string }) {
+    return (
+        <Stage color="var(--topic-study)" className="items-center justify-center text-center">
+            <IchXi pose="nghi" className="h-40 w-40" />
+            <p className="text-[30px] font-extrabold leading-none tracking-[-0.04em]">Chưa chơi được</p>
+            <p data-testid="game-blocked" data-prose className="max-w-xs font-medium">{why}</p>
+            <div className="mt-3 grid w-full max-w-xs gap-2.5">
+                <Link href="/play" className={`${NEXT} flex items-center justify-center`}>Chọn game khác</Link>
+                <Link href="/" className={SMALL}>Về Hôm nay để học thêm</Link>
+            </div>
+        </Stage>
+    );
+}
+
 function Play({ game }: { game: string }) {
     // A new number gives a fresh set of rounds for "Chơi lại"
     const [round, setRound] = useState(0);
@@ -87,17 +105,9 @@ function Play({ game }: { game: string }) {
 
     let body: React.ReactNode;
     if (why && known.length >= MIN_WORDS) {
-        body = (
-            <p data-testid="game-blocked" className="lx-soft rounded-[18px] bg-surface p-4 text-sm text-ink-2">
-                {why} <Link href="/play" className="text-accent underline">Chọn game khác</Link>
-            </p>
-        );
+        body = <Blocked why={why} />;
     } else if (known.length < MIN_WORDS || (mcq && rounds.length === 0) || (game === 'dictate' && dictation.length === 0) || (game === 'fill' && fills.length === 0)) {
-        body = (
-            <p className="lx-soft rounded-[18px] bg-surface p-4 text-sm text-ink-2">
-                Chưa đủ từ để chơi game này. <Link href="/play" className="text-accent underline">Chọn game khác</Link>
-            </p>
-        );
+        body = <Blocked why="Game này cần thêm từ bạn đã học. Học vài phiên nữa là mở được." />;
     } else if (mcq) {
         body = <McqGame key={round} mode={game as McqMode} rounds={rounds} onAgain={again} />;
     } else if (game === 'dictate') {
