@@ -2,11 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Heart } from 'lucide-react';
+import { Robot } from '../components/brand/GameArt';
+import { SPRING } from '../lib/motion';
 import { botReply, CHANCES, check, describeLimits, limitsAt, makeDict, MESSAGES, RULE_LETTERS, TURN_SECONDS, wordScore, type Dict } from '../lib/games/chain';
 import type { GameAnswer, GameCard } from '../lib/games/rounds';
 import { Bar, Over } from './Shell';
-import { edge, GAME_COLOR, tint } from './theme';
+import { FIELD, Hearts, PLATE } from './parts';
+import { NEXT, Stage } from './scenes/parts';
+import { GAME_COLOR } from './theme';
 import { fromTelex } from '../lib/telex';
 import { useAnswerSound } from './useGameSound';
 
@@ -30,8 +33,15 @@ export default function ChainGame({ known, bank, onAgain }: { known: GameCard[];
             live = false;
         };
     }, []);
-    if (failed) return <p className="lx-soft rounded-[18px] bg-surface p-4 text-sm text-ink-2">Không tải được từ điển. Kiểm tra kết nối rồi thử lại.</p>;
-    if (!dict) return <p className="text-center text-sm text-muted">Đang tải từ điển...</p>;
+    if (!dict) return (
+        <div className="space-y-4">
+            <Bar game="chain" title="Nối chuỗi" score={0} />
+            <Stage color={GAME_COLOR.chain} className="items-center justify-center text-center">
+                <Robot thinking={!failed} className="h-36 w-36" />
+                <p data-prose role="status" className="max-w-xs text-xl font-extrabold">{failed ? 'Không tải được từ điển. Kiểm tra mạng rồi mở lại game nhé.' : 'Máy đang mở từ điển…'}</p>
+            </Stage>
+        </div>
+    );
     return <Chain dict={dict} known={known} bank={bank} onAgain={onAgain} />;
 }
 
@@ -54,11 +64,8 @@ function Chain({ dict, known, bank, onAgain }: { dict: Dict; known: GameCard[]; 
     const busy = useRef(false);
     const [thinking, setThinking] = useState(false);
     const reply = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const c = GAME_COLOR.chain;
     const used = new Set(chain.map((x) => x.word));
     const last = chain[chain.length - 1].word;
-    // Each row: the machine's word, then yours
-    const rows = chain.reduce<{ cpu: string; me?: string }[]>((acc, x) => (x.who === 'cpu' ? [...acc, { cpu: x.word }] : [...acc.slice(0, -1), { ...acc[acc.length - 1], me: x.word }]), []);
 
     useEffect(() => {
         if (end || thinking) return;
@@ -119,65 +126,71 @@ function Chain({ dict, known, bank, onAgain }: { dict: Dict; known: GameCard[]; 
         );
     }
 
+    // Links already joined; the machine's newest word has its own big card
+    const links = thinking ? chain : chain.slice(0, -1);
     return (
         <div className="space-y-4">
-            <Bar game="chain" title="Nối chuỗi" score={score} progress={left / TURN_SECONDS} right={<span className={`mr-1 ${left <= 5 ? 'text-danger' : 'text-subtle'}`}>{left}s</span>} />
-            <div className="flex items-center justify-end gap-1" aria-label={`Còn ${chances} lượt thử`}>
-                {Array.from({ length: CHANCES }, (_, n) => (
-                    <Heart key={n} className={`h-4 w-4 ${n < chances ? 'fill-danger text-danger' : 'text-subtle'}`} />
-                ))}
-            </div>
-            {limits.fresh && (
-                <p className="rounded-xl border border-warning/50 bg-warning/10 px-3 py-2 text-sm font-semibold text-warning" role="status">
-                    Luật mới từ lượt này: {limits.fresh}
-                </p>
-            )}
-            {conditions.length > 0 && !limits.fresh && <p className="text-xs text-warning">Điều kiện: {conditions.join(', ')}</p>}
-            <motion.div key={last} initial={{ scale: 0.96, opacity: 0.6 }} animate={{ scale: 1, opacity: 1 }} className="rounded-3xl border p-5 text-center" style={{ background: tint(c, 10), borderColor: edge(c, 36) }}>
-                <p className="text-xs text-muted">{chain.length === 1 ? "Máy ra từ đầu tiên. Nối tiếp bằng chữ cuối" : "Từ mới nhất của máy. Nối tiếp bằng chữ cuối"}</p>
-                <p className="mt-1 text-4xl font-bold tracking-tight text-ink">
-                    {last.slice(0, -1)}
-                    <span className="rounded-lg px-1.5 text-[var(--on-block)]" style={{ background: c }}>{last.slice(-1)}</span>
-                </p>
-            </motion.div>
-            <ol className="space-y-1" aria-label="Chuỗi từ">
-                {rows.slice(-4).map((r, k) => (
-                    <li key={k} className="flex items-center gap-2 text-xs">
-                        <span className="w-24 truncate lx-soft rounded-lg px-2 py-1 text-muted">
-                            <span className="mr-1 text-[10px] uppercase text-subtle">Máy</span>
-                            {r.cpu}
-                        </span>
-                        <span aria-hidden className="text-subtle">→</span>
-                        {r.me ? (
-                            <span className="w-24 truncate lx-soft rounded-lg px-2 py-1 text-accent">
-                                <span className="mr-1 text-[10px] uppercase opacity-70">Bạn</span>
-                                {r.me}
-                            </span>
-                        ) : (
-                            <span className="text-subtle">{thinking ? '' : 'đến lượt bạn'}</span>
-                        )}
-                    </li>
-                ))}
-                {thinking && (
-                    <li className="text-xs text-muted" aria-live="polite">
-                        Máy đang nghĩ...
-                    </li>
+            <Bar game="chain" title="Nối chuỗi" score={score} progress={left / TURN_SECONDS} right={<span className={`text-sm font-bold tabular-nums ${left <= 5 ? 'text-danger' : 'text-muted'}`}>{left}s</span>} />
+            <Stage color={GAME_COLOR.chain}>
+                <div className="flex items-center justify-between gap-2">
+                    <p className="text-lg font-extrabold leading-tight">Bạn nối với máy</p>
+                    <Hearts n={chances} max={CHANCES} label={`Còn ${chances} lượt thử`} />
+                </div>
+
+                {links.length === 0 && (
+                    <div className="flex flex-1 flex-col items-center justify-center gap-3 py-4 text-center">
+                        <p aria-hidden className="flex text-lg font-extrabold">
+                            {['star', 'rain', 'nice'].map((w, k) => (
+                                <span key={w} className={`rounded-full border-[3px] border-[var(--on-block)] px-3.5 py-1.5 ${k > 0 ? '-ml-1.5' : ''} ${k === 1 ? 'bg-accent' : 'bg-white'}`}>
+                                    {k > 0 ? <u className="underline-offset-4">{w[0]}</u> : w[0]}{w.slice(1, -1)}{k < 2 ? <u className="underline-offset-4">{w.slice(-1)}</u> : w.slice(-1)}
+                                </span>
+                            ))}
+                        </p>
+                        <p data-prose className="max-w-xs text-[15px] font-medium">Chữ cuối của từ này là chữ đầu của từ sau. Từ bạn đã học ăn nhiều điểm hơn hẳn.</p>
+                    </div>
                 )}
-            </ol>
-            <form
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    play();
-                }}
-                className="flex gap-2"
-            >
-                <input value={typed} onChange={(e) => setTyped(fromTelex(e.target.value))} autoFocus autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-label="Từ của bạn" placeholder={`Một từ bắt đầu bằng "${last.slice(-1).toUpperCase()}"`} className="lx-soft flex-1 h-12 px-4 rounded-xl bg-surface text-ink" />
-                <button type="submit" className="h-12 px-5 rounded-xl font-bold text-on-status" style={{ background: c }}>
-                    Nối
-                </button>
-            </form>
-            {msg && <p className="text-xs text-warning">{msg}</p>}
-            <p className="text-xs text-subtle">Mọi từ tiếng Anh đúng chính tả đều được. Từ bạn đã học được nhiều điểm hơn nhiều. Từ lượt 6, luật khó dần.</p>
+                {/* The chain so far: each link hooks into the one before */}
+                {links.length > 0 && <ol aria-label="Chuỗi từ" className="flex min-h-24 flex-1 flex-wrap content-end gap-y-2 pl-2">
+                    {links.slice(-7).map((x, k) => (
+                        <motion.li key={`${links.length - Math.min(7, links.length) + k}-${x.word}`} initial={{ scale: 0.7 }} animate={{ scale: 1 }} transition={SPRING.pop} className={`-ml-2 max-w-full truncate rounded-full border-[3px] border-[var(--on-block)] px-4 py-1.5 font-extrabold ${x.who === 'me' ? 'bg-accent' : 'bg-white'}`}>
+                            <span className="sr-only">{x.who === 'me' ? 'Bạn: ' : 'Máy: '}</span>{x.word}
+                        </motion.li>
+                    ))}
+                </ol>}
+
+                <div className="flex items-end gap-2">
+                    <Robot thinking={thinking} className="h-24 w-24 shrink-0" />
+                    <motion.div key={thinking ? 'thinking' : last} initial={{ scale: 0.9, opacity: 0.6 }} animate={{ scale: 1, opacity: 1 }} transition={SPRING.pop} aria-live="polite" className={`${PLATE} min-w-0 flex-1 rounded-bl-[5px] p-3.5`}>
+                        {thinking ? (
+                            <p className="py-3 text-lg font-extrabold">Để máy nghĩ…</p>
+                        ) : (
+                            <>
+                                <p className="text-sm font-medium">{chain.length === 1 ? 'Máy ra trước' : 'Máy nối'}</p>
+                                <p lang="en" className={`break-words font-extrabold leading-tight tracking-[-0.04em] ${last.length > 9 ? 'text-[26px]' : 'text-[36px]'}`}>
+                                    {last.slice(0, -1)}
+                                    <span className="rounded-lg border-2 border-[var(--on-block)] bg-accent px-1.5">{last.slice(-1)}</span>
+                                </p>
+                            </>
+                        )}
+                    </motion.div>
+                </div>
+
+                {limits.fresh ? (
+                    <p className="rounded-2xl border-2 border-[var(--on-block)] bg-[#F2C230] px-3.5 py-2 text-[15px] font-bold" role="status">Luật mới từ lượt này: {limits.fresh}</p>
+                ) : conditions.length > 0 && <p data-prose className="text-[15px] font-bold">Điều kiện: {conditions.join(', ')}</p>}
+
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        play();
+                    }}
+                    className="space-y-2.5"
+                >
+                    <input value={typed} onChange={(e) => setTyped(fromTelex(e.target.value))} autoFocus autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-label="Từ của bạn" placeholder={thinking ? 'Chờ máy một chút' : `Một từ bắt đầu bằng “${last.slice(-1).toUpperCase()}”`} className={`${FIELD} h-14 w-full px-4 text-lg font-bold`} />
+                    {msg && <p data-prose role="status" className="rounded-xl border-2 border-[var(--on-block)] bg-[#FFD3CC] px-3 py-1.5 text-[15px] font-bold">{msg}</p>}
+                    <button type="submit" disabled={thinking || !typed.trim()} className={NEXT}>Nối</button>
+                </form>
+            </Stage>
         </div>
     );
 }

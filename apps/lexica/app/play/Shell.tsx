@@ -11,32 +11,28 @@ import { useLexicaStore } from '../store/lexicaStore';
 import { capture } from '../lib/productAnalytics';
 import { finishGame } from '../lib/games/session';
 import type { GameAnswer } from '../lib/games/rounds';
-import { GAME_COLOR, tint, type GameId } from './theme';
+import { GAME_COLOR, type GameId } from './theme';
 import { useSoundEffects } from '../hooks/useSoundEffects';
 
-/** Top bar every game shares: back, title, the running score, and a thin progress line in the game's hue. */
+/** Top bar every game shares: back, title, the running score, and how far along it is in the game's hue. */
 export function Bar({ game, title, score, progress, right }: { game: GameId; title: string; score: number; progress?: number; right?: React.ReactNode }) {
-    const c = GAME_COLOR[game];
     return (
         <div>
             <div className="flex items-center justify-between gap-3">
-                <Link href="/play" aria-label="Về trang chơi" className="w-10 h-10 -ml-2 flex items-center justify-center text-muted hover:text-ink">
-                    <ArrowLeft className="w-5 h-5" />
+                <Link href="/play" aria-label="Về trang chơi" className="lx-soft lx-press flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-surface text-ink">
+                    <ArrowLeft className="h-5 w-5" strokeWidth={2.5} />
                 </Link>
-                <p className="flex items-center gap-2 font-semibold text-ink">
-                    <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />
-                    {title}
-                </p>
-                <p className="flex min-w-10 items-center justify-end gap-2 rounded-full px-3 py-1 font-mono text-sm text-ink" style={{ background: tint(c, 16) }}>
+                <p className="min-w-0 text-center text-xl font-extrabold tracking-[-0.03em] text-ink">{title}</p>
+                <p className="lx-soft flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-2xl bg-surface px-3 text-ink">
                     {right}
-                    <motion.span key={score} initial={{ scale: 1.35 }} animate={{ scale: 1 }} transition={SPRING.pop} className="font-bold tabular-nums">
+                    <motion.span key={score} initial={{ scale: 1.35 }} animate={{ scale: 1 }} transition={SPRING.pop} className="text-lg font-extrabold tabular-nums">
                         {score}
                     </motion.span>
                 </p>
             </div>
             {progress !== undefined && (
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-3" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
-                    <motion.div className="h-full rounded-full" style={{ background: c }} initial={false} animate={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%` }} transition={{ ease: 'linear', duration: DUR.base }} />
+                <div className="mt-3 h-3.5 overflow-hidden rounded-full border-2 border-[var(--color-line)] bg-surface" role="progressbar" aria-label="Tiến độ ván chơi" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
+                    <motion.div className="h-full" style={{ background: GAME_COLOR[game] }} initial={false} animate={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%` }} transition={{ ease: 'linear', duration: DUR.base }} />
                 </div>
             )}
         </div>

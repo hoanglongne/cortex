@@ -8,7 +8,21 @@ import { clipInfo, type Clip } from './useClip';
 const INK = '#16150F';
 
 interface Look { hair: 'long' | 'short' | 'cap' | 'bun'; hairColor: string; skin: string; shirt: string }
-const LOOK: Record<FriendId | CustomerId, Look> = {
+/** Who comes to the night market (MarketGame.tsx): the five regulars and the hard customers. */
+export type MarketFace = 'tu' | 'kevin' | 'na' | 'ba' | 'linh' | 'dealer' | 'reporter' | 'boss' | 'caller' | 'picky' | 'stranger';
+export type Who = FriendId | CustomerId | MarketFace;
+const LOOK: Record<Who, Look> = {
+    tu: { hair: 'bun', hairColor: '#8A8578', skin: '#EDB68B', shirt: '#FF8A4C' },
+    kevin: { hair: 'short', hairColor: '#D9862B', skin: '#F6C9A4', shirt: '#3FD0C9' },
+    na: { hair: 'long', hairColor: '#2B2118', skin: '#FBD9BD', shirt: '#FF7BA0' },
+    ba: { hair: 'cap', hairColor: '#5B8DEF', skin: '#B9794F', shirt: '#7BD389' },
+    linh: { hair: 'long', hairColor: '#7A3E1D', skin: '#F6C9A4', shirt: '#5B8DEF' },
+    dealer: { hair: 'cap', hairColor: '#2B2118', skin: '#EDB68B', shirt: '#FF6B57' },
+    reporter: { hair: 'bun', hairColor: '#2B2118', skin: '#F6C9A4', shirt: '#F2C230' },
+    boss: { hair: 'short', hairColor: '#8A8578', skin: '#FBD9BD', shirt: '#2B2118' },
+    caller: { hair: 'long', hairColor: '#D9862B', skin: '#8D5A3B', shirt: '#7BD389' },
+    picky: { hair: 'bun', hairColor: '#A98BFF', skin: '#FBD9BD', shirt: '#2B2118' },
+    stranger: { hair: 'cap', hairColor: '#8A8578', skin: '#F6C9A4', shirt: '#2B2118' },
     mia: { hair: 'long', hairColor: '#7A3E1D', skin: '#F6C9A4', shirt: '#F2C230' },
     leo: { hair: 'short', hairColor: '#2B2118', skin: '#B9794F', shirt: '#5B8DEF' },
     emma: { hair: 'bun', hairColor: '#D9862B', skin: '#FBD9BD', shirt: '#A98BFF' },
@@ -23,7 +37,7 @@ const MOUTH: Record<Mood, string> = { wait: 'M46 64H58', happy: 'M43 62Q52 71 61
 const FRINGE = 'M28 48Q30 22 52 22Q74 22 76 48Q62 44 54 32Q46 44 28 48z';
 
 /** A friend or a customer, drawn like Ích Xì: thick ink lines, flat colours. */
-export function Person({ who, mood = 'wait', className }: { who: FriendId | CustomerId; mood?: Mood; className?: string }) {
+export function Person({ who, mood = 'wait', className }: { who: Who; mood?: Mood; className?: string }) {
     const { hair, hairColor, skin, shirt } = LOOK[who];
     const line = { stroke: INK, strokeWidth: 3.5, strokeLinejoin: 'round' as const };
     return (
@@ -92,9 +106,9 @@ export function Said({ text, marks = [], note }: { text: string; marks?: readonl
 }
 
 /** The coloured block a scene is played on. */
-export function Stage({ color, children }: { color: string; children: React.ReactNode }) {
+export function Stage({ color, className = '', children }: { color: string; className?: string; children: React.ReactNode }) {
     return (
-        <section className="flex min-h-[560px] flex-col gap-3 overflow-x-clip rounded-[28px] border-2 border-[var(--outline)] p-4 text-[var(--on-block)] shadow-[4px_4px_0_var(--outline)]" style={{ background: color }}>
+        <section data-testid="stage" className={`relative flex min-h-[560px] flex-col gap-3 overflow-x-clip rounded-[28px] border-2 border-[var(--outline)] p-4 text-[var(--on-block)] shadow-[4px_4px_0_var(--outline)] ${className}`} style={{ background: color }}>
             {children}
         </section>
     );

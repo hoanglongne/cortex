@@ -2,19 +2,23 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Heart, Hourglass, Sparkles, Star } from 'lucide-react';
+import { Flame, Hourglass, Star } from 'lucide-react';
+import { CloudShape, Roofs } from '../components/brand/GameArt';
+import { IchXi } from '../components/brand/IchXi';
 import { isOver, LANES, level, LIVES, newRain, submit, target, tick, type Effect, type Rain } from '../lib/games/rain';
 import type { GameAnswer, GameCard } from '../lib/games/rounds';
 import { Bar, Over } from './Shell';
-import { edge, GAME_COLOR, tint } from './theme';
+import { FIELD, Hearts, PILL, PLATE, SMALL } from './parts';
+import { NEXT, OPTION, Stage } from './scenes/parts';
+import { GAME_COLOR } from './theme';
 import { fromTelex } from '../lib/telex';
 import { noteAnswers } from '../lib/games/session';
 import { useTallySound } from './useGameSound';
 
 const EFFECT_TEXT: Record<Effect, string> = { heart: 'Thêm một tim', slow: 'Mưa chậm lại', clear: 'Dọn sạch cả màn' };
 
-/** The sky changes with the level: clear, cloudy, storm. */
-const SKY = ['var(--color-game-sky)', 'var(--color-game-violet)', 'var(--color-game-coral)'];
+/** The sky changes with the level: morning, dusk, storm. */
+const SKY = [GAME_COLOR.rain, 'var(--color-game-violet)', 'var(--color-game-coral)'];
 
 /**
  * Mưa từ: Vietnamese meanings fall in four lanes; type the English word to
@@ -28,17 +32,24 @@ export default function RainGame({ cards, onAgain }: { cards: GameCard[]; onAgai
         return (
             <div className="space-y-4">
                 <Bar game="rain" title="Mưa từ" score={0} />
-                <p className="text-sm text-muted text-center">Nghĩa tiếng Việt rơi xuống. Gõ từ tiếng Anh để phá trước khi chạm đất.</p>
-                <div className="grid gap-3">
-                    <button onClick={() => setPractice(true)} className="lx-soft rounded-[22px] bg-surface p-5 text-left active:scale-[0.98]">
-                        <span className="block text-lg font-bold text-ink">Luyện</span>
-                        <span className="block text-sm text-muted">Không mất tim, để làm quen. Từ chạm đất vẫn quay lại phần ôn.</span>
-                    </button>
-                    <button onClick={() => setPractice(false)} className="rounded-3xl border p-5 text-left active:scale-[0.98]" style={{ background: tint(GAME_COLOR.rain, 12), borderColor: edge(GAME_COLOR.rain, 45) }}>
-                        <span className="block text-lg font-bold text-ink">Thử thách</span>
-                        <span className="block text-sm text-ink-2">{LIVES} tim, rơi nhanh dần, có từ vàng giúp bạn.</span>
-                    </button>
-                </div>
+                <Stage color={GAME_COLOR.rain} className="overflow-hidden">
+                    <CloudShape className="absolute -left-6 top-6 h-14" />
+                    <CloudShape className="absolute -right-5 top-14 h-16" />
+                    <IchXi pose="nghi" className="mx-auto mt-6 h-36 w-36" />
+                    <p className="text-center text-[30px] font-extrabold leading-none tracking-[-0.04em]">Trời sắp mưa từ</p>
+                    <p data-prose className="mx-auto max-w-xs text-center font-medium">Nghĩa tiếng Việt rơi xuống. Gõ từ tiếng Anh để phá trước khi chạm mái nhà.</p>
+                    <div className="z-10 mb-16 mt-auto grid gap-2.5">
+                        <button onClick={() => setPractice(false)} className={`${NEXT} py-2.5 text-left`}>
+                            <span className="block text-lg">Thử thách</span>
+                            <span data-prose className="block text-[15px] font-medium">{LIVES} tim, rơi nhanh dần, có từ vàng giúp bạn.</span>
+                        </button>
+                        <button onClick={() => setPractice(true)} className={`${OPTION} py-2.5 text-left`}>
+                            <span className="block text-lg font-extrabold">Luyện</span>
+                            <span data-prose className="block text-[15px] font-medium">Không mất tim. Từ chạm đất vẫn quay lại phần ôn.</span>
+                        </button>
+                    </div>
+                    <Roofs className="absolute inset-x-0 bottom-0 h-14 w-full" />
+                </Stage>
             </div>
         );
     }
@@ -57,7 +68,6 @@ function Rainfall({ cards, practice, onAgain }: { cards: GameCard[]; practice: b
     const [stopped, setStopped] = useState(false);
     const last = useRef(0);
     const sky = SKY[Math.min(SKY.length - 1, Math.floor((level(rain) - 1) / 2))];
-    const c = GAME_COLOR.rain;
     const over = isOver(rain) || stopped;
 
     // The clock: a frame loop moves the drops
@@ -102,57 +112,35 @@ function Rainfall({ cards, practice, onAgain }: { cards: GameCard[]; practice: b
     const aim = target(rain, typed);
     return (
         <div className="space-y-3">
-            <Bar game="rain" title="Mưa từ" score={rain.score} right={<span className="mr-1 text-subtle">Lv {level(rain)}</span>} />
-            <div className="flex items-center justify-between text-xs">
-                {practice ? (
-                    <button onClick={() => setStopped(true)} className="lx-soft rounded-lg px-2 py-1 text-ink-2">
-                        Xong, xem kết quả
-                    </button>
-                ) : (
-                    <span className="flex items-center gap-1">
-                        {Array.from({ length: LIVES }, (_, n) => (
-                            <Heart key={n} className={`h-4 w-4 ${n < rain.lives ? 'fill-danger text-danger' : 'text-subtle'}`} />
-                        ))}
-                    </span>
-                )}
-                <span className="flex items-center gap-3">
-                    {rain.slowMs > 0 && (
-                        <span className="flex items-center gap-1 text-game-sky" style={{ color: 'var(--color-game-sky)' }}>
-                            <Hourglass className="h-3.5 w-3.5" /> chậm
-                        </span>
-                    )}
-                    {rain.combo >= 2 && (
-                        <motion.span key={rain.combo} initial={{ scale: 1.4 }} animate={{ scale: 1 }} className="flex items-center gap-1 font-semibold text-warning">
-                            <Sparkles className="h-3.5 w-3.5" /> ×{rain.combo}
-                        </motion.span>
-                    )}
-                </span>
-            </div>
+            <Bar game="rain" title="Mưa từ" score={rain.score} right={<span className="text-sm font-bold text-muted">Cấp {level(rain)}</span>} />
 
             {/* The sky */}
-            <div className="relative h-[52vh] min-h-72 overflow-hidden lx-soft rounded-[22px]" style={{ background: tint(sky, 8) }}>
-                {Array.from({ length: LANES - 1 }, (_, i) => (
-                    <span key={i} aria-hidden className="absolute top-0 bottom-0 w-px" style={{ left: `${((i + 1) / LANES) * 100}%`, background: edge(sky, 10) }} />
-                ))}
-                <span aria-hidden className="absolute inset-x-0 bottom-0 h-1.5" style={{ background: 'var(--color-danger)', opacity: 0.6 }} />
+            <div data-testid="stage" className="relative h-[56vh] min-h-72 overflow-hidden rounded-[28px] border-2 border-[var(--outline)] text-[var(--on-block)] shadow-[4px_4px_0_var(--outline)] transition-colors duration-700" style={{ background: sky }}>
+                <CloudShape className="absolute -left-8 top-16 h-14 opacity-60" />
+                <CloudShape className="absolute -right-6 top-36 h-16 opacity-60" />
+                <div className="absolute inset-x-3 top-3 z-20 flex items-center justify-between gap-2">
+                    {practice ? <button onClick={() => setStopped(true)} className={SMALL}>Xong, xem kết quả</button> : <Hearts n={rain.lives} max={LIVES} />}
+                    <span className="flex items-center gap-1.5">
+                        {rain.slowMs > 0 && <span className={PILL}><Hourglass className="h-4 w-4" /> Chậm lại</span>}
+                        {rain.combo >= 2 && (
+                            <motion.span key={rain.combo} initial={{ scale: 1.4 }} animate={{ scale: 1 }} className={PILL}>
+                                <Flame className="h-4 w-4" fill="#FF8A4C" stroke="#FF8A4C" /> ×{rain.combo}
+                            </motion.span>
+                        )}
+                    </span>
+                </div>
+                <Roofs className="absolute inset-x-0 bottom-0 h-12 w-full" />
                 {rain.drops.map((d) => {
                     const aimed = aim?.id === d.id;
                     const typedLen = aimed ? typed.trim().length : 0;
                     return (
-                        <div key={d.id} className="absolute w-1/4 px-1" style={{ left: `${(d.lane / LANES) * 100}%`, top: `${d.y * 92}%` }}>
-                            <div
-                                className={`rounded-xl border px-2 py-1.5 text-center text-xs leading-tight ${d.y > 0.7 ? 'text-danger' : 'text-ink'}`}
-                                style={{
-                                    background: d.gold ? tint('var(--color-warning)', 26) : aimed ? tint(c, 30) : 'var(--color-surface)',
-                                    borderColor: d.gold ? 'var(--color-warning)' : aimed ? c : d.y > 0.7 ? 'var(--color-danger)' : 'var(--color-line)',
-                                    boxShadow: d.gold ? '0 0 12px color-mix(in srgb, var(--color-warning) 55%, transparent)' : undefined,
-                                }}
-                            >
-                                {d.gold && <Star className="mx-auto mb-0.5 h-3 w-3 fill-warning text-warning" aria-label="Từ vàng" />}
-                                <span className="block">{d.meaning}</span>
+                        <div key={d.id} className="absolute z-10 w-1/4 px-1" style={{ left: `${(d.lane / LANES) * 100}%`, top: `calc(56px + ${d.y} * (88% - 56px))` }}>
+                            <div className={`rounded-xl border-2 border-[var(--on-block)] px-1 py-1.5 text-center text-[13px] font-bold leading-tight ${aimed ? 'shadow-[3px_3px_0_var(--on-block)]' : ''}`} style={{ background: aimed ? 'var(--color-accent)' : d.gold ? '#F2C230' : d.y > 0.7 ? '#FFB8AD' : '#FFFFFF' }}>
+                                {d.gold && <Star className="mx-auto mb-0.5 h-4 w-4" fill="#FFFFFF" aria-label="Từ vàng" />}
+                                <span className="block break-words">{d.meaning}</span>
                                 {/* The first letter and how many letters there are: a nudge, not the word */}
-                                <span className="mt-0.5 block overflow-hidden whitespace-nowrap font-mono text-[11px] tracking-[0.1em] text-muted">
-                                    {[...d.word].map((ch, k) => (k === 0 || k < typedLen || ch === ' ' ? <span key={k} style={{ color: k < typedLen ? c : undefined }}>{ch}</span> : <span key={k}>·</span>))}
+                                <span className="mt-0.5 block overflow-hidden whitespace-nowrap text-[13px] font-extrabold tracking-[0.08em]">
+                                    {[...d.word].map((ch, k) => <span key={k} className={k < typedLen ? '' : 'opacity-60'}>{k === 0 || k < typedLen || ch === ' ' ? ch : '·'}</span>)}
                                 </span>
                             </div>
                         </div>
@@ -160,12 +148,12 @@ function Rainfall({ cards, practice, onAgain }: { cards: GameCard[]; practice: b
                 })}
                 <AnimatePresence>
                     {pop.map((p) => (
-                        <motion.span key={p.id} initial={{ opacity: 1, y: 0 }} animate={{ opacity: 0, y: -24 }} exit={{ opacity: 0 }} transition={{ duration: 0.7 }} className="absolute bottom-6 w-1/4 text-center font-bold text-accent" style={{ left: `${(p.lane / LANES) * 100}%` }}>
+                        <motion.span key={p.id} initial={{ opacity: 1, y: 0, scale: 0.6 }} animate={{ opacity: 0, y: -44, scale: 1.2 }} exit={{ opacity: 0 }} transition={{ duration: 0.7 }} className="absolute bottom-16 z-20 w-1/4 text-center text-2xl font-extrabold" style={{ left: `${(p.lane / LANES) * 100}%` }}>
                             {p.text}
                         </motion.span>
                     ))}
                     {toast && (
-                        <motion.p key={toast.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="absolute inset-x-0 top-3 text-center text-sm font-bold text-warning">
+                        <motion.p key={toast.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={`${PLATE} absolute inset-x-0 top-16 z-20 mx-auto w-fit px-4 py-2 font-extrabold`}>
                             {toast.text}
                         </motion.p>
                     )}
@@ -180,9 +168,8 @@ function Rainfall({ cards, practice, onAgain }: { cards: GameCard[]; practice: b
                 autoCorrect="off"
                 spellCheck={false}
                 aria-label="Gõ từ tiếng Anh"
-                placeholder="Gõ tiếng Anh, đủ chữ là tự biến mất"
-                className="h-12 w-full rounded-2xl border bg-surface px-4 text-base text-ink focus:outline-none"
-                style={{ borderColor: edge(c, 50) }}
+                placeholder="Gõ tiếng Anh, đủ chữ là tự vỡ"
+                className={`${FIELD} lx-hard h-14 w-full px-4 text-lg font-bold`}
             />
         </div>
     );

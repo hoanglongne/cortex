@@ -354,3 +354,26 @@ Chủ dự án yêu cầu làm tiếp #220 khi app chưa ra mắt, nên chưa c�
 - **Trang Chơi** theo mục 3: Chợ Đêm trên cùng, rồi Luyện nhanh, Nghe rồi làm theo, Luyện nghe, Thử thách; bảy game chọn đáp án và ghép chữ nằm trong "Game khác".
 - **Độ khó** (mô phỏng 300 đêm mỗi mức): đêm đầu người nhớ 70% trụ được 89%, người đoán 45%; sạp lớn nhất người nhớ 90% trụ được 93–94%, nhớ 70% còn 69–72%, đoán 22–23%.
 - **Chưa làm:** họ từ và đúng cặp (hiếm khi hai từ chung gốc cùng nằm trên tay 5 thẻ), chứng minh bằng nói, nối với Hộp. Bỏ hẳn game nào thì chờ số liệu thật.
+
+## 13. Giao diện bên trong các game (2026-12-29)
+
+Mỗi game chơi trên một khối màu (`Stage` trong `app/play/scenes/parts.tsx`) và có cảnh riêng, thay cho thẻ nhạt giống nhau:
+
+| Game | Cảnh |
+|---|---|
+| Chớp | Quả bom, dây cháy là thời gian còn lại |
+| Từ nói dối | Bốn nghi phạm, kẻ nói dối bị dài mũi |
+| Thám tử từ | Manh mối ghim giấy, đáp án bị đóng dấu Loại |
+| Điền đoạn | Trang sách thiếu một từ |
+| Nâng cấp câu | Ích Xì leo thêm một bậc mỗi câu đúng |
+| Gõ | Máy đánh chữ, chữ đang gõ hiện lên giấy |
+| Mưa từ | Bầu trời đổi màu theo cấp, mái nhà là vạch cuối |
+| Hành trình | Đường bảy tầng, mỗi phòng là một cánh cửa |
+| Trùm cuối | Ích Xì đấu trùm, trùm đổi màu và dán băng khi mất máu |
+| Nối chuỗi | Chuỗi mắt xích, đối thủ là robot |
+| Bẫy chữ | Quân chữ trên bảng gỗ |
+| Ghép | Thẻ có Ích Xì ngủ ở lưng |
+| Nghe chép / Nghe và điền / Nghe và bắt từ | Băng cassette / radio và giấy vở / radio |
+| Chợ Đêm | Khách có mặt mũi đứng trước quầy, thẻ bày trên quầy, đèn lồng là Uy tín |
+
+Quy tắc khi thêm game: màu trên khối giống nhau ở nền sáng và tối, nên chỉ dùng trắng, mực và màu thương hiệu (`app/play/parts.tsx`), không dùng `text-ink`, `bg-surface`. Câu hỏi chọn đáp án dùng chung `Answers`. Hình vẽ ở `app/components/brand/GameArt.tsx`.

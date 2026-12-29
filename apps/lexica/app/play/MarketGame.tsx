@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, CloudRain, Globe2, RotateCcw, Share2, Sparkles, Store, Volume2, X, Zap } from 'lucide-react';
+import { CloudRain, Globe2, RotateCcw, Share2, Sparkles, Store, Volume2, Zap } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { capture } from '../lib/productAnalytics';
 import { finishGame, noteAnswers } from '../lib/games/session';
@@ -12,6 +12,8 @@ import { guestFor } from '../lib/games/marketGuests';
 import { chaptersOpen, newChapters, STORIES, type Chapter } from '../lib/games/marketStories';
 import type { Choice, GameCard } from '../lib/games/rounds';
 import Stall from '../components/brand/Stall';
+import { Awning } from '../components/brand/GameArt';
+import { IchXi } from '../components/brand/IchXi';
 import { localDate } from '../lib/engagement/ghost';
 import { TOPICS } from '../lib/engagement/collection';
 import { TILTS, TOPIC_BLOCK } from '../lib/brand';
@@ -24,11 +26,19 @@ import {
 } from '../lib/games/market';
 import { dailyBoard, loadMemory, saveMemory, submitDaily, type DailyRow } from '../lib/games/marketMemory';
 import { Bar } from './Shell';
+import { Answers, FIELD, PILL, PLATE, Sentence, SMALL, UpgradePrompt } from './parts';
+import { NEXT, OPTION, Person, Stage, type MarketFace, type Mood, type Who } from './scenes/parts';
 import { fromTelex } from '../lib/telex';
 
 const TOPIC_LABEL = Object.fromEntries(TOPICS.map((t) => [t.id, t.label]));
 const money = (x: number) => Math.round(x).toLocaleString('vi-VN');
 const EVENT_ICON: Record<EventId, typeof CloudRain> = { rain: CloudRain, blackout: Zap, tourists: Globe2 };
+
+const NIGHT = TOPIC_BLOCK.study;
+/** The square behind the stall: what the weather and the crowd do to it. */
+const EVENT_COLOR: Record<EventId, string> = { rain: TOPIC_BLOCK.life, blackout: '#9A95B5', tourists: TOPIC_BLOCK.money };
+const GUEST_FACE: Record<GuestMode, MarketFace> = { liar: 'dealer', cloze: 'reporter', upgrade: 'boss', listen: 'caller' };
+const PASSERS: readonly Who[] = ['c1', 'c2', 'c3', 'c4'];
 
 /** A card being proved: which one, how, and (once answered) whether it was right. */
 interface Proving { queue: string[]; at: number; results: { id: string; proof: Proof; right: boolean }[]; picked: number | null; typed: string; shown: boolean }
@@ -267,17 +277,20 @@ export default function MarketGame({ cards, bank, sentences, onAgain }: { cards:
         const ok = night.results[night.results.length - 1];
         const coming = night.events[night.session + 1];
         return (
-            <div className="space-y-5">
+            <div className="space-y-4">
                 <Bar game="market" title="Chợ Đêm" score={Math.round(total)} />
-                <section className="lx-soft rounded-[20px] bg-surface p-5">
-                    <p className="font-mono text-[11px] uppercase tracking-wide text-muted">Hết phiên {sessionName(night.session)}</p>
-                    <p className="mt-1 text-xl font-extrabold text-ink">{ok ? 'Đạt doanh thu' : 'Chưa đạt doanh thu, mất 1 Uy tín'}</p>
-                    <p className="mt-1 text-sm text-ink-2">{money(made)} / {money(target)} · Uy tín <Lanterns n={night.reputation} /></p>
-                    {coming && night.session + 1 < SESSIONS && <p className="mt-2 text-sm text-warning">Phiên tới: {EVENTS[coming].name}. {EVENTS[coming].text}</p>}
-                </section>
-                <div>
-                    <p className="mb-2 font-semibold text-ink">Nhập hàng: chọn 1</p>
-                    <div className="grid gap-3">
+                <Stage color={NIGHT}>
+                    <div className="flex items-end justify-between gap-2">
+                        <div>
+                            <p className="font-bold">Hết phiên {sessionName(night.session)}</p>
+                            <p data-prose className="mt-1 text-[28px] font-extrabold leading-[1.05] tracking-[-0.04em]">{ok ? 'Đạt doanh thu!' : 'Hụt doanh thu, mất 1 Uy tín'}</p>
+                        </div>
+                        <IchXi pose={ok ? 'dung' : 'sai'} className="h-24 w-24 shrink-0" />
+                    </div>
+                    <Takings made={made} target={target} reputation={night.reputation} />
+                    {coming && night.session + 1 < SESSIONS && <p data-prose className="rounded-2xl border-2 border-[var(--on-block)] bg-[#F2C230] px-3.5 py-2 text-[15px] font-medium"><b>Phiên tới: {EVENTS[coming].name}.</b> {EVENTS[coming].text}</p>}
+                    <p className="mt-auto pt-2 text-xl font-extrabold tracking-[-0.03em]">Nhập hàng: chọn 1</p>
+                    <div className="grid gap-2.5">
                         {shop.map((o, i) => {
                             const t = o.kind === 'charm' ? CHARMS[o.charm] : OFFER_TEXT[o.kind];
                             return (
@@ -289,18 +302,18 @@ export default function MarketGame({ cards, bank, sentences, onAgain }: { cards:
                                         // From the latest state, so a quick second tap cannot take twice.
                                         setNight((cur) => (cur && cur.stage === 'shop' && cur.session === night.session ? take(cur, o, goods, randFor(cur)) : cur));
                                     }}
-                                    className="lx-hard lx-press rounded-[18px] bg-surface p-4 text-left"
+                                    className={`${PLATE} lx-hard lx-press p-3.5 text-left`}
                                 >
-                                    <span className="flex items-center gap-2 font-extrabold text-ink">
-                                        {o.kind === 'charm' && <Sparkles className="h-4 w-4 text-warning" />}
+                                    <span className="flex items-center gap-2 text-lg font-extrabold">
+                                        {o.kind === 'charm' && <Sparkles className="h-5 w-5" fill="#F2C230" />}
                                         {t.name}
                                     </span>
-                                    <span className="mt-1 block text-sm text-ink-2">{t.text}</span>
+                                    <span data-prose className="mt-0.5 block text-[15px] font-medium">{t.text}</span>
                                 </button>
                             );
                         })}
                     </div>
-                </div>
+                </Stage>
             </div>
         );
     }
@@ -317,165 +330,187 @@ export default function MarketGame({ cards, bank, sentences, onAgain }: { cards:
         : order.kind === 'haggle' ? (order.won ? 'Khách chịu giá' : 'Khách mặc cả')
         : order.kind === 'swindle' ? 'Khách lạ'
         : order.kind === 'kind' ? `Khách cần: ${TOPIC_LABEL[order.topic]}${order.count === 2 ? ' ×2' : ''}` : 'Khách hỏi';
+    const broom = night.charms.includes('broom') && !night.broomUsed && !boss;
     const EventIcon = event ? EVENT_ICON[event] : null;
+    const face: Who = !order ? 'c1' : regular ?? (order.kind === 'quiz' ? GUEST_FACE[order.mode] : boss ? 'picky' : order.kind === 'swindle' ? 'stranger' : PASSERS[(night.session + night.served) % PASSERS.length]);
+    // The customer hears the answer: glad or not, before they go.
+    const verdict = proving?.shown ? proving.results[proving.at]?.right : haggling && haggling.picked !== null ? haggling.picked === haggling.answer : quizPick !== null && order?.kind === 'quiz' ? quizPick === order.round.answer : null;
+    const mood: Mood = verdict === null || verdict === undefined ? 'wait' : verdict ? 'happy' : 'sad';
 
     return (
         <div className="space-y-4">
             <Bar game="market" title="Chợ Đêm" score={Math.round(total)} progress={night.served / (boss ? BOSS_ASKS : CUSTOMERS)} />
-            <div className="flex items-center justify-between gap-2 text-sm">
-                <span className="font-semibold text-ink">{sessionName(night.session)}{daily && <span className="ml-1.5 font-mono text-[11px] text-muted">phiên chung</span>}</span>
-                <span className="text-muted">
-                    Doanh thu <span className="font-mono text-ink">{money(made)}</span>/{money(target)} · <Lanterns n={night.reputation} />
-                </span>
-            </div>
-            {event && EventIcon && (
-                <div data-testid="market-event" className="lx-sticker flex items-center gap-2 bg-surface px-3 py-1.5 text-sm text-ink">
-                    <EventIcon className="h-4 w-4 shrink-0 text-warning" />
-                    <span><span className="font-bold">{EVENTS[event].name}.</span> <span className="text-ink-2">{EVENTS[event].text}</span></span>
+            <Stage color={event ? EVENT_COLOR[event] : NIGHT} className="overflow-hidden pt-12 transition-colors duration-500">
+                <Awning className="absolute inset-x-0 top-0 h-9 w-full" />
+                <AnimatePresence>
+                    {toast && (
+                        <motion.p key={toast.text} role="status" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} data-prose className={`absolute right-3 top-10 z-20 w-fit max-w-[75%] rounded-2xl border-2 border-[var(--on-block)] px-4 py-2 text-center font-extrabold shadow-[3px_3px_0_var(--on-block)] ${toast.bad ? 'bg-[#FFB8AD]' : 'bg-accent'}`}>
+                            {toast.text}
+                        </motion.p>
+                    )}
+                </AnimatePresence>
+                <div className="space-y-2">
+                    <p className="flex items-center justify-between gap-2"><span className="text-lg font-extrabold leading-tight">{sessionName(night.session)}</span>{daily && <span className={PILL}>Phiên chung</span>}</p>
+                    <Takings made={made} target={target} reputation={night.reputation} />
                 </div>
-            )}
-            {night.charms.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                    {night.charms.map((c) => <span key={c} title={CHARMS[c].text} className="lx-sticker bg-surface px-2 py-0.5 text-xs text-ink">{CHARMS[c].name}</span>)}
-                </div>
-            )}
+                {event && EventIcon && (
+                    <p data-testid="market-event" data-prose className="flex items-center gap-2.5 text-[15px] font-medium leading-snug">
+                        <EventIcon className="h-6 w-6 shrink-0" strokeWidth={2.5} />
+                        <span><b>{EVENTS[event].name}.</b> {EVENTS[event].text}</span>
+                    </p>
+                )}
+                {night.charms.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                        {night.charms.map((c) => <span key={c} title={CHARMS[c].text} className="rounded-full border-2 border-[var(--on-block)] bg-[#F2C230] px-2.5 py-0.5 text-[13px] font-bold">{CHARMS[c].name}</span>)}
+                    </div>
+                )}
 
-            {/* The customer */}
-            {order && (
-                <section data-testid="market-order" data-kind={order.kind} className={`relative rounded-[20px] bg-surface p-4 ${regular ? 'lx-hard' : 'lx-soft'}`}>
-                    <p className="font-mono text-[11px] uppercase tracking-wide text-muted">{label}</p>
-                    <p className="mt-1 text-[17px] leading-snug text-ink">“{order.text}”</p>
-                    {fromMemory && !proving && <p className="mt-2 text-xs text-warning">{boss ? 'Gõ từ trí nhớ, không cần thẻ.' : 'Không có trên tay: nói thẳng từ trí nhớ, giá ×2.'}</p>}
-                    {order.kind === 'haggle' && !order.won && !haggling && !proving && <p className="mt-2 text-xs text-warning">Bán ngay giá {Math.round(HAGGLE_OFFER * 100)}%, hoặc mặc cả: chọn đúng câu khách muốn thì giá ×{String(HAGGLE_WON).replace('.', ',')}, sai thì khách đi.</p>}
-                    {order.kind === 'swindle' && <p className="mt-2 text-xs text-warning">Nghĩa đúng thì bán, sai thì vạch mặt. Tin nhầm kẻ gian là mất hàng và đền tiền.</p>}
-                    {raining && (
-                        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--outline)]/15" aria-label={`Còn ${left} giây`}>
-                            <div className="h-full rounded-full bg-warning transition-[width] duration-200" style={{ width: `${(left / RAIN_SECONDS) * 100}%` }} />
+                {order && !proving && !haggling && (() => {
+                    const tip = fromMemory ? (boss ? 'Gõ từ trí nhớ, không cần thẻ.' : 'Không có trên tay: nói thẳng từ trí nhớ, giá ×2.')
+                        : order.kind === 'haggle' && !order.won ? `Bán ngay giá ${Math.round(HAGGLE_OFFER * 100)}%, hoặc mặc cả: chọn đúng câu khách muốn thì giá ×${String(HAGGLE_WON).replace('.', ',')}, sai thì khách đi.`
+                        : order.kind === 'swindle' ? 'Nghĩa đúng thì bán, sai thì vạch mặt. Tin nhầm kẻ gian là mất hàng và đền tiền.' : null;
+                    return tip && <p data-prose className="text-[15px] font-medium leading-snug">{tip}</p>;
+                })()}
+
+                {/* The customer at the counter */}
+                {order && (
+                    <motion.section key={customerKey} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }} data-testid="market-order" data-kind={order.kind} className="mt-auto flex items-end gap-2">
+                        <span className="-mb-3.5 block w-[96px] shrink-0"><Person who={face} mood={mood} className="block w-full" /></span>
+                        <div className={`${PLATE} mb-3 min-w-0 flex-1 rounded-bl-[5px] p-3`}>
+                            <p data-prose className="text-[13px] font-bold leading-snug">{label}</p>
+                            <p data-prose className="mt-0.5 text-[17px] font-semibold leading-snug">“{order.text}”</p>
+                            {raining && (
+                                <div className="mt-2 h-3 overflow-hidden rounded-full border-2 border-[var(--on-block)] bg-white" role="img" aria-label={`Còn ${left} giây`}>
+                                    <div className="h-full bg-[#5B8DEF] transition-[width] duration-200" style={{ width: `${(left / RAIN_SECONDS) * 100}%` }} />
+                                </div>
+                            )}
+                        </div>
+                    </motion.section>
+                )}
+                {/* The counter */}
+                <div className="relative -mx-4 -mb-4 flex flex-1 flex-col gap-3 border-t-[3px] border-[var(--on-block)] bg-[#C98B4B] px-4 pb-5 pt-5">
+                    <span aria-hidden className="absolute inset-x-0 top-0 h-2.5 border-b-2 border-[var(--on-block)] bg-[#E3AE72]" />
+                    {/* Haggling */}
+                    {haggling && (
+                        <section data-testid="market-haggle" className="space-y-2.5">
+                            <p data-prose className={`${PLATE} p-3.5 font-semibold leading-snug`}>{haggling.prompt}</p>
+                            <Answers options={haggling.options} answer={haggling.answer} picked={haggling.picked} onPick={answerHaggle} testId="market-haggle" />
+                        </section>
+                    )}
+
+                    {order?.kind === 'quiz' && <GuestQuestion key={order.cardId} mode={order.mode} round={order.round} picked={quizPick} onPick={answerQuiz} />}
+
+                    {/* Proving a card */}
+                    {p && proving && (
+                        <section data-testid="market-proof" className={`${PLATE} lx-hard p-4`}>
+                            {proof === 'pick' ? (
+                                <PickProof g={p} bank={bank} picked={proving.picked} onPick={(i, right) => answer(right, { picked: i })} />
+                            ) : (
+                                <TypeProof g={p} mirror={night.charms.includes('mirror')} shown={proving.shown} right={proving.results[proving.at]?.right} onSubmit={(t) => answer(typedOk(t, p.word), { typed: t })} />
+                            )}
+                        </section>
+                    )}
+
+                    {/* The hand (not during a swindle: a card turned Vietnamese-side up would give the answer away) */}
+                    {!proving && !haggling && !boss && order?.kind !== 'swindle' && (
+                        <div data-testid="market-hand" className="flex flex-wrap justify-center gap-2.5 pt-1">
+                            {night.hand.map((id, i) => {
+                                const g = night.goods[id];
+                                const target = order?.kind === 'haggle' && order.cardId === id;
+                                const on = picked.includes(id) || !!target;
+                                const fresh = freshness(g.r);
+                                const down = blackout && (peek[id] ?? 0) < tick;
+                                const locked = order?.kind === 'haggle';
+                                return (
+                                    <button
+                                        key={id}
+                                        data-testid={`market-card-${id}`}
+                                        disabled={locked}
+                                        aria-pressed={on}
+                                        onClick={() => setPicked(on ? picked.filter((x) => x !== id) : order?.kind === 'ask' ? [id] : [...picked, id])}
+                                        style={{ transform: `rotate(${on ? 0 : TILTS[i % TILTS.length] / 2}deg) translateY(${on ? -8 : 0}px)`, background: down ? '#FFFFFF' : TOPIC_BLOCK[g.topic] }}
+                                        className={`relative flex h-32 w-[30%] min-w-[92px] max-w-[124px] flex-col justify-between rounded-[14px] border-2 border-[var(--on-block)] p-2 text-left transition-transform ${on ? 'shadow-[0_0_0_4px_var(--color-accent),4px_8px_0_4px_var(--on-block)]' : 'shadow-[3px_3px_0_var(--on-block)]'} ${locked && !on ? 'opacity-50' : ''}`}
+                                    >
+                                        <span className="truncate text-xs font-medium leading-tight">{TOPIC_LABEL[g.topic]}</span>
+                                        {down ? (
+                                            <span className="block text-center text-4xl font-extrabold" aria-label="Thẻ úp">?</span>
+                                        ) : (
+                                            <CardFace text={g.face === 'en' ? g.word : g.meaning} en={g.face === 'en'} />
+                                        )}
+                                        <span className="h-5">
+                                            {!down && fresh >= 1.5 && <span className="whitespace-nowrap rounded-full bg-[var(--on-block)] px-1.5 py-0.5 text-xs font-bold text-white">giá ×{fresh.toFixed(1).replace('.', ',')}</span>}
+                                        </span>
+                                    </button>
+                                );
+                            })}
                         </div>
                     )}
-                </section>
-            )}
 
-            {/* Haggling */}
-            {haggling && (
-                <section data-testid="market-haggle" className="lx-hard rounded-[20px] bg-surface p-4">
-                    <p className="font-mono text-[11px] uppercase tracking-wide text-muted">Mặc cả</p>
-                    <p className="mt-1 text-[15px] leading-snug text-ink">{haggling.prompt}</p>
-                    <div className="mt-3 grid gap-2">
-                        {haggling.options.map((o, i) => {
-                            const done = haggling.picked !== null;
-                            const cls = !done ? 'lx-soft bg-surface text-ink' : i === haggling.answer ? 'lx-hard bg-accent text-on-accent' : i === haggling.picked ? 'border-2 border-danger bg-surface text-ink line-through' : 'lx-soft bg-surface text-muted';
-                            return <button key={i} data-testid={`market-haggle-${i}`} disabled={done} onClick={() => answerHaggle(i)} className={`lx-press min-h-11 rounded-xl px-3 py-2 text-left text-sm ${cls}`}>{o}</button>;
-                        })}
-                    </div>
-                </section>
-            )}
-
-            {order?.kind === 'quiz' && <GuestQuestion key={order.cardId} mode={order.mode} round={order.round} picked={quizPick} onPick={answerQuiz} />}
-
-            {/* Proving a card */}
-            {p && proving && (
-                <section data-testid="market-proof" className="lx-hard rounded-[20px] bg-surface p-4">
-                    {proof === 'pick' ? (
-                        <PickProof g={p} bank={bank} picked={proving.picked} onPick={(i, right) => answer(right, { picked: i })} />
-                    ) : (
-                        <TypeProof g={p} mirror={night.charms.includes('mirror')} shown={proving.shown} right={proving.results[proving.at]?.right} onSubmit={(t) => answer(typedOk(t, p.word), { typed: t })} />
+                    {!proving && !haggling && order && order.kind === 'swindle' && (
+                        <div className="mt-auto grid grid-cols-2 gap-2.5">
+                            <button data-testid="market-swindle-true" onClick={() => answerSwindle(true)} className={NEXT}>Đúng, bán</button>
+                            <button data-testid="market-swindle-false" onClick={() => answerSwindle(false)} className={`${OPTION} text-[17px] font-extrabold`}>Sai, vạch mặt</button>
+                        </div>
                     )}
-                </section>
-            )}
 
-            {/* The hand (not during a swindle: a card turned Vietnamese-side up would give the answer away) */}
-            {!proving && !haggling && !boss && order?.kind !== 'swindle' && (
-                <div data-testid="market-hand" className="flex flex-wrap justify-center gap-2.5 pt-1">
-                    {night.hand.map((id, i) => {
-                        const g = night.goods[id];
-                        const target = order?.kind === 'haggle' && order.cardId === id;
-                        const on = picked.includes(id) || !!target;
-                        const fresh = freshness(g.r);
-                        const down = blackout && (peek[id] ?? 0) < tick;
-                        const locked = order?.kind === 'haggle';
-                        return (
-                            <button
-                                key={id}
-                                data-testid={`market-card-${id}`}
-                                disabled={locked}
-                                onClick={() => setPicked(on ? picked.filter((x) => x !== id) : order?.kind === 'ask' ? [id] : [...picked, id])}
-                                style={{ transform: `rotate(${on ? 0 : TILTS[i % TILTS.length] / 2}deg) translateY(${on ? -8 : 0}px)` }}
-                                className={`lx-press relative flex h-32 w-[30%] min-w-[96px] max-w-[120px] flex-col justify-between rounded-[14px] p-2 text-left transition-transform ${on ? 'lx-hard' : 'lx-soft'} bg-surface ${locked && !on ? 'opacity-50' : ''}`}
-                            >
-                                <span className="h-2 w-full rounded-full" style={{ background: TOPIC_BLOCK[g.topic] }} aria-hidden />
-                                {down ? (
-                                    <span className="block text-center text-2xl font-extrabold text-muted" aria-label="Thẻ úp">?</span>
-                                ) : (
-                                    <span className={`block text-[13px] font-bold leading-tight text-ink ${g.face === 'en' ? '' : 'italic'}`}>{g.face === 'en' ? g.word : g.meaning}</span>
-                                )}
-                                <span className="flex items-center justify-between font-mono text-[10px] text-muted">
-                                    <span className="truncate">{TOPIC_LABEL[g.topic]}</span>
-                                    {!down && fresh >= 1.5 && <span className="text-warning">non ×{fresh.toFixed(1)}</span>}
-                                </span>
-                            </button>
-                        );
-                    })}
-                </div>
-            )}
-
-            {!proving && !haggling && order && order.kind === 'swindle' && (
-                <div className="grid grid-cols-2 gap-2.5">
-                    <button data-testid="market-swindle-true" onClick={() => answerSwindle(true)} className="lx-hard lx-press h-12 rounded-2xl bg-accent font-extrabold text-on-accent">Đúng, bán</button>
-                    <button data-testid="market-swindle-false" onClick={() => answerSwindle(false)} className="lx-hard lx-press h-12 rounded-2xl bg-surface font-extrabold text-ink">Sai, vạch mặt</button>
-                </div>
-            )}
-
-            {!proving && !haggling && order && order.kind !== 'swindle' && order.kind !== 'quiz' && (
-                <div className="grid grid-cols-2 gap-2.5">
-                    {order.kind === 'haggle' && !order.won ? (
-                        <>
-                            <button data-testid="market-sell" onClick={() => startProof([order.cardId])} className="lx-soft lx-press h-12 rounded-2xl bg-surface font-bold text-ink">
-                                Bán {Math.round(HAGGLE_OFFER * 100)}%
-                            </button>
-                            <button data-testid="market-haggle-start" onClick={startHaggle} className="lx-hard lx-press h-12 rounded-2xl bg-accent font-extrabold text-on-accent">
-                                Mặc cả
-                            </button>
-                        </>
-                    ) : (
-                        <button
-                            data-testid="market-sell"
-                            disabled={!sellable}
-                            onClick={() => startProof(fromMemory && order.kind === 'ask' ? [order.cardId] : order.kind === 'haggle' ? [order.cardId] : picked)}
-                            className="lx-hard lx-press col-span-2 h-12 rounded-2xl bg-accent font-extrabold text-on-accent disabled:opacity-40"
-                        >
-                            {fromMemory ? (boss ? 'Trả lời' : 'Nói thẳng (×2)') : askLike ? 'Bán' : picked.length ? `Bán ${picked.length} món` : blackout ? 'Chọn thẻ theo trí nhớ' : 'Chọn món trên tay'}
-                        </button>
-                    )}
-                    {!boss && (
-                        <button data-testid="market-pass" onClick={() => { setPicked([]); setNight(pass(night, randFor(night))); }} className="lx-soft lx-press h-11 rounded-2xl bg-surface text-sm text-ink">
-                            Mời khách khác
-                        </button>
-                    )}
-                    {night.charms.includes('broom') && !night.broomUsed && !boss && (
-                        <button onClick={() => { setPicked([]); setNight(sweep(night, randFor(night, 1))); }} className="lx-soft lx-press h-11 rounded-2xl bg-surface text-sm text-ink">
-                            Chổi rơm: đổi tay
-                        </button>
+                    {!proving && !haggling && order && order.kind !== 'swindle' && order.kind !== 'quiz' && (
+                        <div className="mt-auto grid grid-cols-2 gap-2.5">
+                            {order.kind === 'haggle' && !order.won ? (
+                                <>
+                                    <button data-testid="market-sell" onClick={() => startProof([order.cardId])} className={OPTION}>Bán {Math.round(HAGGLE_OFFER * 100)}%</button>
+                                    <button data-testid="market-haggle-start" onClick={startHaggle} className={NEXT}>Mặc cả</button>
+                                </>
+                            ) : (
+                                <button
+                                    data-testid="market-sell"
+                                    disabled={!sellable}
+                                    onClick={() => startProof(fromMemory && order.kind === 'ask' ? [order.cardId] : order.kind === 'haggle' ? [order.cardId] : picked)}
+                                    className={`${NEXT} col-span-2 disabled:!bg-[#F4EEE0] disabled:!opacity-100`}
+                                >
+                                    {fromMemory ? (boss ? 'Trả lời' : 'Nói thẳng (×2)') : askLike ? 'Bán' : picked.length ? `Bán ${picked.length} món` : blackout ? 'Chọn thẻ theo trí nhớ' : 'Chọn món trên quầy'}
+                                </button>
+                            )}
+                            {!boss && <button data-testid="market-pass" onClick={() => { setPicked([]); setNight(pass(night, randFor(night))); }} className={`${SMALL} ${broom ? '' : 'col-span-2'}`}>Mời khách khác</button>}
+                            {broom && (
+                                <button onClick={() => { setPicked([]); setNight(sweep(night, randFor(night, 1))); }} className={SMALL}>Chổi rơm: đổi tay</button>
+                            )}
+                        </div>
                     )}
                 </div>
-            )}
-
-            <AnimatePresence>
-                {toast && (
-                    <motion.p key={toast.text} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={`text-center font-mono text-base font-bold ${toast.bad ? 'text-danger' : 'text-warning'}`}>
-                        {toast.text}
-                    </motion.p>
-                )}
-            </AnimatePresence>
+            </Stage>
         </div>
     );
 }
 
+/** The words of a card, sized so the longest one stays whole on it. */
+function CardFace({ text, en }: { text: string; en: boolean }) {
+    const shown = text === text.toUpperCase() ? text.toLowerCase() : text;
+    const longest = Math.max(...shown.split(/\s+/).map((w) => w.length));
+    const size = longest > 11 ? 'text-[11px]' : longest > 10 ? 'text-xs' : longest > 8 || shown.length > 28 ? 'text-[13px]' : 'text-[15px]';
+    return <span lang={en ? 'en' : 'vi'} data-prose className={`block break-words font-extrabold leading-[1.1] ${size}`}>{shown}</span>;
+}
+
+/** What this session has made against what it must make, and the good name left. */
+function Takings({ made, target, reputation }: { made: number; target: number; reputation: number }) {
+    return (
+        <div className="flex items-center justify-between gap-3">
+            <div className="relative h-7 min-w-0 flex-1 overflow-hidden rounded-full border-2 border-[var(--on-block)] bg-white">
+                <motion.div className="h-full bg-[#F2C230]" initial={false} animate={{ width: `${Math.min(1, target ? made / target : 0) * 100}%` }} />
+                <span className="absolute inset-0 flex items-center justify-center text-[13px] font-bold tabular-nums">Doanh thu {money(made)}/{money(target)}</span>
+            </div>
+            <Lanterns n={reputation} />
+        </div>
+    );
+}
+
+/** Uy tín: the lanterns still lit. */
 function Lanterns({ n }: { n: number }) {
     return (
-        <span aria-label={`Uy tín ${n}`} className="inline-flex gap-0.5 align-middle">
+        <span role="img" aria-label={`Uy tín ${n}`} title="Uy tín" className="inline-flex shrink-0 gap-1">
             {Array.from({ length: Math.max(REPUTATION, n) }, (_, i) => (
-                <span key={i} className={`inline-block h-2.5 w-2.5 rounded-full border border-[var(--outline)] ${i < n ? 'bg-warning' : 'bg-transparent'}`} />
+                <svg key={i} viewBox="0 0 20 28" aria-hidden className="h-7 w-5">
+                    <g stroke="#16150F" strokeWidth="2.5" strokeLinecap="round"><path d="M10 1v4M10 22v5" /><ellipse cx="10" cy="13.5" rx="8" ry="8.5" fill={i < n ? '#FF6B57' : '#FFFFFF'} fillOpacity={i < n ? 1 : 0.4} /><path d="M10 6v15" strokeWidth="1.5" /></g>
+                </svg>
             ))}
         </span>
     );
@@ -485,20 +520,9 @@ function PickProof({ g, bank, picked, onPick }: { g: Goods; bank: MarketSource[]
     const [q] = useState(() => meaningChoices(g, bank));
     return (
         <div>
-            <p className="font-mono text-[11px] uppercase tracking-wide text-muted">Chứng minh: nghĩa của</p>
-            <p className="mt-1 text-2xl font-extrabold text-ink">{g.word}</p>
-            <div className="mt-3 grid gap-2">
-                {q.options.map((o, i) => {
-                    const done = picked !== null;
-                    const isRight = i === q.answer;
-                    const cls = !done ? 'lx-soft bg-surface text-ink' : isRight ? 'lx-hard bg-accent text-on-accent' : i === picked ? 'border-2 border-danger bg-surface text-ink line-through' : 'lx-soft bg-surface text-muted';
-                    return (
-                        <button key={i} data-testid={`market-meaning-${i}`} disabled={done} onClick={() => onPick(i, isRight)} className={`lx-press min-h-11 rounded-xl px-3 py-2 text-left text-sm ${cls}`}>
-                            {o}
-                        </button>
-                    );
-                })}
-            </div>
+            <p className="text-sm font-bold">Chứng minh: nghĩa của</p>
+            <p className="mb-3 mt-0.5 text-[26px] font-extrabold leading-tight tracking-[-0.03em]">{g.word}</p>
+            <Answers options={q.options} answer={q.answer} picked={picked} onPick={(i) => onPick(i, i === q.answer)} testId="market-meaning" />
         </div>
     );
 }
@@ -507,9 +531,9 @@ function TypeProof({ g, mirror, shown, right, onSubmit }: { g: Goods; mirror: bo
     const [typed, setTyped] = useState('');
     return (
         <form onSubmit={(e) => { e.preventDefault(); if (!shown && typed.trim()) onSubmit(typed); }}>
-            <p className="font-mono text-[11px] uppercase tracking-wide text-muted">Chứng minh: gõ tiếng Anh của</p>
-            <p className="mt-1 text-xl font-extrabold text-ink">{g.meaning}</p>
-            {mirror && <p className="mt-1 font-mono text-sm text-muted">Bắt đầu bằng “{g.word[0]}”</p>}
+            <p className="text-sm font-bold">Chứng minh: gõ tiếng Anh của</p>
+            <p data-prose className="mt-0.5 text-[22px] font-extrabold leading-tight tracking-[-0.02em]">{g.meaning}</p>
+            {mirror && <p className="mt-1 text-[15px] font-medium">Bắt đầu bằng “{g.word[0]}”</p>}
             <input
                 data-testid="market-type"
                 autoFocus
@@ -519,15 +543,14 @@ function TypeProof({ g, mirror, shown, right, onSubmit }: { g: Goods; mirror: bo
                 autoCapitalize="off"
                 autoCorrect="off"
                 spellCheck={false}
-                className="lx-soft mt-3 h-12 w-full rounded-xl bg-surface px-3 text-lg text-ink outline-none"
+                aria-label="Gõ tiếng Anh"
+                className={`${FIELD} mt-3 h-14 w-full px-4 text-lg font-bold`}
                 placeholder="Gõ từ hoặc cụm"
             />
             {shown ? (
-                <p className={`mt-2 flex items-center gap-1.5 text-sm font-semibold ${right ? 'text-accent' : 'text-danger'}`}>
-                    {right ? <Check className="h-4 w-4" /> : <X className="h-4 w-4" />} {right ? 'Đúng' : `Là “${g.word}”`}
-                </p>
+                <p role="status" data-prose className={`mt-2.5 rounded-2xl border-2 border-[var(--on-block)] px-3.5 py-2.5 text-center text-lg font-extrabold ${right ? 'bg-accent' : 'bg-[#FFD3CC]'}`}>{right ? 'Đúng rồi!' : `Là “${g.word}”`}</p>
             ) : (
-                <button type="submit" data-testid="market-type-ok" className="lx-soft lx-press mt-2 h-11 w-full rounded-xl bg-surface font-semibold text-ink">Xong</button>
+                <button type="submit" data-testid="market-type-ok" disabled={!typed.trim()} className={`${NEXT} mt-2.5`}>Xong</button>
             )}
         </form>
     );
@@ -645,20 +668,15 @@ function GuestQuestion({ mode, round, picked, onPick }: { mode: GuestMode; round
         if (mode === 'listen') void AudioService.play(round.cardId, 'word');
     }, [mode, round.cardId]);
     return (
-        <section data-testid="market-quiz" data-mode={mode} className="lx-hard rounded-[20px] bg-surface p-4">
+        <section data-testid="market-quiz" data-mode={mode} className="space-y-2.5">
             {mode === 'listen' ? (
-                <button onClick={() => void AudioService.play(round.cardId, 'word')} className="lx-soft lx-press flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-surface font-bold text-ink">
-                    <Volume2 className="h-5 w-5" /> Nghe lại
-                </button>
+                <button onClick={() => void AudioService.play(round.cardId, 'word')} className={`${NEXT} flex items-center justify-center gap-2`}><Volume2 className="h-6 w-6" /> Nghe lại</button>
             ) : (
-                <p lang={mode === 'liar' ? undefined : 'en'} className="whitespace-pre-line text-[17px] font-semibold leading-snug text-ink">{round.prompt}</p>
+                <div className={`${PLATE} p-3.5`}>
+                    {mode === 'upgrade' ? <UpgradePrompt text={round.prompt} /> : mode === 'cloze' ? <Sentence text={round.prompt} fill={done ? round.options[round.answer] : null} /> : <p data-prose className="text-[17px] font-extrabold leading-snug">{round.prompt}</p>}
+                </div>
             )}
-            <div className="mt-3 grid gap-2">
-                {round.options.map((o, i) => {
-                    const cls = !done ? 'lx-soft bg-surface text-ink' : i === round.answer ? 'lx-hard bg-accent text-on-accent' : i === picked ? 'border-2 border-danger bg-surface text-ink line-through' : 'lx-soft bg-surface text-muted';
-                    return <button key={i} lang="en" data-testid={`market-quiz-${i}`} disabled={done} onClick={() => onPick(i)} className={`lx-press min-h-11 rounded-xl px-3 py-2 text-left text-[15px] ${cls}`}>{o}</button>;
-                })}
-            </div>
+            <Answers options={round.options} answer={round.answer} picked={picked} onPick={onPick} testId="market-quiz" />
         </section>
     );
 }
@@ -684,19 +702,21 @@ function Summary({ night, daily, day, board, onAgain }: { night: Night; daily: b
     };
     return (
         <div data-testid="game-over" className="space-y-4">
-            <section className="lx-hard rounded-[22px] bg-surface p-5 text-center">
-                <p className="font-mono text-[11px] uppercase tracking-wide text-muted">{daily ? 'Phiên chợ chung' : 'Đóng sạp'}</p>
-                <p className="mt-1 text-5xl font-extrabold tabular-nums text-ink">{money(score)}</p>
-                <p className="mt-2 text-sm text-ink-2">
+            <section className="lx-hard relative overflow-hidden rounded-[28px] p-5 pt-12 text-center text-[var(--on-block)]" style={{ background: TOPIC_BLOCK.money }}>
+                <Awning className="absolute inset-x-0 top-0 h-9 w-full" />
+                <IchXi pose={night.reputation > 0 ? 'dung' : 'sai'} className="mx-auto h-28 w-28" />
+                <p className="mt-1 font-bold">{daily ? 'Phiên chợ chung' : 'Đóng sạp'}</p>
+                <p className="text-6xl font-extrabold leading-none tracking-[-0.05em] tabular-nums">{money(score)}</p>
+                <p data-prose className="mt-2 text-[15px] font-medium">
                     {night.reputation > 0 ? (beat ? 'Qua cả khách khó tính.' : 'Trụ hết đêm.') : 'Hết Uy tín, chợ tan sớm.'} Bán {night.sold.length} món, ôn {night.answers.length} lượt.
                 </p>
                 <div className="mt-3 flex flex-wrap justify-center gap-1.5">
                     {night.results.map((ok, i) => (
-                        <span key={i} className={`lx-sticker px-2 py-0.5 text-xs ${ok ? 'bg-surface text-ink' : 'bg-surface text-muted line-through'}`}>{sessionName(i)}</span>
+                        <span key={i} className={`rounded-full border-2 border-[var(--on-block)] px-2.5 py-0.5 text-[13px] font-bold ${ok ? 'bg-accent' : 'bg-white line-through'}`}>{sessionName(i)}</span>
                     ))}
                 </div>
                 {(night.haggles.won + night.haggles.lost + night.swindles.caught + night.swindles.fooled > 0) && (
-                    <p className="mt-3 text-xs text-muted">
+                    <p data-prose className="mt-3 text-[15px] font-medium">
                         Mặc cả thắng {night.haggles.won}/{night.haggles.won + night.haggles.lost} · Bắt kẻ gian {night.swindles.caught}/{night.swindles.caught + night.swindles.fooled}
                     </p>
                 )}
