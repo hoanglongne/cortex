@@ -38,7 +38,7 @@ export default function BlendCard() {
                 Đọc tiếng Việt, gặp từ của bạn <ArrowRight className="h-5 w-5 shrink-0" />
             </span>
             <span data-prose className="mt-2 block text-[17px] font-medium leading-normal">
-                Dán bài bất kỳ, Lexica <mark lang="en" className="rounded-[7px] bg-accent px-1.5 font-extrabold text-on-accent">blend</mark> những từ bạn đang học vào giữa câu.
+                Chọn một bài, Lexica <mark lang="en" className="rounded-[7px] bg-accent px-1.5 font-extrabold text-on-accent">blend</mark> những từ bạn đang học vào giữa câu.
             </span>
         </Link>
     );

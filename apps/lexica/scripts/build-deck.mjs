@@ -36,4 +36,6 @@ fs.writeFileSync(`${root}public/deck/labs.json`, JSON.stringify(labs));
 // with these while the whole deck loads (components/HydrationGate.tsx).
 const starter = VOCAB_DATABASE.filter((c) => c.level === 'beginner' && c.word.length <= 9 && !CERT_TOO_EASY.has(c.word.toLowerCase())).slice(0, 40);
 fs.writeFileSync(`${root}public/deck/starter.json`, JSON.stringify({ cards: starter }));
+// Blend's ready texts (app/data/reads.json): loaded only on the Blend page, so not part of the app's code
+fs.copyFileSync(`${root}app/data/reads.json`, `${root}public/deck/reads.json`);
 console.log(`public/deck/core.json: ${VOCAB_DATABASE.length} cards, ${CORE_PASSAGES.length} passages; labs.json: ${Object.keys(labs).length}; starter.json: ${starter.length} cards`);
