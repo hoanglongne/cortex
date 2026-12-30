@@ -3,7 +3,7 @@
 import { scenarioFor } from '../lib/content/persona';
 import { BRAND, TOPIC_BLOCK } from '../lib/brand';
 import { TOPICS, topicOf } from '../lib/engagement/collection';
-import { IchXi } from './brand/IchXi';
+import { Emblem } from './brand/Emblem';
 import { useMemo, useCallback, useState, useEffect } from 'react';
 import {
     Sprout,
@@ -355,7 +355,7 @@ export default function LearnedWordsList() {
         const met = Object.keys(cardProgress).length > 0;
         return (
             <EmptyState
-                art={<IchXi pose="nghi" className="h-32 w-32" />}
+                art={<Emblem pose="nghi" className="h-32 w-32" />}
                 title={met ? 'Các từ đang chờ bạn' : 'Chưa học từ nào'}
                 text={met ? 'Nhớ được từ nào, từ đó sẽ vào đây.' : 'Học xong phiên đầu, từ của bạn sẽ nằm ở đây.'}
             />

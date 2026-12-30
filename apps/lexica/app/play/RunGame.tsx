@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check, Coins, Crown, Eye, Gift, Heart, Shield, Skull, Sparkles, Swords, Tent, type LucideIcon } from 'lucide-react';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { Monster } from '../components/brand/GameArt';
 import { SPRING } from '../lib/motion';
 import { doors, ended, finishRoom, FLOORS, newRun, offer, questionsIn, RELICS, rest, ROOM_LABEL, runScore, take, victory, type RelicId, type RoomKind, type Run } from '../lib/games/run';
@@ -126,7 +126,7 @@ export default function RunGame({ cards, bank, sentences, onAgain }: { cards: Ga
 
                 {screen.at === 'treasure' && (
                     <section className="flex flex-1 flex-col gap-3">
-                        <IchXi pose="dung" className="mx-auto h-28 w-28" />
+                        <Emblem pose="dung" className="mx-auto h-28 w-28" />
                         <p className="text-center text-[26px] font-extrabold leading-tight tracking-[-0.04em]">Kho báu! Lấy một món</p>
                         <div className="mt-auto grid gap-2.5">
                             {screen.relics.map((r) => {
@@ -155,7 +155,7 @@ export default function RunGame({ cards, bank, sentences, onAgain }: { cards: Ga
                 {screen.at === 'room' && (
                     <>
                         <div className="flex items-end justify-between border-b-4 border-[var(--on-block)] px-1">
-                            <IchXi pose={picked === null ? 'nghi' : picked === screen.rounds[screen.i].answer ? 'dung' : 'sai'} className="h-20 w-20" />
+                            <Emblem pose={picked === null ? 'nghi' : picked === screen.rounds[screen.i].answer ? 'dung' : 'sai'} className="h-20 w-20" />
                             <span className="mb-3 text-center">
                                 <span className="block text-lg font-extrabold leading-tight">{ROOM_LABEL[screen.kind].name}</span>
                                 <span className={`${PILL} mt-1`}>Câu {screen.i + 1}/{screen.rounds.length}</span>
@@ -173,7 +173,7 @@ export default function RunGame({ cards, bank, sentences, onAgain }: { cards: Ga
     );
 }
 
-/** The seven floors as a trail: done ones ticked, Ích Xì on the current one, the boss's crown at the end. */
+/** The seven floors as a trail: done ones ticked, a flag on the current one, the boss's crown at the end. */
 function Trail({ floor }: { floor: number }) {
     const at = Math.min(floor, FLOORS);
     return (
@@ -183,7 +183,7 @@ function Trail({ floor }: { floor: number }) {
                 const n = k + 1;
                 return (
                     <span key={n} className={`relative flex h-9 w-9 items-center justify-center rounded-full border-2 border-[var(--on-block)] font-extrabold ${n < at ? 'bg-accent' : n === at ? 'bg-[#F2C230]' : 'bg-white'}`}>
-                        {n === at && <motion.span layoutId="walker" transition={SPRING.soft} className="absolute bottom-[30px] block"><IchXi pose="chao" className="h-11 w-11" /></motion.span>}
+                        {n === at && <motion.span layoutId="walker" transition={SPRING.soft} className="absolute bottom-[30px] block"><Emblem pose="co" className="h-11 w-11" /></motion.span>}
                         {n < at ? <Check className="h-5 w-5" strokeWidth={3.5} /> : n === FLOORS ? <Crown className="h-5 w-5" strokeWidth={2.5} /> : n}
                     </span>
                 );

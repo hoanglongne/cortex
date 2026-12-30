@@ -5,7 +5,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Swords } from 'lucide-react';
 import { ARENA_SHAPES, ARENA_TEAMS, timeLeft, type ArenaPlayerView, type ArenaRoomOpen } from '@cortex/classroom';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { ARENA_TILE as TILE, QuizExit, QuizResult, QuizWait } from '../components/QuizParts';
 import { Button, buttonClass } from '../components/ui';
 import { BlockSection, fieldClass } from '../components/ui/BlockSection';
@@ -112,7 +112,7 @@ function Arena() {
 }
 
 function ArenaHero() {
-    return <SectionHero color={TOPIC_BLOCK.love} title="Đấu trường" wide back="Lớp học" fallback="/class" hint="Cả lớp cùng chơi: câu hỏi trên màn hình lớn, bạn trả lời trên điện thoại." art={<IchXi pose="dung" className="h-24 w-24 sm:h-28 sm:w-28" />} />;
+    return <SectionHero color={TOPIC_BLOCK.love} title="Đấu trường" wide back="Lớp học" fallback="/class" hint="Cả lớp cùng chơi: câu hỏi trên màn hình lớn, bạn trả lời trên điện thoại." art={<Emblem pose="dung" className="h-24 w-24 sm:h-28 sm:w-28" />} />;
 }
 
 /** Vào bằng mã và một cái tên, không cần tài khoản: chỉ vào được phòng mà giáo viên mở cho khách. */
@@ -399,7 +399,7 @@ function finishTitle(view: ArenaPlayerView): string {
 function BigBlock({ color, pose, title, children }: { color: string; pose: 'chao' | 'dung' | 'sai' | 'ngu' | 'nghi'; title: string; children?: React.ReactNode }) {
     return (
         <div className="lx-hard mt-4 flex flex-1 flex-col items-center justify-center rounded-[32px] p-6 text-center text-[var(--on-block)]" style={{ background: color }}>
-            <IchXi pose={pose} className="h-44 w-44" />
+            <Emblem pose={pose} className="h-44 w-44" />
             <p className="mt-3 text-[40px] font-extrabold leading-none tracking-[-0.045em]" data-prose>{title}</p>
             {children && <div className="mt-3 text-lg font-medium leading-snug">{children}</div>}
         </div>

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { CountUp } from '../components/Motion';
 import { DUR, riseIn, SPRING } from '../lib/motion';
 import { ArrowLeft, RotateCcw } from 'lucide-react';
@@ -66,7 +66,7 @@ export function Over({ game, score, answers, onAgain, line }: { game: GameId; sc
         >
             <div className="relative space-y-4">
                 <motion.span initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={SPRING.pop} className="mx-auto block w-fit">
-                    <IchXi pose={answers.length > 0 && pct < 50 ? 'nghi' : 'dung'} className="h-32 w-32" />
+                    <Emblem pose={answers.length > 0 && pct < 50 ? 'nghi' : 'dung'} className="h-32 w-32" />
                 </motion.span>
                 <div>
                     <p className="font-bold">Điểm của bạn</p>

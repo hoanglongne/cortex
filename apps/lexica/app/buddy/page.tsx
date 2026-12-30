@@ -39,7 +39,7 @@ import { AsksCard, DatesCard, GiftsCard, GivePanel, PushCard, QuestCard, TodayWo
 import { Button, buttonClass, Chip, EmptyState } from '../components/ui';
 import { BlockSection, fieldClass } from '../components/ui/BlockSection';
 import { SectionHero } from '../components/ui/SectionHero';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { BRAND, TOPIC_BLOCK } from '../lib/brand';
 
 type Week = Record<string, Record<string, DailyActivity>>;
@@ -165,7 +165,7 @@ function Buddy() {
         return (
             <div className="min-h-screen bg-bg px-4 py-6">
                 <div className="mx-auto max-w-md space-y-4">
-                    <SectionHero color={TOPIC_BLOCK.people} title="Bạn học" back="Tôi" fallback="/me" hint="Học cùng tối đa 5 người bạn: thấy tuần học của nhau, giữ chuỗi đôi, nhắc nhau mỗi ngày." art={<IchXi pose="chao" className="h-24 w-24" />} />
+                    <SectionHero color={TOPIC_BLOCK.people} title="Bạn học" back="Tôi" fallback="/me" hint="Học cùng tối đa 5 người bạn: thấy tuần học của nhau, giữ chuỗi đôi, nhắc nhau mỗi ngày." art={<Emblem pose="ban" className="h-24 w-24" />} />
                     <AuthGate reason={params.get('code') ? 'Đăng nhập để nhận lời mời của bạn.' : 'Cần tài khoản để kết nối với bạn bè.'} redirectPath={`/buddy${params.get('code') ? `?code=${params.get('code')}` : ''}`} />
                 </div>
             </div>
@@ -190,7 +190,7 @@ function Buddy() {
                     back="Tôi"
                     fallback="/me"
                     hint={goalMet ? 'Hôm nay bạn đã đạt mục tiêu. Bạn bè sẽ thấy điều đó.' : 'Xong phiên Hôm nay là đạt mục tiêu ngày, giữ chuỗi đôi với bạn bè.'}
-                    art={<IchXi pose={goalMet ? 'dung' : 'chao'} className="h-24 w-24 sm:h-28 sm:w-28" />}
+                    art={<Emblem pose={goalMet ? 'dung' : 'ban'} className="h-24 w-24 sm:h-28 sm:w-28" />}
                 >
                     <div className="mt-4 rounded-[20px] border-2 border-[var(--on-block)] bg-white p-3.5">
                         <div className="flex min-h-11 items-center justify-between gap-2">

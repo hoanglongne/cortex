@@ -14,7 +14,7 @@ import { hardToSay } from '../lib/pronunciation/drill';
 import { buttonClass } from '../components/ui';
 import StepList from '../components/StepList';
 import { SectionHero } from '../components/ui/SectionHero';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { Flame } from '../components/brand/Decor';
 import { STEP_COLOR, TOPIC_BLOCK as C } from '../lib/brand';
 import StatsStory from '../components/StatsStory';
@@ -98,7 +98,7 @@ export default function StatsPage() {
                     hint={empty ? 'Chưa có gì để đếm. Hai huy hiệu đầu tiên đang chờ bạn.' : undefined}
                     back="Tôi"
                     fallback="/me"
-                    art={<IchXi pose={empty ? 'chao' : story.tone === 'up' || story.reached ? 'dung' : 'nghi'} className="h-24 w-24" />}
+                    art={<Emblem pose={empty ? 'chao' : story.tone === 'up' || story.reached ? 'dung' : 'nghi'} className="h-24 w-24" />}
                 >
                     {empty ? <FirstBadges /> : <StatsStory story={story} />}
                 </SectionHero>

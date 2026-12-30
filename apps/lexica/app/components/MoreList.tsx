@@ -9,7 +9,7 @@ import { hardWords } from '../lib/engagement/hard';
 import { getCurrentDrop, useContentVersion } from '../lib/content/repository';
 import { useFeatureTier } from '../hooks/useFeatureTier';
 import { TOPIC_BLOCK as C } from '../lib/brand';
-import { IchXi } from './brand/IchXi';
+import { Emblem } from './brand/Emblem';
 import { HeadphonesArt, LinesArt, PenArt, WaveArt } from './brand/PracticeArt';
 import { BlockTile, TileText } from './ui/BlockTile';
 
@@ -50,7 +50,7 @@ export default function MoreList({ onLearnMore }: { onLearnMore: () => void }) {
                 ) : (
                     <span className="pr-28"><TileText title="Ôn tập" hint="Chưa có từ nào đến hạn. Từ sẽ quay lại đúng lúc sắp quên." /></span>
                 )}
-                <IchXi pose={due > 0 ? 'nghi' : 'ngu'} className={`pointer-events-none absolute h-[136px] w-[136px] ${due > 0 ? '-bottom-7 -right-5' : '-bottom-3 right-1'}`} />
+                <Emblem pose={due > 0 ? 'nghi' : 'ngu'} className="pointer-events-none absolute right-2 top-1/2 h-[116px] w-[116px] -translate-y-1/2" />
             </BlockTile>
 
             <Skill href="/listen" color={C.study} title="Nghe" hint="Có người đang nói"><HeadphonesArt /></Skill>

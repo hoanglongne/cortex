@@ -25,7 +25,9 @@ Trang trưng bày: `/dev/brand` (bấm Tối / Sáng).
 - Sticker mặc định nền trắng; chỉ chuỗi ngày được tô vàng.
 - Khối màu chủ đề chỉ cho thẻ từ và phần thưởng, tối đa một khối lớn mỗi màn.
 
-**Ích Xì (25/12/2026):** nhân vật duy nhất của Lexica, là chữ x trong logo (một nét đen, một nét xanh chanh) mọc thêm mắt. Vẽ ở `components/brand/IchXi.tsx`, sáu dáng: `chao` (trang chủ, người mới), `nghi` (từ sắp quên), `dung` (xong phiên, thẻ người học), `sai` (trả lời sai khi ôn), `nghe` (Luyện nói, thẻ Mẩu báo), `ngu` (hết từ để ôn). Hai chi màu đen nên **luôn đặt trên khối màu**, không đặt thẳng lên nền tối. Mỗi màn tối đa một Ích Xì. Chỉ dáng `chao` cử động (vẫy tay vài nhịp), và đứng yên khi máy bật giảm chuyển động.
+### Hình đồ vật
+
+**Sửa ngày 30/12/2026:** bỏ linh vật Ích Xì, vì chủ sản phẩm thấy trẻ con. Lexica **không có nhân vật nào**; chỗ cũ của nó là hình một đồ vật bình thường, nói đúng việc của màn. Vẽ ở `components/brand/Emblem.tsx`: `chao` (xấp thẻ từ), `nghi` (bong bóng hỏi), `dung` (ô dấu tích), `sai` (ô mũi tên làm lại), `nghe` (tai nghe), `ngu` (tách cà phê), `chinh` (thanh chỉnh, Cài đặt), `ban` (hai bong bóng chat, Bạn học và Góp ý), `co` (lá cờ, Lộ trình). Không thêm mắt, mặt hay tay chân cho hình nào. Luôn đặt trên khối màu, mỗi màn tối đa một hình, đứng yên. Trang chủ dùng ba từ thật của người học thay cho hình.
 
 **Màn Luyện và Tôi** được dùng nhiều khối màu cùng lúc vì mỗi ô là một nơi để đi (`ui/BlockTile.tsx`); đây là ngoại lệ của luật "tối đa một khối lớn mỗi màn". Việc nhỏ dùng ô trắng hoặc hàng chữ.
 
@@ -46,7 +48,7 @@ Trang trưng bày: `/dev/brand` (bấm Tối / Sáng).
 - Trên khối màu chỉ dùng chữ đen `--on-block`; trên nền đen dùng chữ trắng hoặc màu chủ đề.
 - Xem thử: `/dev/card-fit?face=deck|chat|ticket|bill|news[&back=1][&word=...]` (chỉ chạy ở máy dev).
 
-**Màn bên trong (25/12/2026):** Đọc, Nói, Viết, Blend, Chơi mở đầu bằng một khối đúng màu ô vừa bấm ở Luyện (`ui/SectionHero.tsx`), việc chính nằm ngay trong khối. Từ của tôi dùng cùng khối, màu tím của tab. Hai màn kết phiên (`today/page.tsx`, `SessionRecap.tsx`) và màn hết ván (`play/Shell.tsx`) cũng là khối màu có Ích Xì.
+**Màn bên trong (25/12/2026):** Đọc, Nói, Viết, Blend, Chơi mở đầu bằng một khối đúng màu ô vừa bấm ở Luyện (`ui/SectionHero.tsx`), việc chính nằm ngay trong khối. Từ của tôi dùng cùng khối, màu tím của tab. Hai màn kết phiên (`today/page.tsx`, `SessionRecap.tsx`) và màn hết ván (`play/Shell.tsx`) cũng là khối màu có hình đồ vật.
 
 **Nền mặc định là kem (25/12/2026):** ai chưa chọn trong Cài đặt sẽ thấy nền kem; ai đã chọn Tối hoặc Theo máy thì giữ nguyên (`lib/theme.ts`).
 

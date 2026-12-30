@@ -11,7 +11,7 @@ import { bossRounds, blitzRounds, clozeRounds, detectiveRounds, liarRounds, list
 import { SceneGame } from '../scenes/Scene';
 import { NEXT, Stage } from '../scenes/parts';
 import { SMALL } from '../parts';
-import { IchXi } from '../../components/brand/IchXi';
+import { Emblem } from '../../components/brand/Emblem';
 import { SCENE_KINDS, type SceneKind } from '../../lib/games/scenes';
 import BossGame from '../BossGame';
 import ChainGame from '../ChainGame';
@@ -63,7 +63,7 @@ function bossFor(known: GameCard[], bank: GameCard[]) {
 function Blocked({ why }: { why: string }) {
     return (
         <Stage color="var(--topic-study)" className="items-center justify-center text-center">
-            <IchXi pose="nghi" className="h-40 w-40" />
+            <Emblem pose="nghi" className="h-40 w-40" />
             <p className="text-[30px] font-extrabold leading-none tracking-[-0.04em]">Chưa chơi được</p>
             <p data-testid="game-blocked" data-prose className="max-w-xs font-medium">{why}</p>
             <div className="mt-3 grid w-full max-w-xs gap-2.5">

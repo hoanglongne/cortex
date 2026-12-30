@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import AuthGate from '../components/AuthGate';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { SectionHero } from '../components/ui/SectionHero';
 import { useAuth } from '../context/AuthContext';
 import { syncNow } from '../lib/cloudSync';
@@ -39,7 +39,7 @@ function SignIn() {
                 ) : user ? (
                     <p data-testid="signing-in" className="text-sm text-ink-2">Đã đăng nhập. Đang tải tiến độ của bạn…</p>
                 ) : !getSupabaseClient() ? (
-                    <SectionHero color="var(--topic-social)" title="Khoan đã" hint="Chưa kết nối được máy chủ nên chưa đăng nhập được. Thử lại sau nhé." back={null} art={<IchXi pose="sai" className="h-24 w-24" />} />
+                    <SectionHero color="var(--topic-social)" title="Khoan đã" hint="Chưa kết nối được máy chủ nên chưa đăng nhập được. Thử lại sau nhé." back={null} art={<Emblem pose="sai" className="h-24 w-24" />} />
                 ) : (
                     <AuthGate reason="Đổi điện thoại hay xoá dữ liệu trình duyệt vẫn học tiếp được." redirectPath={next} />
                 )}

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import TopicIcon from './brand/TopicIcon';
 import { Smiley } from './brand/Decor';
-import { IchXi } from './brand/IchXi';
+import { Emblem } from './brand/Emblem';
 import { TOPIC_BLOCK } from '../lib/brand';
 import { TOPICS, topicOf } from '../lib/engagement/collection';
 import { cardFace, fitWord, type CardFace } from '../lib/engagement/cardFace';
@@ -364,7 +364,7 @@ export default function VocabCard({ card, index, onSwipe, revealed: controlledRe
                 {meta}
                 <div className="flex min-h-0 flex-1 -rotate-1 flex-col border-2 border-[var(--on-block)] bg-[#FFFDF5] px-4 pb-4 pt-3">
                     <div className="flex shrink-0 items-baseline justify-between gap-2 border-b-[5px] border-double border-[var(--on-block)] pb-1.5">
-                        <strong className="text-[22px] font-extrabold leading-none tracking-[-0.04em]">Tin Ích Xì</strong>
+                        <strong className="text-[22px] font-extrabold leading-none tracking-[-0.04em]">Tin Lexica</strong>
                         <span className="text-xs font-bold">Số hôm nay</span>
                     </div>
                     <p className={`mt-3 shrink-0 ${sentenceClass}`}>{highlightWord(displayScenario, card.word)}</p>
@@ -375,7 +375,7 @@ export default function VocabCard({ card, index, onSwipe, revealed: controlledRe
                                 <button type="button" data-tour-id="reveal-button" onClick={handleReveal} className="lx-press !mt-3 h-12 w-full rounded-2xl bg-[var(--on-block)] text-[17px] font-extrabold text-white">Tra từ này</button>
                             </div>
                             <span aria-hidden className="h-[104px] w-[92px] shrink-0 overflow-hidden border-2 border-[var(--on-block)]" style={{ background: topic === 'work' ? TOPIC_BLOCK.love : TOPIC_BLOCK.work }}>
-                                <IchXi pose="nghe" className="-ml-[9px] mt-2 h-[106px] w-[106px]" />
+                                <Emblem pose="nghe" className="mt-1.5 h-[88px] w-[88px]" />
                             </span>
                         </div>
                     ) : (

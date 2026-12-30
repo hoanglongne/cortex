@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Flame, Hourglass, Star } from 'lucide-react';
 import { CloudShape, Roofs } from '../components/brand/GameArt';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { isOver, LANES, level, LIVES, newRain, submit, target, tick, type Effect, type Rain } from '../lib/games/rain';
 import type { GameAnswer, GameCard } from '../lib/games/rounds';
 import { Bar, Over } from './Shell';
@@ -35,7 +35,7 @@ export default function RainGame({ cards, onAgain }: { cards: GameCard[]; onAgai
                 <Stage color={GAME_COLOR.rain} className="overflow-hidden">
                     <CloudShape className="absolute -left-6 top-6 h-14" />
                     <CloudShape className="absolute -right-5 top-14 h-16" />
-                    <IchXi pose="nghi" className="mx-auto mt-6 h-36 w-36" />
+                    <Emblem pose="nghi" className="mx-auto mt-6 h-36 w-36" />
                     <p className="text-center text-[30px] font-extrabold leading-none tracking-[-0.04em]">Trời sắp mưa từ</p>
                     <p data-prose className="mx-auto max-w-xs text-center font-medium">Nghĩa tiếng Việt rơi xuống. Gõ từ tiếng Anh để phá trước khi chạm mái nhà.</p>
                     <div className="z-10 mb-16 mt-auto grid gap-2.5">

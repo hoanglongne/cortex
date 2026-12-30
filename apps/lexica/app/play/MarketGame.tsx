@@ -13,7 +13,7 @@ import { chaptersOpen, newChapters, STORIES, type Chapter } from '../lib/games/m
 import type { Choice, GameCard } from '../lib/games/rounds';
 import Stall from '../components/brand/Stall';
 import { Awning } from '../components/brand/GameArt';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { localDate } from '../lib/engagement/ghost';
 import { TOPICS } from '../lib/engagement/collection';
 import { TILTS, TOPIC_BLOCK } from '../lib/brand';
@@ -285,7 +285,7 @@ export default function MarketGame({ cards, bank, sentences, onAgain }: { cards:
                             <p className="font-bold">Hết phiên {sessionName(night.session)}</p>
                             <p data-prose className="mt-1 text-[28px] font-extrabold leading-[1.05] tracking-[-0.04em]">{ok ? 'Đạt doanh thu!' : 'Hụt doanh thu, mất 1 Uy tín'}</p>
                         </div>
-                        <IchXi pose={ok ? 'dung' : 'sai'} className="h-24 w-24 shrink-0" />
+                        <Emblem pose={ok ? 'dung' : 'sai'} className="h-24 w-24 shrink-0" />
                     </div>
                     <Takings made={made} target={target} reputation={night.reputation} />
                     {coming && night.session + 1 < SESSIONS && <p data-prose className="rounded-2xl border-2 border-[var(--on-block)] bg-[#F2C230] px-3.5 py-2 text-[15px] font-medium"><b>Phiên tới: {EVENTS[coming].name}.</b> {EVENTS[coming].text}</p>}
@@ -704,7 +704,7 @@ function Summary({ night, daily, day, board, onAgain }: { night: Night; daily: b
         <div data-testid="game-over" className="space-y-4">
             <section className="lx-hard relative overflow-hidden rounded-[28px] p-5 pt-12 text-center text-[var(--on-block)]" style={{ background: TOPIC_BLOCK.money }}>
                 <Awning className="absolute inset-x-0 top-0 h-9 w-full" />
-                <IchXi pose={night.reputation > 0 ? 'dung' : 'sai'} className="mx-auto h-28 w-28" />
+                <Emblem pose={night.reputation > 0 ? 'dung' : 'sai'} className="mx-auto h-28 w-28" />
                 <p className="mt-1 font-bold">{daily ? 'Phiên chợ chung' : 'Đóng sạp'}</p>
                 <p className="text-6xl font-extrabold leading-none tracking-[-0.05em] tabular-nums">{money(score)}</p>
                 <p data-prose className="mt-2 text-[15px] font-medium">

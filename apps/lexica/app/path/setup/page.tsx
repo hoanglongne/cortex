@@ -13,7 +13,7 @@ import BranchCompare from '../../components/BranchCompare';
 import { newCardsLeft } from '../../lib/journey/talkLeft';
 import { BRANCH_PROMISE } from '../../lib/journey/branchInfo';
 import BranchTiles from '../../components/BranchTiles';
-import { IchXi } from '../../components/brand/IchXi';
+import { Emblem } from '../../components/brand/Emblem';
 import { LEVEL_COLOR, LevelSteps } from '../../components/brand/LevelArt';
 import { SectionHero } from '../../components/ui/SectionHero';
 import { buttonClass } from '../../components/ui';
@@ -59,7 +59,7 @@ function SetupContent() {
                     title={levelUp ? `Lên mức ${levelDef(level).label}` : 'Lộ trình'}
                     hint={`${PATH_DAYS} ngày, mỗi ngày một phiên ngắn. Bỏ một ngày thì lộ trình dời theo, không mất gì.`}
                     back={null}
-                    art={<IchXi pose="chao" className="h-28 w-28" />}
+                    art={<Emblem pose="co" className="h-28 w-28" />}
                 />
 
                 <fieldset>

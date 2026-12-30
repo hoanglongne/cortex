@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { levelDef } from '../lib/levels';
 import { ieltsRange, RETAKE_DAYS, RETAKE_REVIEWS, vocabSize } from '../lib/placement/engine';
 import { KIND_COLOR } from '../lib/placement/look';
-import { IchXi } from './brand/IchXi';
+import { Emblem } from './brand/Emblem';
 import { LEVEL_COLOR, LevelScale, LevelSteps } from './brand/LevelArt';
 import { buttonClass } from './ui';
 import type { TestOutcome } from './PlacementTest';
@@ -46,7 +46,7 @@ export default function PlacementResultView({
                                 )}
                             </p>
                         </div>
-                        <IchXi pose="dung" className="h-32 w-32 shrink-0" />
+                        <Emblem pose="dung" className="h-32 w-32 shrink-0" />
                     </div>
                     <LevelScale score={result.score} />
                     <dl className="grid grid-cols-2 border-t-2 border-[var(--outline)] bg-white text-center">

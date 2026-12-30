@@ -20,7 +20,7 @@ import { shareCardImage } from '../lib/engagement/shareCard';
 import { TOPIC_BLOCK } from '../lib/brand';
 import { capture } from '../lib/productAnalytics';
 import { TOPICS, topicOf, type TopicId } from '../lib/engagement/collection';
-import { IchXi } from './brand/IchXi';
+import { Emblem } from './brand/Emblem';
 import TopicIcon from './brand/TopicIcon';
 import { buttonClass } from './ui';
 
@@ -195,7 +195,7 @@ export default function AlbumView() {
                         <button onClick={() => setShowGuide(true)} className="mt-2 text-sm font-bold underline underline-offset-4" aria-label="Từ điển Album">
                             Album là gì?
                         </button>
-                        <IchXi pose={totals.owned > 0 ? 'dung' : 'chao'} className="pointer-events-none absolute -bottom-5 -right-3 h-32 w-32" />
+                        <Emblem pose={totals.owned > 0 ? 'dung' : 'chao'} className="pointer-events-none absolute -bottom-5 -right-3 h-32 w-32" />
                     </div>
 
                     {explainer && (

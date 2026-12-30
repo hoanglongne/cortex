@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Bug, Lightbulb, Loader2, MessageCircle } from 'lucide-react';
 import { sendFeedback, type FeedbackKind } from '../lib/feedback';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { Button, buttonClass } from '../components/ui';
 import { fieldClass } from '../components/ui/BlockSection';
 import { SectionHero } from '../components/ui/SectionHero';
@@ -50,7 +50,7 @@ function FeedbackForm() {
         <div className="min-h-screen bg-bg px-4 py-6">
             <div className="mx-auto max-w-xl space-y-5">
                 {sent ? (
-                    <SectionHero color={TOPIC_BLOCK.people} title="Đã nhận!" hint="Cảm ơn bạn. Mỗi lời góp ý đều được đọc." back="Tôi" fallback="/me" art={<IchXi pose="dung" className="h-28 w-28" />}>
+                    <SectionHero color={TOPIC_BLOCK.people} title="Đã nhận!" hint="Cảm ơn bạn. Mỗi lời góp ý đều được đọc." back="Tôi" fallback="/me" art={<Emblem pose="dung" className="h-28 w-28" />}>
                         <div className="mt-5 grid grid-cols-2 gap-2.5">
                             <Link href="/me" className={buttonClass('primary')}>Về trang Tôi</Link>
                             <Button tone="secondary" onClick={() => { setSent(false); setMessage(''); }}>Gửi thêm</Button>
@@ -58,7 +58,7 @@ function FeedbackForm() {
                     </SectionHero>
                 ) : (
                     <form onSubmit={submit} className="space-y-4">
-                        <SectionHero color={current.color} title="Góp ý" hint="Lexica đang thử nghiệm. Ích Xì đang nghe đây." back="Tôi" fallback="/me" art={<IchXi pose="nghe" className="h-28 w-28" />} />
+                        <SectionHero color={current.color} title="Góp ý" hint="Lexica đang thử nghiệm. Bạn nói gì cũng có người đọc." back="Tôi" fallback="/me" art={<Emblem pose="ban" className="h-28 w-28" />} />
                         <div className="grid grid-cols-3 gap-2.5">
                             {KINDS.map((k) => (
                                 <button key={k.id} type="button" onClick={() => setKind(k.id)} aria-pressed={kind === k.id} className={`lx-press flex h-20 flex-col items-center justify-center gap-1 rounded-[20px] font-extrabold ${kind === k.id ? 'lx-hard text-[var(--on-block)]' : 'lx-soft bg-surface text-ink'}`} style={kind === k.id ? { background: k.color } : undefined}>

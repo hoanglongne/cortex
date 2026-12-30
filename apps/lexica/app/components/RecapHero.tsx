@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { animate, motion, useReducedMotion } from 'framer-motion';
 import { TOPIC_BLOCK } from '../lib/brand';
-import { IchXi } from './brand/IchXi';
+import { Emblem } from './brand/Emblem';
 import { ringArcs } from '../lib/journey/ring';
 import { HAPTIC, vibrate } from '../lib/engagement/haptics';
 import { useLexicaStore } from '../store/lexicaStore';
@@ -24,7 +24,7 @@ function CountUp({ to, still }: { to: number; still: boolean }) {
 
 /**
  * The end of today's session (issue #146): the four arcs close one by one,
- * Ích Xì jumps in with a small burst, and today's word steps (Hiểu, Nhớ, Gặp, Dùng) count up.
+ * The tick jumps in with a small burst, and today's word steps (Hiểu, Nhớ, Gặp, Dùng) count up.
  * A short buzz marks the moment. Reduced motion: everything shown at once.
  */
 export default function RecapHero({ words, headline }: { words: number; headline: string }) {
@@ -79,7 +79,7 @@ export default function RecapHero({ words, headline }: { words: number; headline
                     animate={{ scale: 1 }}
                     transition={{ type: 'spring', stiffness: 380, damping: 14, delay: 0.75 }}
                 >
-                    <IchXi pose="dung" className="h-[104px] w-[104px]" />
+                    <Emblem pose="dung" className="h-[104px] w-[104px]" />
                 </motion.span>
             </div>
             {words > 0 && (

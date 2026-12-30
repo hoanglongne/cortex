@@ -24,7 +24,7 @@ import { analyze, contour, ending } from '../lib/pronunciation/prosody';
 import { overlay } from '../lib/pronunciation/level3';
 import { modelVoiceSamples } from '../lib/pronunciation/modelVoice';
 import HearPick from './pron/HearPick';
-import { IchXi } from './brand/IchXi';
+import { Emblem } from './brand/Emblem';
 import { TOPIC_BLOCK } from '../lib/brand';
 import SoundTips, { alignmentFor, useSoundFeedback } from './pron/SoundTips';
 
@@ -819,7 +819,7 @@ function Summary({ words, results, chips, onAgain, onDone }: { words: string[]; 
         <div data-testid="speak-summary" className="lx-hard overflow-hidden rounded-[28px] bg-surface">
             <div className="flex items-center justify-between border-b-2 border-[var(--outline)] px-5 text-[var(--on-block)]" style={{ background: TOPIC_BLOCK.people }}>
                 <p className="text-[32px] font-extrabold tracking-[-0.045em]">Nói xong rồi</p>
-                <IchXi pose="dung" className="-mb-2 h-24 w-24" />
+                <Emblem pose="dung" className="-mb-2 h-24 w-24" />
             </div>
             <div className="p-5 pt-2">
             <ul className="mt-3 space-y-2">

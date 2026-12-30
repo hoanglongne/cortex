@@ -5,7 +5,7 @@ import { ArrowLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
 import BranchCompare from './BranchCompare';
 import BranchTiles, { Dot } from './BranchTiles';
-import { IchXi } from './brand/IchXi';
+import { Emblem } from './brand/Emblem';
 import { Marked } from './TryFirst';
 import { buttonClass } from './ui';
 import { useSoundEffects } from '../hooks/useSoundEffects';
@@ -70,7 +70,7 @@ export default function FirstChoices({ onComplete }: { onComplete: () => void })
                 <motion.div key={step} initial={{ x: step ? 40 : 0, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.2 }}>
                     <div className="flex items-end justify-between gap-2 py-3">
                         <h1 className="text-[32px] font-extrabold leading-[1.02] tracking-[-0.04em] text-ink">{step === 0 ? 'Bạn học tiếng Anh để làm gì?' : 'Câu ví dụ theo đời bạn'}</h1>
-                        <IchXi pose={step === 0 ? 'nghi' : 'chao'} className="h-24 w-24 shrink-0 rounded-[24px] bg-[var(--topic-social)] p-2" />
+                        <Emblem pose={step === 0 ? 'nghi' : 'chao'} className="h-24 w-24 shrink-0 rounded-[24px] bg-[var(--topic-social)] p-2" />
                     </div>
                     {step === 0 ? (
                         <div className="space-y-3">

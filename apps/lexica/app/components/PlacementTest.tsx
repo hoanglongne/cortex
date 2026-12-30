@@ -7,7 +7,7 @@ import { VOICE_CACHE_URL } from '../lib/audio/AudioService';
 import { playRecording, sayModel, stopSpeaking } from '../lib/pronunciation/speech';
 import { isDone, MAX_ITEMS, nextItem, result, type BankCard, type Item, type ItemKind, type PlacementResult, type Response } from '../lib/placement/engine';
 import { buttonClass, Option } from './ui';
-import { IchXi } from './brand/IchXi';
+import { Emblem } from './brand/Emblem';
 import { KIND_COLOR } from '../lib/placement/look';
 import { answerVerified, startVerified, VerifiedError } from '../lib/placement/verified';
 
@@ -163,7 +163,7 @@ export default function PlacementTest({ start, verify, onDone, onBack }: { start
                     <section className="lx-hard rounded-[28px] p-5 text-[var(--on-block)]" style={{ background: KIND_COLOR.listen }}>
                         <div className="flex items-end justify-between gap-3">
                             <h1 className="text-[32px] font-extrabold leading-[1.02] tracking-[-0.04em]">Bạn nghe được tiếng không?</h1>
-                            <IchXi pose="nghe" className="h-24 w-24 shrink-0" />
+                            <Emblem pose="nghe" className="h-24 w-24 shrink-0" />
                         </div>
                         <p className="mt-3 text-[15px] font-medium leading-snug">Có thì bài thêm câu nghe: app đọc một từ, bạn chọn nghĩa. Đang ở chỗ đông người thì bỏ qua.</p>
                         {note && <p className="mt-3 rounded-xl border-2 border-[var(--outline)] bg-white px-3 py-2 text-sm font-medium">{note}</p>}

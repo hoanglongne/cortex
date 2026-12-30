@@ -3,7 +3,7 @@
 import { getCard } from '../lib/content/repository';
 import { TOPIC_BLOCK } from '../lib/brand';
 import { REVIEW_DEBT } from '../lib/journey/today';
-import { IchXi } from './brand/IchXi';
+import { Emblem } from './brand/Emblem';
 import { Button } from './ui';
 
 /**
@@ -16,7 +16,7 @@ export default function ReviewOffer({ ids, due, onStart, onLater }: { ids: strin
         <section data-testid="review-offer" className="rounded-[28px] border-[2.5px] border-[var(--outline)] p-5 text-[var(--on-block)] shadow-[4px_4px_0_var(--outline)]" style={{ background: TOPIC_BLOCK.people }}>
             <div className="flex items-end justify-between gap-3">
                 <h2 className="text-[34px] font-extrabold leading-[1.04] tracking-[-0.045em]">{ids.length === 1 ? 'Một từ' : `${ids.length} từ`} sắp quên</h2>
-                <IchXi pose="nghi" className="h-24 w-24 shrink-0" />
+                <Emblem pose="nghi" className="h-24 w-24 shrink-0" />
             </div>
             <ul className="mt-3 flex flex-wrap gap-2">
                 {words.map((w) => (

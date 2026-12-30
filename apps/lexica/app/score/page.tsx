@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { BadgeCheck, Copy, Loader2, Share2 } from 'lucide-react';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { LevelScale } from '../components/brand/LevelArt';
 import { buttonClass } from '../components/ui';
 import { SectionHero } from '../components/ui/SectionHero';
@@ -59,7 +59,7 @@ export default function ScorePage() {
                                 <li>Mức từ vựng cỡ IELTS</li>
                                 <li>Vốn từ ước lượng</li>
                             </ul>
-                            <IchXi pose="nghi" className="pointer-events-none absolute -bottom-4 -right-2 h-32 w-32" />
+                            <Emblem pose="nghi" className="pointer-events-none absolute -bottom-4 -right-2 h-32 w-32" />
                         </SectionHero>
                         <Link href="/test/quiz" onClick={() => startTest()} className={buttonClass('primary', 'lg', 'w-full')}>
                             Làm bài kiểm tra
@@ -82,7 +82,7 @@ export default function ScorePage() {
                                             )}
                                         </p>
                                     </div>
-                                    <IchXi pose="dung" className="-mt-6 h-28 w-28 shrink-0" />
+                                    <Emblem pose="dung" className="-mt-6 h-28 w-28 shrink-0" />
                                 </div>
                                 <div className="-mx-5">
                                     <LevelScale score={last.score} />

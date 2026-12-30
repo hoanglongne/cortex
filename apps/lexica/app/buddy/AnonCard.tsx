@@ -5,7 +5,7 @@ import { Loader2, UserRound } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { capture } from '../lib/productAnalytics';
 import { anonJoin, anonLeave, anonReport, anonStatus, eloToLevel, pairActivity, type AnonView } from '../lib/anon';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { Button } from '../components/ui';
 import { BlockSection } from '../components/ui/BlockSection';
 import { TOPIC_BLOCK } from '../lib/brand';
@@ -79,7 +79,7 @@ export default function AnonCard({ hasBuddies, onChange }: { hasBuddies: boolean
                     {intro}Ghép với một người lạ cùng trình độ. Hai bạn chỉ thấy biệt danh ngẫu nhiên, không có tin nhắn: chỉ đố từ và đua bản ghi. Dừng được bất cứ lúc nào.
                 </p>
                 <span className="shrink-0 rounded-[20px] border-2 border-[var(--outline)] p-1" style={{ background: TOPIC_BLOCK.study }}>
-                    <IchXi pose="nghi" className="h-20 w-20" />
+                    <Emblem pose="nghi" className="h-20 w-20" />
                 </span>
                 </div>
                 <Button

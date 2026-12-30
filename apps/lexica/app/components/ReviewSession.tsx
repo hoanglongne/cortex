@@ -1,6 +1,6 @@
 'use client';
 
-import { IchXi } from './brand/IchXi';
+import { Emblem } from './brand/Emblem';
 import SendRace from './SendRace';
 import ExplainNote from './ExplainNote';
 import MnemonicNote from './MnemonicNote';
@@ -409,7 +409,7 @@ function QuestionCard({
                     </p>
                 )}
 
-                {showReveal && <IchXi pose="sai" className="pointer-events-none absolute -bottom-3 right-2 h-[76px] w-[76px]" />}
+                {showReveal && <Emblem pose="sai" className="pointer-events-none absolute -bottom-3 right-2 h-[76px] w-[76px]" />}
                 {answered && (
                     <motion.div {...popIn} className="mt-3 flex items-center gap-1.5 text-sm font-bold">
                         {isCorrect || close ? <Check className="w-4 h-4" /> : <X className="w-4 h-4" />}
@@ -1062,7 +1062,7 @@ export default function ReviewSession({
     if (dueCardIds.length === 0 && questions.length === 0 && !done) {
         return (
             <div className="min-h-screen bg-bg flex flex-col items-center justify-center px-4 text-center gap-4">
-                <span className="lx-hard mb-1 block rounded-[28px] px-6 pt-3" style={{ background: TOPIC_BLOCK.social }}><IchXi pose="ngu" className="h-36 w-36" /></span>
+                <span className="lx-hard mb-1 block rounded-[28px] px-6 pt-3" style={{ background: TOPIC_BLOCK.social }}><Emblem pose="ngu" className="h-36 w-36" /></span>
                 <h1 className="text-2xl font-bold text-ink">{emptyTitle}</h1>
                 <p className="text-muted text-sm max-w-xs">{emptyText}</p>
                 <Link

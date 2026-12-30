@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { BookOpen, CalendarCheck, ChevronRight, Footprints, LayoutGrid, Mic, PenLine, RotateCcw, Route, ScanSearch, School, Swords, TrendingUp, Users, Headphones } from 'lucide-react';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import StepList from '../components/StepList';
 import { BlockSection } from '../components/ui/BlockSection';
 import { SectionHero } from '../components/ui/SectionHero';
@@ -59,7 +59,7 @@ export default function GuidePage() {
     return (
         <div className="min-h-screen bg-bg px-4 py-6">
             <div className="mx-auto max-w-2xl space-y-6">
-                <SectionHero color={TOPIC_BLOCK.study} title="Lexica có gì" wide hint="Mỗi từ của bạn đi qua bốn bước. Mọi thứ trong app là để đưa từ lên bước kế." fallback="/me" art={<IchXi pose="chao" className="h-28 w-28" />} />
+                <SectionHero color={TOPIC_BLOCK.study} title="Lexica có gì" wide hint="Mỗi từ của bạn đi qua bốn bước. Mọi thứ trong app là để đưa từ lên bước kế." fallback="/me" art={<Emblem pose="chao" className="h-28 w-28" />} />
 
                 <section>
                     <SectionTitle className="px-1">Bốn bước của một từ</SectionTitle>

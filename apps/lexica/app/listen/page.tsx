@@ -12,7 +12,7 @@ import { nextChat, nextTrip, readPlayed, SCENE_NAME, sceneForToday, type PlayedA
 import { practiceSuggestion } from '../lib/pronunciation/soundLog';
 import { useLexicaStore } from '../store/lexicaStore';
 import GameIcon from '../components/brand/GameIcon';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { WaveArt } from '../components/brand/PracticeArt';
 import { buttonClass } from '../components/ui';
 import { BlockTile, TileText } from '../components/ui/BlockTile';
@@ -67,7 +67,7 @@ export default function ListenPage() {
     return (
         <div className="min-h-screen bg-bg px-4 py-6 lg:py-8">
             <div className="mx-auto max-w-xl space-y-7 lg:max-w-4xl">
-                <SectionHero color={TOPIC_BLOCK.study} title="Nghe" back="Luyện" hint="Hai phút một chuyện, nghe xong là làm theo." art={<IchXi pose="nghe" className="-mb-2 -mr-2 h-28 w-28" />}>
+                <SectionHero color={TOPIC_BLOCK.study} title="Nghe" back="Luyện" hint="Hai phút một chuyện, nghe xong là làm theo." art={<Emblem pose="nghe" className="-mb-2 -mr-2 h-28 w-28" />}>
                     <Link href={`/play/game?g=${kind}`} data-testid="listen-next" className="lx-press mt-4 block rounded-[22px] border-2 border-[var(--on-block)] bg-white p-4">
                         <span className="flex items-center gap-3.5">
                             {up.who && <Person who={up.who} className="h-16 w-16 shrink-0" />}

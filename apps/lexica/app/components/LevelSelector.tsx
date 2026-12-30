@@ -9,7 +9,7 @@ import { deckSize, LEVELS, levelStats, suggestedLevel } from '../lib/levels';
 import { talkSamples } from '../lib/journey/talkLevel';
 import BackLink from './BackLink';
 import { BlockTile, ScreenTitle, TileText } from './ui/BlockTile';
-import { IchXi } from './brand/IchXi';
+import { Emblem } from './brand/Emblem';
 import { LEVEL_COLOR, LevelSteps } from './brand/LevelArt';
 
 interface LevelSelectorProps {
@@ -90,7 +90,7 @@ export default function LevelSelector({ onSelect, currentLevel }: LevelSelectorP
 
             <BlockTile href="/test" className="w-full items-center justify-between gap-3 px-5 py-3">
                 <TileText small title={testScore !== null ? `Điểm của bạn: ${elo}` : 'Chưa biết chọn mức nào?'} hint={testScore !== null ? 'Làm lại bài kiểm tra' : 'Làm bài kiểm tra 6 phút'} />
-                <IchXi pose="nghi" className="h-14 w-14 shrink-0 rounded-full bg-[var(--topic-money)] p-1" />
+                <Emblem pose="nghi" className="h-14 w-14 shrink-0 rounded-full bg-[var(--topic-money)] p-1" />
             </BlockTile>
         </div>
     );

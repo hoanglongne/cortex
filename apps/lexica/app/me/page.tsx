@@ -12,7 +12,7 @@ import { levelDef } from '../lib/levels';
 import { CORTEX_HUB_URL } from '../lib/cortexConfig';
 import { TOPIC_BLOCK as C } from '../lib/brand';
 import AccountCard from '../components/AccountCard';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { BlockTile, ScreenTitle, TileText } from '../components/ui/BlockTile';
 import { useFeatureTier } from '../hooks/useFeatureTier';
 import { nextTierHint } from '../lib/tiers';
@@ -134,7 +134,7 @@ function LearnerCard() {
                     {c.hieu > 0 ? <><span className="block whitespace-nowrap">{c.hieu} từ</span><span className="block whitespace-nowrap">đã hiểu</span></> : <><span className="block">Chào</span><span className="block whitespace-nowrap">bạn mới</span></>}
                 </h2>
             </div>
-            <IchXi pose={c.hieu > 0 ? 'dung' : 'chao'} className="pointer-events-none absolute right-2 top-1 h-[140px] w-[140px]" />
+            <Emblem pose={c.hieu > 0 ? 'dung' : 'chao'} className="pointer-events-none absolute right-2 top-1 h-[140px] w-[140px]" />
             <dl data-testid="step-numbers" className="relative grid grid-cols-4 divide-x-2 divide-[var(--on-block)] border-t-2 border-[var(--on-block)] bg-white">
                 {STEPS.map((step) => (
                     <div key={step} title={STEP_HINT[step]} className={`flex flex-col-reverse items-center py-2.5 ${step === 'dung' ? 'bg-accent' : ''}`}>

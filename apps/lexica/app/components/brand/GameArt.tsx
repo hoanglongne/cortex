@@ -1,5 +1,5 @@
 /**
- * Drawings for the inside of the games, in the same hand as Ích Xì and Stall:
+ * Drawings for the inside of the games, in the same hand as Emblem and Stall:
  * thick ink lines, flat colours, the same in both themes. All decorative unless
  * they carry a label.
  */

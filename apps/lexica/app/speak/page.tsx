@@ -9,7 +9,7 @@ import { hardToSay, pickDrillWords } from '../lib/pronunciation/drill';
 import { recognitionCtor } from '../lib/pronunciation/speech';
 import { CORTEX_API_URL } from '../lib/cortexConfig';
 import { TOPIC_BLOCK } from '../lib/brand';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { ChevronDown } from 'lucide-react';
 import { Button } from '../components/ui';
 import { BlockSection } from '../components/ui/BlockSection';
@@ -154,7 +154,7 @@ function Intro({ suggested, hard, onStart }: { suggested: string[]; hard: { card
     const supported = typeof window !== 'undefined' && (!!recognitionCtor() || Boolean(CORTEX_API_URL));
     return (
         <div className="space-y-4">
-            <SectionHero color={TOPIC_BLOCK.food} title="Luyện nói" hint={suggested.length > 0 ? '5 từ, khoảng 2 phút' : undefined} art={<IchXi pose="nghe" className="-mb-2 -mr-2 h-28 w-28 sm:h-32 sm:w-32" />}>
+            <SectionHero color={TOPIC_BLOCK.food} title="Luyện nói" hint={suggested.length > 0 ? '5 từ, khoảng 2 phút' : undefined} art={<Emblem pose="nghe" className="-mb-2 -mr-2 h-28 w-28 sm:h-32 sm:w-32" />}>
                 {suggested.length > 0 ? (
                     <>
                         <ul aria-label="Từ sẽ luyện" className="mt-4 flex flex-wrap gap-2">
