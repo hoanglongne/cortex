@@ -4,7 +4,7 @@ import { use, useCallback, useEffect, useState } from 'react';
 import { classMessage, weekLabel, type ParentView } from '@cortex/classroom';
 import ReportView from '../../components/parents/ReportView';
 import { api } from '../../lib/supabase';
-import { inputClass } from '../../components/ui';
+import { inputClass, MAIN } from '../../components/ui';
 
 /**
  * The parent page (docs/TEACH_PLAN.md 3.1, 3.2): no account, the link is the
@@ -53,7 +53,7 @@ export default function ParentPage({ params }: { params: Promise<{ code: string 
                         void open(pin);
                     }}
                 >
-                    <label htmlFor="pin" className="font-serif text-xl font-semibold text-ink">
+                    <label htmlFor="pin" className="font-display text-xl font-semibold text-ink">
                         Nhập mã PIN giáo viên gửi kèm link
                     </label>
                     <input
@@ -66,13 +66,13 @@ export default function ParentPage({ params }: { params: Promise<{ code: string 
                         aria-invalid={view.wrong}
                     />
                     {view.wrong && <p className="mt-2 text-sm text-danger">{view.locked ? 'Sai mã nhiều lần. Thử lại sau 15 phút.' : 'Mã chưa đúng, thử lại nhé.'}</p>}
-                    <button type="submit" disabled={busy || pin.length !== 4} className="mt-5 h-12 w-full rounded-[10px] bg-accent font-semibold text-on-accent disabled:opacity-40">
+                    <button type="submit" disabled={busy || pin.length !== 4} className={`mt-5 h-12 w-full rounded-[12px] disabled:opacity-40 ${MAIN}`}>
                         Xem báo cáo
                     </button>
                 </form>
             ) : (
                 <>
-                    <h1 className="mt-1 font-serif text-[34px] font-semibold leading-tight text-ink">{view.name}</h1>
+                    <h1 className="mt-1 font-display text-[34px] font-semibold leading-tight text-ink">{view.name}</h1>
                     <p className="mt-1 text-ink-2">Lớp {view.class}</p>
                     {view.reports.length === 0 ? (
                         <p className="mt-8 rounded-[var(--radius-card)] bg-surface p-6 text-ink-2 shadow-[var(--shadow-card)]">Chưa có báo cáo tuần nào. Giáo viên sẽ gửi báo cáo đầu tiên sau tuần học này.</p>

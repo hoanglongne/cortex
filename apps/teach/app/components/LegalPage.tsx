@@ -10,7 +10,7 @@ export default function LegalPage({ title, updated, intro, sections }: { title: 
             <article className="mx-auto max-w-2xl space-y-6 text-[16px] leading-relaxed text-ink-2">
                 <header className="space-y-1">
                     <p className="text-sm font-medium text-accent">Cortex cho lớp</p>
-                    <h1 className="font-serif text-[32px] font-semibold leading-tight text-ink">{title}</h1>
+                    <h1 className="font-display text-[32px] font-semibold leading-tight text-ink">{title}</h1>
                     <p className="text-sm text-muted">Cập nhật {updated} · bản nháp, đang chờ người đọc lại</p>
                 </header>
                 <div className="text-ink-2">{intro}</div>

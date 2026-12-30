@@ -7,6 +7,7 @@ import { BAND_DESCRIPTORS, CRITERIA, CRITERION_LABEL, ORATIO, oratioModule, pars
 import { questionBank, type Question, type QuestionBank } from '../../modules/oratio/questions';
 import { mmss, pickQuestion, speakingClock, speakingPairs, type SpeakPart } from '../../lib/speaking';
 import type { Person } from '../../lib/classroom/tools';
+import { MAIN, STAGE_MAIN, STAGE_SIDE, stageChip } from '../ui';
 
 const BANDS = [5, 6, 7, 8];
 
@@ -122,18 +123,18 @@ export default function Speaking({ board, people }: { board: Board; people: Pers
 
     const topics = bank ? bank.categories.filter((x) => x.parts[part] > 0) : [];
     const card = q && q.part === 2 ? parseCueCard(q.question_text) : null;
-    const chip = (on: boolean) => `h-10 rounded-xl px-3 text-sm ${on ? 'bg-accent-soft font-semibold text-accent-strong' : 'text-muted hover:text-ink'}`;
+    const chip = stageChip;
     const phaseLabel = c.phase === 'prep' ? 'Chuẩn bị' : c.phase === 'talk' ? 'Nói' : 'Hết giờ';
 
     return (
         <div className="flex h-full flex-col">
-            <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2">
+            <div className="flex flex-wrap items-center gap-2 border-b-2 border-[var(--outline)] bg-surface px-3 py-2">
                 {([1, 2, 3] as const).map((p) => (
                     <button key={p} onClick={() => { setPart(p); setQ(null); reset(); }} aria-pressed={part === p} className={chip(part === p)}>
                         Part {p}
                     </button>
                 ))}
-                <select value={topic} onChange={(e) => { setTopic(e.target.value); setQ(null); reset(); }} aria-label="Chủ đề" className="h-10 max-w-[16rem] rounded-xl border border-line bg-surface px-2 text-sm text-ink-2">
+                <select value={topic} onChange={(e) => { setTopic(e.target.value); setQ(null); reset(); }} aria-label="Chủ đề" className="h-11 max-w-[16rem] rounded-xl border-2 border-[var(--outline)] bg-surface px-2 text-[15px] text-ink">
                     <option value="">Mọi chủ đề</option>
                     {assigned.map(({ a }) => (
                         <option key={a.id} value={`a:${a.id}`}>
@@ -146,7 +147,7 @@ export default function Speaking({ board, people }: { board: Board; people: Pers
                         </option>
                     ))}
                 </select>
-                <button onClick={next} disabled={!bank} className="flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-strong disabled:opacity-40">
+                <button onClick={next} disabled={!bank} className={`flex h-11 items-center gap-1.5 rounded-xl px-4 text-[15px] disabled:opacity-40 ${MAIN}`}>
                     <Shuffle className="h-4 w-4" /> {q ? 'Câu khác' : 'Lấy câu hỏi'}
                 </button>
                 <span className="ml-auto flex gap-1">
@@ -166,18 +167,18 @@ export default function Speaking({ board, people }: { board: Board; people: Pers
                     ) : !bank ? (
                         <div className="h-40 w-full max-w-3xl animate-pulse rounded-[var(--radius-card)] bg-surface-2" />
                     ) : !q ? (
-                        <div className="max-w-xl">
-                            <p className="font-serif text-[34px] font-semibold text-ink">Luyện nói IELTS</p>
-                            <p className="mt-3 text-ink-2">Chọn Part và chủ đề, rồi bấm “Lấy câu hỏi”. Đồng hồ theo đúng nhịp thi: Part 2 có một phút chuẩn bị và hai phút nói. Ghép cặp để một em nói, một em chấm theo tiêu chí, rồi đổi vai.</p>
+                        <div className="stage-card max-w-2xl rounded-[32px] border-[3px] border-[var(--outline)] bg-surface p-6 shadow-[8px_8px_0_var(--outline)] sm:p-10">
+                            <p className="font-display text-[44px] leading-none text-ink">Luyện nói IELTS</p>
+                            <p className="mt-4 text-lg text-ink-2">Chọn Part và chủ đề, rồi bấm “Lấy câu hỏi”. Đồng hồ theo đúng nhịp thi: Part 2 có một phút chuẩn bị và hai phút nói. Ghép cặp để một em nói, một em chấm theo tiêu chí, rồi đổi vai.</p>
                         </div>
                     ) : (
-                        <div className="w-full max-w-4xl">
+                        <div className="stage-card w-full max-w-5xl rounded-[32px] border-[3px] border-[var(--outline)] bg-surface p-5 shadow-[8px_8px_0_var(--outline)] sm:p-10">
                             <p className="text-[15px] font-semibold uppercase tracking-[0.08em] text-muted">
                                 Part {q.part} · {q.category}
                             </p>
                             {card ? (
-                                <div className="mx-auto mt-4 max-w-3xl rounded-[var(--radius-card)] bg-surface p-8 text-left shadow-[var(--shadow-card)]">
-                                    <p lang="en" className="font-serif text-[34px] font-semibold leading-snug text-ink">
+                                <div className="mx-auto mt-4 max-w-3xl rounded-[var(--radius-card)] bg-surface-2 p-5 text-left sm:p-8">
+                                    <p lang="en" className="font-display text-[34px] font-semibold leading-snug text-ink">
                                         {card.task}
                                     </p>
                                     {card.points.length > 0 && (
@@ -194,7 +195,7 @@ export default function Speaking({ board, people }: { board: Board; people: Pers
                                     )}
                                 </div>
                             ) : (
-                                <p lang="en" className="mt-4 font-serif text-[40px] font-semibold leading-tight text-ink sm:text-[52px]">
+                                <p lang="en" className="mt-4 font-display text-[40px] font-semibold leading-tight text-ink sm:text-[52px]">
                                     {q.question_text}
                                 </p>
                             )}
@@ -206,15 +207,15 @@ export default function Speaking({ board, people }: { board: Board; people: Pers
                                 </div>
                                 <div className="mt-6 flex gap-3">
                                     {running ? (
-                                        <button onClick={pause} className="flex h-12 items-center gap-2 rounded-[10px] border border-line-strong bg-surface px-5 text-ink hover:bg-surface-2">
+                                        <button onClick={pause} className={STAGE_SIDE}>
                                             <Pause className="h-5 w-5" /> Tạm dừng
                                         </button>
                                     ) : (
-                                        <button onClick={start} disabled={c.phase === 'done'} className="flex h-12 items-center gap-2 rounded-[10px] bg-accent px-6 font-semibold text-on-accent hover:bg-accent-strong disabled:opacity-40">
+                                        <button onClick={start} disabled={c.phase === 'done'} className={STAGE_MAIN}>
                                             <Play className="h-5 w-5" /> {elapsed > 0 ? 'Tiếp tục' : 'Bắt đầu'}
                                         </button>
                                     )}
-                                    <button onClick={reset} aria-label="Làm lại" className="flex h-12 w-12 items-center justify-center rounded-[10px] border border-line-strong bg-surface text-ink hover:bg-surface-2">
+                                    <button onClick={reset} aria-label="Làm lại" className={STAGE_SIDE}>
                                         <RotateCcw className="h-5 w-5" />
                                     </button>
                                 </div>
@@ -224,7 +225,7 @@ export default function Speaking({ board, people }: { board: Board; people: Pers
                 </div>
 
                 {panel && (
-                    <aside className="min-h-0 overflow-y-auto border-t border-line bg-surface p-5 lg:border-l lg:border-t-0">
+                    <aside className="stage-card min-h-0 overflow-y-auto border-t-2 border-[var(--outline)] bg-surface p-5 lg:border-l-2 lg:border-t-0">
                         {panel === 'pairs' ? (
                             <>
                                 <div className="mb-3 flex items-center justify-between">

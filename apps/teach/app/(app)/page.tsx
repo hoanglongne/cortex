@@ -91,6 +91,7 @@ export default function TodayPage() {
     return (
         <>
             <PageHeader
+                block="violet"
                 title={!data ? 'Hôm nay' : count ? `Hôm nay có ${count} việc` : 'Hôm nay không có việc gấp'}
                 sub={
                     data

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Suspense, use } from 'react';
+import { Suspense, use, useEffect, useRef } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Presentation } from 'lucide-react';
 import { LinkButton, PageHeader } from '../../../components/ui';
@@ -46,6 +46,13 @@ function ClassView({ id }: { id: string }) {
     // route on the server first). useSearchParams follows history.replaceState.
     const go = (t: Tab) => window.history.replaceState(null, '', `${path}?tab=${t}`);
 
+    // Seven tabs do not fit a phone: keep the open one in sight
+    const openTab = useRef<HTMLButtonElement>(null);
+    const ready = Boolean(board);
+    useEffect(() => {
+        openTab.current?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }, [tab, ready]);
+
     if (error) {
         return (
             <p className="text-danger">
@@ -66,10 +73,11 @@ function ClassView({ id }: { id: string }) {
             </Link>
             <div className="mt-2">
                 <PageHeader
+                    block="green"
                     title={c.name}
                     actions={
-                        <LinkButton href={`/present/${c.id}`} kind="secondary" size="sm">
-                            <Presentation className="h-4 w-4" /> Trên lớp
+                        <LinkButton href={`/present/${c.id}`} >
+                            <Presentation className="h-5 w-5" /> Mở màn Trên lớp
                         </LinkButton>
                     }
                     sub={[...modulesOf(board).map((m) => [m.core.name, m.settingsLine(c.settings[m.core.id])].filter(Boolean).join(': ')), c.org ?? 'Lớp riêng', `${board.students.length} học viên`].join(' · ')}
@@ -79,8 +87,10 @@ function ClassView({ id }: { id: string }) {
                 {TABS.map((t) => (
                     <button
                         key={t.id}
+                        ref={tab === t.id ? openTab : undefined}
+                        aria-current={tab === t.id ? 'page' : undefined}
                         onClick={() => go(t.id)}
-                        className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2.5 text-[15px] ${tab === t.id ? 'border-accent font-semibold text-accent-strong' : 'border-transparent text-muted hover:text-ink'}`}
+                        className={`-mb-px whitespace-nowrap border-b-[3px] px-3 py-2.5 text-[15px] ${tab === t.id ? 'border-ink font-bold text-ink' : 'border-transparent text-muted hover:text-ink'}`}
                     >
                         {t.label}
                     </button>

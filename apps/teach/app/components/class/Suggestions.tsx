@@ -59,7 +59,7 @@ export default function Suggestions({ board, onChanged }: { board: Board; onChan
 
     return (
         <Card>
-            <p className="mb-1 flex items-center gap-2 font-serif text-[21px] font-semibold text-ink">
+            <p className="mb-1 flex items-center gap-2 font-display text-[21px] font-semibold text-ink">
                 <Sparkles className="h-5 w-5 text-accent" /> Gợi ý giao bài
             </p>
             <p className="mb-2 text-[15px] text-muted">Từ số liệu học của lớp. Bấm một lần là giao.</p>

@@ -72,7 +72,7 @@ export default function ConfirmHost() {
                 className="w-full max-w-md rounded-[var(--radius-card)] bg-surface p-6 shadow-[var(--shadow-card)]"
                 onClick={(e) => e.stopPropagation()}
             >
-                <h2 id="confirm-title" className="font-serif text-[21px] font-semibold leading-snug text-ink">
+                <h2 id="confirm-title" className="font-display text-[21px] font-semibold leading-snug text-ink">
                     {p.title}
                 </h2>
                 {p.body && (

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Shuffle } from 'lucide-react';
+import { STAGE_MAIN, STAGE_SIDE } from '../ui';
 import { pickOne, weekKey, type Person } from '../../lib/classroom/tools';
 
 /** Who was called this week in this class, on this device (localStorage). */
@@ -66,11 +67,13 @@ export default function Picker({ classId, people, onAbsent }: { classId: string;
     };
 
     return (
-        <div className="flex h-full flex-col items-center justify-center gap-8 px-6 text-center">
-            <p className={`min-h-[6rem] text-6xl font-semibold tracking-tight md:text-8xl ${spinning ? 'text-muted' : 'text-ink'}`}>{shown?.name ?? 'Ai sẽ trả lời?'}</p>
-            {!spinning && shown && <p className="-mt-6 text-lg text-muted">Tuần này được gọi {called[shown.id] ?? 0} lần</p>}
+        <div className="flex h-full flex-col items-center justify-center gap-8 overflow-y-auto px-4 py-6 text-center">
+            <div className={`flex min-h-[15rem] w-full max-w-5xl flex-col items-center justify-center rounded-[36px] border-[3px] border-[var(--outline)] px-6 py-10 shadow-[8px_8px_0_var(--outline)] md:min-h-[22rem] ${shown && !spinning ? 'bg-lime' : 'bg-surface'}`}>
+                <p key={spinning ? 'spin' : (shown?.id ?? 'none')} aria-live="polite" className={`font-display leading-[1.05] text-ink ${spinning ? '' : 'pop'} ${(shown?.name.length ?? 0) > 16 ? 'text-5xl md:text-7xl' : 'text-6xl md:text-9xl'}`}>{shown?.name ?? 'Ai sẽ trả lời?'}</p>
+                {!spinning && shown && <p className="mt-4 text-lg font-semibold text-ink md:text-xl">Tuần này được gọi {called[shown.id] ?? 0} lần</p>}
+            </div>
             <div className="flex flex-wrap justify-center gap-3">
-                <button onClick={() => spin()} disabled={people.length === 0 || spinning} className="flex h-14 items-center gap-2 rounded-2xl bg-accent px-6 text-lg font-semibold text-on-accent disabled:opacity-50">
+                <button onClick={() => spin()} disabled={people.length === 0 || spinning} className={STAGE_MAIN}>
                     <Shuffle className="h-6 w-6" /> {shown ? 'Gọi em khác' : 'Gọi tên'}
                 </button>
                 {shown && !spinning && (
@@ -79,16 +82,17 @@ export default function Picker({ classId, people, onAbsent }: { classId: string;
                             onAbsent(shown.id);
                             spin(false, shown.id);
                         }}
-                        className="h-14 rounded-2xl border border-line-strong px-5 text-lg text-ink-2 hover:border-accent">
+                        className={STAGE_SIDE}
+                    >
                         Em này vắng, đổi
                     </button>
                 )}
             </div>
-            <label className="flex items-center gap-2 text-sm text-muted">
-                <input type="checkbox" checked={fair} onChange={(e) => setFair(e.target.checked)} className="h-4 w-4 accent-[var(--color-accent)]" />
+            <label className="flex min-h-11 items-center gap-2.5 text-[17px] font-medium text-ink">
+                <input type="checkbox" checked={fair} onChange={(e) => setFair(e.target.checked)} className="h-5 w-5 accent-[var(--color-ink)]" />
                 Ưu tiên em ít được gọi tuần này
             </label>
-            {people.length === 0 && <p className="text-sm text-warm">Cả lớp đang bị đánh dấu vắng. Mở “Điểm danh” để sửa.</p>}
+            {people.length === 0 && <p className="text-[17px] font-semibold text-ink">Cả lớp đang bị đánh dấu vắng. Mở “Điểm danh” để sửa.</p>}
         </div>
     );
 }
