@@ -51,7 +51,7 @@ export function checklist(f: GuideFacts): ChecklistItem[] {
     const items: (ChecklistItem & { need?: number })[] = [
         { id: 'learn', title: 'Học 10 từ đầu tiên', hint: 'Lật thẻ, đọc câu, chọn nghĩa đúng.', href: '/', done: f.words >= 10 },
         { id: 'review', title: 'Ôn lại một từ', hint: 'Từ đến hạn ôn nằm trong phiên Hôm nay.', href: '/review', done: f.recalls > 0 },
-        { id: 'blend', need: 1, title: 'Đọc một đoạn có từ của bạn chêm vào', hint: 'Dán đoạn tiếng Việt vào Blend, từ bạn học hiện ngay trong câu.', href: '/blend?from=guide', done: Boolean(f.blendTried) },
+        { id: 'blend', need: 1, title: 'Đọc một đoạn có từ của bạn chêm vào', hint: 'Chọn một bài trong Blend, từ bạn học hiện ngay trong câu.', href: '/blend?from=guide', done: Boolean(f.blendTried) },
         { id: 'speak', title: 'Nói một từ cho máy nghe', hint: 'Máy nghe rõ là từ lên bước Dùng.', href: '/speak', done: f.spoken > 0 },
         { id: 'write', need: 2, title: 'Viết một câu của bạn', hint: 'Một câu thật về hôm nay, có từ vừa học.', href: '/journal', done: f.sentences > 0 },
         { id: 'spot', need: 2, title: 'Bắt gặp một từ ngoài app', hint: 'Dán đoạn bạn đọc được, hoặc săn từ của tuần.', href: '/spot', done: f.sightings > 0 || f.met > 0 },

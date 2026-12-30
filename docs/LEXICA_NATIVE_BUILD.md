@@ -62,6 +62,14 @@ npx cap open ios           # chọn máy thật, đặt Team (tài khoản Apple
 - TestFlight, Play Internal Testing.
 
 
+## Blend trên điện thoại, bản web (#222, 30/12/2026)
+Không đợi app trên cửa hàng. Ba đường vào ở trang Blend, mỗi đường một chạm:
+- **Đọc ngay:** các bài ngắn Lexica tự viết (`app/data/reads.json`), lưu cùng bộ thẻ nên đọc được khi mất mạng. Bài nhiều từ của người học đứng trước, bài đã đọc xuống cuối. Viết bài mới thì dùng cụm có trong `lib/dial/rules*.ts` và đọc lại từng chỗ thay: "trứng vàng hai mặt" từng thành *duplicitous*.
+- **Android:** cài Lexica từ Chrome, rồi Chia sẻ → Lexica (`share_target` trong `manifest.json`). Mục này trước đây không hiện vì mọi icon trong manifest đều 404 nên Chrome không cài được app; `blendReads.test.ts` nay kiểm từng icon.
+- **iPhone:** Safari không cho web app nhận chia sẻ, nên sao chép link rồi bấm "Dán và đọc".
+
+Chưa thử trên máy thật. Trang ngoài danh sách `DIAL_SITES` và bài Facebook vẫn phải sao chép chữ. Blend chỉ có luật cho thẻ Chứng chỉ (`v…`), chưa có cho cụm Giao tiếp (`g…`).
+
 ## Tab "Lướt": Blend trong Facebook và Threads (#222, thử nghiệm)
 
 Bản thử: app mở `threads.com` hoặc `m.facebook.com` trong một tab trình duyệt của app (plugin `@capgo/inappbrowser`) và chèn script Blend. Người học lướt như thường, các từ đang học tự đổi sang tiếng Anh, chạm vào từ để xem nghĩa. Chạm và "Đã thuộc" được đưa về app (cùng đường với tiện ích Chrome).

@@ -24,6 +24,24 @@ export function firstUrl(text: string): string | null {
     return /https?:\/\/[^\s<>"']+/.exec(text)?.[0] ?? null;
 }
 
+/** What came in from the share sheet or a paste: a link the reader can open, a link it cannot, or text to read as it is. */
+export type Incoming = { kind: 'link' | 'site'; url: string } | { kind: 'text'; text: string };
+
+/**
+ * News apps share "a long headline + link", browsers only the link, Facebook a post with links in it.
+ * A link of a listed site wins unless a whole text came with it; any other link counts only on its own.
+ */
+export function readIncoming(raw: string): Incoming | null {
+    const text = raw.trim();
+    if (!text) return null;
+    const url = firstUrl(text)?.replace(/[).,;:!?\]]+$/, '');
+    if (url) {
+        const rest = text.replace(/https?:\/\/[^\s<>"']+/g, '').trim().length;
+        if (allowedUrl(url) ? rest < 400 : rest < 40) return { kind: allowedUrl(url) ? 'link' : 'site', url };
+    }
+    return { kind: 'text', text };
+}
+
 const MARK: Record<string, string> = { acute: '́', grave: '̀', tilde: '̃', circ: '̂', uml: '̈' };
 const NAMED: Record<string, string> = { nbsp: ' ', quot: '"', apos: "'", amp: '&', lt: '<', gt: '>', ndash: '–', mdash: '—', hellip: '…', ldquo: '“', rdquo: '”', lsquo: '‘', rsquo: '’' };
 
