@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import { IchXi } from './brand/IchXi';
+import { Emblem } from './brand/Emblem';
 import { buttonClass } from './ui';
 import { signInWithEmail, signInWithPassword } from '../lib/auth';
 
@@ -66,7 +66,7 @@ export default function AuthGate({ reason, onSent, redirectPath = '/buddy' }: Au
                     <h2 className="text-[32px] font-extrabold leading-none tracking-[-0.04em]">Đăng nhập</h2>
                     <p className="mt-2 text-[15px] font-medium leading-snug">{reason ?? 'Lưu tiến độ và kết nối với bạn bè.'}</p>
                 </div>
-                <IchXi pose="chao" className="h-24 w-24 shrink-0" />
+                <Emblem pose="chao" className="h-24 w-24 shrink-0" />
             </div>
             <div className="flex flex-col gap-3 p-5">
                 <p className="text-sm text-muted">Chưa có tài khoản thì nhập email và mật khẩu mới, app tạo luôn.</p>

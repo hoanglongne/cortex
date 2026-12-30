@@ -12,7 +12,7 @@ import { useSoundEffects } from '../hooks/useSoundEffects';
 import { HAPTIC, vibrate } from '../lib/engagement/haptics';
 import { DUR, EASE } from '../lib/motion';
 import { useTodayPlan } from '../hooks/useTodayPlan';
-import { STAGE_LABEL, STAGES, stepDelta, type Stage } from '../lib/journey/today';
+import { STAGE_LABEL, stepDelta, type Stage } from '../lib/journey/today';
 import { countSteps } from '../lib/journey/steps';
 import { BRANCH_LABEL, currentDay, dueCheckpoint, PATH_DAYS } from '../lib/journey/path';
 import { localDate } from '../lib/engagement/ghost';
@@ -37,11 +37,12 @@ import { ExpiryPlusCard } from '../components/PlusCard';
 import PledgeCard from '../components/PledgeCard';
 import { useFeatureTier } from '../hooks/useFeatureTier';
 import RecapHero from '../components/RecapHero';
+import ReviewOffer from '../components/ReviewOffer';
 import { classWordsToQueue } from '../lib/classes';
 
 /** What a stage works on, fixed when the stage starts so answers don't reshuffle it. */
 type Frozen =
-    | { stage: 'review'; ids: string[] }
+    | { stage: 'review'; ids: string[]; /** Asked first ("Ôn nhanh" or "Để mai"): the learner opened the day with new words. */ offer: boolean; due: number }
     | { stage: 'learn'; size: number }
     | { stage: 'listen'; scene: SceneKind }
     | { stage: 'read'; passageId: string | null; generate: string[] | null; fallbackId: string | null; quoteWord: string | null }
@@ -58,6 +59,8 @@ export default function TodayPage() {
     const { plan } = picks;
     const startToday = useLexicaStore((s) => s.startToday);
     const startExtraRound = useLexicaStore((s) => s.startExtraRound);
+    const setTodayFirst = useLexicaStore((s) => s.setTodayFirst);
+    const putOffReview = useLexicaStore((s) => s.putOffReview);
     const finishStage = useLexicaStore((s) => s.finishStage);
     const completeToday = useLexicaStore((s) => s.completeToday);
     const path = useLexicaStore((s) => s.path);
@@ -79,9 +82,13 @@ export default function TodayPage() {
             const more = new URLSearchParams(window.location.search).get('more') === '1';
             if (more && plan.complete) startExtraRound();
             else startToday();
+            // New words first: chosen on Home, or "Học thêm" tapped before today's session.
+            const first = new URLSearchParams(window.location.search).get('first');
+            if (first === 'learn' || first === 'review') setTodayFirst(first);
+            else if (more && !plan.complete) setTodayFirst('learn');
             capture('today_start', { next: plan.next ?? 'done', more });
         }
-    }, [startToday, startExtraRound, plan.next, plan.complete]);
+    }, [startToday, startExtraRound, setTodayFirst, plan.next, plan.complete]);
 
     useEffect(() => {
         if (frozen || !plan.next) return;
@@ -94,7 +101,7 @@ export default function TodayPage() {
             }
             setFrozen(
                 stage === 'review'
-                    ? { stage, ids: picks.reviewIds }
+                    ? { stage, ids: picks.reviewIds, offer: picks.learnFirst, due: picks.dueCount }
                     : stage === 'learn'
                       ? { stage, size: picks.newLeft }
                       : stage === 'listen'
@@ -147,7 +154,20 @@ export default function TodayPage() {
 
                 {/* Opacity only: a transform would break the fixed bars inside the stages. */}
                 <motion.div key={frozen?.stage ?? 'between'} className="mt-5" initial={stageShown ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: DUR.quick, ease: EASE.out }}>
-                    {frozen?.stage === 'review' && (
+                    {frozen?.stage === 'review' && frozen.offer && (
+                        <ReviewOffer
+                            ids={frozen.ids}
+                            due={frozen.due}
+                            onStart={() => setFrozen({ ...frozen, offer: false })}
+                            onLater={() => {
+                                putOffReview();
+                                setStageShown(true);
+                                capture('review_put_off', { due: frozen.due });
+                                setFrozen(null);
+                            }}
+                        />
+                    )}
+                    {frozen?.stage === 'review' && !frozen.offer && (
                         <ReviewSession dueCardIds={frozen.ids} subtitle={`${frozen.ids.length} từ đến hạn`} onDone={() => done('review')} />
                     )}
                     {frozen?.stage === 'learn' && (
@@ -180,8 +200,8 @@ export default function TodayPage() {
 function StageBar({ plan, active }: { plan: ReturnType<typeof useTodayPlan>['plan']; active: Stage | null }) {
     return (
         <ol data-testid="stage-bar" className="grid grid-cols-5 gap-2" aria-label="Các chặng hôm nay">
-            {STAGES.map((stage) => {
-                const s = plan.stages.find((x) => x.stage === stage)!;
+            {plan.stages.map((s) => {
+                const { stage } = s;
                 const on = active === stage;
                 return (
                     <li key={stage} aria-current={on ? 'step' : undefined} className="text-center">
@@ -285,6 +305,21 @@ function Skip({ text, onRetry, onDone }: { text: string; onRetry?: () => void; o
     );
 }
 
+/** The review was put off: one quiet way back to it, naming how many wait. */
+function ReviewWaiting() {
+    const { dueCount } = useTodayPlan();
+    if (dueCount === 0) return null;
+    return (
+        <Link data-testid="review-waiting" href="/review" className="lx-soft flex min-h-16 items-center justify-between gap-3 rounded-2xl bg-surface p-4 text-ink">
+            <span>
+                <span className="block font-extrabold">{dueCount} từ đang chờ ôn</span>
+                <span className="block text-sm text-muted">Mai ôn cũng được. Nếu còn một phút, ôn luôn nhé.</span>
+            </span>
+            <span aria-hidden>→</span>
+        </Link>
+    );
+}
+
 /** End of the day: the four numbers and what moved, then the rewards. */
 function Recap({ lucky, firstDay }: { lucky: LuckyReward[]; firstDay: boolean }) {
     const journeys = useLexicaStore((s) => s.journeys);
@@ -329,6 +364,8 @@ function Recap({ lucky, firstDay }: { lucky: LuckyReward[]; firstDay: boolean })
                     <p className="text-sm text-muted">{checkpoint === 30 ? '30 từ ngẫu nhiên từ 30 ngày qua.' : 'Xem bạn đã đi được bao xa so với mục tiêu.'}</p>
                 </Link>
             )}
+
+            {log?.reviewLater && <ReviewWaiting />}
 
             <SaveProgressCard />
 

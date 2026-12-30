@@ -11,7 +11,7 @@ import { canOffer, pickCandidate } from '../lib/engagement/mySentence';
 import { STATE_LABEL, type SessionState } from '../lib/engagement/session';
 import { useLexicaStore } from '../store/lexicaStore';
 import MySentencePanel from './MySentencePanel';
-import { IchXi } from './brand/IchXi';
+import { Emblem } from './brand/Emblem';
 import { TOPIC_BLOCK } from '../lib/brand';
 
 /**
@@ -61,7 +61,7 @@ export default function SessionRecap({
             <div className="lx-hard h-[460px] overflow-hidden rounded-[26px] bg-surface flex flex-col">
                 <div className="relative shrink-0 border-b-2 border-[var(--outline)] p-5 pb-4 text-[var(--on-block)]" style={{ background: TOPIC_BLOCK.people }}>
                 <p className="text-[34px] font-extrabold leading-none tracking-[-0.045em]">Xong phiên</p>
-                <IchXi pose={session.known * 2 >= session.count ? 'dung' : 'nghi'} className="pointer-events-none absolute right-4 top-1 h-20 w-20" />
+                <Emblem pose={session.known * 2 >= session.count ? 'dung' : 'nghi'} className="pointer-events-none absolute right-4 top-1 h-20 w-20" />
 
                 {session.known > 0 ? (
                     <div className="relative mt-7 grid grid-cols-3 gap-2">

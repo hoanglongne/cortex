@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Ear, Volume2, X } from 'lucide-react';
+import { Ear } from 'lucide-react';
 import { SOUND_LABEL } from '@cortex/classroom-lexica';
 import { useLexicaStore } from '../../store/lexicaStore';
 import { getCard } from '../../lib/content/repository';
@@ -10,7 +10,10 @@ import { SOUND_TIP } from '../../lib/pronunciation/sounds';
 import { exposures } from '../../lib/pronunciation/soundLog';
 import { loadDict, phonesOf, type Dict } from '../../lib/pronunciation/phones';
 import { speakVaried } from '../../lib/pronunciation/speech';
+import { TOPIC_BLOCK } from '../../lib/brand';
 import SpeakDrill from '../SpeakDrill';
+import { BlockSection } from '../ui/BlockSection';
+import HearPick from './HearPick';
 
 const ROUNDS = 4;
 const SAY = 5;
@@ -58,15 +61,15 @@ export default function SoundPractice({ kind, onDone }: { kind: ErrorKind; onDon
     if (round >= rounds.length) {
         return (
             <div className="space-y-4">
-                <div className="lx-soft rounded-[18px] bg-surface p-5">
-                    <p className="text-ink font-semibold">
+                <div className="lx-hard rounded-[24px] bg-surface p-5">
+                    <p className="text-xl font-extrabold tracking-[-0.02em] text-ink">
                         Nghe phân biệt: đúng {right}/{rounds.length}
                     </p>
                     <p className="mt-1 text-sm text-ink-2">{SOUND_TIP[kind]}</p>
                     {sayIds.length === 0 && (
                         <>
                             <p className="mt-3 text-sm text-muted">Bạn chưa học từ nào có âm này để luyện nói. Học thêm từ rồi quay lại nhé.</p>
-                            <button onClick={onDone} className="lx-hard lx-press mt-4 h-10 px-4 rounded-xl bg-accent text-on-accent font-extrabold">
+                            <button onClick={onDone} className="lx-hard lx-press mt-4 h-12 rounded-2xl bg-accent px-6 font-extrabold text-on-accent">
                                 Xong
                             </button>
                         </>
@@ -85,57 +88,39 @@ export default function SoundPractice({ kind, onDone }: { kind: ErrorKind; onDon
     const r = rounds[round];
     const done = picked !== null;
     return (
-        <div data-testid="sound-practice" className="lx-soft rounded-[18px] bg-surface p-5">
-            <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-accent">
-                <Ear className="w-4 h-4" /> Luyện 2 phút · {SOUND_LABEL[kind]}
-            </p>
-            <p className="mt-2 text-sm text-muted">
+        <BlockSection data-testid="sound-practice" color={TOPIC_BLOCK.social} title={`Luyện 2 phút: ${SOUND_LABEL[kind]}`} icon={<Ear />} bodyClassName="p-5">
+            <p className="text-sm text-muted">
                 Vòng {round + 1}/{rounds.length}: nghe 3 giọng đọc một từ, chọn đúng từ đó.
             </p>
-            <button
-                onClick={async () => {
+            <HearPick
+                options={r.pair}
+                answer={r.answer}
+                picked={picked}
+                played={played}
+                onPlay={() => {
                     setPlayed(true);
-                    await speakVaried(r.answer, 3);
+                    void speakVaried(r.answer, 3);
                 }}
-                className="lx-soft mt-4 h-11 px-4 rounded-xl bg-surface-2 text-ink flex items-center gap-2 hover:border-line-strong"
-            >
-                <Volume2 className="w-4 h-4" /> {played ? 'Nghe lại' : 'Nghe'}
-            </button>
-            <div className="mt-4 grid grid-cols-2 gap-2">
-                {r.pair.map((o) => {
-                    const cls = done && o === r.answer ? '!border-ink bg-accent text-on-accent' : done && o === picked ? 'border-danger/60 text-muted' : 'border-line text-ink hover:border-line-strong';
-                    return (
-                        <button
-                            key={o}
-                            disabled={!played || done}
-                            onClick={() => {
-                                setPicked(o);
-                                if (o === r.answer) setRight((n) => n + 1);
-                            }}
-                            className={`h-14 rounded-xl border text-lg font-semibold lowercase disabled:opacity-60 ${cls}`}
-                        >
-                            {done && o === r.answer && <Check className="inline w-4 h-4 mr-1 text-accent" />}
-                            {done && o === picked && o !== r.answer && <X className="inline w-4 h-4 mr-1 text-danger" />}
-                            {o}
-                        </button>
-                    );
-                })}
-            </div>
+                onPick={(o) => {
+                    setPicked(o);
+                    if (o === r.answer) setRight((n) => n + 1);
+                }}
+            />
             {done && (
                 <div className="mt-4 flex items-center justify-between gap-3">
-                    <p className={`text-sm ${picked === r.answer ? 'text-accent' : 'text-ink-2'}`}>{picked === r.answer ? 'Đúng rồi.' : `Đó là “${r.answer}”. Nghe lại để thấy khác ở đâu.`}</p>
+                    <p className="font-bold text-ink">{picked === r.answer ? 'Đúng rồi.' : `Đó là “${r.answer}”. Nghe lại để thấy khác ở đâu.`}</p>
                     <button
                         onClick={() => {
                             setRound(round + 1);
                             setPicked(null);
                             setPlayed(false);
                         }}
-                        className="lx-hard lx-press h-10 px-4 rounded-xl bg-accent text-on-accent font-extrabold shrink-0"
+                        className="lx-hard lx-press h-12 shrink-0 rounded-2xl bg-accent px-6 font-extrabold text-on-accent"
                     >
                         Tiếp
                     </button>
                 </div>
             )}
-        </div>
+        </BlockSection>
     );
 }

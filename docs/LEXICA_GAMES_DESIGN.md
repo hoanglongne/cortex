@@ -365,14 +365,14 @@ Mỗi game chơi trên một khối màu (`Stage` trong `app/play/scenes/parts.t
 | Từ nói dối | Bốn nghi phạm, kẻ nói dối bị dài mũi |
 | Thám tử từ | Manh mối ghim giấy, đáp án bị đóng dấu Loại |
 | Điền đoạn | Trang sách thiếu một từ |
-| Nâng cấp câu | Ích Xì leo thêm một bậc mỗi câu đúng |
+| Nâng cấp câu | Quân cờ leo thêm một bậc mỗi câu đúng |
 | Gõ | Máy đánh chữ, chữ đang gõ hiện lên giấy |
 | Mưa từ | Bầu trời đổi màu theo cấp, mái nhà là vạch cuối |
 | Hành trình | Đường bảy tầng, mỗi phòng là một cánh cửa |
-| Trùm cuối | Ích Xì đấu trùm, trùm đổi màu và dán băng khi mất máu |
+| Trùm cuối | Người chơi đấu trùm, trùm đổi màu và dán băng khi mất máu |
 | Nối chuỗi | Chuỗi mắt xích, đối thủ là robot |
 | Bẫy chữ | Quân chữ trên bảng gỗ |
-| Ghép | Thẻ có Ích Xì ngủ ở lưng |
+| Ghép | Lưng thẻ có hình đồ vật |
 | Nghe chép / Nghe và điền / Nghe và bắt từ | Băng cassette / radio và giấy vở / radio |
 | Chợ Đêm | Khách có mặt mũi đứng trước quầy, thẻ bày trên quầy, đèn lồng là Uy tín |
 

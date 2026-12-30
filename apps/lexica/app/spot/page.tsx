@@ -13,7 +13,7 @@ import { collection, huntCaught, pickHunt, placeLabel, placeMap, PLACES, snippet
 import { Button, buttonClass, Chip, EmptyState } from '../components/ui';
 import { BlockSection, fieldClass } from '../components/ui/BlockSection';
 import { SectionHero } from '../components/ui/SectionHero';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { topicOf } from '../lib/engagement/collection';
 import { BRAND, TOPIC_BLOCK } from '../lib/brand';
 
@@ -58,7 +58,7 @@ function Spot() {
                         <CollectionSection />
                     </>
                 ) : (
-                    <SectionHero color={TOPIC_BLOCK.social} title="Bắt gặp" hint="Học vài từ trước đã, rồi quay lại để ý chúng ngoài đời." back="Luyện" art={<IchXi pose="nghi" className="h-28 w-28" />}>
+                    <SectionHero color={TOPIC_BLOCK.social} title="Bắt gặp" hint="Học vài từ trước đã, rồi quay lại để ý chúng ngoài đời." back="Luyện" art={<Emblem pose="nghi" className="h-28 w-28" />}>
                         <Link href="/" className={buttonClass('primary', 'lg', 'mt-4 w-full')}>Học vài từ</Link>
                     </SectionHero>
                 )}
@@ -115,7 +115,7 @@ function HuntSection() {
                 title="Bắt gặp"
                 back="Luyện"
                 hint="Để ý 5 từ này ngoài app tuần này: tin nhắn, video, bài đọc."
-                art={<IchXi pose={full ? 'dung' : 'nghe'} className="-mr-1 h-24 w-24 sm:h-28 sm:w-28" />}
+                art={<Emblem pose={full ? 'dung' : 'nghe'} className="-mr-1 h-24 w-24 sm:h-28 sm:w-28" />}
             >
                 <div className="mt-4 flex items-center gap-3">
                     <span className="flex flex-1 gap-1.5" aria-hidden>

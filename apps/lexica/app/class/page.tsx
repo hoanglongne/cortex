@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ClipboardCheck, Crown, LogOut, School, Swords, Trophy } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AuthGate from '../components/AuthGate';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { Button, buttonClass } from '../components/ui';
 import { BlockSection, fieldClass } from '../components/ui/BlockSection';
 import { BlockTile, TileText } from '../components/ui/BlockTile';
@@ -65,7 +65,7 @@ export default function ClassPage() {
                     back="Tôi"
                     fallback="/me"
                     hint={!user ? 'Vào lớp của trung tâm, học đúng bài được giao.' : mine.length > 0 ? 'Từ của lớp luôn được chia trước trong phiên Hôm nay.' : classes === null ? 'Đang tải lớp của bạn…' : 'Bạn chưa ở lớp nào. Nhập mã lớp giáo viên gửi để bắt đầu.'}
-                    art={<IchXi pose="chao" className="h-24 w-24 sm:h-28 sm:w-28" />}
+                    art={<Emblem pose="ban" className="h-24 w-24 sm:h-28 sm:w-28" />}
                 >
                     {teaching && TEACH_URL && (
                         <a href={TEACH_URL} className="mt-3 inline-block text-sm font-bold underline underline-offset-4">Trang giáo viên</a>

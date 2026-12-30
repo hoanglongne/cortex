@@ -7,7 +7,7 @@ import { getCard, getPassages, getQuotes, isTooEasy, useContentVersion } from '.
 import { readPassages } from '../lib/engagement/reading';
 import { canGenerateReading } from '../lib/content/generated';
 import { localDate } from '../lib/engagement/ghost';
-import { extraNewLeft, learnSize, logFor, newWordsLeft, pickPassage, pickQuoteWord, pickSpeakWords, planToday, reviewIds, SPEAK_WORDS, wordsToRead, type Stage, type TodayPlan } from '../lib/journey/today';
+import { extraNewLeft, learnSize, logFor, isLearnFirst, newWordsLeft, pickPassage, pickQuoteWord, pickSpeakWords, planToday, QUICK_REVIEW, REVIEW_CAP, reviewIds, SPEAK_WORDS, wordsToRead, type Stage, type TodayPlan } from '../lib/journey/today';
 import { classWordsToRefresh, newClassWords, onlyClassWords } from '../lib/classes';
 import { sceneForToday, type SceneKind } from '../lib/games/scenes';
 import { newCardsLeft } from '../lib/journey/talkLeft';
@@ -16,6 +16,10 @@ import type { Passage } from '../lib/content/passages';
 export interface TodayPicks {
     plan: TodayPlan;
     reviewIds: string[];
+    /** Every due word, also those over the day's cap. */
+    dueCount: number;
+    /** Học opens the day, a short Ôn is offered after it. */
+    learnFirst: boolean;
     /** Size of the Học stage (the pace, an extra round or a class lesson). */
     newLeft: number;
     /** 2+ in an extra round ("Học thêm"). */
@@ -50,6 +54,7 @@ export function useTodayPlan(): TodayPicks {
     const dailyGoal = useLexicaStore((s) => s.dailyGoal);
     const [now] = useState(() => Date.now());
     const todayLearned = useLexicaStore((s) => s.todayLearnedWords);
+    const usuallyLearnFirst = useLexicaStore((s) => s.learnFirst);
     const lastReset = useLexicaStore((s) => s.lastLearnedWordsReset);
     const [read] = useState(() => (typeof window === 'undefined' ? new Set<string>() : readPassages()));
 
@@ -102,8 +107,10 @@ export function useTodayPlan(): TodayPicks {
         const toSpeak = pickSpeakWords(journeys, learnedToday, undefined, spokenToday);
         // Nothing remembered yet (a hard first day): say the words met today, never an empty stage.
         const speakIds = toSpeak.length > 0 ? toSpeak : studiedToday.filter((id) => getCard(id) && !isTooEasy(id) && !spokenToday(id)).slice(0, SPEAK_WORDS);
+        const learnFirst = isLearnFirst(log, usuallyLearnFirst);
         const plan = planToday({
             log,
+            learnFirst: usuallyLearnFirst,
             dueCount: due.length,
             reopen,
             newLeft,
@@ -114,6 +121,6 @@ export function useTodayPlan(): TodayPicks {
             canRead: Boolean(passage || generate || quoteWord || (canGenerateReading() && newLeft >= 2)),
             speakCount: speakIds.length || (newLeft > 0 && !log?.done.includes('learn') ? 1 : 0),
         });
-        return { plan, reviewIds: reviewIds(due), newLeft, round, scene: sceneForToday(path?.branch ?? null, daysDone.length), passage, generate, fallback, quoteWord, speakIds, learnedToday };
-    }, [version, cardProgress, journeys, allJourneys, spokenAt, knownWords, todayLog, daysDone, path, dailyGoal, todayLearned, lastReset, read, now]);
+        return { plan, reviewIds: reviewIds(due, learnFirst ? QUICK_REVIEW : REVIEW_CAP), dueCount: due.length, learnFirst, newLeft, round, scene: sceneForToday(path?.branch ?? null, daysDone.length), passage, generate, fallback, quoteWord, speakIds, learnedToday };
+    }, [version, cardProgress, journeys, allJourneys, spokenAt, knownWords, todayLog, daysDone, path, dailyGoal, todayLearned, lastReset, read, now, usuallyLearnFirst]);
 }

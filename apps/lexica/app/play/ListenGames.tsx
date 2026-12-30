@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Headphones, Turtle, Volume2 } from 'lucide-react';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { Cassette, Radio } from '../components/brand/GameArt';
 import { AudioService } from '../lib/audio/AudioService';
 import { checkDictation, dictationPoints, fillOk, gotWord, PACE_LABEL, PACES, paceRate, type Checked, type DictationRound, type FillRound, type LinkedRound, type Pace } from '../lib/games/listen';
@@ -148,7 +148,7 @@ export function DictateGame({ rounds, onAgain }: { rounds: DictationRound[]; onA
                             <button onClick={() => void say(q.sentence, paceRate(1))} className="mt-1 flex min-h-11 items-center gap-1.5 text-[15px] font-bold underline"><Headphones className="h-5 w-5" /> Nghe lại câu này</button>
                         </div>
                         <div className="flex items-center gap-3">
-                            <IchXi pose={checked.accuracy >= 0.8 ? 'dung' : checked.accuracy >= 0.5 ? 'nghe' : 'sai'} className="h-20 w-20 shrink-0" />
+                            <Emblem pose={checked.accuracy >= 0.8 ? 'dung' : checked.accuracy >= 0.5 ? 'nghe' : 'sai'} className="h-20 w-20 shrink-0" />
                             <div>
                                 <p className="text-xl font-extrabold tracking-[-0.03em]">Đúng {Math.round(checked.accuracy * 100)}% · +{gain} điểm</p>
                                 {checked.extra.length > 0 && <p data-prose className="text-[15px] font-medium">Bạn gõ thừa: {checked.extra.slice(0, 4).join(', ')}</p>}
@@ -253,7 +253,7 @@ export function FillGame({ rounds, onAgain }: { rounds: FillRound[]; onAgain: ()
                 {done ? (
                     <>
                         <div className="flex items-center gap-3">
-                            <IchXi pose={right.every(Boolean) ? 'dung' : right.some(Boolean) ? 'nghe' : 'sai'} className="h-20 w-20 shrink-0" />
+                            <Emblem pose={right.every(Boolean) ? 'dung' : right.some(Boolean) ? 'nghe' : 'sai'} className="h-20 w-20 shrink-0" />
                             <p className="text-xl font-extrabold tracking-[-0.03em]">Đúng {right.filter(Boolean).length}/{q.answers.length} chỗ</p>
                         </div>
                         <button onClick={next} className={`${NEXT} mt-auto`}>{i + 1 >= rounds.length ? 'Xem kết quả' : 'Bài tiếp'}</button>
@@ -317,7 +317,7 @@ export function LinkedGame({ rounds, onAgain }: { rounds: LinkedRound[]; onAgain
             <Stage color={GAME_COLOR.linked}>
                 <p><span className={PILL}>Câu {i + 1}/{rounds.length}</span></p>
                 <div className="flex items-end gap-1">
-                    <IchXi pose={picked === null ? 'nghe' : picked === q.answer ? 'dung' : 'sai'} className="h-32 w-32 shrink-0" />
+                    <Emblem pose={picked === null ? 'nghe' : picked === q.answer ? 'dung' : 'sai'} className="h-32 w-32 shrink-0" />
                     <div className={`${PLATE} mb-6 min-w-0 flex-1 rounded-bl-[5px] p-3.5`} aria-live="polite">
                         {picked === null ? (
                             <p data-prose className="text-lg font-extrabold leading-tight">{q.twin ? 'Bạn nghe được câu nào?' : 'Câu này đầy đủ là gì?'}</p>

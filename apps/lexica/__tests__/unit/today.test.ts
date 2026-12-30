@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EXTRA_WORDS, extraNewLeft, learnSize, logFor, newWordsLeft, pickPassage, wordsToRead, pickQuoteWord, pickSpeakWords, planLine, planToday, REVIEW_CAP, reviewIds, stepDelta, type Stage } from '../../app/lib/journey/today';
+import { EXTRA_WORDS, extraNewLeft, learnSize, logFor, newWordsLeft, pickPassage, wordsToRead, pickQuoteWord, pickSpeakWords, planLine, planToday, QUICK_REVIEW, REVIEW_CAP, reviewIds, stepDelta, type Stage } from '../../app/lib/journey/today';
 import { currentDay, dueCheckpoint, expectedBy, finalTestWords, finishLine, mostMissed, nextLevel, pathCells, pathDays, shareOfExpected } from '../../app/lib/journey/path';
 import { knownAlready, meet, sayClearly, understand, type Journeys } from '../../app/lib/journey/steps';
 
@@ -61,6 +61,22 @@ describe('Today plan', () => {
         expect(planToday({ ...base, log: log([], 2) }).next).toBe('read');
         // The first session has none
         expect(planToday({ ...base, canListen: false, log: log(['learn']) }).next).toBe('read');
+    });
+
+    it('lets new words open the day, with a short review after them that can wait', () => {
+        const base = { dueCount: 40, newLeft: 10, canRead: true, speakCount: 3 };
+        const log = (more: object, done: Stage[] = []) => ({ date: '2026-12-30', done, start: zero, ...more });
+        const p = planToday({ ...base, log: log({ first: 'learn' }) });
+        expect(p.stages.map((s) => s.stage)).toEqual(['learn', 'review', 'listen', 'read', 'speak']);
+        expect(p.next).toBe('learn');
+        expect(p.stages[1].size).toBe(QUICK_REVIEW);
+        expect(planToday({ ...base, newLeft: 0, log: log({ first: 'learn' }, ['learn']) }).next).toBe('review');
+        // "Để mai": the session goes on, and the day can still be finished
+        expect(planToday({ ...base, newLeft: 0, log: log({ first: 'learn', reviewLater: true }, ['learn']) }).next).toBe('read');
+        expect(planToday({ ...base, newLeft: 0, log: log({ first: 'learn', reviewLater: true }, ['learn', 'read', 'speak']) }).complete).toBe(true);
+        // The usual order from Cài đặt, unless today was chosen otherwise
+        expect(planToday({ ...base, log: null, learnFirst: true }).next).toBe('learn');
+        expect(planToday({ ...base, log: log({ first: 'review' }), learnFirst: true }).next).toBe('review');
     });
 
     it('caps review and is complete when every stage is done or empty', () => {

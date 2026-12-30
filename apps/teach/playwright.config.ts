@@ -4,9 +4,9 @@ import { defineConfig, devices } from '@playwright/test';
  * Screenshots and accessibility checks for Teach (issue #177). Supabase is faked in the browser
  * (e2e/fake.ts), so no account or project is needed:
  *
- *   NEXT_PUBLIC_SUPABASE_URL=https://fake.supabase.test NEXT_PUBLIC_SUPABASE_ANON_KEY=x npx next build
+ *   NEXT_PUBLIC_SUPABASE_URL=https://fake.supabase.test NEXT_PUBLIC_SUPABASE_ANON_KEY=x NEXT_PUBLIC_LEXICA_URL=https://lexica.test npx next build
  *   NEXT_PUBLIC_SUPABASE_URL=https://fake.supabase.test NEXT_PUBLIC_SUPABASE_ANON_KEY=x npx next start --port 3010
- *   pnpm e2e
+ *   NEXT_PUBLIC_LEXICA_URL=https://lexica.test pnpm e2e
  *
  * Screenshots go to e2e/shots (not committed), or to $SHOT_DIR.
  */

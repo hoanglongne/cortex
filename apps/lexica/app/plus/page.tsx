@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { buttonClass } from '../components/ui';
 import { SectionHero } from '../components/ui/SectionHero';
 import { TOPIC_BLOCK as C } from '../lib/brand';
@@ -102,7 +102,7 @@ function PlusPage() {
     return (
         <div className="min-h-screen bg-bg px-4 py-6">
             <div className="mx-auto max-w-xl space-y-5">
-                <SectionHero color={C.study} title="Plus" hint="Dùng AI nhiều hơn mỗi ngày. Phần học vẫn luôn miễn phí: học từ, ôn, luyện nói, sao lưu." back="Tôi" fallback="/me" art={<IchXi pose="dung" className="h-28 w-28" />} />
+                <SectionHero color={C.study} title="Plus" hint="Dùng AI nhiều hơn mỗi ngày. Phần học vẫn luôn miễn phí: học từ, ôn, luyện nói, sao lưu." back="Tôi" fallback="/me" art={<Emblem pose="dung" className="h-28 w-28" />} />
 
                 {shown === 'signin' && (
                     <p className="lx-soft rounded-2xl bg-surface p-4 text-[15px] text-ink">

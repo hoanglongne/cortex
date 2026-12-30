@@ -47,6 +47,7 @@ const answers: Record<string, unknown> = {
     classroom_parents: { links: {}, reports: {} },
     classroom_week_metrics: {},
     lexica_class_scores: {},
+    writing_class_list: [],
     lexica_class_score_history: {},
     classroom_org_overview: { id: ORG, name: 'Trung tâm Sao Mai', seats: 30, used: 3, teachers: [], classes: [] },
 };

@@ -36,7 +36,7 @@ export type Mood = 'wait' | 'happy' | 'sad';
 const MOUTH: Record<Mood, string> = { wait: 'M46 64H58', happy: 'M43 62Q52 71 61 62', sad: 'M44 67Q52 59 60 67' };
 const FRINGE = 'M28 48Q30 22 52 22Q74 22 76 48Q62 44 54 32Q46 44 28 48z';
 
-/** A friend or a customer, drawn like Ích Xì: thick ink lines, flat colours. */
+/** A friend or a customer, drawn like Emblem: thick ink lines, flat colours. */
 export function Person({ who, mood = 'wait', className }: { who: Who; mood?: Mood; className?: string }) {
     const { hair, hairColor, skin, shirt } = LOOK[who];
     const line = { stroke: INK, strokeWidth: 3.5, strokeLinejoin: 'round' as const };

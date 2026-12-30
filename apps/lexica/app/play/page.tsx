@@ -14,7 +14,7 @@ import { loadMemory } from '../lib/games/marketMemory';
 import Stall from '../components/brand/Stall';
 import { MIN_WORDS, usePool } from './usePool';
 import GameIcon from '../components/brand/GameIcon';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { SectionHero } from '../components/ui/SectionHero';
 import { TOPIC_BLOCK } from '../lib/brand';
 import { GAME_COLOR, type GameId } from './theme';
@@ -133,7 +133,7 @@ export default function PlayPage() {
                     title="Chơi"
                     back="Luyện"
                     hint="Từ sai quay lại phần ôn, từ đúng được tính một lần nhớ."
-                    art={<IchXi pose={met ? 'dung' : 'chao'} className="-mb-3 -mr-1 h-28 w-28" />}
+                    art={<Emblem pose={met ? 'dung' : 'chao'} className="-mb-3 -mr-1 h-28 w-28" />}
                 >
                     {/* Today's goal */}
                     <div data-testid="game-goal" className="mt-4">

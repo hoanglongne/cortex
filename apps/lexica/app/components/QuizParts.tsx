@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Check, X } from 'lucide-react';
 import { ARENA_SHAPES } from '@cortex/classroom';
-import { IchXi, type IchXiPose } from './brand/IchXi';
+import { Emblem, type EmblemKind } from './brand/Emblem';
 import { buttonClass } from './ui';
 
 /**
@@ -59,8 +59,8 @@ export function QuizChoice({ k, picked, lang, children, ...rest }: { k: number; 
     );
 }
 
-/** The end of a quiz: a coloured block with Ích Xì, the outcome and the score. */
-export function QuizResult({ color, pose, title, score, children }: { color: string; pose: IchXiPose; title: string; score?: React.ReactNode; children?: React.ReactNode }) {
+/** The end of a quiz: a coloured block with a drawing, the outcome and the score. */
+export function QuizResult({ color, pose, title, score, children }: { color: string; pose: EmblemKind; title: string; score?: React.ReactNode; children?: React.ReactNode }) {
     return (
         <div className="lx-hard w-full rounded-[28px] p-5 text-[var(--on-block)]" style={{ background: color }}>
             <div className="flex items-end justify-between gap-3">
@@ -68,7 +68,7 @@ export function QuizResult({ color, pose, title, score, children }: { color: str
                     <p className="text-[30px] font-extrabold leading-[1.05] tracking-[-0.04em]" data-prose>{title}</p>
                     {score && <p className="mt-3 text-[44px] font-extrabold leading-none tracking-[-0.05em] tabular-nums">{score}</p>}
                 </div>
-                <IchXi pose={pose} className="-mb-1 h-28 w-28 shrink-0" />
+                <Emblem pose={pose} className="-mb-1 h-28 w-28 shrink-0" />
             </div>
             {children && <div className="mt-3 text-[15px] font-medium leading-snug">{children}</div>}
         </div>
@@ -104,7 +104,7 @@ export function QuizExit({ href, onClick, children }: { href: string; onClick?: 
 export function QuizWait({ error, text = 'Đang mở…' }: { error?: string; text?: string }) {
     return (
         <div className="lx-hard mt-4 flex items-center gap-3 rounded-[28px] p-5 text-[var(--on-block)]" style={{ background: error ? 'var(--topic-love)' : 'var(--topic-life)' }}>
-            <IchXi pose={error ? 'sai' : 'nghi'} className="h-20 w-20 shrink-0" />
+            <Emblem pose={error ? 'sai' : 'nghi'} className="h-20 w-20 shrink-0" />
             <p className="min-w-0 text-lg font-extrabold leading-snug" data-prose>{error || text}</p>
         </div>
     );

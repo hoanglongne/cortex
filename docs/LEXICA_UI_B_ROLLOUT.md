@@ -93,7 +93,7 @@ So 2 tuần trước và sau D4, rồi sau D6:
 - số phiên mỗi tuần.
 
 ## 9. Vẽ lại nốt các màn còn cũ (từ 26/12/2026)
-Sau D6, nhiều màn mới đổi màu và viền, chưa có khối màu hay Ích Xì. Chia ba lô:
+Sau D6, nhiều màn mới đổi màu và viền, chưa có khối màu hay hình minh hoạ (Ích Xì lúc đó, nay là hình đồ vật). Chia ba lô:
 
 | Lô | Màn | Trạng thái |
 |---|---|---|

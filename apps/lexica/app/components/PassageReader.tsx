@@ -17,7 +17,7 @@ import { parseTurns } from '../lib/content/dialogue';
 import { usesWord } from '../lib/journey/outside';
 import DialogueScene, { bubbleClass, SpeakerName } from './DialogueScene';
 import BackLink from './BackLink';
-import { IchXi } from './brand/IchXi';
+import { Emblem } from './brand/Emblem';
 import { Button, buttonClass, Chip, Option } from './ui';
 import { TOPIC_BLOCK } from '../lib/brand';
 import { passageColor } from '../lib/content/passageColor';
@@ -367,7 +367,7 @@ function FinishCard({ reviewed, added, questions, onDone }: { reviewed: number; 
                     <p className="text-[30px] font-extrabold leading-none tracking-[-0.04em]">Xong một bài!</p>
                     <p className="mt-2 text-[15px] font-medium leading-snug" data-prose>{finishLine(reviewed, added)}</p>
                 </div>
-                <IchXi pose="dung" className="h-24 w-24 shrink-0" />
+                <Emblem pose="dung" className="h-24 w-24 shrink-0" />
             </div>
             {questions.length > 0 && (
                 <div className="lx-soft space-y-5 rounded-[24px] bg-surface p-5">

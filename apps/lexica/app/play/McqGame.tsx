@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { SPRING } from '../lib/motion';
 import { TILTS } from '../lib/brand';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { Fuse, Radio, Suspect } from '../components/brand/GameArt';
 import { Flame, Volume2 } from 'lucide-react';
 import { AudioService } from '../lib/audio/AudioService';
@@ -135,7 +135,7 @@ export default function McqGame({ mode, rounds: dealt, onAgain }: { mode: McqMod
                             <p className="text-[28px] font-extrabold leading-none tracking-[-0.04em]">{settled ? (right ? 'Bắt trúng rồi!' : 'Nhầm người rồi') : 'Ai đang nói dối?'}</p>
                             <p data-prose className="text-[15px] font-medium leading-snug">Ba cụm có thật, một cụm bị tráo từ.</p>
                         </div>
-                        <IchXi pose={settled ? (right ? 'dung' : 'sai') : 'nghi'} className="h-28 w-28 shrink-0" />
+                        <Emblem pose={settled ? (right ? 'dung' : 'sai') : 'nghi'} className="h-28 w-28 shrink-0" />
                     </div>
                 )}
 
@@ -146,7 +146,7 @@ export default function McqGame({ mode, rounds: dealt, onAgain }: { mode: McqMod
                                 <span className={PILL}>Vụ {i + 1}/{rounds.length}</span>
                                 <p className="text-[28px] font-extrabold leading-none tracking-[-0.04em]">Từ nào đây?</p>
                             </div>
-                            <IchXi pose={settled ? (right ? 'dung' : 'sai') : 'nghi'} className="h-24 w-24 shrink-0" />
+                            <Emblem pose={settled ? (right ? 'dung' : 'sai') : 'nghi'} className="h-24 w-24 shrink-0" />
                         </div>
                         <ul className="space-y-2.5">
                             {shown.map((c, k) => (
@@ -200,14 +200,14 @@ export default function McqGame({ mode, rounds: dealt, onAgain }: { mode: McqMod
     );
 }
 
-/** Ích Xì climbs one step for each sentence said better. */
+/** The marker climbs one step for each sentence said better. */
 function Stairs({ at, total, pose }: { at: number; total: number; pose: 'nghi' | 'dung' | 'sai' }) {
     const step = Math.min(at, total - 1);
     return (
         <div aria-hidden className="flex h-40 items-end border-b-2 border-[var(--on-block)]">
             {Array.from({ length: total }, (_, k) => (
                 <span key={k} className={`relative flex-1 border-2 border-b-0 border-[var(--on-block)] ${k > 0 ? 'border-l-0' : ''} ${k < at ? 'bg-accent' : 'bg-white'}`} style={{ height: 14 + k * 9 }}>
-                    {k === step && <motion.span layoutId="climber" transition={SPRING.soft} className="absolute bottom-full left-1/2 -ml-8 block h-16 w-16"><IchXi pose={pose} className="h-16 w-16" /></motion.span>}
+                    {k === step && <motion.span layoutId="climber" transition={SPRING.soft} className="absolute bottom-full left-1/2 -ml-8 block h-16 w-16"><Emblem pose={pose} className="h-16 w-16" /></motion.span>}
                 </span>
             ))}
         </div>

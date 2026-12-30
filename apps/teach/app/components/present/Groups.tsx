@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Users } from 'lucide-react';
+import { STAGE_MAIN, stageChip } from '../ui';
 import { makeGroups, type GroupMode, type Person } from '../../lib/classroom/tools';
 
 const MODES: { id: GroupMode; label: string; hint: string }[] = [
@@ -9,6 +10,9 @@ const MODES: { id: GroupMode; label: string; hint: string }[] = [
     { id: 'random', label: 'Ngẫu nhiên', hint: 'Bốc thăm' },
     { id: 'similar', label: 'Cùng trình độ', hint: 'Em cùng sức ngồi với nhau' },
 ];
+
+/** Group headers, told apart from the back of the room. */
+const WALL = ['bg-lime', 'bg-pink', 'bg-sky', 'bg-gold', 'bg-violet', 'bg-orange'];
 
 /**
  * "Chia nhóm": groups of 2–6 from those present, three ways. The level
@@ -22,40 +26,40 @@ export default function Groups({ people }: { people: Person[] }) {
     const make = () => setGroups(makeGroups(people, size, mode, Math.random));
 
     return (
-        <div className="flex h-full flex-col gap-6 overflow-y-auto px-6 py-6">
-            <div className="flex flex-wrap items-end justify-center gap-6">
+        <div className="flex h-full flex-col gap-6 overflow-y-auto px-4 py-6 sm:px-8">
+            <div className="stage-card mx-auto flex w-full max-w-6xl flex-wrap items-end gap-x-8 gap-y-4 rounded-[24px] border-2 border-[var(--outline)] bg-surface p-4 sm:p-5">
                 <div>
-                    <p className="mb-1.5 text-sm text-muted">Mỗi nhóm</p>
-                    <div className="flex gap-1">
+                    <p className="mb-1.5 text-[15px] font-semibold text-ink">Mỗi nhóm</p>
+                    <div className="flex gap-1.5">
                         {[2, 3, 4, 5, 6].map((n) => (
-                            <button key={n} onClick={() => setSize(n)} aria-pressed={size === n} className={`h-11 w-11 rounded-xl border text-lg ${size === n ? 'border-accent bg-accent-soft font-semibold text-accent-strong' : 'border-line-strong text-ink-2'}`}>
+                            <button key={n} onClick={() => setSize(n)} aria-pressed={size === n} className={stageChip(size === n)}>
                                 {n}
                             </button>
                         ))}
                     </div>
                 </div>
                 <div>
-                    <p className="mb-1.5 text-sm text-muted">Cách chia</p>
-                    <div className="flex gap-1">
+                    <p className="mb-1.5 text-[15px] font-semibold text-ink">Cách chia</p>
+                    <div className="flex flex-wrap gap-1.5">
                         {MODES.map((m) => (
-                            <button key={m.id} onClick={() => setMode(m.id)} aria-pressed={mode === m.id} title={m.hint} className={`h-11 rounded-xl border px-3 text-sm ${mode === m.id ? 'border-accent bg-accent-soft font-semibold text-accent-strong' : 'border-line-strong text-ink-2'}`}>
+                            <button key={m.id} onClick={() => setMode(m.id)} aria-pressed={mode === m.id} title={m.hint} className={stageChip(mode === m.id)}>
                                 {m.label}
                             </button>
                         ))}
                     </div>
                 </div>
-                <button onClick={make} disabled={people.length < 2} className="flex h-11 items-center gap-2 rounded-xl bg-accent px-5 font-semibold text-on-accent disabled:opacity-50">
+                <button onClick={make} disabled={people.length < 2} className={`${STAGE_MAIN} w-full sm:ml-auto sm:w-auto`}>
                     <Users className="h-5 w-5" /> {groups ? 'Chia lại' : 'Chia nhóm'}
                 </button>
             </div>
             {groups && (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     {groups.map((g, i) => (
-                        <section key={i} className="rounded-2xl border border-line bg-surface p-5">
-                            <p className="font-mono text-sm text-accent-strong">Nhóm {i + 1}</p>
-                            <ul className="mt-2 space-y-1">
+                        <section key={`${i}-${g.map((p) => p.id).join()}`} className="pop overflow-hidden rounded-[24px] border-[3px] border-[var(--outline)] bg-surface shadow-[5px_5px_0_var(--outline)]" style={{ animationDelay: `${i * 70}ms` }}>
+                            <p className={`border-b-[3px] border-[var(--outline)] px-5 py-2 font-display text-2xl text-on-block ${WALL[i % WALL.length]}`}>Nhóm {i + 1}</p>
+                            <ul className="space-y-1.5 px-5 py-4">
                                 {g.map((p) => (
-                                    <li key={p.id} className="text-2xl text-ink">
+                                    <li key={p.id} className="text-2xl font-semibold leading-tight text-ink xl:text-3xl">
                                         {p.name}
                                     </li>
                                 ))}
@@ -64,7 +68,12 @@ export default function Groups({ people }: { people: Person[] }) {
                     ))}
                 </div>
             )}
-            {!groups && <p className="text-center text-muted">{people.length} em có mặt. Chọn cách chia rồi bấm “Chia nhóm”.</p>}
+            {!groups && (
+                <div className="m-auto max-w-xl text-center text-ink">
+                    <p className="font-display text-5xl leading-none md:text-7xl">{people.length} em có mặt</p>
+                    <p className="mt-4 text-xl font-medium">{MODES.find((m) => m.id === mode)!.hint}</p>
+                </div>
+            )}
         </div>
     );
 }

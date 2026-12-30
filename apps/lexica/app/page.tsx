@@ -26,6 +26,7 @@ import TierNote from './components/TierNote';
 import AccountChip from './components/AccountChip';
 import { useFeatureTier } from './hooks/useFeatureTier';
 import Motivation from './components/Motivation';
+import BuddyHome from './components/BuddyHome';
 import DailyProgress from './components/DailyProgress';
 // Level selection now handled by route: /level-select
 import { useLexicaStore, initializeLexicaStore } from './store/lexicaStore';
@@ -386,6 +387,7 @@ function HomeContent() {
             <ErrorBoundary>
               <TodayCard />
             </ErrorBoundary>
+            {tier >= 1 && <BuddyHome />}
             <BlendCard />
             {/* Home does one job: start today's session. Of the cards below, only the first that has
                 something to say shows (a card with nothing to say renders nothing, so the first child
@@ -413,7 +415,7 @@ function HomeContent() {
           <div className="w-full max-w-xl mx-auto flex flex-col gap-4 lg:max-w-none lg:self-start">
             <PaceCard />
             <StepLine />
-            {tier >= 2 && <Motivation variant="column" />}
+            {tier >= 2 && <Motivation />}
           </div>
         )}
       </main>

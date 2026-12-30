@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import CortexSection from '../components/CortexSection';
 import LearningSettings, { SettingsCard, ToggleRow } from '../components/LearningSettings';
 import DeviceVoiceCard from '../components/DeviceVoiceCard';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { buttonClass } from '../components/ui';
 import { SectionHero } from '../components/ui/SectionHero';
 import AuthGate from '../components/AuthGate';
@@ -22,8 +22,8 @@ function SettingsPageContent() {
     const currentStreak = useLexicaStore(state => state.currentStreak);
     const soundEnabled = useLexicaStore(state => state.soundEnabled);
     const toggleSound = useLexicaStore(state => state.toggleSound);
-    const autoReviewInDeck = useLexicaStore(state => state.autoReviewInDeck);
-    const toggleAutoReview = useLexicaStore(state => state.toggleAutoReview);
+    const learnFirst = useLexicaStore(state => state.learnFirst);
+    const toggleLearnFirst = useLexicaStore(state => state.toggleLearnFirst);
     const resetProgress = useLexicaStore(state => state.resetProgress);
     const { click } = useSoundEffects();
 
@@ -32,17 +32,17 @@ function SettingsPageContent() {
     return (
         <div className="min-h-screen bg-bg px-4 py-6">
             <div className="mx-auto max-w-xl space-y-5">
-                <SectionHero color="var(--topic-social)" title="Cài đặt" back="Tôi" fallback="/me" art={<IchXi pose="chao" className="h-24 w-24" />} />
+                <SectionHero color="var(--topic-social)" title="Cài đặt" back="Tôi" fallback="/me" art={<Emblem pose="chinh" className="h-24 w-24" />} />
 
                 <LearningSettings />
 
                 <SettingsCard title="Âm thanh và ôn tập">
                     <ToggleRow title="Âm thanh" hint="Tiếng kêu nhỏ khi vuốt thẻ và trả lời." on={soundEnabled} onChange={() => { click(); toggleSound(); }} />
                     <ToggleRow
-                        title="Xen từ cũ vào lúc học"
-                        hint={autoReviewInDeck ? 'Mỗi phiên thêm vài từ tới hạn ôn vào chồng thẻ.' : 'Đang tắt: từ cũ chỉ ôn ở trang Ôn.'}
-                        on={autoReviewInDeck}
-                        onChange={() => { click(); toggleAutoReview(); }}
+                        title="Học từ mới trước"
+                        hint={learnFirst ? 'Phiên mỗi ngày mở bằng từ mới, xong mời ôn 5 từ sắp quên.' : 'Đang tắt: phiên mỗi ngày ôn trước rồi mới học từ mới.'}
+                        on={learnFirst}
+                        onChange={() => { click(); toggleLearnFirst(); }}
                     />
                     <DeviceVoiceCard />
                     <PronPackSetting />
@@ -64,7 +64,7 @@ function SettingsPageContent() {
                     <div role="dialog" aria-modal="true" aria-labelledby="reset-title" className="lx-hard w-full max-w-md rounded-[28px] bg-surface p-5" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-start justify-between gap-3">
                             <h2 id="reset-title" className="text-[28px] font-extrabold leading-none tracking-[-0.04em] text-ink">Xoá hết thật à?</h2>
-                            <IchXi pose="sai" className="-mt-2 h-20 w-20 shrink-0" />
+                            <Emblem pose="sai" className="-mt-2 h-20 w-20 shrink-0" />
                         </div>
                         <ul className="mt-2 list-disc space-y-1 pl-5 text-[15px] text-ink">
                             <li>{learnedCount} từ đã học</li>

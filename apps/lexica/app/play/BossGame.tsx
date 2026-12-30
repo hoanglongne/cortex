@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Flame, Shield } from 'lucide-react';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { Monster } from '../components/brand/GameArt';
 import { SPRING } from '../lib/motion';
 import { answer, CRIT_COMBO, fightScore, liveScore, newFight, over, SHIELD_COMBO, STRIKE_SECONDS, won, type Strike } from '../lib/games/boss';
@@ -103,10 +103,10 @@ export default function BossGame({ rounds, onAgain }: { rounds: BossRound[]; onA
                     <motion.span animate={left <= 5 ? { scale: [1, 1.15, 1] } : undefined} transition={{ repeat: Infinity, duration: 0.6 }} className={`flex h-11 w-11 items-center justify-center rounded-full border-2 border-[var(--on-block)] font-extrabold tabular-nums ${left <= 5 ? 'bg-[#B3261A] text-white' : 'bg-white'}`}>{left}s</motion.span>
                 </div>
 
-                {/* Ích Xì against the boss */}
+                {/* The player against the boss */}
                 <div className="relative flex items-end justify-between border-b-4 border-[var(--on-block)] px-1">
                     <motion.span animate={face === 'hurt' ? { x: [0, 60, 0] } : face === 'angry' ? { x: [0, -10, 6, 0] } : undefined} transition={{ duration: 0.4 }} className="relative block">
-                        <IchXi pose={face === 'hurt' ? 'dung' : face === 'angry' ? 'sai' : 'nghi'} className="h-24 w-24" />
+                        <Emblem pose={face === 'hurt' ? 'dung' : face === 'angry' ? 'sai' : 'nghi'} className="h-24 w-24" />
                         {fight.shield && <Shield aria-label="Khiên sẵn sàng" className="absolute -right-3 bottom-2 h-10 w-10" fill="#8CD4FF" stroke="var(--on-block)" strokeWidth={2} />}
                     </motion.span>
                     <Monster life={fight.boss} state={face} className="h-36" />

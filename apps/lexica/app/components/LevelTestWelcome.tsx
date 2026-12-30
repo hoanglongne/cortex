@@ -3,7 +3,7 @@
 import { SectionHero } from './ui/SectionHero';
 import { BlockTile, TileText } from './ui/BlockTile';
 import { buttonClass } from './ui';
-import { IchXi } from './brand/IchXi';
+import { Emblem } from './brand/Emblem';
 import { LEVEL_COLOR } from './brand/LevelArt';
 import { LEVELS } from '../lib/levels';
 import { useSoundEffects } from '../hooks/useSoundEffects';
@@ -15,7 +15,7 @@ export default function LevelTestWelcome({ onStartTest, onSkipToManual, hasLevel
     const { buttonPress, click } = useSoundEffects();
     return (
         <div className="mx-auto max-w-xl space-y-4">
-            <SectionHero color="var(--topic-study)" title="Đo vốn từ" hint="Làm một bài ngắn, app chọn từ vừa sức cho bạn." back={hasLevel ? 'Quay lại' : null} fallback="/" art={<IchXi pose="nghi" className="h-24 w-24" />}>
+            <SectionHero color="var(--topic-study)" title="Đo vốn từ" hint="Làm một bài ngắn, app chọn từ vừa sức cho bạn." back={hasLevel ? 'Quay lại' : null} fallback="/" art={<Emblem pose="nghi" className="h-24 w-24" />}>
                 <ul className="mt-4 flex flex-wrap gap-2">
                     {FACTS.map((f) => (
                         <li key={f} className="whitespace-nowrap rounded-xl border-2 border-[var(--outline)] bg-white px-2.5 py-1 text-sm font-bold">{f}</li>

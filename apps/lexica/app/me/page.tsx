@@ -12,7 +12,7 @@ import { levelDef } from '../lib/levels';
 import { CORTEX_HUB_URL } from '../lib/cortexConfig';
 import { TOPIC_BLOCK as C } from '../lib/brand';
 import AccountCard from '../components/AccountCard';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { BlockTile, ScreenTitle, TileText } from '../components/ui/BlockTile';
 import { useFeatureTier } from '../hooks/useFeatureTier';
 import { nextTierHint } from '../lib/tiers';
@@ -63,13 +63,20 @@ export default function MePage() {
                         </BlockTile>
                     )}
                     {tier >= 1 && <ScoreTile tall={tier < 2} />}
-                    {tier >= 2 && (
-                        <BlockTile href="/buddy" color={C.people} className="h-[58px] items-center justify-center">
-                            <TileText small title="Bạn học" />
+                    {tier >= 1 && (
+                        <BlockTile href="/buddy" color={C.people} className="col-span-2 min-h-[96px] items-center justify-between gap-3 px-4 py-3.5">
+                            <TileText title="Bạn học" hint="Giữ chuỗi đôi, thách đấu, gửi quà từ vựng" />
+                            <span aria-hidden className="flex shrink-0">
+                                {[C.love, C.money, C.work].map((color, i) => (
+                                    <span key={color} className={`grid h-11 w-11 place-items-center rounded-full border-2 border-[var(--on-block)] ${i ? '-ml-3' : ''}`} style={{ background: color }}>
+                                        <svg viewBox="0 0 24 24" className="h-7 w-7"><path d="M8 10v1M16 10v1M8 15q4 4 8 0" fill="none" stroke="var(--on-block)" strokeWidth="2.6" strokeLinecap="round" /></svg>
+                                    </span>
+                                ))}
+                            </span>
                         </BlockTile>
                     )}
                     {showClass && (
-                        <BlockTile href="/class" color={C.social} className={`h-[58px] items-center justify-center ${tier >= 2 ? '' : 'col-span-2'}`}>
+                        <BlockTile href="/class" color={C.social} className="col-span-2 h-[58px] items-center px-4">
                             <TileText small title="Lớp học" />
                         </BlockTile>
                     )}
@@ -127,7 +134,7 @@ function LearnerCard() {
                     {c.hieu > 0 ? <><span className="block whitespace-nowrap">{c.hieu} từ</span><span className="block whitespace-nowrap">đã hiểu</span></> : <><span className="block">Chào</span><span className="block whitespace-nowrap">bạn mới</span></>}
                 </h2>
             </div>
-            <IchXi pose={c.hieu > 0 ? 'dung' : 'chao'} className="pointer-events-none absolute right-2 top-1 h-[140px] w-[140px]" />
+            <Emblem pose={c.hieu > 0 ? 'dung' : 'chao'} className="pointer-events-none absolute right-2 top-1 h-[140px] w-[140px]" />
             <dl data-testid="step-numbers" className="relative grid grid-cols-4 divide-x-2 divide-[var(--on-block)] border-t-2 border-[var(--on-block)] bg-white">
                 {STEPS.map((step) => (
                     <div key={step} title={STEP_HINT[step]} className={`flex flex-col-reverse items-center py-2.5 ${step === 'dung' ? 'bg-accent' : ''}`}>

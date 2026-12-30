@@ -7,7 +7,7 @@ import { finished, newMemory, pairCount, timeBonus, turn, turnBack, type Memory 
 import type { GameAnswer, GameCard } from '../lib/games/rounds';
 import { matchBoard } from '../lib/games/rounds';
 import { Bar, Over } from './Shell';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { PILL, PLATE, SMALL } from './parts';
 import { Stage } from './scenes/parts';
 import { GAME_COLOR } from './theme';
@@ -179,7 +179,7 @@ function MatchBoardGame({ cards, mode, pairs, onAgain }: { cards: GameCard[]; mo
                 <motion.div className="absolute inset-0 [transform-style:preserve-3d]" animate={{ rotateY: up ? 180 : 0, scale: foundPair ? [1, 1.07, 1] : 1 }} transition={{ rotateY: { duration: 0.35 }, scale: { duration: 0.3, delay: 0.3 } }}>
                     <div className="lx-hard absolute inset-0 flex items-center justify-center rounded-[16px] bg-[#FF7BA0] [backface-visibility:hidden]">
                         <span aria-hidden className="absolute inset-1.5 rounded-[11px] border-2 border-[var(--on-block)] opacity-40" />
-                        <IchXi pose="ngu" className="h-3/5 w-3/5" />
+                        <Emblem pose="ngu" className="h-3/5 w-3/5" />
                     </div>
                     {front}
                 </motion.div>

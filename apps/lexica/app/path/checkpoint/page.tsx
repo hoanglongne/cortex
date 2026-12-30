@@ -8,7 +8,7 @@ import { Share2 } from 'lucide-react';
 import { useLexicaStore } from '../../store/lexicaStore';
 import BackLink from '../../components/BackLink';
 import StepList from '../../components/StepList';
-import { IchXi } from '../../components/brand/IchXi';
+import { Emblem } from '../../components/brand/Emblem';
 import { buttonClass, Option } from '../../components/ui';
 import { SectionHero } from '../../components/ui/SectionHero';
 import { TOPIC_BLOCK as C } from '../../lib/brand';
@@ -73,7 +73,7 @@ function NotYet({ day, done }: { day: number; done: number | null }) {
                 hint={done === null ? 'Bắt đầu lộ trình 30 ngày để tới mốc này.' : day === PATH_DAYS ? 'nữa là về đích.' : `nữa là tới mốc ngày ${day}.`}
                 back="Lộ trình"
                 fallback="/path"
-                art={<IchXi pose={n > 0 ? 'chao' : 'nghi'} className="-mt-10 h-[84px] w-[84px]" />}
+                art={<Emblem pose={n > 0 ? 'chao' : 'nghi'} className="-mt-10 h-[84px] w-[84px]" />}
             >
                 <div role="img" aria-label={`Đã học ${n}/${day} ngày`} className={`mt-5 grid gap-1.5 ${day === PATH_DAYS ? 'grid-cols-10' : 'grid-cols-7'}`}>
                     {Array.from({ length: day }, (_, i) => (
@@ -123,7 +123,7 @@ function Weekly({ day }: { day: number }) {
                 hint={`đã Nhớ sau ${day} ngày`}
                 back="Lộ trình"
                 fallback="/path"
-                art={<IchXi pose={pct >= 90 ? 'dung' : 'nghi'} className="h-28 w-28" />}
+                art={<Emblem pose={pct >= 90 ? 'dung' : 'nghi'} className="h-28 w-28" />}
             >
                 {expected.nho > 0 && (
                     <>
@@ -189,7 +189,7 @@ function FinalTest() {
     if (questions.length < 5) {
         return (
             <>
-                <SectionHero color={C.love} title="Chưa đủ từ" hint="Học thêm vài từ trong lộ trình này rồi quay lại làm bài kiểm tra nhé." back="Lộ trình" fallback="/path" art={<IchXi pose="nghi" className="h-24 w-24" />} />
+                <SectionHero color={C.love} title="Chưa đủ từ" hint="Học thêm vài từ trong lộ trình này rồi quay lại làm bài kiểm tra nhé." back="Lộ trình" fallback="/path" art={<Emblem pose="nghi" className="h-24 w-24" />} />
                 <Link href="/" className={buttonClass('primary', 'lg', 'w-full')}>
                     Học tiếp
                 </Link>
@@ -243,7 +243,7 @@ function FinalResult() {
     const f = path.finished!;
     return (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} data-testid="final-result" className="space-y-5">
-            <SectionHero color={C.love} title={`${f.score}/${f.total}`} hint={finishLine(f.counts)} back="Lộ trình" fallback="/path" art={<IchXi pose="dung" className="h-32 w-32" />} />
+            <SectionHero color={C.love} title={`${f.score}/${f.total}`} hint={finishLine(f.counts)} back="Lộ trình" fallback="/path" art={<Emblem pose="dung" className="h-32 w-32" />} />
             <StepList counts={f.counts} />
             <Link href="/path/setup?next=1" className={buttonClass('primary', 'lg', 'w-full')}>
                 Lộ trình mới

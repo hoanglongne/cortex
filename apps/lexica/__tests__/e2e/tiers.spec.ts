@@ -1,6 +1,6 @@
 /**
  * Feature tiers (app/lib/tiers.ts, docs/LEXICA_DECK_AND_TIERS_PLAN.md part B):
- * the phone's bar has 3 tabs at F0 and adds Luyện at F1 (Album and Bạn học are rows in Tôi from F2); Tôi lets
+ * the phone's bar has 3 tabs at F0 and adds Luyện at F1 (Tôi has Bạn học from F1 and Album from F2); Tôi lets
  * the learner open everything early; a new tier gets one quiet note on Home.
  */
 import { test, expect, type Page } from '@playwright/test';
@@ -38,6 +38,7 @@ test.describe('Feature tiers', () => {
     await expect(tabs(page)).toHaveText(['Hôm nay', 'Luyện', 'Từ của tôi', 'Tôi'], { timeout: 10_000 });
     const note = page.getByTestId('tier-note');
     await expect(note).toContainText('Đã mở Luyện');
+    await expect(page.getByTestId('buddy-home')).toBeVisible();
     await note.getByRole('button', { name: 'Đóng' }).click();
     await expect(note).toHaveCount(0);
     // Remembered (a reload here would inject the test state again)
@@ -45,7 +46,7 @@ test.describe('Feature tiers', () => {
     expect(seen).toBe(1);
   });
 
-  test('F2 after 7 days: Album and Bạn học in Tôi, no note for a learner who already had them', async ({ page }) => {
+  test('F2 after 7 days: Album in Tôi, no note for a learner who already had them', async ({ page }) => {
     await injectLexicaState(page, makeBypassState({ tierUnlocked: 0, tierSeen: -1, daysDone: days(7) }));
     await page.goto('/');
     await expect(tabs(page)).toHaveText(['Hôm nay', 'Luyện', 'Từ của tôi', 'Tôi'], { timeout: 10_000 });

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { QueryPage, useQueryParam } from '../lib/useQueryParam';
 import { useAuth } from '../context/AuthContext';
 import AuthGate from '../components/AuthGate';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { Button } from '../components/ui';
 import { fieldClass } from '../components/ui/BlockSection';
 import { SectionHero } from '../components/ui/SectionHero';
@@ -54,7 +54,7 @@ function JoinPage() {
     return (
         <div className="min-h-screen bg-bg px-4 py-6">
             <div className="max-w-md mx-auto space-y-4">
-                <SectionHero color={TOPIC_BLOCK.social} title="Vào lớp" back={null} hint={<>Mã lớp <b className="tracking-widest">{clean}</b></>} art={<IchXi pose="chao" className="h-28 w-28" />}>
+                <SectionHero color={TOPIC_BLOCK.social} title="Vào lớp" back={null} hint={<>Mã lớp <b className="tracking-widest">{clean}</b></>} art={<Emblem pose="chao" className="h-28 w-28" />}>
                     {user && (
                         <div className="mt-5 space-y-3">
                             <input value={shownName} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Tên hiện trong lớp" aria-label="Tên hiện trong lớp" className={`${fieldClass} h-12 w-full text-base font-bold`} />

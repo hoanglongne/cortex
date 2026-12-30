@@ -13,7 +13,7 @@ import { arenaQuestions, arenaTeams, fillTeams, forgettingWords, guessers, hardW
 import type { Person } from '../../lib/classroom/tools';
 import { useArenaHost } from '../../lib/useArenaHost';
 import type { IndexCard, WordIndex } from '../../modules/lexica/words';
-import { ErrorNote, errorText } from '../ui';
+import { ErrorNote, errorText, STAGE_MAIN, STAGE_SIDE, stageChip } from '../ui';
 
 /** Answer tiles: colour and shape, the same as on the phones. */
 export const TILE = ['bg-arena-1', 'bg-arena-2', 'bg-arena-3', 'bg-arena-4'];
@@ -52,10 +52,10 @@ export default function Arena({ board, words, people, onTeach }: { board: Board;
     };
     if (room) return <Stage roomId={room} words={words} people={people} onTeach={onTeach} onClose={(again) => { setRetry(again); open(null); }} />;
     return (
-        <>
+        <div className="h-full overflow-y-auto px-4 py-6 sm:py-10">
             <Setup board={board} words={words} retry={retry} onOpened={open} />
             <History classId={board.class.id} />
-        </>
+        </div>
     );
 }
 
@@ -97,34 +97,32 @@ function Setup({ board, words, retry, onOpened }: { board: Board; words: WordInd
     const cards = useMemo<IndexCard[]>(() => (words ? sourceWords(board, source).map((id) => words.byId.get(id)).filter((c): c is IndexCard => Boolean(c)) : []), [board, source, words]);
     const usable = Math.min(count, cards.length);
 
-    const chip = (on: boolean) => `h-11 rounded-full border px-4 text-[15px] ${on ? 'border-accent bg-accent-soft font-semibold text-accent-strong' : 'border-line-strong text-ink-2 hover:bg-surface-2'}`;
-
     return (
-        <div className="h-full overflow-y-auto px-5 py-10">
-            <div className="mx-auto max-w-2xl">
-                <h2 className="font-serif text-[34px] font-semibold leading-tight text-ink">Đấu trường từ vựng</h2>
+        <div className="stage-card mx-auto max-w-3xl rounded-[32px] border-[3px] border-[var(--outline)] bg-surface p-5 shadow-[8px_8px_0_var(--outline)] sm:p-9">
+            <div>
+                <h2 className="font-display text-[40px] leading-[1.02] text-ink sm:text-[52px]">Đấu trường từ vựng</h2>
                 <p className="mt-2 text-ink-2">Cả lớp trả lời trên điện thoại trong Lexica. Đúng và nhanh thì nhiều điểm; máy chủ tính giờ nên không ai gian được.</p>
 
                 <section className="mt-10">
                     <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.06em] text-muted">Hỏi từ nào</p>
                     <div className="flex flex-wrap gap-2">
                         {retry && retry.length >= 3 && (
-                            <button className={chip(!storyOn && source.kind === 'cards')} onClick={() => { setStoryOn(false); setSource({ kind: 'cards', ids: retry }); }}>
+                            <button className={stageChip(!storyOn && source.kind === 'cards')} onClick={() => { setStoryOn(false); setSource({ kind: 'cards', ids: retry }); }}>
                                 {retry.length} từ khó ván trước
                             </button>
                         )}
                         {lessons.length > 0 && (
-                            <button className={chip(!storyOn && source.kind === 'lesson')} onClick={() => { setStoryOn(false); setSource({ kind: 'lesson', assignmentId: lessons[0].id }); }}>
+                            <button className={stageChip(!storyOn && source.kind === 'lesson')} onClick={() => { setStoryOn(false); setSource({ kind: 'lesson', assignmentId: lessons[0].id }); }}>
                                 Một bài giao
                             </button>
                         )}
-                        <button className={chip(!storyOn && source.kind === 'forgetting')} disabled={forgetting.length < 3} onClick={() => { setStoryOn(false); setSource({ kind: 'forgetting' }); }} title={forgetting.length < 3 ? 'Chưa đủ từ: cần số liệu ôn từ Lexica' : undefined}>
+                        <button className={stageChip(!storyOn && source.kind === 'forgetting')} disabled={forgetting.length < 3} onClick={() => { setStoryOn(false); setSource({ kind: 'forgetting' }); }} title={forgetting.length < 3 ? 'Chưa đủ từ: cần số liệu ôn từ Lexica' : undefined}>
                             Từ cả lớp sắp quên{forgetting.length >= 3 ? ` (${forgetting.length})` : ''}
                         </button>
-                        <button className={chip(!storyOn && source.kind === 'all')} onClick={() => { setStoryOn(false); setSource({ kind: 'all' }); }}>
+                        <button className={stageChip(!storyOn && source.kind === 'all')} onClick={() => { setStoryOn(false); setSource({ kind: 'all' }); }}>
                             Mọi bài của lớp
                         </button>
-                        <button className={chip(storyOn)} onClick={loadStories} title="Cả lớp bỏ phiếu chọn đường trong một câu chuyện cụm động từ">
+                        <button className={stageChip(storyOn)} onClick={loadStories} title="Cả lớp bỏ phiếu chọn đường trong một câu chuyện cụm động từ">
                             Truyện Synapse
                         </button>
                     </div>
@@ -165,7 +163,7 @@ function Setup({ board, words, retry, onOpened }: { board: Board; words: WordInd
                         <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.06em] text-muted">Số câu</p>
                         <div className="flex gap-2">
                             {COUNTS.map((n) => (
-                                <button key={n} className={chip(count === n)} onClick={() => setCount(n)}>
+                                <button key={n} className={stageChip(count === n)} onClick={() => setCount(n)}>
                                     {n}
                                 </button>
                             ))}
@@ -175,7 +173,7 @@ function Setup({ board, words, retry, onOpened }: { board: Board; words: WordInd
                         <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.06em] text-muted">Mỗi câu</p>
                         <div className="flex gap-2">
                             {SECONDS.map((n) => (
-                                <button key={n} className={chip(seconds === n)} onClick={() => setSeconds(n)}>
+                                <button key={n} className={stageChip(seconds === n)} onClick={() => setSeconds(n)}>
                                     {n} giây
                                 </button>
                             ))}
@@ -187,14 +185,14 @@ function Setup({ board, words, retry, onOpened }: { board: Board; words: WordInd
                     <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.06em] text-muted">Cách chơi</p>
                     <div className="flex flex-wrap items-center gap-2">
                         {ARENA_MODES.map((m) => (
-                            <button key={m.id} className={chip(mode === m.id)} onClick={() => setMode(m.id)} aria-pressed={mode === m.id}>
+                            <button key={m.id} className={stageChip(mode === m.id)} onClick={() => setMode(m.id)} aria-pressed={mode === m.id}>
                                 {m.label}
                             </button>
                         ))}
                         {mode === 'team' && (
                             <span className="ml-2 flex items-center gap-2">
                                 {[2, 3, 4].map((n) => (
-                                    <button key={n} className={chip(teams === n)} onClick={() => setTeams(n)} aria-label={`${n} đội`}>
+                                    <button key={n} className={stageChip(teams === n)} onClick={() => setTeams(n)} aria-label={`${n} đội`}>
                                         {n} đội
                                     </button>
                                 ))}
@@ -260,7 +258,7 @@ function Setup({ board, words, retry, onOpened }: { board: Board; words: WordInd
                                 setBusy(false);
                             }
                         }}
-                        className="h-12 rounded-[10px] bg-accent px-6 text-[17px] font-semibold text-on-accent hover:bg-accent-strong disabled:opacity-40"
+                        className={STAGE_MAIN}
                     >
                         {busy ? 'Đang mở…' : 'Mở phòng'}
                     </button>
@@ -357,10 +355,12 @@ function Lobby({ host, people, onStart, onKick, onCancel }: { host: ArenaHost; p
     return (
         <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center px-5 py-10 text-center">
             <p className="text-[17px] text-ink-2">Mở Lexica trên điện thoại → Lớp học → Vào đấu trường, hoặc vào</p>
-            <p className="mt-1 font-mono text-[22px] font-semibold text-accent-strong">{link}</p>
-            <p className="mt-8 text-[13px] font-semibold uppercase tracking-[0.12em] text-muted">Mã phòng</p>
-            <div className="mt-1 flex flex-wrap items-center justify-center gap-8">
-                <p className="font-mono text-[72px] font-bold leading-none tracking-[0.18em] text-ink tabular sm:text-[112px]">{host.code}</p>
+            <p className="mt-1 font-display text-[28px] text-ink">{link}</p>
+            <div className="stage-card mt-6 flex flex-wrap items-center justify-center gap-x-12 gap-y-6 rounded-[36px] border-[3px] border-[var(--outline)] bg-surface px-6 py-8 shadow-[8px_8px_0_var(--outline)] sm:px-12">
+                <div>
+                    <p className="text-lg font-bold text-ink">Mã phòng</p>
+                    <p className="font-mono text-[64px] font-bold leading-none tracking-[0.12em] text-ink tabular sm:text-[120px]">{host.code}</p>
+                </div>
                 {LEXICA_URL && (
                     <div className="flex flex-col items-center gap-2">
                         <QrCode text={`${LEXICA_URL}/arena?code=${host.code}`} label={`Mã QR vào phòng ${host.code}`} className="h-40 w-40 rounded-[12px] sm:h-52 sm:w-52" />
@@ -368,7 +368,7 @@ function Lobby({ host, people, onStart, onKick, onCancel }: { host: ArenaHost; p
                     </div>
                 )}
             </div>
-            <p className="mt-10 flex items-center gap-2 text-[17px] text-ink-2">
+            <p className="mt-10 flex items-center gap-2 text-[22px] font-bold text-ink">
                 <Users className="h-5 w-5" /> {host.players.length} em đã vào{host.guests ? ' · khách cũng vào được bằng mã' : ''}
             </p>
             {team ? (
@@ -394,7 +394,7 @@ function Lobby({ host, people, onStart, onKick, onCancel }: { host: ArenaHost; p
             ) : (
                 <ul className="mt-4 flex max-w-3xl flex-wrap justify-center gap-2">
                     {host.players.map((p) => (
-                        <li key={p.user_id} className="flex items-center gap-2 rounded-full bg-surface px-4 py-2 text-[17px] text-ink shadow-[var(--shadow-card)]">
+                        <li key={p.user_id} className="pop flex items-center gap-2 rounded-[14px] border-2 border-[var(--outline)] bg-surface px-4 py-2 text-xl font-bold text-ink">
                             {p.name}
                             {p.guest && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[12px] font-semibold text-muted">khách</span>}
                             {p.guest && (
@@ -408,14 +408,14 @@ function Lobby({ host, people, onStart, onKick, onCancel }: { host: ArenaHost; p
             )}
             <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
                 {team && host.players.length > 1 && (
-                    <button onClick={reshuffle} className="flex h-14 items-center gap-2 rounded-[12px] border border-line-strong bg-surface px-5 text-[17px] text-ink hover:bg-surface-2">
+                    <button onClick={reshuffle} className={STAGE_SIDE}>
                         <Shuffle className="h-5 w-5" /> Chia đều lại
                     </button>
                 )}
-                <button disabled={host.players.length === 0} onClick={() => void onStart(team ? split : null)} className="h-14 rounded-[12px] bg-accent px-8 text-[19px] font-semibold text-on-accent hover:bg-accent-strong disabled:opacity-40">
+                <button disabled={host.players.length === 0} onClick={() => void onStart(team ? split : null)} className={STAGE_MAIN}>
                     Bắt đầu · {host.total} câu
                 </button>
-                <button onClick={onCancel} className="text-muted hover:text-ink hover:underline">
+                <button onClick={onCancel} className="min-h-11 px-2 font-semibold text-ink underline underline-offset-4">
                     Huỷ phòng
                 </button>
             </div>
@@ -442,38 +442,40 @@ function Question({ host, left, onLock, onNext, isLast }: { host: ArenaHost; lef
                     <span>{q.answered}/{host.players.length} em đã trả lời</span>
                 ) : (
                     <span className="flex items-center gap-4">
-                        <span className="tabular">{q.answered}/{host.players.length} em đã trả lời</span>
-                        <span className={`font-mono text-[34px] font-bold tabular ${secs <= 5 ? 'text-warm' : 'text-ink'}`}>{secs}</span>
+                        <span className="font-semibold tabular">{q.answered}/{host.players.length} em đã trả lời</span>
+                        <span className={`flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-[var(--outline)] font-display text-[32px] tabular ${secs <= 5 ? 'bg-warm text-white' : 'bg-surface text-ink'}`}>{secs}</span>
                     </span>
                 )}
             </div>
             {!reveal && (
-                <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-2">
-                    <div className="h-full rounded-full bg-accent transition-[width] duration-200" style={{ width: `${(left / (host.seconds * 1000)) * 100}%` }} />
+                <div className="mt-3 h-4 overflow-hidden rounded-full border-2 border-[var(--outline)] bg-surface">
+                    <div className="h-full bg-lime transition-[width] duration-200" style={{ width: `${(left / (host.seconds * 1000)) * 100}%` }} />
                 </div>
             )}
-            <p className="mt-8 text-center text-[17px] text-muted">{q.kind === 'story' ? 'Cả lớp chọn gì?' : q.kind === 'word' ? 'Từ nào có nghĩa này?' : 'Từ này nghĩa là gì?'}</p>
-            <p lang={q.kind === 'word' || q.kind === 'story' ? 'vi' : 'en'} className={`mt-2 text-center font-serif font-semibold leading-tight text-ink ${q.kind === 'story' ? 'mx-auto max-w-4xl text-[28px] sm:text-[36px]' : 'text-[44px] sm:text-[64px]'}`}>
+            <div key={q.idx} className="stage-card pop mt-6 rounded-[28px] border-[3px] border-[var(--outline)] bg-surface px-5 py-8 shadow-[6px_6px_0_var(--outline)]">
+            <p className="text-center text-[17px] font-semibold text-muted">{q.kind === 'story' ? 'Cả lớp chọn gì?' : q.kind === 'word' ? 'Từ nào có nghĩa này?' : 'Từ này nghĩa là gì?'}</p>
+            <p lang={q.kind === 'word' || q.kind === 'story' ? 'vi' : 'en'} className={`mt-2 text-center font-display font-semibold leading-tight text-ink ${q.kind === 'story' ? 'mx-auto max-w-4xl text-[28px] sm:text-[36px]' : 'text-[44px] sm:text-[64px]'}`}>
                 {q.prompt}
             </p>
-            <div className={`mt-10 grid gap-4 ${reveal && (top.length || host.team_scores?.length) ? 'lg:grid-cols-[minmax(0,1fr)_300px]' : ''}`}>
+            </div>
+            <div className={`mt-6 grid gap-4 ${reveal && (top.length || host.team_scores?.length) ? 'lg:grid-cols-[minmax(0,1fr)_300px]' : ''}`}>
                 <ul className="grid gap-3 sm:grid-cols-2">
                     {q.options.map((o, i) => {
                         const right = reveal && q.answer === i;
                         const dim = reveal && q.answer !== i;
                         return (
-                            <li key={i} className={`relative flex min-h-24 items-center gap-4 overflow-hidden rounded-[14px] px-5 py-4 text-on-arena ${TILE[i]} ${dim ? 'opacity-35' : ''}`}>
+                            <li key={i} className={`relative flex min-h-24 items-center gap-4 overflow-hidden rounded-[20px] border-[3px] border-[var(--outline)] px-5 py-4 ${dim ? 'bg-surface text-ink' : `text-on-arena ${TILE[i]}`} ${right ? 'shadow-[5px_5px_0_var(--outline)]' : ''}`}>
                                 <span aria-hidden className="text-[26px]">
                                     {ARENA_SHAPES[i]}
                                 </span>
-                                <span lang={q.kind === 'word' || q.kind === 'story' ? 'en' : 'vi'} className="min-w-0 flex-1 text-[24px] font-semibold leading-snug sm:text-[28px]">
+                                <span lang={q.kind === 'word' || q.kind === 'story' ? 'en' : 'vi'} className="min-w-0 flex-1 text-[24px] font-bold leading-snug sm:text-[30px]">
                                     {o}
                                 </span>
                                 {right && <Check className="h-8 w-8 shrink-0" aria-label="Đáp án đúng" />}
                                 {reveal && q.counts && (
                                     <span className="shrink-0 text-right font-mono text-[22px] font-bold tabular">
                                         {q.counts[i]}
-                                        <span className="mt-1 block h-1.5 rounded-full bg-on-arena/80" style={{ width: `${Math.max(6, (q.counts[i] / most) * 64)}px` }} />
+                                        <span className="mt-1 block h-1.5 rounded-full bg-current" style={{ width: `${Math.max(6, (q.counts[i] / most) * 64)}px` }} />
                                     </span>
                                 )}
                             </li>
@@ -482,12 +484,12 @@ function Question({ host, left, onLock, onNext, isLast }: { host: ArenaHost; lef
                 </ul>
                 {reveal && q.kind === 'story' && q.outcomes && <StoryReveal q={q} />}
                 {reveal && host.team_scores && host.team_scores.length > 0 ? (
-                    <aside className="rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-card)]">
+                    <aside className="stage-card rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-card)]">
                         <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.06em] text-muted">Các đội</p>
                         <TeamBars teams={host.team_scores} />
                     </aside>
                 ) : reveal && top.length > 0 && (
-                    <aside className="rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-card)]">
+                    <aside className="stage-card rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-card)]">
                         <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.06em] text-muted">{survival ? `Còn trụ: ${alive}/${host.players.length} em` : progress ? 'Tiến bộ nhất' : 'Dẫn đầu'}</p>
                         <ol className="space-y-2">
                             {top.map((p) => (
@@ -505,11 +507,11 @@ function Question({ host, left, onLock, onNext, isLast }: { host: ArenaHost; lef
             </div>
             <div className="mt-8 flex justify-center">
                 {reveal ? (
-                    <button onClick={onNext} className="h-14 rounded-[12px] bg-accent px-8 text-[19px] font-semibold text-on-accent hover:bg-accent-strong">
+                    <button onClick={onNext} className={STAGE_MAIN}>
                         {isLast ? 'Xem kết quả' : 'Câu tiếp'}
                     </button>
                 ) : (
-                    <button onClick={onLock} className="h-11 rounded-[10px] border border-line-strong bg-surface px-5 text-ink hover:bg-surface-2">
+                    <button onClick={onLock} className={STAGE_SIDE}>
                         Khoá câu ngay
                     </button>
                 )}
@@ -537,16 +539,16 @@ function Finished({ host, words, onTeach, onClose }: { host: ArenaHost; words: W
     const height = (p: (typeof podium)[number]) => (p === podium[0] ? 'h-44' : p === podium[1] ? 'h-32' : 'h-24');
     return (
         <div className="mx-auto w-full max-w-5xl flex-1 px-5 py-10">
-            <h2 className="text-center font-serif text-[40px] font-semibold text-ink">Kết quả</h2>
+            <h2 className="text-center font-display text-[56px] leading-none text-ink sm:text-[72px]">Kết quả</h2>
             {survival && (
-                <p className="mx-auto mt-6 max-w-3xl text-center font-serif text-[28px] font-semibold text-ink">
+                <p className="mx-auto mt-6 max-w-3xl text-center font-display text-[28px] font-semibold text-ink">
                     {survivors.length === 0 ? 'Không em nào trụ đến cuối.' : `Người sống sót: ${survivors.map((p) => p.name).join(', ')}`}
                 </p>
             )}
             {progress && <p className="mx-auto mt-6 max-w-3xl text-center text-[17px] text-ink-2">Xếp theo mức hơn chính mình: điểm mỗi câu so với mức thường của từng em ở các ván trước.</p>}
             {host.team_scores && host.team_scores.length > 0 && (
                 <section className="mx-auto mt-8 max-w-2xl">
-                    <p className="text-center font-serif text-[30px] font-semibold text-ink">{host.team_scores.filter((t) => t.rank === 1).map((t) => ARENA_TEAMS[t.team]).join(' và ')} thắng!</p>
+                    <p className="text-center font-display text-[30px] font-semibold text-ink">{host.team_scores.filter((t) => t.rank === 1).map((t) => ARENA_TEAMS[t.team]).join(' và ')} thắng!</p>
                     <div className="mt-6">
                         <TeamBars teams={host.team_scores} large />
                     </div>
@@ -556,12 +558,12 @@ function Finished({ host, words, onTeach, onClose }: { host: ArenaHost; words: W
             {order.length === 0 ? (
                 <p className="mt-6 text-center text-ink-2">Chưa em nào ghi điểm ván này.</p>
             ) : (
-                <div className="mt-10 flex items-end justify-center gap-4">
+                <div className="mt-10 flex items-end justify-center border-b-[3px] border-[var(--outline)]">
                     {order.map((p) => (
                         <div key={p.user_id} className="flex w-36 flex-col items-center sm:w-48">
-                            <p className="text-center text-[22px] font-semibold leading-tight text-ink">{p.name}</p>
+                            <p className="text-center text-[22px] font-bold leading-tight text-ink sm:text-[28px]">{p.name}</p>
                             <p className="mt-1 font-mono text-[17px] text-ink-2 tabular">{progress && p.gain !== undefined ? `${p.gain >= 0 ? '+' : ''}${p.gain} mỗi câu` : p.score}</p>
-                            <div className={`mt-3 flex w-full items-start justify-center rounded-t-[14px] pt-3 font-serif text-[40px] font-bold text-on-arena ${height(p)} ${p === podium[0] ? 'bg-arena-1' : p === podium[1] ? 'bg-arena-3' : 'bg-arena-4'}`}>
+                            <div className={`mt-3 flex w-full items-start justify-center rounded-t-[20px] border-[3px] border-b-0 border-[var(--outline)] pt-3 font-display text-[56px] leading-none text-on-block ${height(p)} ${p === podium[0] ? 'bg-lime' : p === podium[1] ? 'bg-surface' : 'bg-orange'}`}>
                                 {p.rank}
                             </div>
                         </div>
@@ -571,7 +573,7 @@ function Finished({ host, words, onTeach, onClose }: { host: ArenaHost; words: W
             {hard.length > 0 && (
                 <section className="mx-auto mt-12 max-w-2xl">
                     <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.06em] text-muted">Câu khó nhất</p>
-                    <ul className="divide-y divide-line rounded-[var(--radius-card)] bg-surface px-5 shadow-[var(--shadow-card)]">
+                    <ul className="divide-y divide-line stage-card rounded-[var(--radius-card)] bg-surface px-5 shadow-[var(--shadow-card)]">
                         {hard.map((q) => (
                             <li key={q.idx} className="flex items-baseline justify-between gap-4 py-3.5 text-[17px]">
                                 <span className="min-w-0 text-ink">
@@ -590,22 +592,22 @@ function Finished({ host, words, onTeach, onClose }: { host: ArenaHost; words: W
             )}
             <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
                 {again.length > 0 && (
-                    <button onClick={() => onTeach(again)} className="flex h-12 items-center gap-2 rounded-[10px] border border-line-strong bg-surface px-6 text-ink hover:bg-surface-2">
+                    <button onClick={() => onTeach(again)} className={STAGE_SIDE}>
                         <Presentation className="h-5 w-5" /> Giảng lại {again.length} từ
                     </button>
                 )}
                 {again.length >= 3 && (
-                    <button onClick={() => onClose(again)} className="h-12 rounded-[10px] bg-accent px-6 text-[17px] font-semibold text-on-accent hover:bg-accent-strong">
+                    <button onClick={() => onClose(again)} className={STAGE_MAIN}>
                         Chơi lại {again.length} từ khó
                     </button>
                 )}
-                <button onClick={() => onClose(null)} className="h-12 rounded-[10px] border border-line-strong bg-surface px-6 text-ink hover:bg-surface-2">
+                <button onClick={() => onClose(null)} className={STAGE_SIDE}>
                     Ván mới
                 </button>
             </div>
             {host.stats && host.stats.length > 0 && (
                 <section className="mx-auto mt-12 max-w-2xl">
-                    <button onClick={() => setDetails((d) => !d)} aria-expanded={details} className="text-[15px] text-accent-strong hover:underline">
+                    <button onClick={() => setDetails((d) => !d)} aria-expanded={details} className="min-h-11 text-[15px] font-semibold text-ink underline underline-offset-4">
                         {details ? 'Ẩn phân tích từng em' : 'Xem phân tích từng em (chỉ giáo viên nên xem, nhớ tắt máy chiếu)'}
                     </button>
                     {details && <Stats stats={host.stats} />}
@@ -648,7 +650,7 @@ function Stats({ stats }: { stats: NonNullable<ArenaHost['stats']> }) {
                     <b className="text-warm">Đoán vội</b>: nhiều câu sai trả lời dưới 1,5 giây. Nhắc em đọc hết câu trước khi chọn.
                 </p>
             )}
-            <ul className="divide-y divide-line rounded-[var(--radius-card)] bg-surface px-5 shadow-[var(--shadow-card)]">
+            <ul className="divide-y divide-line stage-card rounded-[var(--radius-card)] bg-surface px-5 shadow-[var(--shadow-card)]">
                 {rows.map((s) => (
                     <li key={s.user_id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 text-[15px]">
                         <span className="min-w-0 text-ink">
@@ -673,7 +675,7 @@ function StoryReveal({ q }: { q: NonNullable<ArenaHost['question']> }) {
     if (voted === null) return null;
     const agreed = voted === right;
     return (
-        <section className="sm:col-span-2 mt-2 rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-card)] lg:col-span-2">
+        <section className="sm:col-span-2 mt-2 stage-card rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-card)] lg:col-span-2">
             <p className="text-[13px] font-semibold uppercase tracking-[0.06em] text-muted">Lớp chọn nhiều nhất</p>
             <p className="mt-1 text-[22px] font-semibold text-ink">
                 <span lang="en">{q.options[voted]?.split(' · ')[0]}</span>
@@ -711,10 +713,10 @@ function History({ classId }: { classId: string }) {
     }, [classId]);
     if (rows === null || (rows.length === 0 && !error)) return null;
     return (
-        <section className="mx-auto mt-10 w-full max-w-3xl px-5 pb-10" aria-label="Các ván trước">
+        <section className="mx-auto mt-10 w-full max-w-3xl pb-6" aria-label="Các ván trước">
             <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.06em] text-muted">Các ván trước của lớp</p>
             <ErrorNote error={error} />
-            <ul className="divide-y divide-line rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-card)]">
+            <ul className="divide-y divide-line stage-card rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-card)]">
                 {rows.map((r) => (
                     <li key={r.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 text-[15px]">
                         <span className="text-ink">

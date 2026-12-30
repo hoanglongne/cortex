@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { BookOpen, CalendarCheck, ChevronRight, Footprints, LayoutGrid, Mic, PenLine, RotateCcw, Route, ScanSearch, School, Swords, TrendingUp, Users } from 'lucide-react';
-import { IchXi } from '../components/brand/IchXi';
+import { BookOpen, CalendarCheck, ChevronRight, Footprints, LayoutGrid, Mic, PenLine, RotateCcw, Route, ScanSearch, School, Swords, TrendingUp, Users, Headphones } from 'lucide-react';
+import { Emblem } from '../components/brand/Emblem';
 import StepList from '../components/StepList';
 import { BlockSection } from '../components/ui/BlockSection';
 import { SectionHero } from '../components/ui/SectionHero';
@@ -26,6 +26,7 @@ const GROUPS: { title: string; sub: string; color: string; items: { href: string
         sub: 'Khi có thêm thời gian, hoặc muốn luyện riêng một kỹ năng.',
         items: [
             { href: '/read', icon: <BookOpen className="h-5 w-5" />, title: 'Đọc', text: 'Đoạn văn ngắn có từ bạn đang học. Nhận ra từ trong đoạn là từ lên Gặp.' },
+            { href: '/listen', icon: <Headphones className="h-5 w-5" />, title: 'Nghe', text: 'Tin nhắn thoại, khách gọi món, loa sân bay: nghe rồi làm theo.' },
             { href: '/speak', icon: <Mic className="h-5 w-5" />, title: 'Luyện nói', text: 'Nghe, nói, xem máy nghe được gì. Máy nghe rõ là từ lên Dùng.' },
             { href: '/journal', icon: <PenLine className="h-5 w-5" />, title: 'Một câu hôm nay', text: 'Trả lời một câu hỏi về ngày của bạn bằng từ vừa học. Chọn độ sâu, đổi câu hỏi tuỳ ý.' },
             { href: '/review?hard=1', icon: <Swords className="h-5 w-5" />, title: 'Từ khó', text: 'Những từ bạn hay quên, luyện riêng vài phút.' },
@@ -58,7 +59,7 @@ export default function GuidePage() {
     return (
         <div className="min-h-screen bg-bg px-4 py-6">
             <div className="mx-auto max-w-2xl space-y-6">
-                <SectionHero color={TOPIC_BLOCK.study} title="Lexica có gì" wide hint="Mỗi từ của bạn đi qua bốn bước. Mọi thứ trong app là để đưa từ lên bước kế." fallback="/me" art={<IchXi pose="chao" className="h-28 w-28" />} />
+                <SectionHero color={TOPIC_BLOCK.study} title="Lexica có gì" wide hint="Mỗi từ của bạn đi qua bốn bước. Mọi thứ trong app là để đưa từ lên bước kế." fallback="/me" art={<Emblem pose="chao" className="h-28 w-28" />} />
 
                 <section>
                     <SectionTitle className="px-1">Bốn bước của một từ</SectionTitle>

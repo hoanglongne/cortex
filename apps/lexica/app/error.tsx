@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
-import { IchXi } from './components/brand/IchXi';
+import { Emblem } from './components/brand/Emblem';
 import { SectionHero } from './components/ui/SectionHero';
 import { buttonClass } from './components/ui';
 import { takeAutoReload } from './lib/chunkError';
@@ -17,7 +17,7 @@ export default function RouteError({ error }: { error: Error & { digest?: string
     return (
         <div className="min-h-screen bg-bg px-4 py-6">
             <div className="mx-auto max-w-xl">
-                <SectionHero color="var(--topic-money)" title="Màn hình này gặp lỗi" hint="Tiến trình học của bạn vẫn được giữ. Thử tải lại; nếu vẫn lỗi, bạn báo giúp nhóm nhé." back={null} art={<IchXi pose="sai" className="h-28 w-28" />}>
+                <SectionHero color="var(--topic-money)" title="Màn hình này gặp lỗi" hint="Tiến trình học của bạn vẫn được giữ. Thử tải lại; nếu vẫn lỗi, bạn báo giúp nhóm nhé." back={null} art={<Emblem pose="sai" className="h-28 w-28" />}>
                     <button type="button" onClick={() => window.location.reload()} className={buttonClass('primary', 'lg', 'mt-4 w-full')}>
                         Thử lại
                     </button>

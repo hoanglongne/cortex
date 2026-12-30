@@ -11,7 +11,7 @@ import { localDate } from '../lib/engagement/ghost';
 import { DEPTH_LABEL, pickPrompt, type Depth } from '../lib/journey/prompts';
 import { JOURNAL_PROMPTS } from '../data/journalPrompts';
 import SentenceBox from '../components/SentenceBox';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { PenArt } from '../components/brand/PracticeArt';
 import { buttonClass, Chip, SectionTitle } from '../components/ui';
 import { SectionHero } from '../components/ui/SectionHero';
@@ -66,7 +66,7 @@ export default function JournalPage() {
         <div className="min-h-screen bg-bg px-4 py-6">
             <div className="mx-auto max-w-2xl space-y-5">
                 {words.length === 0 ? (
-                    <SectionHero color={TOPIC_BLOCK.love} title="Một câu hôm nay" wide back="Luyện" hint="Học vài từ trước đã, rồi quay lại viết về ngày của bạn bằng chúng." art={<IchXi pose="nghi" className="h-28 w-28" />}>
+                    <SectionHero color={TOPIC_BLOCK.love} title="Một câu hôm nay" wide back="Luyện" hint="Học vài từ trước đã, rồi quay lại viết về ngày của bạn bằng chúng." art={<Emblem pose="nghi" className="h-28 w-28" />}>
                         <Link href="/" className={buttonClass('primary', 'lg', 'mt-4 w-full')}>Học vài từ</Link>
                     </SectionHero>
                 ) : (
@@ -93,7 +93,7 @@ export default function JournalPage() {
                                     <div data-testid="journal-prompt" className="border-b-2 border-[var(--outline)] p-5 pb-4 text-[var(--on-block)]" style={{ background: TOPIC_BLOCK[topic] }}>
                                         <div className="flex items-start gap-3">
                                             <p className="min-w-0 flex-1 text-[24px] font-extrabold leading-[1.15] tracking-[-0.03em]" data-prose>{prompt.text}</p>
-                                            <IchXi pose="nghi" className="-mr-2 -mt-1 h-20 w-20 shrink-0" />
+                                            <Emblem pose="nghi" className="-mr-2 -mt-1 h-20 w-20 shrink-0" />
                                         </div>
                                         <div className="mt-4 flex flex-wrap items-center gap-2">
                                             <div className="flex h-10 gap-0.5 rounded-2xl border-2 border-[var(--on-block)] bg-white p-0.5" role="group" aria-label="Độ sâu câu hỏi">

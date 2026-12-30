@@ -144,7 +144,7 @@ function StudentReport({
     return (
         <Card>
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                <p className="font-serif text-xl font-semibold text-ink">{name}</p>
+                <p className="font-display text-xl font-semibold text-ink">{name}</p>
                 <span className="flex flex-wrap gap-1.5">
                     {approved ? (
                         <Badge tone="accent">

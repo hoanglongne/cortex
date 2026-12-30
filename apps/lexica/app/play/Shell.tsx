@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import { CountUp } from '../components/Motion';
 import { DUR, riseIn, SPRING } from '../lib/motion';
 import { ArrowLeft, RotateCcw } from 'lucide-react';
@@ -11,7 +11,7 @@ import { useLexicaStore } from '../store/lexicaStore';
 import { capture } from '../lib/productAnalytics';
 import { finishGame } from '../lib/games/session';
 import type { GameAnswer } from '../lib/games/rounds';
-import { GAME_COLOR, type GameId } from './theme';
+import { GAME_COLOR, gameHome, type GameId } from './theme';
 import { useSoundEffects } from '../hooks/useSoundEffects';
 
 /** Top bar every game shares: back, title, the running score, and how far along it is in the game's hue. */
@@ -19,7 +19,7 @@ export function Bar({ game, title, score, progress, right }: { game: GameId; tit
     return (
         <div>
             <div className="flex items-center justify-between gap-3">
-                <Link href="/play" aria-label="Về trang chơi" className="lx-soft lx-press flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-surface text-ink">
+                <Link href={gameHome(game)} aria-label={gameHome(game) === '/listen' ? 'Về trang nghe' : 'Về trang chơi'} className="lx-soft lx-press flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-surface text-ink">
                     <ArrowLeft className="h-5 w-5" strokeWidth={2.5} />
                 </Link>
                 <p className="min-w-0 text-center text-xl font-extrabold tracking-[-0.03em] text-ink">{title}</p>
@@ -66,7 +66,7 @@ export function Over({ game, score, answers, onAgain, line }: { game: GameId; sc
         >
             <div className="relative space-y-4">
                 <motion.span initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={SPRING.pop} className="mx-auto block w-fit">
-                    <IchXi pose={answers.length > 0 && pct < 50 ? 'nghi' : 'dung'} className="h-32 w-32" />
+                    <Emblem pose={answers.length > 0 && pct < 50 ? 'nghi' : 'dung'} className="h-32 w-32" />
                 </motion.span>
                 <div>
                     <p className="font-bold">Điểm của bạn</p>
@@ -87,8 +87,8 @@ export function Over({ game, score, answers, onAgain, line }: { game: GameId; sc
                     <button onClick={onAgain} className="lx-hard lx-press h-12 rounded-2xl bg-white font-extrabold flex items-center justify-center gap-2">
                         <RotateCcw className="w-4 h-4" /> Chơi lại
                     </button>
-                    <Link href="/play" className="lx-hard lx-press h-12 rounded-2xl bg-[var(--on-block)] text-white font-extrabold flex items-center justify-center">
-                        Game khác
+                    <Link href={gameHome(game)} className="lx-hard lx-press h-12 rounded-2xl bg-[var(--on-block)] text-white font-extrabold flex items-center justify-center">
+                        {gameHome(game) === '/listen' ? 'Bài nghe khác' : 'Game khác'}
                     </Link>
                 </div>
             </div>

@@ -2,22 +2,22 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { Compass, Plus, ScanSearch, Swords, TrendingUp } from 'lucide-react';
+import { Compass, Plus, ScanSearch, Swords, TrendingUp, Users } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
 import { getProgressStats } from '../lib/eloAlgorithm';
 import { hardWords } from '../lib/engagement/hard';
 import { getCurrentDrop, useContentVersion } from '../lib/content/repository';
 import { useFeatureTier } from '../hooks/useFeatureTier';
 import { TOPIC_BLOCK as C } from '../lib/brand';
-import { IchXi } from './brand/IchXi';
-import { LinesArt, PenArt, WaveArt } from './brand/PracticeArt';
+import { Emblem } from './brand/Emblem';
+import { HeadphonesArt, LinesArt, PenArt, WaveArt } from './brand/PracticeArt';
 import { BlockTile, TileText } from './ui/BlockTile';
 
 const DAY_MS = 86_400_000;
 
 /**
  * "Luyện": every single practice as a board of coloured tiles. Review comes first and
- * biggest, then the ways to use a word (nói, đọc, viết, Blend), the games, and the
+ * biggest, then the four skills (nghe, nói, đọc, viết), the games and Blend, and the
  * small ones: more words, words met outside the app.
  */
 export default function MoreList({ onLearnMore }: { onLearnMore: () => void }) {
@@ -33,7 +33,8 @@ export default function MoreList({ onLearnMore }: { onLearnMore: () => void }) {
     const { tier } = useFeatureTier();
 
     const small = [
-        { key: 'more', href: '/today?more=1', icon: <Plus className="h-6 w-6" />, title: 'Học thêm', hint: '10 từ mới' },
+        { key: 'more', href: '/today?more=1', icon: <Plus className="h-6 w-6" />, title: 'Học từ mới', hint: 'Học luôn, ôn sau' },
+        { key: 'buddy', href: '/buddy', icon: <Users className="h-6 w-6" />, title: 'Bạn học', hint: 'Thách nhau 2 phút' },
         ...(tier >= 2 ? [{ key: 'spot', href: '/spot', icon: <ScanSearch className="h-6 w-6" />, title: 'Bắt gặp', hint: 'Từ ngoài đời' }] : []),
         ...(hard > 0 ? [{ key: 'hard', href: '/review?hard=1', icon: <Swords className="h-6 w-6" />, title: 'Từ khó', hint: `${hard} từ hay quên` }] : []),
     ];
@@ -49,24 +50,26 @@ export default function MoreList({ onLearnMore }: { onLearnMore: () => void }) {
                 ) : (
                     <span className="pr-28"><TileText title="Ôn tập" hint="Chưa có từ nào đến hạn. Từ sẽ quay lại đúng lúc sắp quên." /></span>
                 )}
-                <IchXi pose={due > 0 ? 'nghi' : 'ngu'} className={`pointer-events-none absolute h-[136px] w-[136px] ${due > 0 ? '-bottom-7 -right-5' : '-bottom-3 right-1'}`} />
+                <Emblem pose={due > 0 ? 'nghi' : 'ngu'} className="pointer-events-none absolute right-2 top-1/2 h-[116px] w-[116px] -translate-y-1/2" />
             </BlockTile>
 
+            <Skill href="/listen" color={C.study} title="Nghe" hint="Có người đang nói"><HeadphonesArt /></Skill>
             <Skill href="/speak" color={C.food} title="Nói" hint="Nghe rồi nói lại"><WaveArt /></Skill>
             <Skill href="/read" color={C.work} title="Đọc" hint="Đoạn ngắn"><LinesArt /></Skill>
             <Skill href="/write" color={C.love} title="Viết" hint="Từ câu đến bài"><PenArt /></Skill>
-            <Skill href="/blend?from=practice" color={C.social} title="Blend" hint="Bài Việt, từ Anh">
-                <span aria-hidden className="whitespace-nowrap text-base font-bold">
-                    đặt <mark className="rounded-[7px] border-2 border-[var(--on-block)] bg-accent px-1.5 text-on-accent">deposit</mark>
-                </span>
-            </Skill>
-
             <BlockTile href="/play" color={C.money} className="col-span-2 h-24 items-center justify-between gap-3 px-[18px]">
                 <TileText title="Chơi" hint="Chơi cũng là ôn từ" />
                 <span aria-hidden className="flex shrink-0 gap-1.5">
-                    {([['c', C.love, -6], ['h', '#C6F432', 4], ['ơ', '#FFFFFF', -3], ['i', C.study, 7]] as const).map(([l, color, r]) => (
+                    {([['c', C.love, -6], ['h', '#C6F432', 4], ['ơ', '#FFFFFF', -3], ['i', C.people, 7]] as const).map(([l, color, r]) => (
                         <span key={l} className="grid h-10 w-[34px] place-items-center rounded-[9px] border-2 border-[var(--on-block)] text-[22px] font-extrabold" style={{ background: color, transform: `rotate(${r}deg)` }}>{l}</span>
                     ))}
+                </span>
+            </BlockTile>
+
+            <BlockTile href="/blend?from=practice" color={C.social} className="col-span-2 h-24 items-center justify-between gap-3 px-[18px]">
+                <TileText title="Blend" hint="Bài Việt, từ Anh" />
+                <span aria-hidden className="shrink-0 whitespace-nowrap text-lg font-bold">
+                    đặt <mark className="rounded-[7px] border-2 border-[var(--on-block)] bg-accent px-1.5 text-on-accent">deposit</mark>
                 </span>
             </BlockTile>
 

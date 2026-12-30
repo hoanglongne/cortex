@@ -9,7 +9,7 @@ import { englishVoices, listenOnce, recognitionCtor, speakWith } from '../lib/pr
 import { CORTEX_API_URL } from '../lib/cortexConfig';
 import { alignAttempt } from '../lib/pronunciation/align';
 import AlignedLine from './pron/AlignedLine';
-import { IchXi } from './brand/IchXi';
+import { Emblem } from './brand/Emblem';
 import { Button, Option } from './ui';
 
 /** Each speaker keeps one voice through the scene. */
@@ -103,7 +103,7 @@ export default function DialogueScene({
         return (
             <div className="lx-hard overflow-hidden rounded-[24px] bg-surface">
                 <div className="flex items-center gap-3 border-b-2 border-[var(--outline)] p-4 text-[var(--on-block)]" style={{ background: color }}>
-                    <IchXi pose="nghe" className="h-20 w-20 shrink-0" />
+                    <Emblem pose="nghe" className="h-20 w-20 shrink-0" />
                     <p className="text-[22px] font-extrabold leading-tight tracking-[-0.03em]" data-prose>Bạn muốn đóng vai ai?</p>
                 </div>
                 <div className="space-y-4 p-4">
@@ -202,7 +202,7 @@ function Guess({ turns, index, seed, onPicked }: { turns: Turn[]; index: number;
     return (
         <div className="lx-hard space-y-2.5 rounded-[24px] bg-surface p-4">
             <div className="-mx-4 -mt-4 mb-3 flex items-center gap-3 rounded-t-[22px] border-b-2 border-[var(--outline)] px-4 py-2 text-[var(--on-block)]" style={{ background: 'var(--topic-money)' }}>
-                <IchXi pose={pick === null ? 'nghi' : pick === g.answer ? 'dung' : 'sai'} className="h-16 w-16 shrink-0" />
+                <Emblem pose={pick === null ? 'nghi' : pick === g.answer ? 'dung' : 'sai'} className="h-16 w-16 shrink-0" />
                 <p className="text-lg font-extrabold leading-tight tracking-[-0.02em]" data-prose>Đoán xem {turns[index].speaker} sẽ nói ý nào?</p>
             </div>
             {g.options.map((o) => (

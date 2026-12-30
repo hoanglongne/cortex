@@ -2,7 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { useLexicaStore } from '../store/lexicaStore';
-import { ARCHETYPE_OPTIONS } from '../lib/content/persona';
+import { getAllCards, getCard, useContentVersion } from '../lib/content/repository';
+import { ARCHETYPE_OPTIONS, scenarioFor } from '../lib/content/persona';
 import { BRANCH_LABEL } from '../lib/journey/path';
 import { newCardsLeft } from '../lib/journey/talkLeft';
 import { BRANCH_PROMISE } from '../lib/journey/branchInfo';
@@ -66,6 +67,10 @@ export default function LearningSettings() {
     const setMySentenceOff = useLexicaStore((s) => s.setMySentenceOff);
 
     const level = useLexicaStore((s) => s.selectedLevel);
+    // The choice is shown by what it does: the same phrase, in the life just picked.
+    useContentVersion();
+    const sample = getCard('g909');
+    const styled = getAllCards().filter((c) => c.branch === 'talk' && c.scenarios?.student).length;
 
     const [theme, setTheme] = useState<ThemePref>('light');
     useEffect(() => {
@@ -138,7 +143,12 @@ export default function LearningSettings() {
                             );
                         })}
                     </div>
-                    <p className="mt-2 text-sm text-muted">Áp dụng cho những thẻ có câu riêng cho từng kiểu.</p>
+                    {sample && (
+                        <p data-testid="style-sample" className="mt-3 rounded-2xl border-2 border-[var(--outline)] bg-bg p-3.5 font-medium leading-snug text-ink">
+                            {scenarioFor(sample, userArchetype ?? 'casual')}
+                        </p>
+                    )}
+                    <p className="mt-2 text-sm text-muted">{styled} cụm Giao tiếp đã có câu riêng. Cụm khác giữ câu đời thường.</p>
                 </div>
                 <ToggleRow title="Gợi ý viết câu của bạn" hint="Cuối phiên, thỉnh thoảng gợi ý một câu gắn từ với đời bạn." on={!mySentenceOff} onChange={() => setMySentenceOff(!mySentenceOff)} />
             </SettingsCard>

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useMemo } from 'react';
 import { Share2 } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
-import { IchXi } from '../components/brand/IchXi';
+import { Emblem } from '../components/brand/Emblem';
 import PaceNudge from '../components/PaceNudge';
 import StepList from '../components/StepList';
 import { buttonClass } from '../components/ui';
@@ -32,7 +32,7 @@ export default function PathPage() {
         return (
             <div className="min-h-screen bg-bg px-4 py-6">
                 <div className="mx-auto max-w-xl space-y-5">
-                    <SectionHero color={C.study} title="Lộ trình" hint="Bạn chưa bắt đầu. 30 ngày, mỗi ngày một phiên ngắn." fallback="/me" art={<IchXi pose="chao" className="h-28 w-28" />} />
+                    <SectionHero color={C.study} title="Lộ trình" hint="Bạn chưa bắt đầu. 30 ngày, mỗi ngày một phiên ngắn." fallback="/me" art={<Emblem pose="co" className="h-28 w-28" />} />
                     <Link href="/path/setup" className={buttonClass('primary', 'lg', 'w-full')}>
                         Bắt đầu 30 ngày
                     </Link>
@@ -58,7 +58,7 @@ export default function PathPage() {
                     title={path.finished ? 'Về đích' : `Ngày ${day}`}
                     hint={`${BRANCH_LABEL[path.branch]} · ${levelDef(path.level).label} · ${path.pace ? `${path.pace} từ mỗi ngày` : 'đang duy trì'}`}
                     fallback="/me"
-                    art={<IchXi pose={path.finished ? 'dung' : 'chao'} className="h-24 w-24" />}
+                    art={<Emblem pose={path.finished ? 'dung' : 'co'} className="h-24 w-24" />}
                 >
                     <ol data-testid="path-days" className="mt-5 grid grid-cols-10 gap-1.5" aria-label={`${PATH_DAYS} ngày`}>
                         {cells.map((c, i) => {

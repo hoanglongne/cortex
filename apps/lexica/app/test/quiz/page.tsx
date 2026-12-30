@@ -10,7 +10,7 @@ import PlacementResultView from '../../components/PlacementResultView';
 import { retake } from '../../lib/placement/engine';
 import { SectionHero } from '../../components/ui/SectionHero';
 import { buttonClass } from '../../components/ui';
-import { IchXi } from '../../components/brand/IchXi';
+import { Emblem } from '../../components/brand/Emblem';
 import { capture } from '../../lib/productAnalytics';
 
 /**
@@ -79,7 +79,7 @@ export default function TestQuizPage() {
                             </>
                         }
                         back={null}
-                        art={<IchXi pose="ngu" className="h-24 w-24" />}
+                        art={<Emblem pose="ngu" className="h-24 w-24" />}
                     >
                         <Link href="/" onClick={() => useLexicaStore.setState({ isInTest: false })} className={buttonClass('primary', 'lg', 'mt-4 w-full')}>
                             Về học tiếp

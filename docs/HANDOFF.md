@@ -50,12 +50,13 @@ Cập nhật 26/10/2026. **Đọc hết file này trước khi làm gì.** Sau �
   - phải dùng được trên điện thoại 390px và ở chế độ tối;
   - copy tiếng Việt giọng mềm; khen tiến bộ, không khen điểm.
   - **Người dùng không thích giao diện "lố"** (gradient, icon to, câu sến). Giữ phong cách gọn kiểu trang Luyện và Tôi của Lexica, thêm điểm nhấn màu vừa phải.
-  - **Teach có hệ thiết kế riêng** (đã duyệt 26/10, canvas "Teach: thiết kế lại"):
-    - nền kem, thẻ trắng bo 16 bóng rất nhẹ, không tô nền màu;
-    - tiêu đề và con số chính dùng chữ có chân Lora (`font-serif`), nội dung Be Vietnam Pro 16;
-    - một màu nhấn xanh lá (nút chính, liên kết, "ổn"), cam đất chỉ cho "cần làm ngay";
-    - khoảng cách rộng: giữa các phần 48, trong thẻ 24–28;
+  - **Teach mặc cùng phong cách khối màu với Lexica, nhưng dịu hơn** (duyệt 30/12/2026, thay hệ thiết kế 26/10):
+    - nền kem, thẻ trắng viền đen mảnh, không bóng; mỗi trang tối đa một khối màu ở đầu (`PageHeader block`), hiện chỉ Hôm nay (tím) và trang lớp (xanh lá);
+    - tiêu đề và con số chính dùng Bricolage Grotesque (`font-display`), nội dung Be Vietnam Pro 16. Biến font phải nằm trên `<html>`, đặt ở `<body>` thì cả app rơi về font hệ thống;
+    - nút chính màu xanh chanh, viền và bóng cứng (`MAIN` trong `ui.tsx`); xanh lá đậm cho liên kết và "ổn", cam đất chỉ cho "cần làm ngay";
     - mỗi dòng việc có tối đa một nút chính, "Vì sao?" là liên kết, ô tròn ở đầu dòng để đánh dấu "đã xử lý";
+    - điện thoại có thanh dưới bốn chỗ và nút "Thêm" (chỗ còn lại, tài khoản, giao diện sáng tối);
+    - **"Trên lớp" là phần rực nhất** vì cả lớp nhìn: mỗi công cụ một màu tường (`TOOLS` trong `present/[id]/page.tsx`), lớp `.stage` luôn dùng bảng màu sáng, chữ to, nút `STAGE_MAIN` và `STAGE_SIDE`. Kiểm bằng `e2e/present.spec.ts`;
     - dùng các thành phần chung trong `apps/teach/app/components/ui.tsx`: `Card`, `SectionTitle`, `Label`, `Stat`, `CopyChip` (có `primary`), `DoneButton`.
 - **Kiểm tra giao diện bằng ảnh chụp Playwright:**
   - Chromium có sẵn ở `/opt/pw-browsers/chromium`. Không chạy `playwright install`; cài `playwright-core` trong thư mục tạm.

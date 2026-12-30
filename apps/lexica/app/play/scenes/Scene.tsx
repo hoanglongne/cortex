@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { IchXi } from '../../components/brand/IchXi';
+import { Emblem } from '../../components/brand/Emblem';
 import { gameReview } from '../../lib/games/rounds';
 import { markPlayed, nextChat, nextOrders, nextTrip, readPlayed, SCENE_NAME, sceneScore, type SceneKind, type SceneResult } from '../../lib/games/scenes';
 import { riseIn } from '../../lib/motion';
@@ -82,7 +82,7 @@ export function ListenStage({ kind, onDone }: { kind: SceneKind; onDone: () => v
     return (
         <motion.div {...riseIn()} data-testid="listen-done" className="mx-auto max-w-md space-y-3">
             <div className="rounded-[28px] border-2 border-[var(--outline)] p-5 text-center text-[var(--on-block)] shadow-[4px_4px_0_var(--outline)]" style={{ background: GAME_COLOR[kind] }}>
-                <IchXi pose={r.first * 2 < r.total ? 'nghi' : 'nghe'} className="mx-auto h-28 w-28" />
+                <Emblem pose={r.first * 2 < r.total ? 'nghi' : 'nghe'} className="mx-auto h-28 w-28" />
                 <p className="mt-2 text-[28px] font-extrabold leading-tight tracking-[-0.04em]">{r.first === r.total ? 'Nghe đâu hiểu đó!' : `Hiểu ngay ${r.first}/${r.total}`}</p>
                 <p className="mt-1 text-[15px] font-medium">{r.phrases.length} cụm đáng nhớ từ màn này:</p>
             </div>
