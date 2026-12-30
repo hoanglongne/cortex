@@ -116,8 +116,9 @@ export default function DialReader() {
         const q = new URLSearchParams(location.search);
         const shared = q.get('url') || q.get('text') || '';
         if (!shared) return;
-        history.replaceState(null, '', '/blend');
         const t = setTimeout(() => {
+            // Only once it is taken: an effect that is run twice (React in development) must still find it.
+            history.replaceState(null, '', '/blend');
             setInput(shared);
             void open(shared, 'share');
         }, 0);
