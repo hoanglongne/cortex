@@ -22,8 +22,8 @@ function SettingsPageContent() {
     const currentStreak = useLexicaStore(state => state.currentStreak);
     const soundEnabled = useLexicaStore(state => state.soundEnabled);
     const toggleSound = useLexicaStore(state => state.toggleSound);
-    const autoReviewInDeck = useLexicaStore(state => state.autoReviewInDeck);
-    const toggleAutoReview = useLexicaStore(state => state.toggleAutoReview);
+    const learnFirst = useLexicaStore(state => state.learnFirst);
+    const toggleLearnFirst = useLexicaStore(state => state.toggleLearnFirst);
     const resetProgress = useLexicaStore(state => state.resetProgress);
     const { click } = useSoundEffects();
 
@@ -39,10 +39,10 @@ function SettingsPageContent() {
                 <SettingsCard title="Âm thanh và ôn tập">
                     <ToggleRow title="Âm thanh" hint="Tiếng kêu nhỏ khi vuốt thẻ và trả lời." on={soundEnabled} onChange={() => { click(); toggleSound(); }} />
                     <ToggleRow
-                        title="Xen từ cũ vào lúc học"
-                        hint={autoReviewInDeck ? 'Mỗi phiên thêm vài từ tới hạn ôn vào chồng thẻ.' : 'Đang tắt: từ cũ chỉ ôn ở trang Ôn.'}
-                        on={autoReviewInDeck}
-                        onChange={() => { click(); toggleAutoReview(); }}
+                        title="Học từ mới trước"
+                        hint={learnFirst ? 'Phiên mỗi ngày mở bằng từ mới, xong mời ôn 5 từ sắp quên.' : 'Đang tắt: phiên mỗi ngày ôn trước rồi mới học từ mới.'}
+                        on={learnFirst}
+                        onChange={() => { click(); toggleLearnFirst(); }}
                     />
                     <DeviceVoiceCard />
                     <PronPackSetting />

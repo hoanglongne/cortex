@@ -10,6 +10,9 @@ import { recognitionCtor } from '../lib/pronunciation/speech';
 import { CORTEX_API_URL } from '../lib/cortexConfig';
 import { TOPIC_BLOCK } from '../lib/brand';
 import { IchXi } from '../components/brand/IchXi';
+import { ChevronDown } from 'lucide-react';
+import { Button } from '../components/ui';
+import { BlockSection } from '../components/ui/BlockSection';
 import { SectionHero } from '../components/ui/SectionHero';
 import SpeakDrill from '../components/SpeakDrill';
 import { PackOffer } from '../components/pron/SoundTips';
@@ -40,25 +43,31 @@ function SpeakingLadder() {
         { label: 'Phòng thi', hint: 'Giờ thi chung, nói với người thật. Hẹn một bạn trong Bạn học', href: '/buddy' },
     ];
     return (
-        <details className="lx-soft rounded-[18px] bg-surface p-4">
-            <summary className="cursor-pointer text-sm font-semibold text-ink">Thang nói: từ một từ đến phòng thi</summary>
-            <ol className="mt-3 space-y-2">
+        <details className="lx-soft group/fold rounded-[22px] bg-surface">
+            <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-3">
+                <span className="min-w-0 flex-1">
+                    <span className="block text-lg font-extrabold leading-tight tracking-[-0.02em] text-ink">Thang nói</span>
+                    <span className="block text-sm text-muted">Từ một từ đến phòng thi, năm bậc</span>
+                </span>
+                <ChevronDown className="h-5 w-5 shrink-0 text-ink transition-transform group-open/fold:rotate-180" />
+            </summary>
+            <ol className="space-y-3 border-t-2 border-[var(--outline)] p-4">
                 {steps.map((s, i) => (
-                    <li key={s.label} className="flex items-start gap-3 text-sm">
-                        <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${s.here ? 'bg-accent text-on-accent' : 'bg-surface-2 text-ink-2'}`}>{i + 1}</span>
+                    <li key={s.label} className="flex items-start gap-3">
+                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-[var(--outline)] font-extrabold ${s.here ? 'bg-accent text-on-accent' : 'bg-surface text-ink'}`}>{i + 1}</span>
                         <span className="min-w-0">
                             {s.href ? (
                                 <a
                                     href={s.href}
                                     onClick={() => capture(EVENTS.crossAppClick, { from: 'lexica', to: 'oratio', where: 'speaking_ladder', step: s.label }, { track: 'speaking' })}
-                                    className="font-semibold text-accent underline-offset-2 hover:underline"
+                                    className="font-extrabold text-ink underline underline-offset-4"
                                 >
                                     {s.label}
                                 </a>
                             ) : (
-                                <span className="font-semibold text-ink">{s.label}</span>
+                                <span className="font-extrabold text-ink">{s.label}</span>
                             )}
-                            <span className="block text-xs text-muted">{s.hint}</span>
+                            <span className="mt-0.5 block text-sm leading-snug text-muted">{s.hint}</span>
                         </span>
                     </li>
                 ))}
@@ -118,7 +127,7 @@ export default function SpeakPage() {
                 {(words || practice) && (
                     <div className="flex items-center justify-between mb-6">
                         <BackLink fallback="/practice" />
-                        <p className="text-ink font-bold">Luyện nói</p>
+                        <p className="text-xl font-extrabold tracking-[-0.03em] text-ink">Luyện nói</p>
                         <div className="w-12" />
                     </div>
                 )}
@@ -171,19 +180,18 @@ function Intro({ suggested, hard, onStart }: { suggested: string[]; hard: { card
             </p>
             {!supported && <p className="px-1 text-sm text-ink">Trình duyệt này không nhận giọng nói. Bạn vẫn luyện nghe và nghe mẫu được; phần chấm cần Chrome hoặc Edge, hoặc kết nối mạng.</p>}
             {hard.length > 0 && (
-                <div data-testid="hard-to-say" className="lx-soft rounded-[18px] bg-surface p-5">
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">Từ khó nói</p>
-                    <ul className="mt-2 flex flex-wrap gap-2">
+                <BlockSection data-testid="hard-to-say" color={TOPIC_BLOCK.love} title="Từ khó nói">
+                    <ul className="flex flex-wrap gap-2">
                         {hard.slice(0, 12).map((h) => (
-                            <li key={h.cardId} className="rounded-lg bg-surface-2 px-2.5 py-1 text-sm text-ink">
-                                {getCard(h.cardId)?.word.toLowerCase()} <span className="font-mono text-[11px] text-warning">×{h.misses}</span>
+                            <li key={h.cardId} className="rounded-[10px] border-2 border-[var(--outline)] bg-surface px-2.5 py-1 font-extrabold text-ink">
+                                {getCard(h.cardId)?.word.toLowerCase()} <span className="text-sm font-bold text-muted">×{h.misses}</span>
                             </li>
                         ))}
                     </ul>
-                    <button onClick={() => onStart(hard.map((h) => h.cardId))} className="mt-3 h-10 px-4 lx-soft rounded-xl text-sm text-ink hover:border-line-strong">
+                    <Button tone="secondary" onClick={() => onStart(hard.map((h) => h.cardId))} className="mt-4 w-full">
                         Luyện các từ này
-                    </button>
-                </div>
+                    </Button>
+                </BlockSection>
             )}
             <SpeakingLadder />
         </div>

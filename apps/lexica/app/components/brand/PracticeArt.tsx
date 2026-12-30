@@ -26,3 +26,13 @@ export function PenArt() {
         </svg>
     );
 }
+
+export function HeadphonesArt() {
+    return (
+        <svg viewBox="0 0 92 52" className="h-[52px] w-[92px]" aria-hidden>
+            <path d="M14 38V32a32 28 0 0 1 64 0v6" fill="none" stroke={INK} strokeWidth="6" strokeLinecap="round" />
+            {[6, 66].map((x) => <rect key={x} x={x} y="26" width="20" height="24" rx="8" fill="#FFFFFF" stroke={INK} strokeWidth="4" />)}
+            <path d="M38 34v8M46 28v20M54 34v8" stroke={INK} strokeWidth="5" strokeLinecap="round" />
+        </svg>
+    );
+}

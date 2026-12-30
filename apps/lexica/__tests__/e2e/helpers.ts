@@ -34,7 +34,6 @@ interface LexicaPersistedState {
   lastLearnedWordsReset: string;
   swipeMode: 'touch' | 'voice';
   soundEnabled: boolean;
-  autoReviewInDeck: boolean;
   currentStreak: number;
   longestStreak: number;
   lastActivityDate: string | null;
@@ -98,7 +97,6 @@ export function makeBypassState(
     lastLearnedWordsReset: todayString(),
     swipeMode: 'touch',
     soundEnabled: false, // tắt âm thanh trong môi trường test
-    autoReviewInDeck: false,
     currentStreak: 0,
     longestStreak: 0,
     lastActivityDate: null,

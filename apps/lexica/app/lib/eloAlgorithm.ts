@@ -4,7 +4,7 @@ import { getCard, getCurrentDropCards, getDeckCards, isTooEasy } from './content
 import { certTarget, nearTarget } from './journey/certLevel';
 import { talkTarget } from './journey/talkLevel';
 import { withoutKnown, type KnownWords } from './journey/known';
-import { VocabCardData, DifficultyLevel } from '../types/vocab';
+import { VocabCardData, UserArchetype, DifficultyLevel } from '../types/vocab';
 
 /**
  * LEXICA ELO ROUTING & ADAPTIVE DIFFICULTY ALGORITHM
@@ -108,6 +108,9 @@ export function getAdaptiveEloRange(userElo: number, struggleRate: number): [num
     return [minElo, maxElo];
 }
 
+/** How much likelier a card with a sentence in the learner's style is, among equally hard ones. */
+const STYLE_WEIGHT = 5;
+
 /**
  * Select next card using weighted random selection
  * Closer cards to user ELO are more likely to be selected
@@ -117,7 +120,9 @@ export function getAdaptiveEloRange(userElo: number, struggleRate: number): [num
 export function selectNextCard(
     userStats: UserStats,
     availableCards: Omit<VocabCardData, 'state'>[],
-    selectedLevel?: DifficultyLevel | 'all' | null
+    selectedLevel?: DifficultyLevel | 'all' | null,
+    /** Example sentences the learner chose: cards that have one in it are dealt more often. */
+    style?: UserArchetype | null
 ): Omit<VocabCardData, 'state'> | null {
     // Filter by level if specified
     let filteredCards = availableCards;
@@ -156,7 +161,7 @@ export function selectNextCard(
     const weights = eligibleCards.map(card => {
         const distance = Math.abs(card.elo - userStats.currentElo);
         // Inverse weight: closer = higher weight
-        return 1 / (distance + 1);
+        return (style && card.scenarios?.[style] ? STYLE_WEIGHT : 1) / (distance + 1);
     });
 
     const totalWeight = weights.reduce((sum, w) => sum + w, 0);
@@ -195,7 +200,9 @@ export function generateInitialDeck(
     /** "Đã biết, không học": never dealt, and how the Giao tiếp branch finds the right difficulty. */
     known: KnownWords = {},
     /** When the level was last chosen (lib/journey/certLevel.ts). */
-    levelSince = 0
+    levelSince = 0,
+    /** "Câu ví dụ theo kiểu": cards with a sentence in it come more often, at the same difficulty. */
+    style: UserArchetype | null = null
 ): VocabCardData[] {
     const deck: VocabCardData[] = [];
     const DECK_SIZE = 10;
@@ -314,7 +321,7 @@ export function generateInitialDeck(
         : certTarget({ level: selectedLevel, elo: userStats.currentElo, progress: cardProgress, known, since: levelSince }, (id) => getCard(id));
     const pool = branch === 'talk' ? newCardsOnly : nearTarget(newCardsOnly, localStats.currentElo);
     while (deck.length < DECK_SIZE) {
-        const nextCard = selectNextCard(localStats, pool);
+        const nextCard = selectNextCard(localStats, pool, null, style);
         if (!nextCard) break; // No more cards available
 
         // Check if card has existing progress

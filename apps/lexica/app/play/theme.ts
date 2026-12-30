@@ -36,3 +36,7 @@ export const GAME_COLOR: Record<GameId, string> = {
 /** The letter on each answer, one brand colour each, on a white answer in ink. */
 export const ANSWER_TILE = ['var(--topic-people)', 'var(--topic-food)', 'var(--topic-life)', 'var(--topic-money)'] as const;
 export const ANSWER_LETTER = ['A', 'B', 'C', 'D'] as const;
+
+/** Listening games live on the Nghe page; the way out of them goes back there. */
+const LISTENING: readonly GameId[] = ['dictate', 'fill', 'linked', 'listen', 'voice', 'order', 'airport'];
+export const gameHome = (game: GameId): '/listen' | '/play' => (LISTENING.includes(game) ? '/listen' : '/play');

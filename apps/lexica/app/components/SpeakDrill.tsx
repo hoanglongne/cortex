@@ -23,7 +23,13 @@ import { chipLevel, type ChipLevel } from '../lib/pronunciation/chips';
 import { analyze, contour, ending } from '../lib/pronunciation/prosody';
 import { overlay } from '../lib/pronunciation/level3';
 import { modelVoiceSamples } from '../lib/pronunciation/modelVoice';
+import HearPick from './pron/HearPick';
+import { IchXi } from './brand/IchXi';
+import { TOPIC_BLOCK } from '../lib/brand';
 import SoundTips, { alignmentFor, useSoundFeedback } from './pron/SoundTips';
+
+const NEXT_BTN = 'lx-hard lx-press h-12 shrink-0 rounded-2xl bg-accent px-6 text-base font-extrabold text-on-accent';
+const SOUND_BTN = 'lx-soft lx-press flex h-12 items-center gap-2 rounded-2xl bg-surface px-4 font-bold text-ink';
 
 export type Step = 1 | 2 | 3;
 const STEP_LABEL: Record<Step, string> = { 1: 'Nghe phân biệt', 2: 'Nghe mẫu rồi nói', 3: 'Mẹo và nói trong cụm' };
@@ -89,14 +95,14 @@ export default function SpeakDrill({ words, steps = [1, 2, 3], onDone, onRestart
         // Wider than the page's column on a laptop, so a result fits beside the prompt.
         <div className="lg:-mx-24 xl:-mx-40">
             <div className="mx-auto mb-5 flex max-w-2xl items-center gap-3">
-                <span className="font-mono text-xs text-muted">
+                <span className="whitespace-nowrap text-sm font-extrabold text-ink">
                     Từ {index + 1}/{words.length}
                 </span>
-                <div className="flex-1 h-1 rounded-full bg-surface-3 overflow-hidden">
+                <div className="h-3.5 min-w-10 flex-1 overflow-hidden rounded-full border-2 border-[var(--outline)] bg-surface">
                     <div className="h-full bg-accent transition-all" style={{ width: `${((index + at / cardSteps.length) / words.length) * 100}%` }} />
                 </div>
-                <span className="font-mono text-xs text-muted">
-                    Bước {at + 1}/{cardSteps.length} · {step === 3 ? (card.situation ? SITUATION_LABEL : USE_LABEL[useKind]) : step === 2 && listenFirst(index, seed) ? 'Nghe rồi nhắc lại' : STEP_LABEL[step]}
+                <span className="text-right text-sm font-medium text-muted">
+                    {step === 3 ? (card.situation ? SITUATION_LABEL : USE_LABEL[useKind]) : step === 2 && listenFirst(index, seed) ? 'Nghe rồi nhắc lại' : STEP_LABEL[step]}
                 </span>
             </div>
             {step === 1 && <ListenStep key={`${card.id}-1`} card={card} onDone={next} />}
@@ -175,27 +181,14 @@ function ListenStep({ card, onDone }: { card: ContentCard; onDone: () => void })
     };
 
     return (
-        <Panel icon={<Ear className="w-4 h-4" />} title="Bạn nghe thấy từ nào?">
+        <Panel icon={<Ear className="w-4 h-4" />} title="Bạn nghe thấy từ nào?" color={TOPIC_BLOCK.social}>
             <p className="text-sm text-muted">
                 Nghe {voices >= 2 ? `${Math.min(3, voices)} giọng khác nhau` : '3 lần, giọng khác nhau'} đọc một từ, rồi chọn đúng từ đó.
             </p>
-            <button onClick={() => void play()} className="lx-soft mt-4 h-11 px-4 rounded-xl bg-surface-2 text-ink flex items-center gap-2 hover:border-line-strong">
-                <Volume2 className="w-4 h-4" /> {played ? 'Nghe lại' : 'Nghe'}
-            </button>
-            <div className="mt-4 grid grid-cols-2 gap-2">
-                {r.options.map((o) => {
-                    const done = picked !== null;
-                    const cls = done && o === r.answer ? '!border-ink bg-accent text-on-accent' : done && o === picked ? 'border-danger/60 text-muted' : 'border-line text-ink hover:border-line-strong';
-                    return (
-                        <button key={o} disabled={!played || done} onClick={() => setPicked(o)} className={`h-14 rounded-xl border text-lg font-semibold lowercase disabled:opacity-60 ${cls}`}>
-                            {o}
-                        </button>
-                    );
-                })}
-            </div>
+            <HearPick options={r.options} answer={r.answer} picked={picked} played={played} onPlay={() => void play()} onPick={setPicked} />
             {picked && (
                 <div className="mt-4 flex items-center justify-between gap-3">
-                    <p className={`text-sm ${picked === r.answer ? 'text-accent' : 'text-ink-2'}`}>
+                    <p className="font-bold text-ink">
                         {picked === r.answer ? 'Đúng rồi.' : `Đó là "${r.answer}". Nghe lại để thấy khác ở đâu.`}
                     </p>
                     <button
@@ -207,7 +200,7 @@ function ListenStep({ card, onDone }: { card: ContentCard; onDone: () => void })
                                 setPlayed(false);
                             } else onDone();
                         }}
-                        className="lx-hard lx-press h-10 px-4 rounded-xl bg-accent text-on-accent font-extrabold shrink-0"
+                        className={NEXT_BTN}
                     >
                         Tiếp
                     </button>
@@ -271,7 +264,7 @@ function SayStep({ card, onDone, onChips, byEar = false }: { card: ContentCard; 
     return (
         <Panel
             icon={<Mic className="w-4 h-4" />}
-            title={hidden ? 'Nghe rồi nhắc lại' : word}
+            title={hidden ? 'Nghe rồi nhắc lại' : 'Nghe mẫu rồi nói'}
             aside={
                 attempt && (
                     <>
@@ -282,31 +275,31 @@ function SayStep({ card, onDone, onChips, byEar = false }: { card: ContentCard; 
             }
         >
             {hidden ? (
-                <div className="rounded-xl bg-surface-2 p-4">
+                <div className="rounded-2xl border-2 border-[var(--outline)] bg-bg p-4">
                     <p className="text-ink">Nghe giọng mẫu rồi nói lại y như vậy, chưa cần nhìn chữ.</p>
                     <button onClick={() => setPeek(true)} className="mt-2 text-xs text-muted underline">
                         Xem chữ
                     </button>
                 </div>
             ) : (
-                <p data-testid="syllables" className="font-mono text-2xl text-ink tracking-wide">
+                <p data-testid="syllables" className="text-[34px] font-extrabold leading-tight tracking-[-0.03em] text-ink">
                     {phrase ? word : syl.text}
                 </p>
             )}
             {!hidden && phrase && <p className="text-sm text-muted">{card.translationHint}</p>}
             {!hidden && !syl.fromIpa && card.ipa && <p className="font-mono text-sm text-muted">/{card.ipa}/</p>}
             <div className="mt-4 flex flex-wrap gap-2">
-                <button onClick={() => void sayModel(word, 'slow')} className="h-10 px-3 lx-soft rounded-xl text-sm text-ink flex items-center gap-2 hover:border-line-strong">
-                    <Volume2 className="w-4 h-4" /> Mẫu chậm
+                <button onClick={() => void sayModel(word, 'slow')} className={SOUND_BTN}>
+                    <Volume2 className="h-5 w-5" /> Mẫu chậm
                 </button>
-                <button onClick={() => void sayModel(word)} className="h-10 px-3 lx-soft rounded-xl text-sm text-ink flex items-center gap-2 hover:border-line-strong">
-                    <Volume2 className="w-4 h-4" /> Mẫu thường
+                <button onClick={() => void sayModel(word)} className={SOUND_BTN}>
+                    <Volume2 className="h-5 w-5" /> Mẫu thường
                 </button>
             </div>
             <MicButton listening={listening} onStart={() => void start()} onStop={stop} recordingAt={recordingAt} finishing={finishing} label={attempt ? 'Nói lại' : 'Nói'} />
             {attempt && (
                 <div className="mt-4 flex justify-end">
-                    <button onClick={() => onDone(attempt.level)} className="lx-hard lx-press h-10 px-4 rounded-xl bg-accent text-on-accent font-extrabold">
+                    <button onClick={() => onDone(attempt.level)} className={NEXT_BTN}>
                         Tiếp
                     </button>
                 </div>
@@ -354,7 +347,8 @@ function PhraseStep({ card, onDone }: { card: ContentCard; onDone: () => void })
     return (
         <Panel
             icon={<Lightbulb className="w-4 h-4" />}
-            title="Mẹo"
+            title="Mẹo và nói trong cụm"
+            color={TOPIC_BLOCK.study}
             aside={
                 attempt && (
                     <>
@@ -365,16 +359,16 @@ function PhraseStep({ card, onDone }: { card: ContentCard; onDone: () => void })
             }
         >
             <p className="text-ink">{tipFor(card.word, card.ipa, stressedPart)}</p>
-            <div className="mt-5 rounded-xl bg-surface-2 p-4">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">Nói trong cụm</p>
-                <p className="mt-1 text-xl text-ink">{phrase}</p>
-                <button onClick={() => void sayModel(phrase)} className="mt-3 h-10 px-3 lx-soft rounded-xl text-sm text-ink flex items-center gap-2 hover:border-line-strong">
-                    <Play className="w-4 h-4" /> Nghe mẫu
+            <div className="mt-5 rounded-2xl border-2 border-[var(--outline)] bg-bg p-4">
+                <p className="text-sm font-bold text-muted">Nói trong cụm</p>
+                <p className="mt-1 mb-3 text-2xl font-extrabold tracking-[-0.03em] text-ink">{phrase}</p>
+                <button onClick={() => void sayModel(phrase)} className={SOUND_BTN}>
+                    <Play className="h-5 w-5" /> Nghe mẫu
                 </button>
             </div>
             <MicButton listening={listening} onStart={() => void start()} onStop={stop} recordingAt={recordingAt} finishing={finishing} label={attempt ? 'Nói lại' : 'Nói cả cụm'} />
             <div className="mt-4 flex justify-end">
-                <button onClick={onDone} className="lx-hard lx-press h-10 px-4 rounded-xl bg-accent text-on-accent font-extrabold">
+                <button onClick={onDone} className={NEXT_BTN}>
                     {attempt ? 'Tiếp' : 'Bỏ qua'}
                 </button>
             </div>
@@ -398,6 +392,7 @@ function ShadowStep({ card, onDone }: { card: ContentCard; onDone: () => void })
         <Panel
             icon={<Ear className="w-4 h-4" />}
             title="Nói theo câu thật"
+            color={TOPIC_BLOCK.study}
             aside={
                 attempt && (
                     <>
@@ -408,11 +403,11 @@ function ShadowStep({ card, onDone }: { card: ContentCard; onDone: () => void })
             }
         >
             <p className="text-sm text-muted">Nghe câu này rồi nói lại, giữ nhịp và chỗ lên xuống giọng.</p>
-            <blockquote className="mt-3 rounded-xl bg-surface-2 p-4">
+            <blockquote className="mt-3 rounded-2xl border-2 border-[var(--outline)] bg-bg p-4">
                 <p className="text-lg leading-relaxed text-ink">
                     {line.split(new RegExp(`(${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'i')).map((part, i) =>
                         part.toLowerCase() === word ? (
-                            <mark key={i} className="rounded bg-accent-soft px-0.5 text-accent-strong">
+                            <mark key={i} className="rounded-md bg-accent px-1 font-bold text-on-accent">
                                 {part}
                             </mark>
                         ) : (
@@ -423,11 +418,11 @@ function ShadowStep({ card, onDone }: { card: ContentCard; onDone: () => void })
                 {quote && <p className="mt-2 text-xs text-muted">{quote.source}</p>}
                 {quote?.translation && <p className="mt-1 text-sm text-ink-2">{quote.translation}</p>}
                 <div className="mt-3 flex flex-wrap gap-2">
-                    <button onClick={() => void sayModel(line, 'slow')} className="h-10 px-3 lx-soft rounded-xl text-sm text-ink flex items-center gap-2 hover:border-line-strong">
-                        <Play className="w-4 h-4" /> Nghe chậm
+                    <button onClick={() => void sayModel(line, 'slow')} className={SOUND_BTN}>
+                        <Play className="h-5 w-5" /> Nghe chậm
                     </button>
-                    <button onClick={() => void sayModel(line)} className="h-10 px-3 lx-soft rounded-xl text-sm text-ink flex items-center gap-2 hover:border-line-strong">
-                        <Play className="w-4 h-4" /> Nghe thường
+                    <button onClick={() => void sayModel(line)} className={SOUND_BTN}>
+                        <Play className="h-5 w-5" /> Nghe thường
                     </button>
                 </div>
             </blockquote>
@@ -445,14 +440,14 @@ function TranslateStep({ card, onDone }: { card: ContentCard; onDone: () => void
     const [hint, setHint] = useState(false);
     const parts = (card.scenario ?? word).split(new RegExp(`(${card.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'i'));
     return (
-        <Panel icon={<Lightbulb className="w-4 h-4" />} title="Nói bằng tiếng Anh" aside={attempt && <AttemptResult attempt={attempt} target={word} sentence />}>
+        <Panel icon={<Lightbulb className="w-4 h-4" />} title="Nói bằng tiếng Anh" color={TOPIC_BLOCK.study} aside={attempt && <AttemptResult attempt={attempt} target={word} sentence />}>
             <p className="text-sm text-muted">
                 Nói ý này bằng tiếng Anh, có dùng <span className="font-semibold text-ink">{word}</span>. Không cần dịch từng chữ, nói theo cách của bạn.
             </p>
-            <p data-testid="translate-source" className="mt-3 rounded-xl bg-surface-2 p-4 text-lg leading-relaxed text-ink">
+            <p data-testid="translate-source" className="mt-3 rounded-2xl border-2 border-[var(--outline)] bg-bg p-4 text-lg leading-relaxed text-ink">
                 {parts.map((part, i) =>
                     part.toLowerCase() === word ? (
-                        <mark key={i} className="rounded bg-accent-soft px-0.5 font-semibold text-accent-strong">
+                        <mark key={i} className="rounded-md bg-accent px-1 font-bold text-on-accent">
                             {word}
                         </mark>
                     ) : (
@@ -484,6 +479,7 @@ function MineStep({ card, onDone }: { card: ContentCard; onDone: () => void }) {
         <Panel
             icon={<Mic className="w-4 h-4" />}
             title="Đọc câu của bạn"
+            color={TOPIC_BLOCK.study}
             aside={
                 attempt && (
                     <>
@@ -494,9 +490,9 @@ function MineStep({ card, onDone }: { card: ContentCard; onDone: () => void }) {
             }
         >
             <p className="text-sm text-muted">Câu bạn đã tự viết với từ này. Đọc to như đang kể cho bạn bè nghe.</p>
-            <p className="mt-3 rounded-xl bg-surface-2 p-4 text-lg leading-relaxed text-ink">{mine}</p>
-            <button onClick={() => void sayModel(mine)} className="mt-3 h-10 px-3 lx-soft rounded-xl text-sm text-ink flex items-center gap-2 hover:border-line-strong">
-                <Play className="w-4 h-4" /> Nghe máy đọc
+            <p className="my-3 rounded-2xl border-2 border-[var(--outline)] bg-bg p-4 text-lg leading-relaxed text-ink">{mine}</p>
+            <button onClick={() => void sayModel(mine)} className={SOUND_BTN}>
+                <Play className="h-5 w-5" /> Nghe máy đọc
             </button>
             <MicButton listening={listening} onStart={() => void start()} onStop={stop} recordingAt={recordingAt} finishing={finishing} label={attempt ? 'Nói lại' : 'Đọc to'} />
             <StepNext attempted={Boolean(attempt)} onDone={onDone} />
@@ -507,7 +503,7 @@ function MineStep({ card, onDone }: { card: ContentCard; onDone: () => void }) {
 function StepNext({ attempted, onDone }: { attempted: boolean; onDone: () => void }) {
     return (
         <div className="mt-4 flex justify-end">
-            <button onClick={onDone} className="lx-hard lx-press h-10 px-4 rounded-xl bg-accent text-on-accent font-extrabold">
+            <button onClick={onDone} className={NEXT_BTN}>
                 {attempted ? 'Tiếp' : 'Bỏ qua'}
             </button>
         </div>
@@ -528,18 +524,18 @@ function SituationStep({ card, onDone }: { card: ContentCard; onDone: () => void
     const { listening, attempt, start, stop, recordingAt, finishing } = useAttempt(phrase, (level) => level === 'clear' && recordSpeak(card.id, level), true);
     const situation = card.situation!;
     return (
-        <Panel icon={<Lightbulb className="w-4 h-4" />} title="Tình huống" aside={attempt && <AttemptResult attempt={attempt} target={phrase} sentence />}>
-            <p data-testid="situation" className="text-lg text-ink">{situation.prompt}</p>
+        <Panel icon={<Lightbulb className="w-4 h-4" />} title="Tình huống" color={TOPIC_BLOCK.study} aside={attempt && <AttemptResult attempt={attempt} target={phrase} sentence />}>
+            <p data-testid="situation" className="text-xl font-bold leading-snug text-ink">{situation.prompt}</p>
             <p className="mt-2 text-sm text-muted">
                 Nói một câu tiếng Anh có <span className="font-semibold text-ink">{phrase}</span>.
             </p>
-            <div className="mt-4 rounded-xl bg-surface-2 p-4">
+            <div className="mt-4 rounded-2xl border-2 border-[var(--outline)] bg-bg p-4">
                 {showModel ? (
                     <>
-                        <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">Câu mẫu</p>
-                        <p className="mt-1 text-lg text-ink">{situation.model}</p>
-                        <button onClick={() => void sayModel(situation.model)} className="mt-3 h-10 px-3 lx-soft rounded-xl text-sm text-ink flex items-center gap-2 hover:border-line-strong">
-                            <Play className="w-4 h-4" /> Nghe mẫu
+                        <p className="text-sm font-bold text-muted">Câu mẫu</p>
+                        <p className="mt-1 mb-3 text-lg font-bold text-ink">{situation.model}</p>
+                        <button onClick={() => void sayModel(situation.model)} className={SOUND_BTN}>
+                            <Play className="h-5 w-5" /> Nghe mẫu
                         </button>
                     </>
                 ) : (
@@ -551,7 +547,7 @@ function SituationStep({ card, onDone }: { card: ContentCard; onDone: () => void
             <MicButton listening={listening} onStart={() => void start()} onStop={stop} recordingAt={recordingAt} finishing={finishing} label={attempt ? 'Nói lại' : 'Nói cả câu'} />
             {showModel && <SayModelSentence model={situation.model} />}
             <div className="mt-4 flex justify-end">
-                <button onClick={onDone} className="lx-hard lx-press h-10 px-4 rounded-xl bg-accent text-on-accent font-extrabold">
+                <button onClick={onDone} className={NEXT_BTN}>
                     {attempt ? 'Tiếp' : 'Bỏ qua'}
                 </button>
             </div>
@@ -663,7 +659,7 @@ function MicButton({
                 onClick={listening ? onStop : onStart}
                 disabled={finishing}
                 aria-pressed={listening}
-                className={`mt-5 w-full h-14 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors select-none ${listening ? 'bg-danger text-bg' : 'bg-accent text-on-accent hover:bg-accent-strong'}`}
+                className={`lx-hard lx-press mt-5 w-full h-[60px] rounded-2xl text-lg font-extrabold flex items-center justify-center gap-2 transition-colors select-none ${listening ? 'bg-danger text-bg' : 'bg-accent text-on-accent hover:bg-accent-strong'}`}
             >
                 {finishing ? (
                     <>
@@ -718,7 +714,7 @@ function AttemptResult({
     if (attempt.error === 'unsupported') return <p className="mt-3 text-sm text-warning">Trình duyệt này không nhận giọng nói.</p>;
     if (attempt.error === 'not-allowed') return <p className="mt-3 text-sm text-warning">Chưa có quyền dùng micro. Bật micro trong cài đặt trình duyệt rồi thử lại.</p>;
     return (
-        <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} data-testid="attempt" className="lx-soft mt-4 @3xl:mt-0 rounded-xl bg-surface p-4">
+        <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} data-testid="attempt" className="lx-soft mt-4 @3xl:mt-0 rounded-[24px] bg-surface p-4">
             <FunScore score={score} />
             <div className="flex items-center gap-3">
                 {/* With the sound chips, the chips say how clear it was; the recognizer's label would contradict them. */}
@@ -777,7 +773,7 @@ const PANEL_SPRING = { type: 'spring', stiffness: 220, damping: 30, mass: 0.9 } 
  * middle on the next step (one `layoutId`, so the move is animated across
  * steps). On a phone the result stays under the prompt.
  */
-function Panel({ icon, title, children, aside }: { icon: React.ReactNode; title: string; children: React.ReactNode; aside?: React.ReactNode }) {
+function Panel({ icon, title, color = TOPIC_BLOCK.food, children, aside }: { icon: React.ReactNode; title: string; color?: string; children: React.ReactNode; aside?: React.ReactNode }) {
     const split = Boolean(aside);
     return (
         <div className="@container">
@@ -788,12 +784,12 @@ function Panel({ icon, title, children, aside }: { icon: React.ReactNode; title:
                     transition={PANEL_SPRING}
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="lx-soft rounded-[18px] bg-surface p-5"
+                    className="lx-hard overflow-hidden rounded-[28px] bg-surface"
                 >
-                    <motion.p layout="position" className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-accent">
+                    <motion.p layout="position" className="flex min-h-14 items-center gap-2.5 border-b-2 border-[var(--outline)] px-5 py-3 text-xl font-extrabold leading-tight tracking-[-0.03em] text-[var(--on-block)] [&>svg]:h-6 [&>svg]:w-6 [&>svg]:shrink-0" style={{ background: color }}>
                         {icon} {title}
                     </motion.p>
-                    <motion.div layout="position" className="mt-3">
+                    <motion.div layout="position" className="p-5">
                         {children}
                     </motion.div>
                 </motion.section>
@@ -820,15 +816,19 @@ function Panel({ icon, title, children, aside }: { icon: React.ReactNode; title:
 function Summary({ words, results, chips, onAgain, onDone }: { words: string[]; results: Record<string, SpeakLevel>; chips: Record<string, ChipLevel[]>; onAgain?: () => void; onDone?: () => void }) {
     const hard = hardToSay(useLexicaStore.getState().speakMisses);
     return (
-        <div data-testid="speak-summary" className="lx-soft rounded-[18px] bg-surface p-5">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">Xong</p>
+        <div data-testid="speak-summary" className="lx-hard overflow-hidden rounded-[28px] bg-surface">
+            <div className="flex items-center justify-between border-b-2 border-[var(--outline)] px-5 text-[var(--on-block)]" style={{ background: TOPIC_BLOCK.people }}>
+                <p className="text-[32px] font-extrabold tracking-[-0.045em]">Nói xong rồi</p>
+                <IchXi pose="dung" className="-mb-2 h-24 w-24" />
+            </div>
+            <div className="p-5 pt-2">
             <ul className="mt-3 space-y-2">
                 {words.map((id) => {
                     const level = results[id] ?? 'unclear';
                     return (
-                        <li key={id} className="flex items-center gap-2 text-sm">
+                        <li key={id} className="flex min-h-9 items-center gap-2.5">
                             {level === 'clear' ? <Check className="w-4 h-4 text-accent" /> : level === 'close' ? <Check className="w-4 h-4 text-warning" /> : <X className="w-4 h-4 text-danger" />}
-                            <span className="text-ink lowercase">{getCard(id)?.word}</span>
+                            <span className="font-extrabold text-ink lowercase">{getCard(id)?.word}</span>
                             {chips[id] ? (
                                 <span className="ml-auto flex gap-0.5" aria-label="Từng âm">
                                     {chips[id].map((c, i) => (
@@ -843,19 +843,20 @@ function Summary({ words, results, chips, onAgain, onDone }: { words: string[]; 
                 })}
             </ul>
             {onDone ? (
-                <button data-testid="stage-next" onClick={onDone} className="lx-hard lx-press mt-5 w-full h-12 rounded-xl bg-accent hover:bg-accent-strong text-on-accent font-extrabold">
+                <button data-testid="stage-next" onClick={onDone} className="lx-hard lx-press mt-5 w-full h-14 rounded-2xl bg-accent text-lg hover:bg-accent-strong text-on-accent font-extrabold">
                     Tiếp tục →
                 </button>
             ) : (
             <div className="mt-5 grid grid-cols-2 gap-2">
-                <button disabled={hard.length === 0} onClick={onAgain} className="h-11 lx-soft rounded-xl text-sm text-ink disabled:opacity-40 hover:border-line-strong">
+                <button disabled={hard.length === 0} onClick={onAgain} className="min-h-12 lx-soft lx-press rounded-2xl px-2 font-bold text-ink disabled:opacity-40 hover:border-line-strong">
                     Luyện lại từ khó{hard.length > 0 ? ` (${hard.length})` : ''}
                 </button>
-                <Link href="/" className="h-11 lx-soft rounded-xl text-sm text-ink flex items-center justify-center hover:border-line-strong">
+                <Link href="/" className="min-h-12 lx-soft lx-press rounded-2xl px-2 font-bold text-ink flex items-center justify-center hover:border-line-strong">
                     Về trang chủ
                 </Link>
             </div>
             )}
+            </div>
         </div>
     );
 }

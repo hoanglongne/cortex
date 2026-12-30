@@ -1,5 +1,6 @@
 import type { VocabCardData } from '../types/vocab';
 import { TALK_NOTES } from './talkNotes';
+import { TALK_STYLES } from './talkStyles';
 
 /**
  * The bundled Giao tiếp deck (docs/LEXICA_DIRECTION.md, docs/LEXICA_TALK_AUDIT.md): everyday phrases in a
@@ -17,7 +18,7 @@ const card = (
     scenario: string,
     prompt: string,
     model: string,
-): TalkCard => ({ id, word, level, elo, translationHint, scenario, branch: 'talk', situation: { prompt, model }, note: TALK_NOTES[id] });
+): TalkCard => ({ id, word, level, elo, translationHint, scenario, branch: 'talk', situation: { prompt, model }, note: TALK_NOTES[id], ...(TALK_STYLES[id] ? { scenarios: TALK_STYLES[id] } : {}) });
 
 export const TALK_CARDS: TalkCard[] = [
     // ── Cơ bản ────────────────────────────────────────────────────────────

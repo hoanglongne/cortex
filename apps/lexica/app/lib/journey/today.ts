@@ -1,6 +1,6 @@
 /**
- * "Hôm nay" (docs/LEXICA_DIRECTION.md): one button runs five stages in a
- * fixed order, each one moving words along a step. Ôn → Nhớ, Học → Hiểu,
+ * "Hôm nay" (docs/LEXICA_DIRECTION.md): one button runs five stages in
+ * order (the learner may put Học before Ôn), each one moving words along a step. Ôn → Nhớ, Học → Hiểu,
  * Nghe and Đọc → Gặp, Nói → Dùng. A stage with nothing to do is skipped. Pure
  * functions, unit tested; the store keeps the day's log.
  */
@@ -24,6 +24,10 @@ export const STAGE_MINUTES: Record<Stage, number> = { review: 3, learn: 4, liste
 
 /** At most this many due words in the Ôn stage (about 3 minutes). */
 export const REVIEW_CAP = 12;
+/** Due words offered after Học when the learner chose new words first: about a minute, easy to say yes to. */
+export const QUICK_REVIEW = 5;
+/** From this many due words, new ones pile onto a debt: Home says so, without closing the door. */
+export const REVIEW_DEBT = 30;
 /** Words in the Nói stage. */
 export const SPEAK_WORDS = 3;
 /** New words in the very first session. */
@@ -43,7 +47,13 @@ export interface TodayLog {
     learnedAtStart?: number;
     /** Stages run again today because a class gave new words (each at most once). */
     again?: Stage[];
+    /** Which of Ôn and Học opens the day, when the learner chose it for today. */
+    first?: FirstStage;
+    /** "Để mai": today's review was put off. Its words stay due. */
+    reviewLater?: boolean;
 }
+
+export type FirstStage = 'review' | 'learn';
 
 export type StageStatus = 'done' | 'todo' | 'empty';
 
@@ -72,9 +82,12 @@ export function planToday(input: {
     reopen?: readonly Stage[];
     /** New words learned in this round of the day. */
     learnedThisRound?: number;
+    /** The learner's usual order (Cài đặt); today's own choice in the log wins. */
+    learnFirst?: boolean;
 }): TodayPlan {
+    const learnFirst = isLearnFirst(input.log, input.learnFirst);
     const size: Record<Stage, number> = {
-        review: Math.min(REVIEW_CAP, input.dueCount),
+        review: input.log?.reviewLater ? 0 : Math.min(learnFirst ? QUICK_REVIEW : REVIEW_CAP, input.dueCount),
         learn: Math.max(0, input.newLeft),
         listen: input.canListen ? 1 : 0,
         read: input.canRead ? 1 : 0,
@@ -89,7 +102,8 @@ export function planToday(input: {
     // Learning the day's words uses them up: Học with no words left but words learned this round is
     // done (even if the stage was never closed, say after a reload), not "empty".
     if (!done.has('learn') && size.learn === 0 && (input.learnedThisRound ?? 0) > 0 && !(input.reopen ?? []).includes('learn')) done.add('learn');
-    const stages = STAGES.map((stage) => ({
+    const order: readonly Stage[] = learnFirst ? ['learn', 'review', 'listen', 'read', 'speak'] : STAGES;
+    const stages = order.map((stage) => ({
         stage,
         size: size[stage],
         status: (done.has(stage) ? 'done' : size[stage] > 0 ? 'todo' : 'empty') as StageStatus,
@@ -98,6 +112,8 @@ export function planToday(input: {
     const minutes = stages.filter((s) => s.status === 'todo').reduce((m, s) => m + STAGE_MINUTES[s.stage], 0);
     return { stages, next, complete: next === null, minutes };
 }
+
+export const isLearnFirst = (log: TodayLog | null, usual = false): boolean => (log?.first ? log.first === 'learn' : usual);
 
 /**
  * New words left for today: the pace minus words already learned today.
@@ -214,8 +230,8 @@ export function pickSpeakWords(journeys: Journeys, learnedToday: readonly string
 }
 
 /** Due words for the Ôn stage, in the order getDueCards gives them. */
-export function reviewIds(dueIds: readonly string[]): string[] {
-    return dueIds.slice(0, REVIEW_CAP);
+export function reviewIds(dueIds: readonly string[], cap = REVIEW_CAP): string[] {
+    return dueIds.slice(0, cap);
 }
 
 /** "Còn 3 chặng · ~9 phút" */

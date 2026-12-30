@@ -28,7 +28,7 @@ import { localDate } from '../lib/engagement/ghost';
 import type { ErrorKind } from '../lib/pronunciation/pairs';
 import type { SpeakLevel } from '../lib/pronunciation/score';
 import type { LearningPath } from '../lib/journey/path';
-import type { Stage, TodayLog } from '../lib/journey/today';
+import type { FirstStage, Stage, TodayLog } from '../lib/journey/today';
 import { countSteps, journeysFromProgress, knownAlready, live, meet, recall, sayClearly, understand, type Journeys, type StepCounts } from '../lib/journey/steps';
 import type { Pledge } from '../lib/journey/outside';
 import { addSightings, type Hunt, type Sighting } from '../lib/journey/sightings';
@@ -145,6 +145,10 @@ interface LexicaStore {
     todayLog: TodayLog | null;
     /** Opens today's log (keeps it if it is already today's). */
     startToday: () => void;
+    /** Which of Ôn and Học opens today's session. */
+    setTodayFirst: (first: FirstStage) => void;
+    /** "Để mai": today goes on without the review; its words stay due. */
+    putOffReview: () => void;
     finishStage: (stage: Stage) => void;
     /** "Học thêm" after the day's session: the stages again, with their own words. */
     startExtraRound: () => void;
@@ -201,10 +205,9 @@ interface LexicaStore {
     soundEnabled: boolean;
     toggleSound: () => void;
 
-    // Auto-Review Settings
-    autoReviewInDeck: boolean; // Auto-inject review cards into main deck
-    reviewCardsInjectedThisSession: boolean; // Track if review cards already injected (to prevent spam)
-    toggleAutoReview: () => void;
+    /** New words open the day's session and a short review is offered after them (lib/journey/today.ts). */
+    learnFirst: boolean;
+    toggleLearnFirst: () => void;
 
     // Actions
     swipeCard: (cardId: string, direction: 'left' | 'right', quality?: Quality) => void;
@@ -369,16 +372,12 @@ export const useLexicaStore = create<LexicaStore>()(
             soundEnabled: true,
             toggleSound: () => set((state) => ({ soundEnabled: !state.soundEnabled })),
 
-            // Auto-Review (enabled by default, but only injects once per session)
-            autoReviewInDeck: true,
-            reviewCardsInjectedThisSession: false,
-            toggleAutoReview: () => {
-                const newValue = !get().autoReviewInDeck;
-                set({
-                    autoReviewInDeck: newValue,
-                    // Reset session flag so it can inject again on next load if re-enabled
-                    reviewCardsInjectedThisSession: false
-                });
+            learnFirst: false,
+            toggleLearnFirst: () => {
+                const learnFirst = !get().learnFirst;
+                const log = get().todayLog;
+                // Today's own choice would hide the switch until tomorrow
+                set({ learnFirst, ...(log?.first ? { todayLog: { ...log, first: undefined } } : {}) });
             },
 
             completeOnboarding: () => set({ hasSeenOnboarding: true }),
@@ -482,6 +481,15 @@ export const useLexicaStore = create<LexicaStore>()(
                 const today = getTodayDateString();
                 if (get().todayLog?.date === today) return;
                 set({ todayLog: { date: today, done: [], start: countSteps(get().journeys) } });
+            },
+            setTodayFirst: (first) => {
+                get().startToday();
+                // Asking for the review again takes back a "Để mai".
+                set({ todayLog: { ...get().todayLog!, first, ...(first === 'review' ? { reviewLater: false } : {}) } });
+            },
+            putOffReview: () => {
+                get().startToday();
+                set({ todayLog: { ...get().todayLog!, reviewLater: true } });
             },
             finishStage: (stage) => {
                 get().startToday();
@@ -714,21 +722,11 @@ export const useLexicaStore = create<LexicaStore>()(
                 // One the learner has answered or marked known since (here, or on another device) leaves the queue.
                 const forcedCardIds = queuedCardIds.filter(id => !cardProgress[id] && (get().knownWords ?? {})[id] === undefined && getCard(id));
 
-                // Only inject review cards if:
-                // 1. Auto-review is enabled
-                // 2. Haven't injected review cards yet this session
-                // DISABLED: We don't inject review cards into main deck anymore
-                const shouldInjectReview = false;
-                const newDeck = withoutKnown(generateInitialDeck(userStats, cardProgress, selectedLevel, forcedCardIds, shouldInjectReview, get().path?.branch ?? 'cert', get().knownWords ?? {}, get().levelSince), get().knownWords ?? {});
+                const newDeck = withoutKnown(generateInitialDeck(userStats, cardProgress, selectedLevel, forcedCardIds, false, get().path?.branch ?? 'cert', get().knownWords ?? {}, get().levelSince, get().userArchetype), get().knownWords ?? {});
 
-                // Mark that we've injected review cards (so it won't happen again on next loadNewDeck)
                 // The deck is not saved, so a queued word stays in the queue until it is answered (it then has
                 // progress and is filtered out above). Dropping it once dealt lost it on a page reload.
-                if (shouldInjectReview) {
-                    set({ currentDeck: newDeck, queuedCardIds: forcedCardIds, reviewCardsInjectedThisSession: true });
-                } else {
-                    set({ currentDeck: newDeck, queuedCardIds: forcedCardIds });
-                }
+                set({ currentDeck: newDeck, queuedCardIds: forcedCardIds });
             },
 
             // Reset all progress (debug only)
@@ -1033,7 +1031,7 @@ export const useLexicaStore = create<LexicaStore>()(
                 const keep = currentDeck.filter((c) => (c.branch ?? 'cert') !== branch || c.queued || cardProgress[c.id] || c.elo >= target - TOO_EASY_GAP);
                 if (keep.length === currentDeck.length && keep.length > 0) return;
                 const have = new Set(keep.map((c) => c.id));
-                const fresh = generateInitialDeck(userStats, cardProgress, selectedLevel, [], false, branch, knownWords, levelSince).filter((c) => !have.has(c.id));
+                const fresh = generateInitialDeck(userStats, cardProgress, selectedLevel, [], false, branch, knownWords, levelSince, get().userArchetype).filter((c) => !have.has(c.id));
                 set({ currentDeck: [...keep, ...fresh].slice(0, Math.max(currentDeck.length, 1)) });
             },
             unmarkKnown: (cardId) => set({ knownWords: dropKnown(get().knownWords, cardId) }),
@@ -1175,7 +1173,7 @@ export const useLexicaStore = create<LexicaStore>()(
                 lastEnergyReset: state.lastEnergyReset,
                 swipeMode: state.swipeMode,
                 soundEnabled: state.soundEnabled, // Persist voice/touch preference
-                autoReviewInDeck: state.autoReviewInDeck, // Persist auto-review setting
+                learnFirst: state.learnFirst,
                 selectedLevel: state.selectedLevel, // Persist user's level choice
                 levelSince: state.levelSince,
                 hasSeenWelcome: state.hasSeenWelcome, // Persist welcome screen state
@@ -1280,9 +1278,6 @@ export function initializeLexicaStore() {
     if (dailyProgress > 0 && lastLearnedWordsReset && lastLearnedWordsReset !== today) {
         useLexicaStore.setState({ dailyProgress: 0 });
     }
-
-    // Reset session flag so review cards can be injected again on this new page load
-    useLexicaStore.setState({ reviewCardsInjectedThisSession: false });
 
     // Load initial deck if empty
     if (store.currentDeck.length === 0) {

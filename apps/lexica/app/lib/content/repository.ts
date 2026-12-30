@@ -397,7 +397,7 @@ export function withVariants(card: ContentCard, entry: CardVariants[string] | un
     // A rewrite from Studio replaces the card's own sentence, if it still teaches the word
     const rewrite = entry.casual && entry.casual.toLowerCase().includes(word) ? entry.casual : null;
     const base = rewrite ? { ...card, scenario: rewrite } : card;
-    const scenarios: NonNullable<ContentCard['scenarios']> = { casual: base.scenario };
+    const scenarios: NonNullable<ContentCard['scenarios']> = { ...base.scenarios, casual: base.scenario };
     let added = false;
     for (const [archetype, sentence] of Object.entries(entry)) {
         if (archetype === 'casual') continue;

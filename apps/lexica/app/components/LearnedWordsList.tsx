@@ -1,5 +1,6 @@
 'use client';
 
+import { scenarioFor } from '../lib/content/persona';
 import { BRAND, TOPIC_BLOCK } from '../lib/brand';
 import { TOPICS, topicOf } from '../lib/engagement/collection';
 import { IchXi } from './brand/IchXi';
@@ -62,12 +63,12 @@ const STATE_COLOR = {
     gold: 'text-accent',
     mastered: 'text-warning',
 } as const;
-/** One block colour per stage: the bar and its tile share it. */
-const STATE_BLOCK = {
-    seed: TOPIC_BLOCK.life,
-    sprout: TOPIC_BLOCK.people,
-    gold: BRAND.lime,
-    mastered: TOPIC_BLOCK.money,
+/** One hue, deeper as the word settles: the bar reads as one thing, and the list below keeps the colours. */
+const STATE_SHADE = {
+    seed: '#FFFFFF',
+    sprout: '#DDD0FF',
+    gold: '#A98BFF',
+    mastered: BRAND.ink,
 } as const;
 const STATE_LABEL = {
     seed: 'Mầm non',
@@ -136,6 +137,7 @@ function WordDetailModal({ card, onClose }: { card: CardWithProgress; onClose: (
     const state = card.progress?.state || 'seed';
     const StateIcon = STATE_ICON[state];
     const stateColor = STATE_COLOR[state];
+    const archetype = useLexicaStore((s) => s.userArchetype);
     const [labMode, setLabMode] = useState<'none' | 'surgery' | 'upgrade'>('none');
     const [now, setNow] = useState<number>(() => Date.now());
 
@@ -201,7 +203,7 @@ function WordDetailModal({ card, onClose }: { card: CardWithProgress; onClose: (
                 <div className="lx-soft bg-surface/60 rounded-xl p-4 mb-5">
                     <p className="text-xs text-muted uppercase font-mono font-medium mb-2">Ví dụ</p>
                     <p className="text-ink text-sm leading-relaxed italic">
-                        &ldquo;{highlightWord(card.scenario ?? '', card.word)}&rdquo;
+                        &ldquo;{highlightWord(scenarioFor(card, archetype), card.word)}&rdquo;
                     </p>
                 </div>
 
@@ -382,10 +384,10 @@ export default function LearnedWordsList() {
             <section
                 data-testid="list-overview"
                 aria-label="Tổng quan từ đã học"
-                className="lx-soft mb-3 rounded-[18px] bg-surface p-3"
+                className="mb-4"
             >
                 <div
-                    className="flex h-5 w-full overflow-hidden rounded-full border-2 border-[var(--on-block)] bg-surface-2"
+                    className="flex h-3.5 w-full overflow-hidden rounded-full border-2 border-[var(--outline)] bg-surface-2"
                     role="img"
                     aria-label={STATE_ORDER.map((k) => `${summary.byState[k]} ${STATE_LABEL[k].toLowerCase()}`).join(
                         ', ',
@@ -395,15 +397,14 @@ export default function LearnedWordsList() {
                         <span
                             key={k}
                             style={{
-                                background: STATE_BLOCK[k],
+                                background: STATE_SHADE[k],
                                 width: `${(summary.byState[k] / summary.total) * 100}%`,
                             }}
                         />
                     ))}
                 </div>
-                <div className="mt-3 grid grid-cols-4 gap-1.5">
+                <div className="mt-2 grid grid-cols-4 gap-1">
                     {STATE_ORDER.map((k) => {
-                        const Icon = STATE_ICON[k];
                         const on = filter === k;
                         return (
                             <button
@@ -412,16 +413,13 @@ export default function LearnedWordsList() {
                                 aria-pressed={on}
                                 data-testid={`state-${k}`}
                                 onClick={() => setFilterAndReset(on ? 'all' : (k as StateKey))}
-                                className={`lx-press flex min-w-0 flex-col items-start gap-1 rounded-[14px] border-2 border-[var(--on-block)] px-1.5 py-2 text-left text-[var(--on-block)] ${on ? 'shadow-[3px_3px_0_var(--color-ink)]' : ''}`}
-                                style={{ background: STATE_BLOCK[k] }}
+                                className={`flex min-w-0 flex-col items-start rounded-xl px-2 py-2 text-left ${on ? 'bg-ink text-bg' : 'text-ink hover:bg-surface'}`}
                             >
-                                <span className="flex items-center gap-1.5">
-                                    <Icon className="h-4 w-4 shrink-0" />
-                                    <span className="text-[22px] font-extrabold leading-none tracking-[-0.03em]">
-                                        {summary.byState[k]}
-                                    </span>
+                                <span className="flex items-center gap-1.5 text-[22px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
+                                    <span aria-hidden className="h-3 w-3 shrink-0 rounded-full border-[1.5px] border-[var(--outline)]" style={{ background: STATE_SHADE[k] }} />
+                                    {summary.byState[k]}
                                 </span>
-                                <span className="block w-full truncate text-[clamp(10.5px,3vw,13px)] font-bold tracking-[-0.03em]">{STATE_LABEL[k]}</span>
+                                <span className={`mt-1.5 block w-full truncate text-[clamp(10.5px,3vw,13px)] font-medium tracking-[-0.02em] ${on ? '' : 'text-muted'}`}>{STATE_LABEL[k]}</span>
                             </button>
                         );
                     })}

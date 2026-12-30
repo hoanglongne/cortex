@@ -4,9 +4,9 @@
  * Blend) always opens. It only decides when a place appears in the menus.
  *
  * - F0, from day 1: Hôm nay, Ôn tập, Từ của tôi, Tôi.
- * - F1, after 3 days of study or 30 words: Luyện (games, reading, speaking,
- *   writing), the 30-day path, statistics, the vocabulary score.
- * - F2, after 7 days: Album, Bạn học, Thách đấu, Đấu trường, Nhật ký, Bắt gặp.
+ * - F1, after 3 days of study or 30 words: Luyện (listening, speaking, reading,
+ *   writing, games), Bạn học, the 30-day path, statistics, the vocabulary score.
+ * - F2, after 7 days: Album, Đấu trường, Nhật ký, Bắt gặp.
  *
  * The learner can open everything early from Tôi ("Hiện mọi tính năng").
  */
@@ -31,8 +31,8 @@ export function featureTier(input: { days: number; words: number; unlocked?: num
 
 /** What a tier opens, for the one-time note on Home. */
 export const TIER_NOTE: Record<1 | 2, { title: string; body: string; href: string }> = {
-    1: { title: 'Đã mở Luyện', body: '16 trò chơi, đọc, nói và viết với từ của bạn.', href: '/practice' },
-    2: { title: 'Đã mở Album và Bạn học', body: 'Sưu tập thẻ, học cùng bạn và thách đấu.', href: '/learned?view=album' },
+    1: { title: 'Đã mở Luyện và Bạn học', body: 'Nghe, nói, đọc, viết, chơi với từ của bạn, và rủ bạn bè học cùng.', href: '/practice' },
+    2: { title: 'Đã mở Album', body: 'Sưu tập thẻ từ những từ bạn đã thuộc.', href: '/learned?view=album' },
 };
 
 /** What the learner still waits for, in words (Tôi). */
@@ -42,6 +42,6 @@ export function nextTierHint(tier: Tier, days: number, words: number): string | 
         const w = F1_WORDS - words;
         return `Luyện mở sau ${d} ngày học nữa, hoặc khi bạn có ${F1_WORDS} từ (còn ${w}).`;
     }
-    if (tier === 1) return `Album và Bạn học mở sau ${F2_DAYS - days} ngày học nữa.`;
+    if (tier === 1) return `Album mở sau ${F2_DAYS - days} ngày học nữa.`;
     return null;
 }

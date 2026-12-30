@@ -63,13 +63,20 @@ export default function MePage() {
                         </BlockTile>
                     )}
                     {tier >= 1 && <ScoreTile tall={tier < 2} />}
-                    {tier >= 2 && (
-                        <BlockTile href="/buddy" color={C.people} className="h-[58px] items-center justify-center">
-                            <TileText small title="Bạn học" />
+                    {tier >= 1 && (
+                        <BlockTile href="/buddy" color={C.people} className="col-span-2 min-h-[96px] items-center justify-between gap-3 px-4 py-3.5">
+                            <TileText title="Bạn học" hint="Giữ chuỗi đôi, thách đấu, gửi quà từ vựng" />
+                            <span aria-hidden className="flex shrink-0">
+                                {[C.love, C.money, C.work].map((color, i) => (
+                                    <span key={color} className={`grid h-11 w-11 place-items-center rounded-full border-2 border-[var(--on-block)] ${i ? '-ml-3' : ''}`} style={{ background: color }}>
+                                        <svg viewBox="0 0 24 24" className="h-7 w-7"><path d="M8 10v1M16 10v1M8 15q4 4 8 0" fill="none" stroke="var(--on-block)" strokeWidth="2.6" strokeLinecap="round" /></svg>
+                                    </span>
+                                ))}
+                            </span>
                         </BlockTile>
                     )}
                     {showClass && (
-                        <BlockTile href="/class" color={C.social} className={`h-[58px] items-center justify-center ${tier >= 2 ? '' : 'col-span-2'}`}>
+                        <BlockTile href="/class" color={C.social} className="col-span-2 h-[58px] items-center px-4">
                             <TileText small title="Lớp học" />
                         </BlockTile>
                     )}

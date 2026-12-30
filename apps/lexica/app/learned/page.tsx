@@ -5,9 +5,7 @@ import LearnerFacets from '../components/LearnerFacets';
 import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
 import { useLexicaStore } from '../store/lexicaStore';
-import { IchXi } from '../components/brand/IchXi';
-import { SectionHero } from '../components/ui/SectionHero';
-import { TOPIC_BLOCK } from '../lib/brand';
+import { ScreenTitle } from '../components/ui/BlockTile';
 import LearnedWordsList from '../components/LearnedWordsList';
 import KnownWordsList from '../components/KnownWordsList';
 import OnboardingModal from '../components/OnboardingModal';
@@ -47,32 +45,31 @@ function LearnedContent() {
         : fading > 0
             ? { href: '/review', testid: 'fading-words', title: learnedCount > 0 ? `${fading} từ sắp quên` : `${fading} từ đã gặp`, hint: learnedCount > 0 ? 'Ôn trong 2 ngày tới để giữ chúng lại.' : 'Gặp lại một lần nữa để nhớ.', cta: 'Ôn ngay' }
             : null;
-    const pct = learnedCount > 0 ? Math.round((masteredCount / learnedCount) * 100) : 0;
 
     return (
         <div className="min-h-screen bg-bg px-3 sm:px-4 py-5 sm:py-8 pb-24">
             {showHelp && <OnboardingModal onComplete={() => setShowHelp(false)} />}
 
             <div className="max-w-3xl mx-auto space-y-5">
-                <SectionHero
-                    color={TOPIC_BLOCK.study}
-                    title="Từ của tôi"
-                    back={null}
-                    hint={learnedCount > 0 ? <><b className="font-extrabold">{learnedCount} từ</b>{masteredCount > 0 && ` · ${masteredCount} thành thạo (${pct}%)`}</> : fading > 0 ? 'Các từ đã gặp sẽ vào đây khi bạn nhớ được.' : 'Học xong phiên đầu, từ của bạn sẽ nằm ở đây.'}
-                    art={
+                {/* Quiet on purpose: the colours of this page are in the list. */}
+                <header>
+                    <div className="flex items-start justify-between gap-3">
+                        <ScreenTitle>Từ của tôi</ScreenTitle>
                         <button
                             onClick={() => {
                                 click();
                                 setShowHelp(true);
                             }}
-                            className="lx-press h-11 w-11 rounded-full border-2 border-[var(--on-block)] bg-white text-lg font-extrabold"
+                            className="lx-soft lx-press h-11 w-11 shrink-0 rounded-[14px] bg-surface text-lg font-extrabold text-ink"
                             aria-label="Hướng dẫn"
                         >
                             ?
                         </button>
-                    }
-                >
-                    <div role="tablist" aria-label="Chế độ xem" className="mt-5 grid grid-cols-2 gap-1 rounded-2xl border-2 border-[var(--on-block)] bg-white p-1">
+                    </div>
+                    <p className="mt-1.5 text-[15px] text-muted" data-prose>
+                        {learnedCount > 0 ? <><b className="font-extrabold text-ink">{learnedCount} từ</b>{masteredCount > 0 && `, ${masteredCount} từ đã thành thạo`}</> : fading > 0 ? 'Các từ đã gặp sẽ vào đây khi bạn nhớ được.' : 'Học xong phiên đầu, từ của bạn sẽ nằm ở đây.'}
+                    </p>
+                    <div role="tablist" aria-label="Chế độ xem" className="mt-4 flex gap-5 border-b-2 border-[var(--color-line)]">
                         {([['words', 'Từ đã học'], ['album', 'Bộ sưu tập']] as const).map(([id, label]) => (
                             <button
                                 key={id}
@@ -80,13 +77,13 @@ function LearnedContent() {
                                 aria-selected={view === id}
                                 data-testid={`view-${id}`}
                                 onClick={() => { click(); setView(id); }}
-                                className={`h-11 rounded-xl font-extrabold ${view === id ? 'bg-[var(--on-block)] text-white' : ''}`}
+                                className={`-mb-0.5 h-11 border-b-4 text-base font-extrabold ${view === id ? 'border-ink text-ink' : 'border-transparent text-muted'}`}
                             >
                                 {label}
                             </button>
                         ))}
                     </div>
-                </SectionHero>
+                </header>
 
                 {view === 'album' ? <AlbumView /> : (
                 <>
@@ -96,13 +93,13 @@ function LearnedContent() {
                         href={next.href}
                         onClick={() => buttonPress()}
                         data-testid={next.testid}
-                        className="lx-hard lx-press relative flex h-[124px] flex-col justify-center overflow-hidden rounded-[24px] px-[18px] pr-32 text-[var(--on-block)]"
-                        style={{ background: hard.length > 0 ? TOPIC_BLOCK.food : TOPIC_BLOCK.people }}
+                        className="lx-soft lx-press flex min-h-[76px] items-center justify-between gap-3 rounded-[22px] bg-surface py-3 pl-4 pr-3 text-ink"
                     >
-                        <span className="text-[26px] font-extrabold leading-none tracking-[-0.03em]">{next.title}</span>
-                        <span className="mt-1.5 text-sm font-medium leading-snug" data-prose>{next.hint}</span>
-                        <span className="mt-2 text-[15px] font-extrabold underline decoration-2 underline-offset-4">{next.cta}</span>
-                        <IchXi pose="nghi" className="pointer-events-none absolute -bottom-7 -right-4 h-32 w-32" />
+                        <span className="min-w-0">
+                            <span className="block text-xl font-extrabold leading-tight tracking-[-0.03em]">{next.title}</span>
+                            <span className="mt-0.5 block text-sm leading-snug text-muted" data-prose>{next.hint}</span>
+                        </span>
+                        <span className="shrink-0 rounded-2xl border-2 border-[var(--outline)] bg-accent px-4 py-2.5 font-extrabold text-on-accent">{next.cta}</span>
                     </Link>
                 )}
 

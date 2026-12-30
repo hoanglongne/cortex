@@ -729,6 +729,7 @@ function ResultScreen({
     onDone?: () => void;
 }) {
     const { buttonPress } = useSoundEffects();
+    const archetype = useLexicaStore((s) => s.userArchetype);
     const correct = results.filter(r => r.correct).length;
     const total = results.length;
     const accuracy = Math.round((correct / total) * 100);
@@ -807,7 +808,7 @@ function ResultScreen({
                                         <>
                                             <p className="text-accent text-xs pl-5">{card.translationHint}</p>
                                             <p className="text-muted text-xs italic pl-5 leading-snug">
-                                                &ldquo;{highlightWord(card.scenario ?? card.word, r.word)}&rdquo;
+                                                &ldquo;{highlightWord(scenarioFor(card, archetype) || card.word, r.word)}&rdquo;
                                             </p>
                                         </>
                                     )}

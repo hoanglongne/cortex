@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { BookOpen, CalendarCheck, ChevronRight, Footprints, LayoutGrid, Mic, PenLine, RotateCcw, Route, ScanSearch, School, Swords, TrendingUp, Users } from 'lucide-react';
+import { BookOpen, CalendarCheck, ChevronRight, Footprints, LayoutGrid, Mic, PenLine, RotateCcw, Route, ScanSearch, School, Swords, TrendingUp, Users, Headphones } from 'lucide-react';
 import { IchXi } from '../components/brand/IchXi';
 import StepList from '../components/StepList';
 import { BlockSection } from '../components/ui/BlockSection';
@@ -26,6 +26,7 @@ const GROUPS: { title: string; sub: string; color: string; items: { href: string
         sub: 'Khi có thêm thời gian, hoặc muốn luyện riêng một kỹ năng.',
         items: [
             { href: '/read', icon: <BookOpen className="h-5 w-5" />, title: 'Đọc', text: 'Đoạn văn ngắn có từ bạn đang học. Nhận ra từ trong đoạn là từ lên Gặp.' },
+            { href: '/listen', icon: <Headphones className="h-5 w-5" />, title: 'Nghe', text: 'Tin nhắn thoại, khách gọi món, loa sân bay: nghe rồi làm theo.' },
             { href: '/speak', icon: <Mic className="h-5 w-5" />, title: 'Luyện nói', text: 'Nghe, nói, xem máy nghe được gì. Máy nghe rõ là từ lên Dùng.' },
             { href: '/journal', icon: <PenLine className="h-5 w-5" />, title: 'Một câu hôm nay', text: 'Trả lời một câu hỏi về ngày của bạn bằng từ vừa học. Chọn độ sâu, đổi câu hỏi tuỳ ý.' },
             { href: '/review?hard=1', icon: <Swords className="h-5 w-5" />, title: 'Từ khó', text: 'Những từ bạn hay quên, luyện riêng vài phút.' },

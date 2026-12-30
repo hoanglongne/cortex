@@ -7,6 +7,8 @@ import { localDate } from '../../lib/engagement/ghost';
 import { improved, practiceSuggestion, weakSounds } from '../../lib/pronunciation/soundLog';
 import type { ErrorKind } from '../../lib/pronunciation/pairs';
 import { pairsForLearner } from '../../lib/pronunciation/compare';
+import { TOPIC_BLOCK } from '../../lib/brand';
+import { BlockSection } from '../ui/BlockSection';
 import MouthCompare from './MouthCompare';
 
 const TREND = { better: 'đỡ hơn tuần trước', same: 'như tuần trước', worse: 'nhiều hơn tuần trước' } as const;
@@ -27,27 +29,26 @@ export default function SoundBook({ onPractice }: { onPractice: (kind: ErrorKind
     if (weak.length === 0 && better.length === 0) return null;
     const pair = pairs.length ? pairs[pairAt % pairs.length] : null;
     return (
-        <div data-testid="sound-book" className="lx-soft rounded-[18px] bg-surface p-5">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-subtle">Âm hay sai · 14 ngày</p>
-            {better.length > 0 && <p className="mt-2 text-sm text-accent">“{SOUND_LABEL[better[0]]}” của bạn rõ hơn hẳn tuần trước. Giữ nhé!</p>}
+        <BlockSection data-testid="sound-book" color={TOPIC_BLOCK.social} title="Âm hay sai" aside="14 ngày qua">
+            {better.length > 0 && <p className="font-bold text-ink">“{SOUND_LABEL[better[0]]}” của bạn rõ hơn hẳn tuần trước. Giữ nhé!</p>}
             <ul className="mt-3 space-y-3">
                 {weak.map((w) => (
                     <li key={w.kind}>
                         <div className="flex items-baseline justify-between gap-3 text-sm">
-                            <span className="text-ink">{SOUND_LABEL[w.kind]}</span>
+                            <span className="text-base font-extrabold text-ink">{SOUND_LABEL[w.kind]}</span>
                             <span className="text-muted shrink-0">
                                 {w.misses}/{w.tries} lần chưa rõ
                             </span>
                         </div>
-                        <div className="mt-1 h-1.5 rounded-full bg-surface-2 overflow-hidden">
-                            <div className="h-full rounded-full bg-warning" style={{ width: `${Math.round((w.misses / w.tries) * 100)}%` }} />
+                        <div className="mt-1.5 h-3.5 overflow-hidden rounded-full border-2 border-[var(--outline)] bg-surface">
+                            <div className="h-full bg-warning" style={{ width: `${Math.round((w.misses / w.tries) * 100)}%` }} />
                         </div>
-                        {w.trend && <p className={`mt-1 text-xs ${w.trend === 'better' ? 'text-accent' : 'text-muted'}`}>{TREND[w.trend]}</p>}
+                        {w.trend && <p className={`mt-1 text-sm ${w.trend === 'better' ? 'font-bold text-ink' : 'text-muted'}`}>{TREND[w.trend]}</p>}
                     </li>
                 ))}
             </ul>
             {suggest && (
-                <button onClick={() => onPractice(suggest)} className="lx-hard lx-press mt-4 h-10 px-4 rounded-xl bg-accent text-on-accent font-extrabold text-sm">
+                <button onClick={() => onPractice(suggest)} className="lx-hard lx-press mt-4 min-h-12 w-full rounded-2xl bg-accent px-4 font-extrabold text-on-accent">
                     Luyện 2 phút: {SOUND_LABEL[suggest]}
                 </button>
             )}
@@ -56,7 +57,7 @@ export default function SoundBook({ onPractice }: { onPractice: (kind: ErrorKind
                     <div className="flex items-center justify-between">
                         <p className="text-sm font-semibold text-ink">So sánh khẩu hình</p>
                         {pairs.length > 1 && (
-                            <button type="button" onClick={() => setPairAt((i) => i + 1)} className="text-xs text-accent">
+                            <button type="button" onClick={() => setPairAt((i) => i + 1)} className="text-sm font-bold text-ink underline underline-offset-4">
                                 Cặp khác ({(pairAt % pairs.length) + 1}/{pairs.length})
                             </button>
                         )}
@@ -65,6 +66,6 @@ export default function SoundBook({ onPractice }: { onPractice: (kind: ErrorKind
                 </div>
             )}
             <p className="mt-3 text-xs text-subtle">Đếm theo những lần máy nghe chưa rõ, nên chỉ là ước lượng.</p>
-        </div>
+        </BlockSection>
     );
 }

@@ -42,11 +42,13 @@ function HeldCard({ card, side }: { card: Held; side: 'left' | 'right' }) {
  * the session's stages as a route.
  */
 export default function TodayCard() {
-    const { plan, reviewIds, newLeft } = useTodayPlan();
+    const { plan, reviewIds, newLeft, learnFirst } = useTodayPlan();
     const deck = useLexicaStore((s) => s.currentDeck);
     const doneCount = plan.stages.filter((s) => s.status === 'done').length;
     const next = plan.stages.find((s) => s.status === 'todo')?.stage;
     const todo = (stage: string) => plan.stages.find((s) => s.stage === stage)?.status === 'todo';
+    // Some days only new words appeal: they may open the session, the review is then offered after them.
+    const canSwap = todo('review') && todo('learn') && doneCount === 0;
     const lines = plan.complete ? ['Xong hôm nay'] : headline(todo('review') ? reviewIds.length : 0, todo('learn') ? newLeft : 0);
     // Best to hold up: a short word (a long one would be cut), and not a "Học hành" card, which is the block's own violet.
     const waiting: Held[] = [...deck, ...reviewIds.map((id) => getCard(id)).filter((c) => c !== undefined && c !== null)];
@@ -80,10 +82,17 @@ export default function TodayCard() {
                         </Link>
                     </div>
                 ) : (
-                    <Link href="/today" data-testid="today-start" className={buttonClass('primary', 'lg', 'mt-3 w-full justify-between lg:mt-6 lg:self-start')}>
+                    <div className="mt-3 lg:mt-6 lg:self-start">
+                    <Link href="/today" data-testid="today-start" className={buttonClass('primary', 'lg', 'w-full justify-between')}>
                         <span>{doneCount > 0 ? `Tiếp tục (${doneCount}/${plan.stages.length})` : 'Mở phiên hôm nay'}</span>
                         <span className="flex items-center gap-1 font-mono text-sm font-medium">{plan.minutes}′ <ArrowRight className="h-5 w-5" /></span>
                     </Link>
+                    {canSwap && (
+                        <Link href={`/today?first=${learnFirst ? 'review' : 'learn'}`} data-testid="today-swap" className="-mb-2 mt-1 flex min-h-11 items-center justify-center text-[15px] font-bold underline underline-offset-4">
+                            {learnFirst ? 'Ôn trước rồi mới học' : 'Học từ mới trước, ôn sau'}
+                        </Link>
+                    )}
+                    </div>
                 )}
             </div>
 
