@@ -7,16 +7,20 @@ describe('blendState', () => {
             cardProgress: { v004: { nextReviewAt: 5 }, v078: { nextReviewAt: 'x' }, junk: { nextReviewAt: 9 } },
             dialKnown: { v100: 7, bad: 1, v101: 'no' },
         });
-        expect(s).toEqual({ due: { v004: 5 }, known: { v100: 7 }, learned: 1 });
+        expect(s).toEqual({ due: { v004: 5 }, known: { v100: 7 }, learned: 1, branch: 'cert' });
     });
     it('copes with an empty store', () => {
-        expect(blendState(null)).toEqual({ due: {}, known: {}, learned: 0 });
+        expect(blendState(null)).toEqual({ due: {}, known: {}, learned: 0, branch: 'cert' });
+    });
+    it('carries Giao tiếp phrases and the branch', () => {
+        const s = blendState({ cardProgress: { g028: { nextReviewAt: 5 } }, dialKnown: { g031: 7 }, path: { branch: 'talk' } });
+        expect(s).toEqual({ due: { g028: 5 }, known: { g031: 7 }, learned: 1, branch: 'talk' });
     });
 });
 
 describe('blendPreamble', () => {
     it('hands the script a lexica block it can parse', () => {
-        const line = blendPreamble({ due: { v004: 5 }, known: {}, learned: 1 });
+        const line = blendPreamble({ due: { v004: 5 }, known: {}, learned: 1, branch: 'cert' });
         expect(line.startsWith('window.__LEXICA_BLEND__ = ')).toBe(true);
         const json = JSON.parse(line.replace('window.__LEXICA_BLEND__ = ', '').replace(/;\s*$/, ''));
         expect(json.lexica.due).toEqual({ v004: 5 });

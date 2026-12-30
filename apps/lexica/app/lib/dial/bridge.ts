@@ -26,7 +26,7 @@ export function parseTaps(raw: string | null, now = Date.now()): DialTapRecord[]
     for (const t of list.slice(-1000)) {
         if (!t || typeof t !== 'object') continue;
         const { cardId, at } = t as Record<string, unknown>;
-        if (typeof cardId !== 'string' || !/^v\d{3,4}$/.test(cardId)) continue;
+        if (typeof cardId !== 'string' || !/^[vg]\d{3,4}$/.test(cardId)) continue;
         if (typeof at !== 'number' || at > now + 60_000 || now - at > MAX_AGE) continue;
         latest.set(cardId, Math.max(at, latest.get(cardId) ?? 0));
     }
@@ -51,7 +51,7 @@ export function parseDialEvents(raw: string | null, now = Date.now()): DialEvent
     for (const t of list.slice(-1000)) {
         if (!t || typeof t !== 'object') continue;
         const { cardId, at, kind = 'tap', rule } = t as Record<string, unknown>;
-        if (typeof cardId !== 'string' || !/^v\d{3,4}$/.test(cardId)) continue;
+        if (typeof cardId !== 'string' || !/^[vg]\d{3,4}$/.test(cardId)) continue;
         if (typeof at !== 'number' || at > now + 60_000 || now - at > MAX_AGE) continue;
         if (kind !== 'tap' && kind !== 'known' && kind !== 'up' && kind !== 'down') continue;
         if ((kind === 'up' || kind === 'down') && (typeof rule !== 'string' || !rule.startsWith(`${cardId}:`) || rule.length > 120)) continue;

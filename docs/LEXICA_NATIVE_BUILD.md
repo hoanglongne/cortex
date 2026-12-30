@@ -68,7 +68,9 @@ Không đợi app trên cửa hàng. Ba đường vào ở trang Blend, mỗi đ
 - **Android:** cài Lexica từ Chrome, rồi Chia sẻ → Lexica (`share_target` trong `manifest.json`). Mục này trước đây không hiện vì mọi icon trong manifest đều 404 nên Chrome không cài được app; `blendReads.test.ts` nay kiểm từng icon.
 - **iPhone:** Safari không cho web app nhận chia sẻ, nên sao chép link rồi bấm "Dán và đọc".
 
-Chưa thử trên máy thật. Trang ngoài danh sách `DIAL_SITES` và bài Facebook vẫn phải sao chép chữ. Blend chỉ có luật cho thẻ Chứng chỉ (`v…`), chưa có cho cụm Giao tiếp (`g…`).
+Chưa thử trên máy thật. Trang ngoài danh sách `DIAL_SITES` và bài Facebook vẫn phải sao chép chữ.
+
+**Cụm Giao tiếp:** `lib/dial/rulesTalk.ts` có luật cho hơn 430 cụm. Người học Giao tiếp gặp cụm trước; bài có từ 5 cụm trở lên thì không chen từ Chứng chỉ mới (`rulesFor`, `ownBranch` trong `allRules.ts`). Người học Chứng chỉ chỉ gặp cụm đã học. Báo chí ít văn nói: thử 116 bài (30/12/2026), mỗi bài khoảng một cụm, nên báo vẫn phải bù từ Chứng chỉ. Chỗ gặp cụm nhiều nhất là các bài có `"branch": "talk"` trong `reads.json`. Cụm có "I/me" chỉ thay cả vế câu ở đầu vế ("mình hết tiền"); thêm luật mới thì thử lại bằng `scripts/dial-d0/fetch.mjs`.
 
 ## Tab "Lướt": Blend trong Facebook và Threads (#222, thử nghiệm)
 

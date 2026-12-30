@@ -26,6 +26,12 @@ export interface DialRule {
     /** For ambiguous phrases: match only right before one of these phrases ("chắc chắn sẽ"). */
     onlyBefore?: string[];
     /**
+     * Only where a clause starts (the text starts, or punctuation comes right before) or ends. For
+     * whole replies: "mình hết tiền" is "I'm broke", but not in "bạn của mình hết tiền".
+     */
+    clauseStart?: boolean;
+    clauseEnd?: boolean;
+    /**
      * English rules. Skip when the word before is "a" or "an" and the replacement
      * needs the other one ("a surprising" must not become "a unexpected"); and
      * the neighbour conditions above only count a word right next to the phrase,
@@ -126,6 +132,12 @@ function sentenceStart(text: string, tokens: Token[], i: number): boolean {
     return /[.!?:…\n"“”]/.test(gap);
 }
 
+/** Punctuation, a line break or the edge of the text between two places: a clause starts or ends there. */
+function clauseBreak(text: string, from: number, to: number): boolean {
+    const gap = text.slice(from, to);
+    return from === 0 || to === text.length || /[^\s\p{L}\p{N}-]|\n| [-–—] /u.test(gap);
+}
+
 /** Tokens i..j-1 must not be split by punctuation (a phrase never crosses a comma). A bare hyphen joins ("old-fashioned"). */
 function contiguous(text: string, tokens: Token[], i: number, n: number): boolean {
     for (let k = i; k < i + n - 1; k++) {
@@ -172,6 +184,8 @@ export function findHits(text: string, index: DialIndex): DialHit[] {
                 if (closeAfter && c.notAfter.some((p) => seqAt(tokens, i + n, p))) continue;
                 if (c.onlyAfter && !(closeBefore && c.onlyAfter.some((p) => seqAt(tokens, i - p.length, p)))) continue;
                 if (c.rule.notAtStart && sentenceStart(src, tokens, i)) continue;
+                if (c.rule.clauseStart && !clauseBreak(src, i > 0 ? tokens[i - 1].end : 0, tokens[i].start)) continue;
+                if (c.rule.clauseEnd && !clauseBreak(src, tokens[i + n - 1].end, i + n < tokens.length ? tokens[i + n].start : src.length)) continue;
                 if (c.onlyBefore && !(closeAfter && c.onlyBefore.some((p) => seqAt(tokens, i + n, p)))) continue;
                 if (c.rule.article && articleClash(src, tokens, i, c.rule.en)) continue;
                 // A capital inside the phrase means a name ("cầu Kỳ Hà").
@@ -199,7 +213,7 @@ export function dedupeRules(rules: DialRule[]): DialRule[] {
         .map((r) => ({
             ...r,
             vi: r.vi.filter((v) => {
-                const key = `${v.normalize('NFC').toLowerCase()}|${(r.onlyAfter ?? []).join(',')}|${(r.onlyBefore ?? []).join(',')}`;
+                const key = `${v.normalize('NFC').toLowerCase()}|${(r.onlyAfter ?? []).join(',')}|${(r.onlyBefore ?? []).join(',')}|${r.clauseStart ? 's' : ''}${r.clauseEnd ? 'e' : ''}`;
                 if (seen.has(key)) return false;
                 seen.add(key);
                 return true;

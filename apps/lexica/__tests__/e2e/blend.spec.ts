@@ -66,6 +66,21 @@ test.describe('iPhone', () => {
         await expect(page.getByTestId('blend-read').first()).toContainText('từ của bạn');
     });
 
+    test('on Giao tiếp the texts are told the way people talk, with phrases swapped', async ({ page }) => {
+        const now = Date.now();
+        await injectLexicaState(page, { ...makeBypassState(), path: { branch: 'talk', minutes: 10, startDate: new Date(now).toISOString().slice(0, 10) }, learnedWords: ['g207', 'g028'],
+            cardProgress: Object.fromEntries(['g207', 'g028'].map((id) => [id, { cardId: id, nextReviewAt: now, intervalDays: 1, lastReviewedAt: now, easeFactor: 2.5, repetitions: 1, lapses: 0 }])) });
+        await page.goto('/blend');
+        const first = page.getByTestId('blend-read').first();
+        await expect(first).toContainText('Ngày hai mươi tám');
+        await expect(first).toContainText('2 cụm của bạn');
+        await first.click();
+        await page.getByRole('button', { name: "I'm broke" }).click();
+        const sheet = page.getByRole('dialog');
+        await expect(sheet).toContainText('Mình cháy túi rồi');
+        await expect(sheet).toContainText("I'm broke");
+    });
+
     test('a ready text opens in one tap, a word shows its meaning, and the next text follows', async ({ page }) => {
         await injectLexicaState(page, makeBypassState());
         await page.goto('/blend');

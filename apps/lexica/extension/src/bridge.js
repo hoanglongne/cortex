@@ -13,12 +13,12 @@
         if (progress && typeof progress === 'object') {
             const due = {};
             for (const [id, p] of Object.entries(progress)) {
-                if (/^v\d{3,4}$/.test(id) && typeof p?.nextReviewAt === 'number') due[id] = p.nextReviewAt;
+                if (/^[vg]\d{3,4}$/.test(id) && typeof p?.nextReviewAt === 'number') due[id] = p.nextReviewAt;
             }
             // Words marked "Đã thuộc" (#163) are never swapped; the learned count picks the default display mode (#162).
             const known = {};
-            for (const [id, t] of Object.entries(state.dialKnown ?? {})) if (/^v\d{3,4}$/.test(id) && typeof t === 'number') known[id] = t;
-            chrome.storage.local.set({ lexica: { due, known, learned: Object.keys(due).length, syncedAt: Date.now(), via: 'page' } });
+            for (const [id, t] of Object.entries(state.dialKnown ?? {})) if (/^[vg]\d{3,4}$/.test(id) && typeof t === 'number') known[id] = t;
+            chrome.storage.local.set({ lexica: { due, known, learned: Object.keys(due).length, branch: state.path?.branch === 'talk' ? 'talk' : 'cert', syncedAt: Date.now(), via: 'page' } });
         }
     } catch { /* not signed in or storage blocked */ }
 

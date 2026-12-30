@@ -19,6 +19,8 @@ export interface TipCard {
     /** Topic label and its block colour. */
     tl: string;
     tc: string;
+    /** Why the phrase is worth learning, or how it is used (Giao tiếp cards, data/talkNotes.ts). */
+    nt?: string;
     /** Phrases the word goes with. */
     col: string[];
     /** A sentence with the word in it. */
@@ -35,6 +37,7 @@ interface CardLike {
     translationHint: string;
     level: string;
     scenario?: string;
+    note?: string;
     collocations?: string[];
     surgeryModule?: Partial<Record<'prefix' | 'prefix2' | 'root' | 'root2' | 'suffix', { text: string; meaning: string } | undefined>>;
 }
@@ -44,12 +47,13 @@ export function tipFacts(card: CardLike, topic: { label: string; color: string }
     const s = card.surgeryModule;
     const parts = s ? (['prefix', 'prefix2', 'root', 'root2', 'suffix'] as const).flatMap((k) => (s[k] ? [[s[k]!.text, s[k]!.meaning] as [string, string]] : [])) : [];
     return {
-        w: card.word.toLowerCase(),
+        w: card.note ? card.word : card.word.toLowerCase(),
         ipa: card.ipa || undefined,
         hint: card.translationHint,
         lv: LEVEL_LABEL[card.level] ?? '',
         tl: topic.label,
         tc: topic.color,
+        nt: card.note || undefined,
         col: (card.collocations ?? []).slice(0, 3),
         ex: card.scenario || undefined,
         pt: parts.slice(0, 4),
@@ -83,9 +87,9 @@ export function tipHtml(a: { en: string; vi: string; card: Partial<TipCard>; not
     const c = a.card;
     const sec = (label: string, body: string) => `<section><h3>${label}</h3>${body}</section>`;
     return `<div class="top">${c.tl ? `<span class="tag topic" style="background:${esc(c.tc ?? '#8CD4FF')}">${esc(c.tl)}</span>` : ''}${c.lv ? `<span class="tag">${esc(c.lv)}</span>` : ''}</div>
-<div class="word"><b>${esc(a.en)}</b><button class="say" title="Nghe phát âm" aria-label="Nghe phát âm">${SPEAKER}</button></div>
+<div class="word"><b>${esc(c.nt ? a.en : a.en.toLowerCase())}</b><button class="say" title="Nghe phát âm" aria-label="Nghe phát âm">${SPEAKER}</button></div>
 ${c.ipa ? `<div class="ipa">/${esc(c.ipa)}/</div>` : ''}
-<div class="mean"><span class="from">Trong bài: <i>${esc(a.vi)}</i></span>${c.hint ? `<p>${esc(c.hint)}</p>` : ''}</div>
+<div class="mean"><span class="from">Trong bài: <i>${esc(a.vi)}</i></span>${c.hint ? `<p>${esc(c.hint)}</p>` : ''}${c.nt ? `<p class="how">${esc(c.nt)}</p>` : ''}</div>
 ${c.col?.length ? sec('Cụm hay gặp', `<div class="chips">${c.col.map((p) => `<button class="chip say-phrase" data-say="${esc(p)}" title="Nghe">${esc(p)}</button>`).join('')}</div>`) : ''}
 ${c.ex ? sec('Ví dụ', `<p class="ex">${exampleHtml(c.ex, c.w ?? a.en)}</p>`) : ''}
 ${c.pt?.length ? sec('Cấu tạo từ', `<div class="parts">${c.pt.map(([t, m]) => `<span class="part"><b>${esc(t)}</b>${esc(m)}</span>`).join('')}</div>`) : ''}
@@ -102,7 +106,7 @@ export const TIP_CSS = `
 .tag{display:inline-block;white-space:nowrap;font:700 10px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#D4D2CA;border:1.5px solid #3A3A42;border-radius:999px;padding:2px 8px}
 .tag.topic{color:#16150F;border-color:#000}
 .word{display:flex;align-items:center;gap:8px;margin-top:10px}
-.word b{font-size:28px;line-height:1.05;font-weight:800;letter-spacing:-.02em;text-transform:lowercase}
+.word b{font-size:28px;line-height:1.05;font-weight:800;letter-spacing:-.02em}
 .say{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border-radius:999px;border:2px solid #000;background:#C6F432;color:#16150F;cursor:pointer;flex:none}
 .say:active{transform:translate(1px,1px)}
 .ipa{margin-top:2px;color:#9C9AA3;font:13px ui-monospace,SFMono-Regular,Menlo,monospace}
@@ -110,13 +114,14 @@ export const TIP_CSS = `
 .from{color:#9C9AA3;font-size:12px}
 .from i{font-style:normal;color:#F4F2EA;font-weight:700}
 .mean p{margin:2px 0 0;font-size:15px;font-weight:700;color:#F4F2EA}
+.mean p.how{margin-top:4px;font-size:13px;font-weight:400;color:#D4D2CA}
 section{margin-top:10px}
 h3{margin:0 0 6px;font:700 10px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#9C9AA3;white-space:nowrap}
 .chips,.parts{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1.5px solid #3A3A42;background:#222227;color:#F4F2EA;border-radius:999px;padding:2px 8px;font:600 12px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .chip:hover{border-color:#C6F432}
 .ex{margin:0;color:#D4D2CA;font-size:12.5px;line-height:1.5}
-mark{background:#C6F432;color:#16150F;border-radius:5px;padding:0 4px;font-weight:700;text-transform:lowercase}
+mark{background:#C6F432;color:#16150F;border-radius:5px;padding:0 4px;font-weight:700}
 .part{display:inline-flex;align-items:baseline;gap:6px;background:#222227;border-radius:10px;padding:4px 9px;color:#9C9AA3;font-size:12px;white-space:nowrap}
 .part b{color:#F4F2EA;font:700 13px ui-monospace,SFMono-Regular,Menlo,monospace}
 .note{margin:10px 0 0;color:#9C9AA3;font-size:12px}

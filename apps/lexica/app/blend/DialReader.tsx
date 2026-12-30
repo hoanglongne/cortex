@@ -24,6 +24,10 @@ const SAMPLE = `Sau nhiều tháng chuẩn bị, công ty quyết định triể
 Theo các chuyên gia, việc duy trì chất lượng dịch vụ là điều cần thiết. Nhân viên được khuyến khích chủ động đề xuất ý tưởng, kể cả những cách tiếp cận đầy thách thức.
 Tuy vậy, một số người vẫn lo lắng rằng thay đổi toàn diện sẽ gây tác động tiêu cực đến khách hàng trong ngắn hạn.`;
 
+/** The same for Giao tiếp: a story someone tells, with phrases in it. */
+const TALK_SAMPLE = `Mình hết tiền rồi. Hôm nọ mình lỡ vung tay mua đôi giày, đã vậy xe còn chết máy. Thôi thì cuối tuần này ở nhà ngủ nướng, từ giờ trở đi mình sẽ giảm bớt trà sữa.
+Đột nhiên Vy gọi: "Bữa này mình mời!" Mười phút sau mình có mặt ở quán, ăn thả ga. Hoá ra Vy vừa được duyệt dự án.`;
+
 const ERRORS: Record<string, string> = {
     site: 'Trang này chưa được hỗ trợ. Hãy sao chép phần chữ của bài rồi dán vào đây.',
     limit: 'Bạn đã mở quá nhiều bài trong giờ này. Thử lại sau nhé.',
@@ -44,6 +48,8 @@ export default function DialReader() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const learned = useLexicaStore((s) => s.learnedWords.size);
+    const talk = useLexicaStore((s) => s.path?.branch === 'talk');
+    const sample = talk ? TALK_SAMPLE : SAMPLE;
     const [prefs, setPrefs] = useDialPrefs(learned);
     const sheet = useDialSheet();
     const box = useRef<HTMLTextAreaElement>(null);
@@ -140,7 +146,7 @@ export default function DialReader() {
                         color={TOPIC_BLOCK.social}
                         title="Blend"
                         fallback="/"
-                        hint={<>Đọc tiếng Việt, gặp từ bạn đang học ngay trong câu: đặt <mark className="rounded-[7px] border-2 border-[var(--on-block)] bg-accent px-1 font-bold text-on-accent">deposit</mark> tiền nhà. Đang thử nghiệm.</>}
+                        hint={<>Đọc tiếng Việt, gặp {talk ? 'cụm' : 'từ'} bạn đang học ngay trong câu: {talk ? 'sắp' : 'đặt'} <mark className="rounded-[7px] border-2 border-[var(--on-block)] bg-accent px-1 font-bold text-on-accent">{talk ? 'run out of' : 'deposit'}</mark> {talk ? 'cà phê' : 'tiền nhà'}. Đang thử nghiệm.</>}
                     >
                     <textarea
                         ref={box}
@@ -161,14 +167,14 @@ export default function DialReader() {
                                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ClipboardPaste className="h-5 w-5" />} Dán và đọc
                             </button>
                         )}
-                        <button onClick={() => setInput(SAMPLE)} className="lx-press rounded-xl border-2 border-[var(--on-block)] bg-white px-4 text-sm font-bold">Đoạn mẫu</button>
+                        <button onClick={() => setInput(sample)} className="lx-press rounded-xl border-2 border-[var(--on-block)] bg-white px-4 text-sm font-bold">Đoạn mẫu</button>
                     </div>
                     </SectionHero>
                     <ReadList reads={reads} onPick={pick} disabled={loading} />
                     <BlendOnPhone />
                     <DialMission />
                     <DialCheck />
-                    <DialDemo text={SAMPLE} prefs={prefs} onChange={(p) => { setPrefs(p); tried('demo'); }} />
+                    <DialDemo text={sample} prefs={prefs} onChange={(p) => { setPrefs(p); tried('demo'); }} />
                     <details className="text-sm text-muted">
                         <summary className="cursor-pointer">Link từ những trang nào?</summary>
                         <p className="mt-1">{DIAL_SITES.join(', ')}. Trang khác thì sao chép phần chữ của bài rồi dán vào.</p>
@@ -179,7 +185,7 @@ export default function DialReader() {
                     <div className="sticky top-0 z-10 -mt-5 mb-4 border-b border-line bg-bg/95 py-1.5 backdrop-blur">
                         <div className="flex items-center gap-2 text-sm">
                             <button onClick={() => { setArticle(null); setInput(''); sheet.close(); }} aria-label="Về danh sách bài" className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center text-ink"><ArrowLeft className="w-5 h-5" /></button>
-                            <span className="min-w-0 flex-1 truncate text-muted">{shownCount > 0 ? <><b className="text-ink">{shownCount} từ</b> đã đổi, chạm để xem nghĩa</> : 'Bài này chưa có từ nào khớp'}</span>
+                            <span className="min-w-0 flex-1 truncate text-muted">{shownCount > 0 ? <><b className="text-ink">{shownCount} {talk ? 'chỗ' : 'từ'}</b> đã đổi, chạm để xem nghĩa</> : 'Bài này chưa có từ nào khớp'}</span>
                             <button onClick={() => setTuning((x) => !x)} aria-expanded={tuning} className="flex min-h-11 shrink-0 items-center gap-1.5 font-bold text-ink"><SlidersHorizontal className="h-4 w-4" /> Chỉnh</button>
                         </div>
                         {tuning && <div className="pb-1"><DialControls intensity={prefs.intensity} mode={prefs.mode} onChange={setPrefs} total={dial.total} /></div>}
