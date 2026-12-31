@@ -33,9 +33,9 @@ export default function BrowseClient() {
         setError(null);
         setBusy(true);
         try {
-            const { cardProgress, dialKnown } = useLexicaStore.getState();
+            const { cardProgress, dialKnown, path } = useLexicaStore.getState();
             capture('blend_browse_open', { site: site.id });
-            await openBlendSite(site, blendState({ cardProgress, dialKnown }), intensity);
+            await openBlendSite(site, blendState({ cardProgress, dialKnown, path }), intensity);
         } catch {
             setError('Không mở được trang. Kiểm tra mạng rồi thử lại.');
         } finally {

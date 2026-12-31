@@ -10,6 +10,7 @@ const FIRST = 4;
 /** Ready texts, one tap each: how long it takes and how many of the learner's own words are in it. */
 export default function ReadList({ reads, onPick, disabled }: { reads: Read[]; onPick: (r: Read) => void; disabled?: boolean }) {
     const learned = useLexicaStore((s) => s.learnedWords);
+    const unit = useLexicaStore((s) => (s.path?.branch === 'talk' ? 'cụm' : 'từ'));
     const [all, setAll] = useState(false);
     if (reads.length === 0) return null;
     return (
@@ -23,7 +24,7 @@ export default function ReadList({ reads, onPick, disabled }: { reads: Read[]; o
                             <button onClick={() => onPick(r)} disabled={disabled} data-testid="blend-read" className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left disabled:opacity-60">
                                 <span className="min-w-0 flex-1">
                                     <span className="block text-lg font-bold leading-tight">{r.title}</span>
-                                    <span className="mt-0.5 block text-sm text-muted">{r.minutes} phút · {own > 0 ? `${own} từ của bạn` : `${r.cards.length} từ mới`}</span>
+                                    <span className="mt-0.5 block text-sm text-muted">{r.minutes} phút · {own > 0 ? `${own} ${unit} của bạn` : `${r.cards.length} ${unit} mới`}</span>
                                 </span>
                                 <ArrowRight className="h-5 w-5 shrink-0" />
                             </button>

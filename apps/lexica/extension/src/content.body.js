@@ -13,7 +13,14 @@
     const blockedNow = () => isBlocked(host, location.pathname, signals());
     if (isBlocked(host)) return;
 
-    const VI_INDEX = compileRules(RULES);
+    // Giao tiếp learners get the phrases first, then the words; the others get the words and only the phrases they have met
+    // (same as rulesFor in app/lib/dial/allRules.ts). An account sync sends no branch: their cards tell it.
+    let VI_INDEX = compileRules(RULES);
+    function pickRules(branch) {
+        const ids = Object.keys(due), talk = ids.filter((id) => id[0] === 'g').length;
+        const phrasesFirst = branch ? branch === 'talk' : talk > ids.length - talk;
+        VI_INDEX = compileRules(dedupeRules([...(phrasesFirst ? RULES_TALK : RULES_TALK.filter((r) => due[r.cardId] !== undefined)), ...RULES]));
+    }
     const EN_INDEX = compileRules(RULES_EN);
     let enabled = false, settings = { intensity: 'medium', mode: 'replace', en: false };
     let index = VI_INDEX, lang = 'vi', acc = 0, shownCount = 0, tip = null, observer = null, due = {}, known = {}, learned = 0;
@@ -247,11 +254,11 @@
         return !!v.sites[host];
     }
     chrome.storage.local.get({ lexica: null, knownLocal: {} }, ({ lexica, knownLocal }) => {
-        due = lexica?.due ?? {}; known = { ...(lexica?.known ?? {}), ...knownLocal }; learned = lexica?.learned ?? Object.keys(due).length;
+        due = lexica?.due ?? {}; known = { ...(lexica?.known ?? {}), ...knownLocal }; learned = lexica?.learned ?? Object.keys(due).length; pickRules(lexica?.branch);
         chrome.storage.sync.get(DEFAULTS, (v) => { enabled = read(v); apply(); });
     });
     chrome.storage.onChanged.addListener((ch) => {
-        if (ch.lexica) { const l = ch.lexica.newValue; due = l?.due ?? {}; known = { ...known, ...(l?.known ?? {}) }; learned = l?.learned ?? learned; }
+        if (ch.lexica) { const l = ch.lexica.newValue; due = l?.due ?? {}; known = { ...known, ...(l?.known ?? {}) }; learned = l?.learned ?? learned; pickRules(l?.branch); }
         chrome.storage.sync.get(DEFAULTS, (v) => {
             const before = JSON.stringify([enabled, settings]);
             enabled = read(v);

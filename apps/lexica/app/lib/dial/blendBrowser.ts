@@ -17,12 +17,12 @@ export const BLEND_SITES: BlendSite[] = [
 ];
 
 /** What the page script needs from the learner: the same shape the extension keeps. */
-export interface BlendState { due: Record<string, number>; known: Record<string, number>; learned: number }
+export interface BlendState { due: Record<string, number>; known: Record<string, number>; learned: number; branch: 'cert' | 'talk' }
 
-const CARD = /^v\d{3,4}$/;
+const CARD = /^[vg]\d{3,4}$/;
 
 /** The review schedule and known words, read from the app's saved store (as extension/src/bridge.js does). */
-export function blendState(store: { cardProgress?: unknown; dialKnown?: unknown } | null | undefined): BlendState {
+export function blendState(store: { cardProgress?: unknown; dialKnown?: unknown; path?: { branch?: unknown } | null } | null | undefined): BlendState {
     const due: Record<string, number> = {};
     const known: Record<string, number> = {};
     const progress = store?.cardProgress;
@@ -36,7 +36,7 @@ export function blendState(store: { cardProgress?: unknown; dialKnown?: unknown 
     if (marked && typeof marked === 'object') {
         for (const [id, t] of Object.entries(marked as Record<string, unknown>)) if (CARD.test(id) && typeof t === 'number') known[id] = t;
     }
-    return { due, known, learned: Object.keys(due).length };
+    return { due, known, learned: Object.keys(due).length, branch: store?.path?.branch === 'talk' ? 'talk' : 'cert' };
 }
 
 /** The line that goes before the Blend script: hands it the learner's words. */

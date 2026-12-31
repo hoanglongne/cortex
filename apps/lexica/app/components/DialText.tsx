@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Check, ThumbsDown, ThumbsUp, Volume2, X } from 'lucide-react';
 import { compileRules, findHits, type DialHit } from '../lib/dial/match';
-import { DIAL_RULES } from '../lib/dial/allRules';
+import { ownBranch, rulesFor } from '../lib/dial/allRules';
 import { pickHits } from '../lib/dial/level';
 import { hitText, INTENSITIES, INTENSITY, MODE_LABEL, MODES, ruleKey, type DialIntensity, type DialMode } from '../lib/dial/prefs';
 import { exampleHtml, tipFacts } from '../lib/dial/tipCard';
@@ -15,8 +15,6 @@ import { dialRank } from '../lib/dial/review';
 import { SEEN_MIN_MS, seenWeight } from '../lib/learner/dialSignal';
 import { getCard } from '../lib/content/repository';
 
-const INDEX = compileRules(DIAL_RULES);
-
 /**
  * Hits of every paragraph, and which to show, with one density across the
  * whole text. Words the learner marked as known (#163) and hits hidden after
@@ -24,13 +22,16 @@ const INDEX = compileRules(DIAL_RULES);
  */
 export function useDialParagraphs(paras: string[], level: number, priority?: ReadonlySet<string> | ReadonlyMap<string, number>, cap = Infinity, hidden: ReadonlySet<string> = NONE) {
     const known = useLexicaStore((s) => s.dialKnown);
+    const learned = useLexicaStore((s) => s.learnedWords);
+    const branch = useLexicaStore((s) => s.path?.branch ?? 'cert');
+    const index = useMemo(() => compileRules(rulesFor(branch, learned)), [branch, learned]);
     return useMemo(() => {
-        const hits = paras.map((p) => findHits(p, INDEX).filter((h) => !known?.[h.cardId] && !hidden.has(ruleKey(h.cardId, h.vi))));
+        const hits = ownBranch(paras.map((p) => findHits(p, index).filter((h) => !known?.[h.cardId] && !hidden.has(ruleKey(h.cardId, h.vi)))), branch, learned);
         const flat = hits.flat();
         const shown = pickHits(flat, level, priority, cap);
         let k = 0;
         return { hits, shown: hits.map((hs) => hs.map(() => shown.has(k++))), total: flat.length };
-    }, [paras, level, priority, cap, hidden, known]);
+    }, [paras, level, priority, cap, hidden, known, index, branch, learned]);
 }
 const NONE: ReadonlySet<string> = new Set();
 
@@ -86,12 +87,13 @@ export function DialSheet({ hit, onClose, effect = 'none', onKnown, onVote }: { 
                             </div>
                         )}
                         <div className="flex items-center gap-2">
-                            <span className="font-display text-3xl font-extrabold leading-none lowercase">{hit.en}</span>
+                            <span className={`font-display text-3xl font-extrabold leading-none ${hit.cardId.startsWith('g') ? '' : 'lowercase'}`}>{hit.en}</span>
                             <button onClick={() => void playText(hit.en, 'en')} aria-label="Nghe phát âm" className="lx-hard lx-press flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent"><Volume2 className="w-5 h-5" /></button>
                         </div>
                         {facts?.ipa && <p className="mt-1 font-mono text-sm text-muted">/{facts.ipa}/</p>}
                         <p className="mt-3 text-xs text-muted">Trong bài: <b className="text-ink">{hit.vi}</b></p>
                         {facts && <p className="text-base font-bold text-ink">{facts.hint}</p>}
+                        {facts?.nt && <p data-prose className="mt-1 text-sm leading-relaxed text-ink-2">{facts.nt}</p>}
                         {facts && facts.col.length > 0 && (
                             <div className="mt-3">
                                 <p className="mb-1.5 whitespace-nowrap font-mono text-[10px] font-bold uppercase tracking-wider text-muted">Cụm hay gặp</p>
@@ -105,7 +107,7 @@ export function DialSheet({ hit, onClose, effect = 'none', onKnown, onVote }: { 
                         {facts?.ex && (
                             <div className="mt-3">
                                 <p className="mb-1.5 whitespace-nowrap font-mono text-[10px] font-bold uppercase tracking-wider text-muted">Ví dụ</p>
-                                <p data-prose className="text-sm leading-relaxed text-ink-2 [&_mark]:rounded-md [&_mark]:bg-accent [&_mark]:px-1 [&_mark]:font-bold [&_mark]:lowercase [&_mark]:text-on-accent" dangerouslySetInnerHTML={{ __html: exampleHtml(facts.ex, facts.w) }} />
+                                <p data-prose className="text-sm leading-relaxed text-ink-2 [&_mark]:rounded-md [&_mark]:bg-accent [&_mark]:px-1 [&_mark]:font-bold [&_mark]:text-on-accent" dangerouslySetInnerHTML={{ __html: exampleHtml(facts.ex, facts.w) }} />
                             </div>
                         )}
                         {facts && facts.pt.length > 0 && (
