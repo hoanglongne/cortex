@@ -19,10 +19,13 @@ create index if not exists lexica_dial_tokens_user_idx on lexica_dial_tokens (us
 create table if not exists lexica_dial_taps (
   id bigserial primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
-  card_id text not null check (card_id ~ '^v[0-9]{3,4}$'),
+  card_id text not null check (card_id ~ '^[vg][0-9]{3,4}$'),
   tapped_at timestamptz not null,
   created_at timestamptz not null default now()
 );
+-- Databases made before Giao tiếp phrases (card ids g001…) only allowed words (v001…).
+alter table lexica_dial_taps drop constraint if exists lexica_dial_taps_card_id_check;
+alter table lexica_dial_taps add constraint lexica_dial_taps_card_id_check check (card_id ~ '^[vg][0-9]{3,4}$');
 create index if not exists lexica_dial_taps_user_idx on lexica_dial_taps (user_id, created_at);
 
 -- No direct table access: everything goes through the functions below.
@@ -73,7 +76,7 @@ begin
     from app_backups b,
          jsonb_each(coalesce(b.raw_data->'state'->'state'->'cardProgress', '{}'::jsonb)) e
    where b.user_id = v_user and b.app_source = 'lexica'
-     and e.key ~ '^v[0-9]{3,4}$'
+     and e.key ~ '^[vg][0-9]{3,4}$'
      and jsonb_typeof(e.value->'nextReviewAt') = 'number';
   return coalesce(v_out, '{}'::jsonb);
 end $$;
@@ -90,7 +93,7 @@ begin
   insert into lexica_dial_taps (user_id, card_id, tapped_at)
   select v_user, t->>'cardId', to_timestamp((t->>'at')::bigint / 1000.0)
     from jsonb_array_elements(p_taps) t
-   where t->>'cardId' ~ '^v[0-9]{3,4}$'
+   where t->>'cardId' ~ '^[vg][0-9]{3,4}$'
      and jsonb_typeof(t->'at') = 'number'
      and to_timestamp((t->>'at')::bigint / 1000.0) between now() - interval '30 days' and now() + interval '1 minute';
   get diagnostics v_n = row_count;

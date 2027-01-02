@@ -20,6 +20,7 @@ describe('dial tokens and taps', () => {
         taps: [
           { cardId: 'v004', at: now - 5 },
           { cardId: 'v004', at: now - 1 },
+          { cardId: 'g012', at: now - 2 },
           { cardId: 'nope', at: now },
           { cardId: 'v005', at: now - 31 * 86_400_000 },
           { cardId: 'v006', at: 'x' },
@@ -27,7 +28,10 @@ describe('dial tokens and taps', () => {
       },
       now,
     );
-    expect(taps).toEqual([{ cardId: 'v004', at: now - 1 }]);
+    expect(taps).toEqual([
+      { cardId: 'v004', at: now - 1 },
+      { cardId: 'g012', at: now - 2 },
+    ]);
     expect(parseDialTaps(null)).toEqual([]);
   });
 });

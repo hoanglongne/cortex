@@ -81,5 +81,5 @@ chrome.storage.local.get({ lexica: null, pendingTaps: [], dialToken: null }, ({ 
     const n = Object.keys(lexica.due).length;
     const when = new Date(lexica.syncedAt).toLocaleString('vi-VN');
     const how = dialToken ? 'theo tài khoản, mọi máy' : 'chỉ trình duyệt này';
-    el.textContent = `Đã kết nối Lexica (${how}): ${n} từ của bạn, cập nhật ${when}.` + (pendingTaps.length ? ` ${pendingTaps.length} thao tác đang chờ gửi.` : '');
+    el.textContent = `Đã kết nối Lexica (${how}): ${n} ${lexica.branch === 'talk' ? 'cụm và từ' : 'từ'} của bạn, cập nhật ${when}.` + (pendingTaps.length ? ` ${pendingTaps.length} thao tác sẽ vào Lexica khi bạn mở app.` : '');
 });

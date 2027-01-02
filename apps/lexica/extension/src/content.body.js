@@ -15,10 +15,11 @@
 
     // Giao tiếp learners get the phrases first, then the words; the others get the words and only the phrases they have met
     // (same as rulesFor in app/lib/dial/allRules.ts). An account sync sends no branch: their cards tell it.
-    let VI_INDEX = compileRules(RULES);
+    let VI_INDEX = compileRules(RULES), phrases = false;
     function pickRules(branch) {
         const ids = Object.keys(due), talk = ids.filter((id) => id[0] === 'g').length;
         const phrasesFirst = branch ? branch === 'talk' : talk > ids.length - talk;
+        phrases = phrasesFirst;
         VI_INDEX = compileRules(dedupeRules([...(phrasesFirst ? RULES_TALK : RULES_TALK.filter((r) => due[r.cardId] !== undefined)), ...RULES]));
     }
     const EN_INDEX = compileRules(RULES_EN);
@@ -143,7 +144,8 @@
         tip = document.createElement('div');
         tip.className = 'lx-tip';
         const root = tip.attachShadow({ mode: 'open' });
-        const note = due[id] !== undefined ? 'Lexica sẽ đưa từ này vào lượt ôn tới.' : 'Lexica sẽ thêm từ này vào bộ thẻ học.';
+        const what = id[0] === 'g' ? 'cụm này' : 'từ này';
+        const note = due[id] !== undefined ? `Lexica sẽ đưa ${what} vào lượt ôn tới.` : `Lexica sẽ thêm ${what} vào bộ thẻ học.`;
         root.innerHTML = `<style>${TIP_CSS}</style><div class="card">${tipHtml({ en: s.dataset.en, vi: s.dataset.vi, card: c, note })}</div>`;
         const $ = (q) => root.querySelector(q);
         pendingTap = id;
@@ -258,11 +260,17 @@
         chrome.storage.sync.get(DEFAULTS, (v) => { enabled = read(v); apply(); });
     });
     chrome.storage.onChanged.addListener((ch) => {
-        if (ch.lexica) { const l = ch.lexica.newValue; due = l?.due ?? {}; known = { ...known, ...(l?.known ?? {}) }; learned = l?.learned ?? learned; pickRules(l?.branch); }
+        let fresh = false;
+        if (ch.lexica) {
+            const l = ch.lexica.newValue, had = phrases, first = !Object.keys(due).length;
+            due = l?.due ?? {}; known = { ...known, ...(l?.known ?? {}) }; learned = l?.learned ?? learned; pickRules(l?.branch);
+            // Redraw an open page only when it would read differently (first link with Lexica, other branch), not at every sync.
+            fresh = had !== phrases || (first && Object.keys(due).length > 0);
+        }
         chrome.storage.sync.get(DEFAULTS, (v) => {
             const before = JSON.stringify([enabled, settings]);
             enabled = read(v);
-            if (JSON.stringify([enabled, settings]) !== before) apply();
+            if (JSON.stringify([enabled, settings]) !== before || (fresh && enabled)) apply();
         });
     });
 })();
