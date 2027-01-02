@@ -34,15 +34,31 @@ async function api(path, init = {}) {
     return res.ok ? res.json() : null;
 }
 
-/** Schedule from the API (any device), and any taps still waiting locally. */
-async function refresh() {
+/** Schedule from the API (any device), and any taps still waiting locally. One run at a time, so a tap is not sent twice. */
+let running = Promise.resolve();
+function refresh() {
+    running = running.then(refreshOnce).catch(() => {});
+    return running;
+}
+async function refreshOnce() {
     const due = await api('/v1/lexica/dial/ext/schedule').catch(() => null);
-    if (due && typeof due === 'object') await chrome.storage.local.set({ lexica: { due, syncedAt: Date.now(), via: 'account' } });
-    const { pendingTaps } = await chrome.storage.local.get({ pendingTaps: [] });
-    if (pendingTaps.length) {
-        const ok = await api('/v1/lexica/dial/ext/taps', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ taps: pendingTaps.slice(-200) }) }).catch(() => null);
-        if (ok) await chrome.storage.local.set({ pendingTaps: [] });
+    if (due && typeof due === 'object') {
+        // The API only knows the schedule: what the Lexica page told us (branch, "Đã thuộc") stays.
+        const { lexica } = await chrome.storage.local.get({ lexica: null });
+        const all = { ...(lexica?.due ?? {}), ...due };
+        await chrome.storage.local.set({ lexica: { ...lexica, due: all, learned: Object.keys(all).length, syncedAt: Date.now(), via: 'account' } });
     }
+    const { pendingTaps } = await chrome.storage.local.get({ pendingTaps: [] });
+    // Only taps: the API reads every entry as "not recalled". "Đã thuộc" and 👍/👎 wait for the Lexica page (bridge.js).
+    const taps = pendingTaps.filter((t) => (t.kind ?? 'tap') === 'tap').slice(-200);
+    if (!taps.length) return;
+    const ok = await api('/v1/lexica/dial/ext/taps', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ taps: taps.map(({ cardId, at }) => ({ cardId, at })) }) }).catch(() => null);
+    if (!ok) return;
+    // Take away what was sent and nothing else: words may have been tapped meanwhile.
+    const key = (t) => `${t.kind ?? 'tap'}:${t.cardId}:${t.at}`;
+    const sent = new Set(taps.map(key));
+    const { pendingTaps: now } = await chrome.storage.local.get({ pendingTaps: [] });
+    await chrome.storage.local.set({ pendingTaps: now.filter((t) => !sent.has(key(t))) });
 }
 
 chrome.runtime.onInstalled.addListener(() => { void syncScripts(); void refresh(); });

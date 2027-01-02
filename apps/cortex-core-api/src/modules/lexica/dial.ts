@@ -29,7 +29,7 @@ export function parseDialTaps(body: unknown, now = Date.now()): DialTap[] {
   for (const t of list.slice(0, 500)) {
     const cardId = (t as { cardId?: unknown })?.cardId;
     const at = (t as { at?: unknown })?.at;
-    if (typeof cardId !== 'string' || !/^v\d{3,4}$/.test(cardId)) continue;
+    if (typeof cardId !== 'string' || !/^[vg]\d{3,4}$/.test(cardId)) continue;
     if (typeof at !== 'number' || !Number.isFinite(at)) continue;
     if (at > now + 60_000 || now - at > 30 * 86_400_000) continue;
     latest.set(cardId, Math.max(at, latest.get(cardId) ?? 0));

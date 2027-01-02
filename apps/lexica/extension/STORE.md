@@ -32,11 +32,13 @@ Giao diện trang của Google có thể đổi chữ; tên các mục ghi bằn
 - **Notifications:** bật thông báo khi tiện ích được duyệt hoặc được đăng.
 
 ## Bước 3. Tạo file cài
+Trước khi nộp bản 0.6.0: chạy lại `apps/cortex-core-api/supabase/migration_lexica_dial.sql` trên Supabase SQL Editor (chạy lại nhiều lần không sao). Không có bước này thì cụm Giao tiếp mà người học đã đăng nhập chạm trong tiện ích sẽ không vào bộ thẻ.
+
 1. Trong `apps/lexica` chạy `node extension/build.mjs`.
 2. Vào thư mục `extension/dist`, nén **nội dung bên trong** (không nén thư mục `dist`):
    - macOS/Linux: `cd extension/dist && zip -r ../lexica-blend.zip .`
    - Windows: mở `dist`, chọn hết các file, chuột phải, chọn *Compress to ZIP file*.
-3. Mỗi lần nộp bản mới phải **tăng `version`** trong `extension/src/manifest.json` (ví dụ 0.5.0 lên 0.5.1). Google không nhận bản có số phiên bản bằng hoặc thấp hơn bản cũ.
+3. Mỗi lần nộp bản mới phải **tăng `version`** trong `extension/src/manifest.json` (ví dụ 0.6.0 lên 0.6.1). Google không nhận bản có số phiên bản bằng hoặc thấp hơn bản cũ.
 
 ## Bước 4. Tạo tiện ích trên Dashboard
 1. Dashboard → **Add new item** → *Choose file* → chọn file zip → *Upload*.
@@ -74,11 +76,12 @@ Giao diện trang của Google có thể đổi chữ; tên các mục ghi bằn
 
 ## Tên và mô tả
 - **Tên:** Lexica Blend
-- **Mô tả ngắn (≤ 132 ký tự):** Đọc web tiếng Việt, từ bạn đang học hiện bằng tiếng Anh ngay trong câu. Chạm để xem nghĩa và nghe phát âm.
+- **Mô tả ngắn (≤ 132 ký tự):** Đọc web tiếng Việt, từ và cụm bạn đang học hiện bằng tiếng Anh ngay trong câu. Chạm để xem nghĩa và nghe phát âm.
 - **Mô tả dài:**
   > Blend biến những trang tiếng Việt bạn vẫn đọc mỗi ngày thành bài học tiếng Anh.
   >
   > - Bật trên trang bạn muốn (VnExpress, Tuổi Trẻ, Thanh Niên…). Những từ bạn đang học hiện bằng tiếng Anh ngay trong câu, đúng kiểu câu chêm.
+  > - Học thi IELTS, TOEIC: gặp lại từ vựng học thuật. Học giao tiếp: gặp những cụm người bản xứ hay nói, như "cost an arm and a leg" ở chỗ "đắt cắt cổ".
   > - Chọn "Cường độ" (Nhẹ, Vừa, Nhiều) để đổi ít hay nhiều từ, và "Cách hiện": thay hẳn, chỉ tô sáng, hoặc cả hai.
   > - Chạm vào từ để xem cụm tiếng Việt gốc, phiên âm, nghĩa và nghe phát âm.
   > - Nối với Lexica: mở lexica.cortexlearn.app một lần trên trình duyệt này, tiện ích ưu tiên từ bạn sắp quên; từ bạn chạm sẽ vào lượt ôn tới trong Lexica.
@@ -95,19 +98,20 @@ Từ bản 0.3, tiện ích **không xin quyền đọc mọi trang lúc cài**.
 | `activeTab` | Biết trang đang mở để popup bật/tắt đúng trang đó. |
 | `scripting` | Chạy phần đổi từ trên đúng những trang người dùng đã bật (đăng ký content script theo từng trang). |
 | `optional_host_permissions` (`http(s)://*/*`) | Chỉ được xin khi người dùng bấm "Bật trên trang này", cho đúng trang đó; tắt là trả lại quyền. |
-| Content script trên `lexica.cortexlearn.app` | Đọc lịch ôn của bạn và chuyển cho Lexica các từ đã chạm, ngay trong trình duyệt; nhận mã tiện ích khi bạn đã đăng nhập. |
+| Content script trên `lexica.cortexlearn.app` | Đọc lịch ôn của bạn và chuyển cho Lexica các từ, cụm đã chạm, ngay trong trình duyệt; nhận mã tiện ích khi bạn đã đăng nhập. |
 | `host_permissions`: API Cortex (`cortexapi-production-964a.up.railway.app`) | Với tài khoản: lấy lịch ôn và gửi các từ đã chạm (chỉ mã từ và thời điểm) để dùng trên mọi máy. |
 
 - **Mục đích duy nhất (single purpose):** hiện từ tiếng Anh bạn đang học trong trang tiếng Việt bạn đọc.
-- **Dữ liệu thu thập:** khi đã đăng nhập Lexica, tiện ích gửi về máy chủ Lexica **mã từ đã chạm và thời điểm** (để đưa vào lượt ôn). Không gửi nội dung trang, địa chỉ trang hay lịch sử duyệt web. Mục "User activity" trong form: không chọn; "Website content": không. Đánh dấu: không bán, không dùng cho mục đích khác, không dùng để xét tín dụng.
+- **Dữ liệu thu thập:** khi đã đăng nhập Lexica, tiện ích gửi về máy chủ Lexica **mã từ đã chạm và thời điểm** (để đưa vào lượt ôn). Không gửi nội dung trang, địa chỉ trang hay lịch sử duyệt web. Trong form: chọn **"User activity"** (vì có gửi việc chạm từ, và trang `/privacy` cũng nói vậy); "Website content" và "Web history": không. Đánh dấu: không bán, không dùng cho mục đích khác, không dùng để xét tín dụng.
 - **Remote code:** không. Toàn bộ mã nằm trong gói.
 - **Chính sách riêng tư:** https://lexica.cortexlearn.app/privacy (mục "Blend: đọc bài và tiện ích Chrome").
 
 ## Hình ảnh (đã có trong `extension/store/`)
 - Icon 128×128: `extension/dist/icon-128.png`.
 - Ảnh chụp 1280×800: `store/screenshot-1280x800.png`. Đây là một trang demo tự viết, không phải trang báo thật, để không dùng thương hiệu của báo khác.
+- Ảnh chụp thứ hai, nhánh Giao tiếp: `store/screenshot-talk-1280x800.png`. Đây là bài đọc sẵn của Lexica, đổi bằng đúng bộ luật của tiện ích.
 - Ảnh quảng bá nhỏ 440×280: `store/promo-440x280.png`.
-- Dựng lại cả hai ảnh (sau khi đổi giao diện): trong `apps/lexica` chạy `node extension/store/make.mjs`. Ảnh dùng đúng `src/content.css` của tiện ích.
+- Dựng lại cả ba ảnh (sau khi đổi giao diện): trong `apps/lexica` chạy `node extension/store/make.mjs`. Ảnh dùng đúng `src/content.css` của tiện ích.
 
 - Ảnh quảng bá lớn 1400×560 (marquee): không bắt buộc, chưa làm.
 
@@ -115,4 +119,4 @@ Theo Google, chỉ **icon 128×128** và **ít nhất 1 ảnh chụp 1280×800**
 
 ## Rủi ro khi duyệt
 - Đã dùng quyền theo từng trang nên rủi ro thấp hơn. Vẫn có thể bị hỏi vì `optional_host_permissions` rộng. Trả lời: chỉ xin khi người dùng bấm, cho đúng trang đó.
-- `manifest.json` còn khớp `http://localhost:3000/*` và `https://cortex-lexica.vercel.app/*` trong content script nối với Lexica. Hai địa chỉ này chỉ dùng khi phát triển. Nên bỏ trước khi nộp để danh sách trang gọn và dễ giải thích.
+- `manifest.json` chỉ khớp đúng một trang lúc cài: `https://lexica.cortexlearn.app/*`. Không còn địa chỉ dùng khi phát triển.
