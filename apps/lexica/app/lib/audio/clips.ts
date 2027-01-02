@@ -10,6 +10,8 @@ import { speakerOf } from '../content/dialogue';
 import type { Passage } from '../content/passages';
 import { MINIMAL_PAIRS, nearSound } from '../pronunciation/pairs';
 import { shadowable } from '../pronunciation/variety';
+import { dictationLines, fillWindows, LINKED } from '../games/listen';
+import { sentencesOf } from '../games/rounds';
 import { NATURAL_VOICES } from './AudioService';
 import { voiceKeyInput } from './voiceKey';
 
@@ -68,6 +70,16 @@ export function passageClips(passage: Pick<Passage, 'text' | 'kind'>): Clip[] {
         ...(whole.trim().length <= 1200 ? [{ text: whole }, { text: whole, slow: true }] : []),
         ...turns.filter((t) => t.line.trim()).map((t) => ({ text: t.line, voice: NATURAL_VOICES[Math.max(0, speakers.indexOf(t.speaker)) % NATURAL_VOICES.length] })),
     ];
+}
+
+/**
+ * Every line the listening games say: Nghe chép, Nghe và điền (sentence by sentence) and Âm nối. Without
+ * them the games had only the device's own voice, and were silent where there is none (the API makes new
+ * voices for Plus only). One speed: the games slow the clip down themselves.
+ */
+export function gameClips(passages: readonly Pick<Passage, 'text'>[]): Clip[] {
+    const texts = passages.map((p) => p.text);
+    return [...new Set([...LINKED.map((l) => l.said), ...dictationLines(sentencesOf(texts)), ...fillWindows(texts).flat()])].map((text) => ({ text }));
 }
 
 export { DEFAULT_VOICE, normalizeClipText } from './voiceKey';

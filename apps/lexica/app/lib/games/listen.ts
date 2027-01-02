@@ -5,7 +5,7 @@
  * voice. The voice is synthetic, so this is listening practice, not a
  * Listening test.
  */
-import { deal, shuffle, type GameCard, type Rand } from './rounds';
+import { deal, shuffle, splitSentences, type GameCard, type Rand } from './rounds';
 
 // ── Nghe chép ──────────────────────────────────────────────────────────
 
@@ -23,14 +23,18 @@ const tidy = (s: string) => s.replace(/^[\u201D\u2019"'\s]+/, '').trim();
 const escape = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const wordRe = (word: string) => new RegExp(`\\b${escape(word.trim())}(?:s|es|d|ed|ing)?\\b`, 'i');
 
-/** Sentences of 30 to 110 characters that contain one of my words, one per word. */
+/** The sentences a dictation may use, as the voice reads them. */
+export const dictationLines = (sentences: readonly string[]): string[] => sentences.map(tidy).filter((s) => s.length >= 25 && s.length <= 110 && readable(s));
+
+/** Sentences of 25 to 110 characters that contain one of my words, one per word. */
 export function dictationRounds(cards: readonly GameCard[], sentences: readonly string[], n: number, rand: Rand = Math.random): DictationRound[] {
     const out: DictationRound[] = [];
+    const lines = dictationLines(sentences);
     const used = new Set<string>();
     for (const card of deal(cards, rand)) {
         if (out.length >= n) break;
         const re = wordRe(card.word);
-        const hits = sentences.map(tidy).filter((s) => s.length >= 25 && s.length <= 110 && readable(s) && re.test(s) && !used.has(s));
+        const hits = lines.filter((s) => re.test(s) && !used.has(s));
         if (!hits.length) continue;
         const sentence = hits[Math.floor(rand() * hits.length)];
         used.add(sentence);
@@ -116,6 +120,8 @@ export type FillPart = { text: string } | { blank: number };
 export interface FillRound {
     /** The text as the voice reads it. */
     spoken: string;
+    /** The same text sentence by sentence: each one has a voice made in advance. */
+    lines: string[];
     parts: FillPart[];
     /** The words that fill the blanks, in order. */
     answers: string[];
@@ -125,43 +131,50 @@ export interface FillRound {
 
 const STOP = new Set(['because', 'through', 'another', 'between', 'without', 'something', 'everything', 'however', 'although', 'together', 'during', 'around', 'before', 'little', 'people', 'there', 'their', 'which', 'would', 'should', 'could', 'about', 'again', 'always']);
 
+/** Every stretch of one to three sentences a fill round may use (70 to 260 characters). */
+export function fillWindows(texts: readonly string[]): string[][] {
+    const windows: string[][] = [];
+    for (const t of texts) {
+        const lines = t
+            .split(/\n+/)
+            .map((l) => l.replace(/^[A-Z]:\s*/, '').trim())
+            .filter(Boolean);
+        const sents = lines.flatMap((l) => { const parts = splitSentences(l); return parts.length ? parts : [l]; }).map(tidy).filter(Boolean);
+        for (let k = 0; k < sents.length; k++) {
+            for (let m = k; m < Math.min(sents.length, k + 3); m++) {
+                const w = sents.slice(k, m + 1);
+                const text = w.join(' ');
+                if (text.length >= 70 && text.length <= 260 && readable(text)) windows.push(w);
+            }
+        }
+    }
+    return windows;
+}
+
 /**
  * A short text (two or three sentences, up to 260 characters) with 3 to 4
  * words hidden: my words in it first, then long plain words. `texts` are
  * passages and dialogues (a "A:" label is read as a speaker, not as a word).
  */
 export function fillRounds(cards: readonly GameCard[], texts: readonly string[], n: number, rand: Rand = Math.random): FillRound[] {
-    const windows: string[] = [];
-    for (const t of texts) {
-        const lines = t
-            .split(/\n+/)
-            .map((l) => l.replace(/^[A-Z]:\s*/, '').trim())
-            .filter(Boolean);
-        const sents = lines.flatMap((l) => l.match(/[^.!?]+[.!?]["”']?/g) ?? [l]).map(tidy);
-        for (let k = 0; k < sents.length; k++) {
-            let w = '';
-            for (let m = k; m < Math.min(sents.length, k + 3); m++) {
-                w = `${w} ${sents[m]}`.trim();
-                if (w.length >= 70 && w.length <= 260 && readable(w)) windows.push(w);
-            }
-        }
-    }
+    const windows = fillWindows(texts).map((lines) => ({ lines, text: lines.join(' ') }));
     const out: FillRound[] = [];
     const usedText = new Set<string>();
     for (const card of deal(cards, rand)) {
         if (out.length >= n) break;
         const re = wordRe(card.word);
-        const hits = windows.filter((w) => re.test(w) && !usedText.has(w));
+        const hits = windows.filter((w) => re.test(w.text) && !usedText.has(w.text));
         if (!hits.length) continue;
-        const spoken = hits[Math.floor(rand() * hits.length)];
-        usedText.add(spoken);
-        const round = buildFill(spoken, cards, rand);
+        const { lines, text } = hits[Math.floor(rand() * hits.length)];
+        usedText.add(text);
+        const round = buildFill(lines, cards, rand);
         if (round) out.push(round);
     }
     return out;
 }
 
-function buildFill(spoken: string, cards: readonly GameCard[], rand: Rand): FillRound | null {
+function buildFill(lines: string[], cards: readonly GameCard[], rand: Rand): FillRound | null {
+    const spoken = lines.join(' ');
     const re = /[A-Za-z][A-Za-z'’-]*/g;
     const found: { start: number; end: number; word: string; cardId: string | null }[] = [];
     const lower = (s: string) => s.toLowerCase();
@@ -183,7 +196,7 @@ function buildFill(spoken: string, cards: readonly GameCard[], rand: Rand): Fill
         at = p.end;
     });
     if (at < spoken.length) parts.push({ text: spoken.slice(at) });
-    return { spoken, parts, answers: picked.map((p) => p.word), cardIds: picked.map((p) => p.cardId) };
+    return { spoken, lines, parts, answers: picked.map((p) => p.word), cardIds: picked.map((p) => p.cardId) };
 }
 
 /** One blank is right when it matches the word, ignoring case and spaces around it. */

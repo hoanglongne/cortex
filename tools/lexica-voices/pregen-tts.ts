@@ -17,7 +17,7 @@
 import { createHash } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { KokoroTTS } from 'kokoro-js';
-import { cardClips, clipKey, DEFAULT_VOICE, normalizeClipText, pairClips, passageClips, type Clip } from '../../apps/lexica/app/lib/audio/clips';
+import { cardClips, clipKey, DEFAULT_VOICE, gameClips, normalizeClipText, pairClips, passageClips, type Clip } from '../../apps/lexica/app/lib/audio/clips';
 import { readFileSync } from 'node:fs';
 import { applyRemoteContent, getAllCards, getPassages, getQuotes, setCoreDeck } from '../../apps/lexica/app/lib/content/repository';
 import { parsePassages } from '../../apps/lexica/app/lib/content/passages';
@@ -120,6 +120,8 @@ async function main() {
     const add = (clips: Clip[]) => clips.forEach((clip) => all.set(fileOf(clip), { ...clip, text: normalizeClipText(clip.text) }));
     for (const card of getAllCards()) add(cardClips(card, getQuotes(card.id)));
     add(pairClips());
+    // The listening games before the readings: without these they have no voice of their own.
+    add(gameClips(getPassages()));
     for (const passage of getPassages()) add(passageClips(passage));
     console.log(`${getAllCards().length} cards, ${getPassages().length} readings, ${all.size} clips`);
 
