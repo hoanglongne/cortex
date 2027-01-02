@@ -235,10 +235,13 @@ export function listenRounds(cards: readonly GameCard[], bank: readonly GameCard
     return out;
 }
 
+/** A text cut into sentences; "Mr. Son" stays whole. */
+export const splitSentences = (t: string): string[] => t.match(/(?:\b(?:Mr|Mrs|Ms|Dr)\.|[^.!?])+[.!?]["”']?/g) ?? [];
+
 /** Sentences of 30–180 characters from English texts, for the cloze. */
 export function sentencesOf(texts: readonly string[]): string[] {
     return texts
-        .flatMap((t) => t.replace(/\s+/g, ' ').match(/[^.!?]+[.!?]["”']?/g) ?? [])
+        .flatMap((t) => splitSentences(t.replace(/\s+/g, ' ')))
         .map((x) => x.trim())
         .filter((x) => x.length >= 30 && x.length <= 180 && !/^[A-Z]:/.test(x));
 }

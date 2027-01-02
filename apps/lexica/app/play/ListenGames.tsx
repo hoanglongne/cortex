@@ -21,6 +21,10 @@ function Limit() {
     return <p className="px-2 text-center text-[13px] leading-snug text-muted">Giọng đọc là giọng tổng hợp, chỉ vài giọng Mỹ. Đây là luyện nghe hiểu, không thay cho bài thi Listening thật.</p>;
 }
 
+/** Loads this question's voice and the next one's before the tap, so it plays at once. */
+const useReady = (now: readonly string[] | undefined, next: readonly string[] | undefined) =>
+    useEffect(() => AudioService.preloadText([...(now ?? []), ...(next ?? [])].map((text) => ({ text }))), [now, next]);
+
 const useStopOnLeave = () =>
     useEffect(
         () => () => {
@@ -38,8 +42,8 @@ function PlayBar({ onPlay, plays, label = 'Nghe', speak = 'idle', onSkip }: { on
             </button>
             {speak === 'failed' && (
                 <div role="alert" data-testid="speak-failed" className={`${PLATE} p-3 text-center text-[15px] font-medium`}>
-                    <p data-prose>Máy chưa đọc được câu này. Kiểm tra âm lượng và chế độ im lặng, rồi bấm nghe lại.</p>
-                    {onSkip && <button onClick={onSkip} className="min-h-11 font-bold underline">Bỏ qua câu này</button>}
+                    <p data-prose>Máy chưa đọc được câu này. Kiểm tra mạng, âm lượng và chế độ im lặng, rồi bấm nghe lại.</p>
+                    {onSkip && <button onClick={onSkip} className="min-h-11 font-bold underline">Bỏ qua</button>}
                 </div>
             )}
         </div>
@@ -66,6 +70,8 @@ export function DictateGame({ rounds, onAgain }: { rounds: DictationRound[]; onA
     const { state: speak, say } = useSpeaker();
     const q = rounds[i];
     useStopOnLeave();
+    const lines = useMemo(() => rounds.map((r) => [r.sentence]), [rounds]);
+    useReady(lines[i], lines[i + 1]);
 
     if (!q) {
         return (
@@ -178,6 +184,7 @@ export function FillGame({ rounds, onAgain }: { rounds: FillRound[]; onAgain: ()
     const { state: speak, say } = useSpeaker();
     const q = rounds[i];
     useStopOnLeave();
+    useReady(q?.lines, rounds[i + 1]?.lines);
 
     if (!q) {
         return (
@@ -187,11 +194,10 @@ export function FillGame({ rounds, onAgain }: { rounds: FillRound[]; onAgain: ()
             </div>
         );
     }
-    const spoken = q.spoken;
     const play = (s = slow) => {
         setSlow(s);
         setPlays((n) => n + 1);
-        void say(spoken, s ? 0.7 : undefined);
+        void say(q.lines, s ? 0.7 : undefined);
     };
     const right = q.answers.map((a, k) => fillOk(vals[k] ?? '', a));
     const submit = () => {
@@ -208,6 +214,10 @@ export function FillGame({ rounds, onAgain }: { rounds: FillRound[]; onAgain: ()
         setPlays(0);
         setDone(false);
     };
+    const skip = () => {
+        AudioService.stop();
+        next();
+    };
 
     return (
         <div className="space-y-4">
@@ -220,7 +230,7 @@ export function FillGame({ rounds, onAgain }: { rounds: FillRound[]; onAgain: ()
                         <p data-prose className="text-lg font-extrabold leading-tight">Nghe đài, điền chỗ trống</p>
                     </div>
                 </div>
-                <PlayBar onPlay={() => play()} plays={plays} label="Nghe cả bài" speak={speak} />
+                <PlayBar onPlay={() => play()} plays={plays} label="Nghe cả bài" speak={speak} onSkip={skip} />
                 <button onClick={() => play(!slow)} aria-pressed={slow} className={`${SMALL} self-center`} style={slow ? { background: '#F2C230' } : undefined}>
                     <Turtle className="h-5 w-5" /> {slow ? 'Đang nghe chậm' : 'Nghe chậm'}
                 </button>
@@ -280,6 +290,8 @@ export function LinkedGame({ rounds, onAgain }: { rounds: LinkedRound[]; onAgain
     const played = useRef(false);
     const { state: speak, say } = useSpeaker();
     useStopOnLeave();
+    const lines = useMemo(() => rounds.map((r) => [r.said]), [rounds]);
+    useReady(lines[i], lines[i + 1]);
     const answers = useMemo<GameAnswer[]>(() => [], []);
 
     if (!q) {
@@ -311,6 +323,10 @@ export function LinkedGame({ rounds, onAgain }: { rounds: LinkedRound[]; onAgain
         setPicked(null);
         setPlays(0);
     };
+    const skip = () => {
+        AudioService.stop();
+        next();
+    };
     return (
         <div className="space-y-4">
             <Bar game="linked" title="Âm nối, âm rút" score={score} progress={i / rounds.length} />
@@ -329,7 +345,7 @@ export function LinkedGame({ rounds, onAgain }: { rounds: LinkedRound[]; onAgain
                         )}
                     </div>
                 </div>
-                <PlayBar onPlay={() => play()} plays={plays} speak={speak} />
+                <PlayBar onPlay={() => play()} plays={plays} speak={speak} onSkip={skip} />
                 <button onClick={() => play(true)} className={`${SMALL} self-center`}><Turtle className="h-5 w-5" /> Nghe chậm</button>
                 <div className="mt-auto space-y-3 pt-1">
                     <Answers key={i} options={q.options} answer={q.answer} picked={picked} onPick={choose} />

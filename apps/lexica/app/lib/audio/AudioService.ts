@@ -52,7 +52,7 @@ export function pickVoice(voices: SpeechSynthesisVoice[], lang: 'en' | 'vi'): Sp
 }
 
 /** Speaks text with the system voice. Returns false when the browser has none. */
-export function speakWithSystem(text: string, lang: 'en' | 'vi' = 'en', rate = lang === 'en' ? 0.9 : 1, onEnd?: () => void): boolean {
+export function speakWithSystem(text: string, lang: 'en' | 'vi' = 'en', rate = lang === 'en' ? 0.9 : 1, onEnd?: () => void, onStart?: () => void): boolean {
     if (!speechAvailable() || !text) return false;
     const synth = window.speechSynthesis;
     const utterance = new SpeechSynthesisUtterance(text);
@@ -62,6 +62,7 @@ export function speakWithSystem(text: string, lang: 'en' | 'vi' = 'en', rate = l
         utterance.onend = onEnd;
         utterance.onerror = onEnd;
     }
+    if (onStart) utterance.onstart = onStart;
     const voice = pickVoice(synth.getVoices(), lang);
     if (voice) utterance.voice = voice;
     // speak() right after cancel() is dropped without a sound by Chrome (Android too) and Safari:
@@ -78,6 +79,29 @@ export function speakWithSystem(text: string, lang: 'en' | 'vi' = 'en', rate = l
         synth.speak(utterance);
     }
     return true;
+}
+
+/** How long the system voice may take to start before the learner is told nothing plays. */
+export const SYSTEM_START_MS = 4000;
+
+/**
+ * As speakWithSystem, but waits to see it really start: on a device without an English voice speak()
+ * does nothing and says nothing, and a listening game would sit there in silence.
+ */
+export function speakWithSystemHeard(text: string, rate?: number, onEnd?: () => void): Promise<boolean> {
+    return new Promise((resolve) => {
+        const timer = setTimeout(() => resolve(false), SYSTEM_START_MS);
+        const settle = (ok: boolean) => {
+            clearTimeout(timer);
+            resolve(ok);
+        };
+        // An end before any start is an error: nothing was heard
+        const asked = speakWithSystem(text, 'en', rate, () => {
+            settle(false);
+            onEnd?.();
+        }, () => settle(true));
+        if (!asked) settle(false);
+    });
 }
 
 let unlocked = false;
@@ -190,7 +214,7 @@ export function naturalVoiceUrl(text: string, opts: { slow?: boolean; voice?: st
  * with `wait`, once it has finished), false when it cannot: then the caller
  * uses the system voice. `rate` is the system-voice rate the caller wanted.
  */
-export async function speakNatural(text: string, opts: { slow?: boolean; voice?: string; rate?: number; wait?: boolean } = {}): Promise<boolean> {
+export async function speakNatural(text: string, opts: { slow?: boolean; voice?: string; rate?: number; wait?: boolean; onStart?: () => void } = {}): Promise<boolean> {
     const el = audioElement();
     if (!el) return false;
     // The cached file first: instant, no server, no quota.
@@ -204,6 +228,7 @@ export async function speakNatural(text: string, opts: { slow?: boolean; voice?:
             const started = await Promise.race([el.play().then(() => 'ok' as const), new Promise<'timeout'>((r) => setTimeout(() => r('timeout'), 3000))]);
             if (mine !== seq) return true;
             if (started === 'ok') {
+                opts.onStart?.();
                 if (opts.wait) await untilDone(el);
                 return true;
             }
@@ -226,6 +251,7 @@ export async function speakNatural(text: string, opts: { slow?: boolean; voice?:
         try {
             await el.play();
             if (mine !== seq) return true;
+            opts.onStart?.();
             if (opts.wait) await untilDone(el);
             return true;
         } catch (e) {
@@ -263,6 +289,7 @@ export async function speakNatural(text: string, opts: { slow?: boolean; voice?:
     }
     // It played: the API has made the clip, so it is a stored file from now on
     if (stored) notStored.delete(stored);
+    opts.onStart?.();
     if (opts.wait) await untilDone(el);
     return true;
 }
@@ -310,6 +337,28 @@ export async function play(cardId: string, clip: Clip = 'word'): Promise<AudioTi
 export async function playText(text: string, lang: 'en' | 'vi' = 'en', rate?: number): Promise<AudioTier> {
     if (lang === 'en' && (await speakNatural(text, { rate, slow: rate !== undefined && rate < 0.8 }))) return 'natural';
     return speakWithSystem(text, lang, rate) ? 'system' : 'none';
+}
+
+/**
+ * A listening game's line (or lines, one after another), from the clips made in advance (gameClips).
+ * Slower or faster is the same clip stretched. Resolves once it is heard to start, with the voice used;
+ * 'none' when nothing on this device could say it.
+ */
+export function playLines(lines: readonly string[], rate?: number): Promise<AudioTier> {
+    const mine = ++run;
+    return new Promise((resolve) => {
+        void (async () => {
+            for (let i = 0; i < lines.length; i++) {
+                const next = lines[i + 1] ? storedVoiceUrl(lines[i + 1]) : null;
+                if (next) warm(next);
+                const ok = await speakNatural(lines[i], { rate, wait: true, onStart: () => resolve('natural') });
+                // Stopped, or another line was asked for: nothing is wrong, and nothing more to say
+                if (mine !== run) return resolve('natural');
+                if (!ok) return resolve((await speakWithSystemHeard(lines.slice(i).join(' '), rate)) || mine !== run ? 'system' : 'none');
+            }
+            resolve('natural');
+        })();
+    });
 }
 
 /**
@@ -376,4 +425,4 @@ export function preloadText(texts: readonly { text: string; slow?: boolean; voic
     }
 }
 
-export const AudioService = { play, playText, playSequence, preload, preloadText, stop, unlock };
+export const AudioService = { play, playText, playLines, playSequence, preload, preloadText, stop, unlock };

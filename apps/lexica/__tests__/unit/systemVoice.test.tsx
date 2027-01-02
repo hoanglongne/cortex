@@ -57,10 +57,10 @@ describe('useSpeaker', () => {
 
     async function withTier(tier: 'natural' | 'system' | 'none' | Promise<'none'>) {
         const unlock = vi.fn();
-        const playText = vi.fn(() => (tier instanceof Promise ? tier : Promise.resolve(tier)));
-        vi.doMock('../../app/lib/audio/AudioService', () => ({ AudioService: { unlock, playText, stop: vi.fn() } }));
+        const playLines = vi.fn(() => (tier instanceof Promise ? tier : Promise.resolve(tier)));
+        vi.doMock('../../app/lib/audio/AudioService', () => ({ AudioService: { unlock, playLines, stop: vi.fn() } }));
         const { useSpeaker } = await import('../../app/play/useSpeaker');
-        return { ...renderHook(() => useSpeaker()), unlock, playText };
+        return { ...renderHook(() => useSpeaker()), unlock, playLines };
     }
 
     it('is idle after a voice played', async () => {
@@ -79,13 +79,13 @@ describe('useSpeaker', () => {
     it('shows "loading" while the voice is fetched, and unlocks the sound before anything is awaited', async () => {
         let done!: (t: 'none') => void;
         const slow = new Promise<'none'>((r) => (done = r));
-        const { result, unlock, playText } = await withTier(slow);
+        const { result, unlock, playLines } = await withTier(slow);
         let said!: Promise<void>;
         act(() => {
             said = result.current.say('a long sentence', 0.7);
         });
         expect(unlock).toHaveBeenCalledTimes(1);
-        expect(playText).toHaveBeenCalledWith('a long sentence', 'en', 0.7);
+        expect(playLines).toHaveBeenCalledWith(['a long sentence'], 0.7);
         await waitFor(() => expect(result.current.state).toBe('loading'));
         await act(async () => {
             done('none');
